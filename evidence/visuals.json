@@ -89,5 +89,26 @@
     "file": "visuals/input-lab-3.png",
     "checkpoint": "7ffb207",
     "captured": "2026-12-14T11:37:34.718750+00:00"
+  },
+  {
+    "title": "Segment lab · Buffered",
+    "description": "Five local chunks, synthetic two-second MP4, CPU on isolated Xvfb. Native Lilt controls; not YouTube.",
+    "file": "visuals/segment-lab-1.png",
+    "checkpoint": "934c6b1",
+    "captured": "2026-12-14T12:15:38.266833+00:00"
+  },
+  {
+    "title": "Segment lab · First phase",
+    "description": "Five local chunks, synthetic two-second MP4, CPU on isolated Xvfb. Native Lilt controls; not YouTube.",
+    "file": "visuals/segment-lab-2.png",
+    "checkpoint": "934c6b1",
+    "captured": "2026-12-14T12:15:38.592834+00:00"
+  },
+  {
+    "title": "Segment lab · Second phase",
+    "description": "Five local chunks, synthetic two-second MP4, CPU on isolated Xvfb. Native Lilt controls; not YouTube.",
+    "file": "visuals/segment-lab-3.png",
+    "checkpoint": "934c6b1",
+    "captured": "2026-12-14T12:15:39.633840+00:00"
   }
 ]

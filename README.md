@@ -141,7 +141,10 @@ Selectors support escaped names, attribute flags and a bounded subset of
 :is, :not, :where, :has, :scope and :nth-child. This is **not** a live
 general browser DOM: static list snapshots are arrays, attribute snapshots are not live
 NamedNodeMaps, and no full form or namespace semantics are promised.
-No remote execution, fetch, complete browser event loop, WebRTC, MSE, EME or DRM.
+The worker exposes a subset of URL, URLSearchParams, UTF-8 TextEncoder and
+TextDecoder, and string FormData. See the [pinned query comparison](tools/wpt-query/README.md).
+There is no public-page script execution, general fetch, complete browser
+event loop, WebRTC, full MSE, EME or DRM.
 
     make scripts
     ./build/lilt --enable-local-scripts examples/script.html
@@ -206,6 +209,22 @@ licensing depends on the installed build and codecs. Check package licenses
 before distribution. SDL2 (zlib license) is dynamically loaded for optional sound. This project's production source is C only; the Python,
 Node and shell files are external testing, fixture and build tools.
 
+### Local segmented video experiment
+
+In an explicitly enabled local page on an isolated-decoder Linux build, a
+script can attach one MediaSource to an existing video via an object URL.
+One combined MP4 or WebM SourceBuffer accepts up to 64 nonempty pieces,
+4 MiB total. Calls copy their input; update and abort events run as queued
+jobs. At endOfStream the parent validates and reparses each piece. Click the
+visible video to play the finished buffer in the restricted decoder. No
+autoplay, dynamic bitrate changes, separate audio/video buffers, or playback
+before the last piece. See [parser scope](media/mse/README.md).
+
+Reproduce the two-color synthetic playback checks after `make test-build`:
+
+    SDL_AUDIODRIVER=dummy /usr/bin/python3 tests/monitor.py segment-demo \
+        xvfb-run -a -n 110 /usr/bin/python3 tests/mse.py --gui
+
 ### Network and website milestones
 
 The [network roadmap](docs/REMOTE_JS_GATES.md) prioritizes shared browser
@@ -215,7 +234,8 @@ does not run remote JavaScript. Its [URL comparison](tools/wpt-origin/README.md)
 covers selected normalized origin and serialized HTTP(S) URL values; this
 is distinct from website compatibility. Private test-only builds can run
 classic scripts and short same-origin fetch trials against two synthetic
-loopback origins. The worker never controls network sockets, and these
+loopback origins. ArrayBuffer tests compare reconstructed media bytes, not
+remote playback. The worker never controls network sockets, and these
 fixtures install neither a system certificate nor a public listener.
 
 ## Verification

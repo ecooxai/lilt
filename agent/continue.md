@@ -213,15 +213,30 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   PSS, 31.23 MiB writes, +0.99 MiB project files. Zero flags. Preview refreshed
   on :100 with three static site titles and zero scripts.
 
+- 20cb32b 37/100: C worker gained live URL query binding, UTF-8 codecs,
+  string FormData and DOMException branding. Pinned WPT query cohort 0 to
+  71 to 95/98 strict with three inconclusive. 73/73 standalone. Chrome
+  passed 96 raw, 95 with positive assertions. 109 script checks. Build
+  6.785 s, smoke 56.890 s, 31.07 CPU s, 221.9 MiB peak sampled PSS,
+  28.62 MiB writes and +0.98 MiB project files; no flags.
+- 934c6b1 39/100: local MediaSource, one muxed buffer, 64 nonempty copies
+  and 4 MiB. GTK CPU readback saw #fd0000 at 250 ms then #0000fe at
+  1.292 s in both generated formats. Separate HTTP/TLS synthetic broker
+  verified exact reconstructed bytes without decoding public input.
+  Build 9.049 s, smoke 61.488 s, 32.84 CPU s, 221.9 MiB peak sampled PSS,
+  31.05 MiB writes and +1.21 MiB artifacts; no alerts. Additional visual
+  gate 3.738 s on private Xvfb. Selected rendering, URL and synchronous
+  DOM checks unchanged; preview refreshed with three static titles only.
+
 ## Next priorities
 
 1. Prioritize reusable browser capabilities that enable real YouTube playback,
    then ChatGPT exchange, Google search, TikTok, and X in that order. Track
    WPT along the way. See docs/REMOTE_JS_GATES.md; static titles are not
    interactivity. No scraping, bypassing access gates, or credential import.
-2. Add URLSearchParams and URL bindings to the isolated C worker and evaluate
-   with upstream tests. Continue towards app-facing media APIs and bounded
-   Media Source buffers, before enabling network media.
+2. Connect media state and playback events to the synthetic player. Work
+   toward separately demuxed tracks in an isolated helper. Do not confuse
+   one sealed test buffer with adaptive network playback.
 3. Extend networking and script policy coverage with isolated tests. No
    public remote script flag. Maintain input revocation and resource checks.
 4. Preserve originals and three separate safe Lilt captures for each verified

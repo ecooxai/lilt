@@ -62,8 +62,16 @@ for these checks. Keep the ordinary :100 preview script-free during development.
   URL corpus and raw HTTP echo verify path/query spelling, not all WHATWG
   URL behavior. This is not yet CORS, general CSP, modules, response streams,
   a browser fetch implementation or cross-realm isolation certification.
-* **Next:** advance reusable URL and form-data interfaces, media elements,
-  binary buffers, task execution and policy-enforced resource loaders using
+* **20cb32b:** URL and URLSearchParams with live query binding, string
+  FormData and UTF-8 text codecs. Partial web interfaces, not the full APIs.
+* **934c6b1:** on top of the earlier GET budget, the private trial accepts
+  small binary responses and exposes single-use arrayBuffer reads. The
+  156 trial documents plus two production negative controls cover four-part
+  synthetic MP4/WebM reconstruction in memory. Separately, a trusted local
+  page can build a finished multiplexed buffer and a user can start muted
+  playback in the isolated decoder. Neither test covers a public media site.
+* **Next:** advance media-element events, multiple tracks, streaming,
+  task execution and policy-enforced resource loaders using
   controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any
   real remote script trial. Never patch around a site's requirements.

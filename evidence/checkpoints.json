@@ -273,6 +273,18 @@
     "872ea7b",
     36,
     "URL serialization and isolated fetch trial",
-    "Selected WPT URL vectors: C href 47→70/70; origin unchanged at 70/70, as in Chrome. Same-origin synthetic fetch and actual HTTP request spelling, including fragmented inputs, tested with 144 scripted HTTP/TLS documents, two production controls and 80 script checks. Public preview remains script-free. Gate build 1.963 s, smoke 54.335 s, 28.64 CPU s, 221.8 MiB sampled peak PSS, 31.23 MiB writes, +0.99 MiB project files and no alerts."
+    "Selected WPT URL vectors: C href 47→70/70; origin unchanged at 70/70, as in Chrome. Same-origin synthetic fetch and actual HTTP request spelling, including escaped paths, tested with 144 scripted HTTP/TLS documents, two production controls and 80 script checks. Public preview remains script-free. Gate build 1.963 s, smoke 54.335 s, 28.64 CPU s, 221.8 MiB sampled peak PSS, 31.23 MiB writes, +0.99 MiB project files and no alerts."
+  ],
+  [
+    "20cb32b",
+    37,
+    "Live URL parameters and UTF-8 text APIs",
+    "109 script checks. Pinned upstream query tests: 95/98 with assertion checks; three inconclusive, 73/73 standalone. Chrome 96/98 raw with 95 positive. See tools/wpt-query/results/ecd9ff18.json. Build 6.785 s, smoke 56.890 s, 31.07 CPU s, 221.9 MiB sampled peak PSS, 28.62 MiB writes and +0.98 MiB project files. No alerts."
+  ],
+  [
+    "934c6b1",
+    39,
+    "Segmented media to local GTK video",
+    "Synthetic MP4 and WebM, five pieces each through the local worker and restricted decoder. Native play controls showed red at 250 ms and blue at 1.292 s. A separate private network trial includes binary handoff with checked SHA-256 in 156 documents plus two production controls. No live site playback. Build 9.049 s, smoke 61.488 s, 32.84 CPU s, 221.9 MiB sampled peak PSS, 31.05 MiB writes, +1.21 MiB artifacts, no alerts. Visual replay 3.738 s."
   ]
 ]
