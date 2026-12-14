@@ -274,10 +274,20 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
             continue;
         }
         if(strcmp(before->text,changed->text)){
-            while(target->first)unlink_node(target->first);
+            /* This field represents only the parent's packed text, not all
+             * descendants. A CharacterData edit must not drop neighboring
+             * elements or distinct text nodes that carry their own wire id. */
+            for(Node *leaf=target->first,*next;leaf;leaf=next){
+                next=leaf->next;
+                if(!tag(leaf,"#text"))continue;
+                guint j=0;while(j<page->count&&published[j]!=leaf)j++;
+                if(j==page->count)unlink_node(leaf);
+            }
             if(*changed->text){
                 Node *leaf=g_new0(Node,1);leaf->name=g_strdup("#text");leaf->text=g_strdup(changed->text);
-                append_node(target,leaf);g_ptr_array_add(doc->nodes,leaf);
+                leaf->parent=target;leaf->next=target->first;
+                if(leaf->next)leaf->next->prev=leaf;else target->last=leaf;
+                target->first=leaf;g_ptr_array_add(doc->nodes,leaf);
             }
         }
         for(guint k=0;k<EXTRA_ATTRS;k++){

@@ -35,29 +35,7 @@ static int owner_of(int i){
     }
     return -1;
 }
-static int attach_one(JSContext *c,int id,int kid){
-    int kind=node_kind(page.nodes[kid].name);
-    if(kind==9||kid==id||descendant((unsigned)id,(unsigned)kid)){
-        throw_dom(c,"HierarchyRequestError","Invalid document hierarchy");return -1;
-    }
-    if(serial>=100000){JS_ThrowRangeError(c,"Too many mutations");return -1;}
-    if(kind==11){
-        int j;
-        while((j=child_after((unsigned)kid,0,page.count,0))>=0)
-            if(attach_one(c,id,j)<0)return -1;
-        return 0;
-    }
-    int parent_kind=node_kind(page.nodes[id].name);
-    if((parent_kind!=1&&parent_kind!=11&&parent_kind!=9)||
-       (parent_kind==9&&(kind==3||(kind==1&&child_after(id,0,page.count,1)>=0)))){
-        throw_dom(c,"HierarchyRequestError","Invalid parent node");return -1;
-    }
-    owner[kid]=owner_of(id);page.nodes[kid].parent=(unsigned)id;page.nodes[kid].order=++serial;
-#ifdef LILT_TEST_NETWORK
-    dynamic_attach((unsigned)kid);
-#endif
-    return 0;
-}
+#include "dom_edit.h"
 static int make_node(JSContext *c,const char *name,const char *data,int doc){
     if(page.count>=NODES||strlen(name)>=64||strlen(data)>=TEXT){
         JS_ThrowRangeError(c,"Node limit reached");return -1;
@@ -71,8 +49,7 @@ static int make_node(JSContext *c,const char *name,const char *data,int doc){
 static int clone_branch(JSContext *c,int src,int deep,int doc,unsigned end,unsigned depth){
     if(depth>64){JS_ThrowRangeError(c,"Clone depth limit");return -1;}
     JNode *source=page.nodes+src;
-    char text[TEXT]={0};
-    if(property(c,elements[src],"textContent",text,sizeof text)<0){JS_ThrowRangeError(c,"Clone text limit");return -1;}
+    const char *text=deep||is_data_node(src)?source->text:"";
     int copy=make_node(c,source->name,text,doc);if(copy<0)return -1;
     attr_maps[copy]=attr_maps[src];
 #ifdef LILT_TEST_NETWORK
@@ -86,6 +63,7 @@ static int clone_branch(JSContext *c,int src,int deep,int doc,unsigned end,unsig
         unsigned at=0;int kid;
         while((kid=child_after((unsigned)src,at,end,0))>=0){
             at=page.nodes[kid].order;
+            if(packed_leaf[kid])continue;
             int duplicate=clone_branch(c,kid,1,doc,end,depth+1);
             if(duplicate<0||attach_one(c,copy,duplicate)<0)return -1;
         }
@@ -189,7 +167,7 @@ static void tree_finish(JSContext *c){
 }
 static int display_node(unsigned i){
     int kind=node_kind(page.nodes[i].name);
-    if((kind!=1&&kind!=3)||!connected(i))return 0;
+    if(packed_leaf[i]||(kind!=1&&kind!=3)||!connected(i))return 0;
 #ifdef LILT_TEST_NETWORK
     /* Runtime script nodes are private to the worker. Their text and source
      * metadata are neither rendered nor interpreted by the parent. */

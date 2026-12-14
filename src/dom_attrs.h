@@ -34,6 +34,7 @@ static int valid_name(const char *s){
 static int write_attr(JSContext *c,unsigned i,DomAttr *a,const char *ns,const char *name,const char *value){
     AttrMap *m=&attr_maps[i];
     if(!value){
+        if(a&&mo_queue(c,(int)i,MO_ATTR,attr_local(a),a->ns,a->value,NULL,0,NULL,0,-1,-1))return -1;
         if(a){unsigned pos=(unsigned)(a-m->a);m->count--;memmove(a,a+1,(m->count-pos)*sizeof *a);}
         return 0;
     }
@@ -42,6 +43,8 @@ static int write_attr(JSContext *c,unsigned i,DomAttr *a,const char *ns,const ch
     if(strlen(value)>=cap||strlen(name)>=NAME_CAP||strlen(ns)>=URI_CAP||(!a&&m->count>=ATTR_CAP)){
         JS_ThrowRangeError(c,"Attribute budget exceeded");return -1;
     }
+    const char *colon=*ns?strchr(name,':'):NULL;
+    if(mo_queue(c,(int)i,MO_ATTR,colon?colon+1:name,ns,a?a->value:NULL,NULL,0,NULL,0,-1,-1))return -1;
     if(!a)a=&m->a[m->count++];
     if(name!=a->name)strcpy(a->name,name);
     if(ns!=a->ns)strcpy(a->ns,ns);
@@ -131,7 +134,52 @@ static JSValue attr_op(JSContext *c,JSValueConst self,int argc,JSValueConst *arg
     if(write_attr(c,(unsigned)i,a,(!qualified&&a)?a->ns:ns,key,remove?NULL:value))return JS_EXCEPTION;
     return op==4?JS_NewBool(c,!remove):JS_UNDEFINED;
 }
+/* The DOM attribute stores exactly what the script assigns. Enumerated IDL
+ * getters fall back independently; registration cannot change native input
+ * privileges, submit actions, or install a new URL in the host. */
+static const char *reflected_attrs[]={"title","lang","name","placeholder","for","type","alt"};
+static JSValue attr_idl(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int op){
+    int i=node_id(self);if(i<0)return JS_ThrowTypeError(c,"Expected an element");
+    const char *key=reflected_attrs[op/2];
+    if(op%2){
+        char buf[INLINE_CSS];
+        if(!argc)return JS_ThrowTypeError(c,"Missing value");
+        if(!attr_copy(c,buf,sizeof buf,argv[0]))return JS_EXCEPTION;
+        DomAttr *old=attr_lookup(i,"",key);
+        return write_attr(c,i,old,"",key,buf)?JS_EXCEPTION:JS_UNDEFINED;
+    }
+    const char *v=attr_value(i,key);
+    if(!strcmp(key,"type")){
+        static const char *inputs[]={"text","hidden","search","tel","url","email","password","date","month",
+            "week","time","datetime-local","number","range","color","checkbox","radio","file","submit",
+            "image","reset","button",NULL};
+        static const char *buttons[]={"submit","reset","button",NULL};
+        const char **names=!strcmp(page.nodes[i].name,"input")?inputs:buttons;
+        if(v)for(int j=0;names[j];j++)if(!strcasecmp(v,names[j]))return JS_NewString(c,names[j]);
+        return JS_NewString(c,names[0]);
+    }
+    return JS_NewString(c,v?v:"");
+}
+static int attr_idl_init(JSContext *c,unsigned i,JSValue o){
+    const char *tag=page.nodes[i].name;
+    if(*tag=='#')return 0;
+    int input=!strcmp(tag,"input"),button=!strcmp(tag,"button"),area=!strcmp(tag,"textarea");
+    const int want[]={1,1,input||button||area||!strcmp(tag,"select")||!strcmp(tag,"form")||!strcmp(tag,"img"),
+                      input||area,!strcmp(tag,"label"),input||button,input||!strcmp(tag,"img")};
+    for(int j=0;j<7;j++){
+        if(!want[j])continue;
+        const char *name=j==4?"htmlFor":reflected_attrs[j];
+        JSAtom key=JS_NewAtom(c,name);
+        int ok=JS_DefinePropertyGetSet(c,o,key,
+            JS_NewCFunctionMagic(c,attr_idl,name,0,JS_CFUNC_generic_magic,j*2),
+            JS_NewCFunctionMagic(c,attr_idl,name,1,JS_CFUNC_generic_magic,j*2+1),
+            JS_PROP_ENUMERABLE|JS_PROP_CONFIGURABLE);
+        JS_FreeAtom(c,key);if(ok<0)return -1;
+    }
+    return 0;
+}
 static int attr_init(JSContext *c,unsigned i,JSValue o,JSValue style){
+    if(attr_idl_init(c,i,o)<0)return -1;
     JNode *n=&page.nodes[i];JSValue bound=JS_NewInt32(c,(int)i);
     const char *values[]={n->id,n->classes,n->style,n->media};
     for(int k=0;k<4;k++){

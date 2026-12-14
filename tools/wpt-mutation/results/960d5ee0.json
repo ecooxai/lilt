@@ -1,0 +1,788 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "sha256": {
+    "lilt": "a8a8b27453f23851179528e5aab0181dfb0c1bbd239beaf6288dbaecad3c91b8",
+    "lilt-js": "960d5ee0b3e248a5b5e939b5105fe09a8716d84b503aa413be8800a8c4746762"
+  },
+  "jobs": 6,
+  "chrome": "Chrome/156.0.8078.47",
+  "controls": "DOM-9a5c1e86-P1.F1.F1.R0.P0.F1.P1.F1.U1.U0",
+  "guard": "DOM-fe8914ba-P1.P1.P1.P1.P1",
+  "overall": {
+    "total": 65,
+    "chrome_original": 65,
+    "chrome_positive_assertions": 53,
+    "lilt_returned": 65,
+    "strict": {
+      "pass": 53,
+      "inconclusive": 12
+    }
+  },
+  "by_api": {
+    "arguments": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    },
+    "attributes": {
+      "total": 10,
+      "chrome_original": 10,
+      "chrome_positive_assertions": 10,
+      "lilt_returned": 10,
+      "strict": {
+        "pass": 10
+      }
+    },
+    "characterData": {
+      "total": 10,
+      "chrome_original": 10,
+      "chrome_positive_assertions": 10,
+      "lilt_returned": 10,
+      "strict": {
+        "pass": 10
+      }
+    },
+    "childList": {
+      "total": 10,
+      "chrome_original": 10,
+      "chrome_positive_assertions": 10,
+      "lilt_returned": 10,
+      "strict": {
+        "pass": 10
+      }
+    },
+    "disconnect": {
+      "total": 2,
+      "chrome_original": 2,
+      "chrome_positive_assertions": 2,
+      "lilt_returned": 2,
+      "strict": {
+        "pass": 2
+      }
+    },
+    "drain": {
+      "total": 3,
+      "chrome_original": 3,
+      "chrome_positive_assertions": 2,
+      "lilt_returned": 3,
+      "strict": {
+        "inconclusive": 1,
+        "pass": 2
+      }
+    },
+    "options": {
+      "total": 16,
+      "chrome_original": 16,
+      "chrome_positive_assertions": 5,
+      "lilt_returned": 16,
+      "strict": {
+        "pass": 5,
+        "inconclusive": 11
+      }
+    },
+    "overlap": {
+      "total": 3,
+      "chrome_original": 3,
+      "chrome_positive_assertions": 3,
+      "lilt_returned": 3,
+      "strict": {
+        "pass": 3
+      }
+    },
+    "transient": {
+      "total": 10,
+      "chrome_original": 10,
+      "chrome_positive_assertions": 10,
+      "lilt_returned": 10,
+      "strict": {
+        "pass": 10
+      }
+    }
+  },
+  "resources": {
+    "chrome": {
+      "wall_seconds": 0.979,
+      "child_cpu_s": 1.357,
+      "max_individual_RSS_native": 206256,
+      "peak_sampled_PSS_MiB": 12.76,
+      "child_block_writes_MiB": 7.941,
+      "artifacts_delta_MiB": 3.309,
+      "flags": [],
+      "disk_MiB": [
+        1003120.01,
+        1003120.01
+      ],
+      "samples": 1
+    },
+    "lilt": {
+      "wall_seconds": 0.176,
+      "child_cpu_s": 0.365,
+      "max_individual_RSS_native": 18432,
+      "peak_sampled_PSS_MiB": 3.52,
+      "child_block_writes_MiB": 0.051,
+      "artifacts_delta_MiB": 0.002,
+      "flags": [],
+      "disk_MiB": [
+        1003120.01,
+        1003120.01
+      ],
+      "samples": 1
+    }
+  },
+  "tests": [
+    {
+      "file": "options",
+      "index": 1,
+      "name": "Should throw if none of childList, attributes, characterData are true",
+      "group": "options",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "options",
+      "index": 2,
+      "name": "Should not throw if childList is true",
+      "group": "options",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "options",
+      "index": 3,
+      "name": "Should not throw if attributes is true",
+      "group": "options",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "options",
+      "index": 4,
+      "name": "Should not throw if characterData is true",
+      "group": "options",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "options",
+      "index": 5,
+      "name": "Should not throw if attributeOldValue is true and attributes is omitted",
+      "group": "options",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "options",
+      "index": 6,
+      "name": "Should not throw if characterDataOldValue is true and characterData is omitted",
+      "group": "options",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "options",
+      "index": 7,
+      "name": "Should not throw if attributeFilter is present and attributes is omitted",
+      "group": "options",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "options",
+      "index": 8,
+      "name": "Should throw if attributeOldValue is true and attributes is false",
+      "group": "options",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "options",
+      "index": 9,
+      "name": "Should not throw if attributeOldValue and attributes are both true",
+      "group": "options",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "options",
+      "index": 10,
+      "name": "Should throw if attributeFilter is present and attributes is false",
+      "group": "options",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "options",
+      "index": 11,
+      "name": "Should not throw if attributeFilter is present and attributes is true",
+      "group": "options",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "options",
+      "index": 12,
+      "name": "Should throw if characterDataOldValue is true and characterData is false",
+      "group": "options",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "options",
+      "index": 13,
+      "name": "Should not throw if characterDataOldValue is true and characterData is true",
+      "group": "options",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "options",
+      "index": 14,
+      "name": "Should not throw if attributeOldValue is false and attributes is omitted",
+      "group": "options",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "options",
+      "index": 15,
+      "name": "Should not throw if characterDataOldValue is false and characterData is omitted",
+      "group": "options",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "options",
+      "index": 16,
+      "name": "attributeOldValue:false (present) auto-enables attribute observation",
+      "group": "options",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "overlap",
+      "index": 1,
+      "name": "Observers registered on separate targets do not share registrations",
+      "group": "overlap",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "overlap",
+      "index": 2,
+      "name": "An observer matching through multiple registrations receives one record with the requested old value",
+      "group": "overlap",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "overlap",
+      "index": 3,
+      "name": "Distinct observers matching the same mutation receive records using their own options",
+      "group": "overlap",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "transient",
+      "index": 1,
+      "name": "Mutations in a removed subtree are observed until mutation observers are notified",
+      "group": "transient",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "transient",
+      "index": 2,
+      "name": "Attribute mutations in a removed subtree are observed until mutation observers are notified",
+      "group": "transient",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "transient",
+      "index": 3,
+      "name": "Mutations in a subtree removed by replaceChildren() are observed until mutation observers are notified",
+      "group": "transient",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "transient",
+      "index": 4,
+      "name": "takeRecords() does not stop observing a removed subtree",
+      "group": "transient",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "transient",
+      "index": 5,
+      "name": "Character data mutations of a removed text node are observed until mutation observers are notified",
+      "group": "transient",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "transient",
+      "index": 6,
+      "name": "disconnect() stops observing a removed subtree",
+      "group": "transient",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "transient",
+      "index": 7,
+      "name": "disconnect() stops observing a subtree removed from a removed subtree",
+      "group": "transient",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "transient",
+      "index": 8,
+      "name": "disconnect() does not affect another observer observing a removed subtree",
+      "group": "transient",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "transient",
+      "index": 9,
+      "name": "observe() stops observing a removed subtree through the target, but not through other targets",
+      "group": "transient",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "transient",
+      "index": 10,
+      "name": "observe() stops observing subtrees removed from a removed subtree",
+      "group": "transient",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "arguments",
+      "index": 1,
+      "name": "Callback is invoked with |this| value of MutationObserver and two arguments",
+      "group": "arguments",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "disconnect",
+      "index": 1,
+      "name": "subtree mutations",
+      "group": "disconnect",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "disconnect",
+      "index": 2,
+      "name": "disconnect discarded some mutations",
+      "group": "disconnect",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "drain",
+      "index": 1,
+      "name": "unreachabled test",
+      "group": "drain",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "drain",
+      "index": 2,
+      "name": "All records present",
+      "group": "drain",
+      "chrome_original": 0,
+      "chrome_adapter": "P46",
+      "lilt_adapter": "P46",
+      "strict": "pass"
+    },
+    {
+      "file": "drain",
+      "index": 3,
+      "name": "No more records present",
+      "group": "drain",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "attributes",
+      "index": 1,
+      "name": "attributes Element.id: update, no oldValue, mutation",
+      "group": "attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "attributes",
+      "index": 2,
+      "name": "attributes Element.id: update mutation",
+      "group": "attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "attributes",
+      "index": 3,
+      "name": "attributes Element.id: empty string update mutation",
+      "group": "attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "attributes",
+      "index": 4,
+      "name": "attributes Element.id: same value mutation",
+      "group": "attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P19",
+      "lilt_adapter": "P19",
+      "strict": "pass"
+    },
+    {
+      "file": "attributes",
+      "index": 5,
+      "name": "attributes Element.unknown: IDL attribute no mutation",
+      "group": "attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "attributes",
+      "index": 6,
+      "name": "attributes HTMLInputElement.type: type update mutation",
+      "group": "attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P19",
+      "lilt_adapter": "P19",
+      "strict": "pass"
+    },
+    {
+      "file": "attributes",
+      "index": 7,
+      "name": "attributes Element.className: new value mutation",
+      "group": "attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "attributes",
+      "index": 8,
+      "name": "attributes Element.className: empty string update mutation",
+      "group": "attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "attributes",
+      "index": 9,
+      "name": "attributes Element.className: same value mutation",
+      "group": "attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "attributes",
+      "index": 10,
+      "name": "attributes Element.className: same multiple values mutation",
+      "group": "attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "childList",
+      "index": 1,
+      "name": "childList Node.nodeValue: no mutation",
+      "group": "childList",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "childList",
+      "index": 2,
+      "name": "childList Node.textContent: replace content mutation",
+      "group": "childList",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "childList",
+      "index": 3,
+      "name": "childList Node.textContent: no previous content mutation",
+      "group": "childList",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "childList",
+      "index": 4,
+      "name": "childList Node.textContent: textContent no mutation",
+      "group": "childList",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "childList",
+      "index": 5,
+      "name": "childList Node.textContent: empty string mutation",
+      "group": "childList",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "childList",
+      "index": 6,
+      "name": "childList Node.normalize mutation",
+      "group": "childList",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "childList",
+      "index": 7,
+      "name": "childList Node.normalize mutations",
+      "group": "childList",
+      "chrome_original": 0,
+      "chrome_adapter": "P19",
+      "lilt_adapter": "P19",
+      "strict": "pass"
+    },
+    {
+      "file": "childList",
+      "index": 8,
+      "name": "childList Node.insertBefore: addition mutation",
+      "group": "childList",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "childList",
+      "index": 9,
+      "name": "childList Node.insertBefore: removal mutation",
+      "group": "childList",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "childList",
+      "index": 10,
+      "name": "childList Node.insertBefore: removal and addition mutations",
+      "group": "childList",
+      "chrome_original": 0,
+      "chrome_adapter": "P19",
+      "lilt_adapter": "P19",
+      "strict": "pass"
+    },
+    {
+      "file": "characterData",
+      "index": 1,
+      "name": "characterData Text.data: simple mutation without oldValue",
+      "group": "characterData",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "characterData",
+      "index": 2,
+      "name": "characterData Text.data: simple mutation",
+      "group": "characterData",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "characterData",
+      "index": 3,
+      "name": "characterData Text.appendData: simple mutation",
+      "group": "characterData",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "characterData",
+      "index": 4,
+      "name": "characterData Text.appendData: empty string mutation",
+      "group": "characterData",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "characterData",
+      "index": 5,
+      "name": "characterData Text.appendData: null string mutation",
+      "group": "characterData",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "characterData",
+      "index": 6,
+      "name": "characterData Text.insertData: simple mutation",
+      "group": "characterData",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "characterData",
+      "index": 7,
+      "name": "characterData Text.insertData: empty string mutation",
+      "group": "characterData",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "characterData",
+      "index": 8,
+      "name": "characterData Text.insertData: null string mutation",
+      "group": "characterData",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "characterData",
+      "index": 9,
+      "name": "characterData Text.deleteData: simple mutation",
+      "group": "characterData",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "characterData",
+      "index": 10,
+      "name": "characterData Text.deleteData: empty mutation",
+      "group": "characterData",
+      "chrome_original": 0,
+      "chrome_adapter": "P19",
+      "lilt_adapter": "P19",
+      "strict": "pass"
+    }
+  ]
+}

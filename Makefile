@@ -47,7 +47,7 @@ build/deps/libqjs-core.a: tools/quickjs.sh
 URL_CORE = src/web_module.h src/web_tee.h src/web_abort.h src/web_request.h src/web_stream.h src/web_response.h src/web_headers.h src/web_payload.h src/data/big5.h src/dom_mse.h src/dom_ranges.h media/timeline/timeline.h media/timeline/timeline.c media/mse/mse.c media/mse/mse.h media/mse/types.h src/encoding.h src/url_api.h src/url_params.h src/url_core.h src/origin.h src/origin.c
 JS_CFLAGS = -O2 -Wall -std=c11 -isystem build/deps $(shell pkg-config --cflags gio-2.0)
 JS_LIBS = build/deps/libqjs-core.a $(shell pkg-config --libs gio-2.0) -lm -lpthread
-build/lilt-js: src/js_worker.c src/worker_runtime.h src/capture_constants.h src/dom_permissions.h $(URL_CORE) src/dom_input.h src/dom_timer.h src/dom_session.h src/dom_tree.h src/dom_selector.h src/dom_attrs.h src/dom_events.h src/dom_console.h src/dom_error.h src/dom_tokens.h src/cssom.h src/script_wire.h src/script_action.h build/deps/libqjs-core.a
+build/lilt-js: src/js_worker.c src/worker_runtime.h src/capture_constants.h src/dom_permissions.h $(URL_CORE) src/dom_input.h src/dom_timer.h src/dom_session.h src/dom_tree.h src/dom_selector.h src/dom_attrs.h src/dom_edit.h src/dom_mutation.h src/dom_events.h src/dom_console.h src/dom_error.h src/dom_tokens.h src/cssom.h src/script_wire.h src/script_action.h build/deps/libqjs-core.a
 	$(CC) $(JS_CFLAGS) src/js_worker.c src/origin.c media/mse/mse.c media/timeline/timeline.c $(JS_LIBS) -o $@
 
 build/gl-test: tests/gl.c $(APP_SUPPORT) src/lilt.h src/compositor.h
@@ -197,6 +197,7 @@ smoke-core:
 smoke-bridge:
 	/usr/bin/python3 tests/readiness.py
 	/usr/bin/python3 tests/dom_script.py
+	/usr/bin/python3 tests/mutations.py
 	/usr/bin/python3 tests/trial_network.py
 smoke-ui:
 	./build/live-test

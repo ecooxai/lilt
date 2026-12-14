@@ -1,0 +1,112 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "utils": {
+    "file": "dom/nodes/mutationobservers.js",
+    "sha256": "b6ef8b6ca6262cbc2ad8562fdabbf91ec723f30e2b19cf95b159e038e8052e48"
+  },
+  "scripts": [
+    {
+      "file": "dom/nodes/MutationObserver-sanity.html",
+      "sha256": "1b83a86cea50bccd9b958b6b859a5e3e86c4823abfb059082add2b1c8d672d7d",
+      "name": "options",
+      "n": 16,
+      "lines": []
+    },
+    {
+      "file": "dom/nodes/MutationObserver-overlapping-registrations.html",
+      "sha256": "a8e7e4a53148a65815f6ab908fa21408fd92ee4d5279b8b23bb7f770b8529ca3",
+      "name": "overlap",
+      "n": 3,
+      "lines": []
+    },
+    {
+      "file": "dom/nodes/MutationObserver-transient-registered-observers.window.js",
+      "sha256": "1329d7f38bc8d672f9774370d104636e6c7db4da47a7bf2abf2f6acb550fba99",
+      "name": "transient",
+      "n": 10,
+      "lines": [
+        [
+          1,
+          38
+        ],
+        [
+          44,
+          94
+        ],
+        [
+          188,
+          283
+        ]
+      ]
+    },
+    {
+      "file": "dom/nodes/MutationObserver-callback-arguments.html",
+      "sha256": "c0a6e4034b1338b874b6e073f50373e7d2e84be3b420c170f49dd2282989a94e",
+      "name": "arguments",
+      "n": 1,
+      "lines": []
+    },
+    {
+      "file": "dom/nodes/MutationObserver-disconnect.html",
+      "sha256": "63222104917fd1bbf6b379b671f6c56a63225f1b377bbfad88e234bd72b0c318",
+      "name": "disconnect",
+      "n": 2,
+      "lines": []
+    },
+    {
+      "file": "dom/nodes/MutationObserver-takeRecords.html",
+      "sha256": "733978c79b301a107f371895345d6dffe4785976799b8fcb8fd0b374dc205f40",
+      "name": "drain",
+      "n": 3,
+      "lines": []
+    },
+    {
+      "file": "dom/nodes/MutationObserver-attributes.html",
+      "sha256": "e8e9a43be8bc1d0497cb7ae599054175b386645533f6e48e7f3cf47946f7fdaf",
+      "name": "attributes",
+      "n": 10,
+      "lines": [
+        [
+          1,
+          141
+        ],
+        [
+          406,
+          406
+        ]
+      ]
+    },
+    {
+      "file": "dom/nodes/MutationObserver-childList.html",
+      "sha256": "2b05dbc9293f5f0b3d4d54538a36ef3ad7c465afffb28958707b67e6107ae760",
+      "name": "childList",
+      "n": 10,
+      "lines": [
+        [
+          1,
+          173
+        ],
+        [
+          458,
+          458
+        ]
+      ]
+    },
+    {
+      "file": "dom/nodes/MutationObserver-characterData.html",
+      "sha256": "51cdccfd999e7c2f50b84a932488ed5f39004bc3c075092193c1f75fc1acce5c",
+      "name": "characterData",
+      "n": 10,
+      "lines": [
+        [
+          1,
+          114
+        ],
+        [
+          216,
+          216
+        ]
+      ]
+    }
+  ]
+}

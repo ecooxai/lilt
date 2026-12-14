@@ -84,6 +84,7 @@ static void dynamic_prepare(unsigned id);
 static void dynamic_attach(unsigned id);
 static void dynamic_copy(unsigned target,unsigned from);
 #endif
+#include "dom_mutation.h"
 #include "dom_attrs.h"
 #include "dom_selector.h"
 #include "dom_tree.h"
@@ -104,11 +105,6 @@ static JSValue child_access(JSContext *c,JSValueConst self,int argc,JSValueConst
         int p=id;while(page.nodes[p].parent<page.count)p=(int)page.nodes[p].parent;
         return JS_NewBool(c,page.nodes[p].parent==ORIGINAL_ROOT||node_kind(page.nodes[p].name)==9);
     }
-    if(mode==2){
-        JSValue text=JS_GetPropertyStr(c,self,"textContent");
-        const char *s=JS_ToCString(c,text);int nonempty=s&&*s;JS_FreeCString(c,s);JS_FreeValue(c,text);
-        if(nonempty)return JS_GetPropertyStr(c,self,"__text");
-    }
     Selector *tree=calloc(1,sizeof *tree);
     if(!tree||!sel_tree(tree,id)){free(tree);return JS_ThrowRangeError(c,"Child traversal budget exceeded");}
     JSValue found=JS_NULL;
@@ -118,40 +114,9 @@ static JSValue child_access(JSContext *c,JSValueConst self,int argc,JSValueConst
             if(JS_SetPropertyUint32(c,found,k++,JS_DupValue(c,elements[j]))<0){JS_FreeValue(c,found);found=JS_EXCEPTION;break;}
     }else{
         int index=mode==5?tree->last[id]:mode==6?tree->prev[id]:mode==7?tree->next[id]:tree->first[id];
-        if(mode==2)for(unsigned j=0;j<page.count;j++)if(page.nodes[j].parent==(unsigned)id&&
-            (index<0||page.nodes[j].order<page.nodes[index].order))index=(int)j;
         if(index>=0)found=JS_DupValue(c,elements[index]);
     }
     free(tree);return found;
-}
-static JSValue proxy_text(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode,JSValue *bound){
-    (void)self;
-    if(!mode)return JS_GetPropertyStr(c,bound[0],"textContent");
-    if(argc>0&&JS_SetPropertyStr(c,bound[0],"textContent",JS_DupValue(c,argv[0]))<0)return JS_EXCEPTION;
-    return JS_UNDEFINED;
-}
-static JSValue append_or_remove(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
-    int id=node_id(self);
-    if(id<0)return JS_ThrowTypeError(c,"Not an element");
-    if(mode==2){owner[id]=owner_of(id);page.nodes[id].parent=DETACHED;return JS_UNDEFINED;}
-    if(mode!=3&&!argc)return JS_ThrowTypeError(c,"Missing child");
-    for(int arg=0;arg<(mode==3?argc:1);arg++){
-        int kid=node_id(argv[arg]);
-        if(kid<0&&mode==3){
-            JSValue leaf=create_element(c,JS_UNDEFINED,1,&argv[arg],1);
-            if(JS_IsException(leaf))return JS_EXCEPTION;
-            kid=node_id(leaf);JS_FreeValue(c,leaf);
-        }
-        if(kid<0||kid==id||descendant((unsigned)id,(unsigned)kid))
-            return JS_ThrowTypeError(c,"Invalid child");
-        JNode *node=&page.nodes[kid];
-        if(mode==1){
-            if(node->parent!=(unsigned)id)return JS_ThrowTypeError(c,"Not a child");
-            owner[kid]=owner_of(kid);node->parent=DETACHED;
-        }else if(attach_one(c,id,kid))return JS_EXCEPTION;
-        if(mode!=3)return JS_DupValue(c,elements[kid]);
-    }
-    return JS_UNDEFINED;
 }
 static JSValue bounding_rect(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
     (void)argc;(void)argv;(void)mode;
@@ -182,7 +147,7 @@ static int init_node(JSContext *c,unsigned i){
 #ifdef LILT_TEST_NETWORK
     if(!strcmp(n->name,"script"))dynamic_element(c,o);
 #endif
-    setstr(c,o,"textContent",n->text);
+    if(edit_methods(c,o,i))return -1;
     if(n->field){
         setstr(c,o,"value",n->initial);
         if(n->field==SCRIPT_CHECK)JS_SetPropertyStr(c,o,"checked",JS_NewBool(c,n->checked));
@@ -196,14 +161,10 @@ static int init_node(JSContext *c,unsigned i){
     JS_SetPropertyStr(c,o,"style",style);
     token_lists[i]=JS_NewObjectProto(c,token_proto);
     JS_DefinePropertyValueStr(c,o,"classList",JS_DupValue(c,token_lists[i]),JS_PROP_ENUMERABLE|JS_PROP_CONFIGURABLE);
-    JSValue leaf=n->name[0]=='#'?JS_DupValue(c,o):JS_NewObject(c);
-    JSAtom key=JS_NewAtom(c,"data");
-    JS_DefinePropertyGetSet(c,leaf,key,JS_NewCFunctionData(c,proxy_text,0,0,1,&o),
-       JS_NewCFunctionData(c,proxy_text,1,1,1,&o),JS_PROP_ENUMERABLE);JS_FreeAtom(c,key);
-    JS_SetPropertyStr(c,o,"__text",leaf);
     static const char *props[]={"parentNode","isConnected","firstChild","children","firstElementChild","lastElementChild",
                                 "previousElementSibling","nextElementSibling","parentElement","ownerDocument"};
     for(int k=0;k<(kind==9?9:10);k++){
+        if(k==2)continue; /* firstChild includes Text, unlike firstElementChild. */
         JSAtom attr=JS_NewAtom(c,props[k]);
         JS_DefinePropertyGetSet(c,o,attr,JS_NewCFunctionMagic(c,child_access,props[k],0,JS_CFUNC_generic_magic,k),JS_UNDEFINED,JS_PROP_ENUMERABLE);
         JS_FreeAtom(c,attr);
@@ -214,8 +175,6 @@ static int init_node(JSContext *c,unsigned i){
         method(c,o,"cloneNode",clone_js,0,0);
     }
     method(c,o,"click",dispatch_js,0,1);
-    method(c,o,"appendChild",append_or_remove,1,0);method(c,o,"removeChild",append_or_remove,1,1);
-    method(c,o,"remove",append_or_remove,0,2);method(c,o,"append",append_or_remove,1,3);
     method(c,o,"getBoundingClientRect",bounding_rect,0,0);
     const char *metrics[]={"offsetLeft","offsetTop","offsetWidth","offsetHeight","clientWidth","clientHeight"};
     const double sizes[]={n->x,n->y,n->w,n->h,n->cw,n->ch};
@@ -285,8 +244,8 @@ static int collect(JSContext *c,JSValue doc){
         if(!strcmp(n->name,"video"))n->virtual_frame=video_source(i);
         if(!strcmp(n->name,"style")&&property(c,o,"media",n->media,sizeof n->media)<0)return -1;
         if(property(c,o,"id",n->id,sizeof n->id)<0)return -1;
-        if(property(c,o,"textContent",n->text,TEXT)<0)return -1;
-        if(property(c,o,"innerText",n->text,TEXT)<0)return -1;
+        /* textContent represents the full subtree. Only our direct text belongs in the frame. */
+        /* innerText currently follows textContent without style-dependent whitespace. */
         if(property(c,o,"className",n->classes,sizeof n->classes)<0)return -1;
         JSValue style=JS_GetPropertyStr(c,o,"style");
         if(JS_IsException(style))return -1;
@@ -347,7 +306,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     JS_SetPropertyStr(c,global,"navigator",JS_DupValue(c,navigator));
     setstr(c,doc,"title",page.title);setstr(c,doc,"readyState","loading");
     unsigned original=page.count;
-    int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||visibility_begin(c,doc)||aborts_begin(c,global)||requests_begin(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||timers_begin(c,global)||input_init(c,global,navigator)||permissions_init(c,global,doc,navigator)||mse_begin(c,global);
+    int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||mo_begin(c,global)||visibility_begin(c,doc)||aborts_begin(c,global)||requests_begin(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||timers_begin(c,global)||input_init(c,global,navigator)||permissions_init(c,global,doc,navigator)||mse_begin(c,global);
     JS_FreeValue(c,navigator);
 #ifdef LILT_TEST_NETWORK
     if(!status)status=dynamic_begin(c,doc);
@@ -374,7 +333,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
 #ifdef LILT_TEST_NETWORK
     fetch_end(c);
 #endif
-    mse_stop(c);byte_streams_end(c);blob_end(c);codecs_end(c);urls_end(c);params_end(c);permissions_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
+    mse_stop(c);mo_end(c);byte_streams_end(c);blob_end(c);codecs_end(c);urls_end(c);params_end(c);permissions_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
     for(unsigned i=0;i<page.count;i++){JS_FreeValue(c,token_lists[i]);JS_FreeValue(c,elements[i]);}
     if(!interactive&&!status)compact_output(original);
     JS_FreeValue(c,token_proto);
