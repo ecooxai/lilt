@@ -328,6 +328,7 @@ static int emit_event(JSContext *c,JSRuntime *rt,JSValue global,JSValue doc,int 
 #include "dom_mse.h"
 #include "dom_timer.h"
 #include "dom_session.h"
+#include "web_module.h"
 static int execute(JSContext *c,JSRuntime *rt,int interactive){
     JSValue global=JS_GetGlobalObject(c),doc=JS_NewObject(c);
     if(JS_IsException(doc))return -1;
@@ -356,13 +357,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
             JS_FreeAtom(c,id);
         }
     }
-    for(unsigned i=0;i<page.scripts&&!status;i++){
-        JSValue value=JS_Eval(c,page.code+page.offsets[i],page.offsets[i+1]-page.offsets[i]-1,"inline.js",JS_EVAL_TYPE_GLOBAL);
-        status=JS_IsException(value)||jobs(c,rt);
-        JS_FreeValue(c,value);
-    }
-    if(!status){setstr(c,doc,"readyState","interactive");status=emit_event(c,rt,global,doc,1);}
-    if(!status){setstr(c,doc,"readyState","complete");status=emit_event(c,rt,global,doc,2);}
+    if(!status)status=run_programs(c,rt,global,doc);
 #ifdef LILT_TEST_NETWORK
     if(!status)status=fetch_drain(c,rt,0);
 #endif
@@ -391,7 +386,9 @@ int main(int argc,char **argv){
 #endif
     if(transfer(&page,sizeof page,0)||page.abi!=SCRIPT_ABI||page.timer_ms!=0||page.count>NODES||page.scripts>SCRIPT_LIMIT||page.offsets[0]!=0)return 2;
     for(unsigned i=0;i<page.scripts;i++)if(page.offsets[i+1]<=page.offsets[i]||page.offsets[i+1]>PROGRAM||
-        page.code[page.offsets[i+1]-1]!=0)return 2;
+        page.code[page.offsets[i+1]-1]!=0||page.source[i].kind>MODULE_PRELOAD||
+        page.source[i].url[sizeof page.source[i].url-1]||
+        (page.source[i].kind==MODULE_PRELOAD&&!*page.source[i].url))return 2;
     if(!page.document_id||!memchr(page.origin,0,sizeof page.origin)||!memchr(page.address,0,sizeof page.address))return 2;
     if(page.progressive>1||(page.progressive&&(!interactive||!page.mse_allowed))||page.prefix_offset||page.prefix_bytes||page.audio_offset||page.audio_bytes||
        page.mse_allowed>1||page.clip.bytes||page.clip.count||page.audio.bytes||page.audio.count||page.media_action)return 2;

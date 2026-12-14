@@ -24,7 +24,7 @@ void clear_generated(Node *n){
 }
 static void drop_node(gpointer ptr){
     clear_generated(ptr);
-    Node *n=ptr; g_free(n->name);g_free(n->text);g_free(n->script);g_free(n->edited);
+    Node *n=ptr; g_free(n->name);g_free(n->text);g_free(n->script);g_free(n->script_url);g_free(n->edited);
     if(n->attr) g_hash_table_unref(n->attr);
     g_clear_object(&n->pix);
     g_free(n);
@@ -225,7 +225,7 @@ static Document *parse_mode(const char *url,const char *source,size_t size,gbool
         if(among(n->name,"script style title textarea")){
             const char *e=raw_end(p,n->name);if(!e)e=p+strlen(p);
             if(tag(n,"script")&&enable_local_scripts&&g_str_has_prefix(url,"file:///")&&!(n->attr&&g_hash_table_contains(n->attr,"src"))&&e-p<=131072&&
-               (!*attr(n,"type")||!g_ascii_strcasecmp(attr(n,"type"),"text/javascript")||!g_ascii_strcasecmp(attr(n,"type"),"application/javascript")))
+               (!*attr(n,"type")||!g_ascii_strcasecmp(attr(n,"type"),"module")||!g_ascii_strcasecmp(attr(n,"type"),"text/javascript")||!g_ascii_strcasecmp(attr(n,"type"),"application/javascript")))
                 n->script=raw_text(p,e,xml);
             if(tag(n,"style") && e-p<=262144){
                 char *css=raw_text(p,e,xml);add_sheet(d,n,css);

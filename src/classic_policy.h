@@ -84,6 +84,6 @@ static gboolean classic_source(const Document *d,Node *n,Response *r,gsize remai
     gsize length;const char *source=g_bytes_get_data(r->body,&length);
     if(!length||length>=remaining||!g_utf8_validate(source,(gssize)length,NULL))return FALSE;
     if(field_has(n,"integrity")&&!integrity_matches(attr(n,"integrity"),r->body))return FALSE;
-    n->script=g_strndup(source,length);return TRUE;
+    n->script=g_strndup(source,length);n->script_url=g_strdup(r->url);return TRUE;
 }
 #endif

@@ -1,0 +1,402 @@
+{
+  "kind": "project-owned examples, NOT WPT",
+  "sha256": {
+    "lilt": "c038626e7d49207f5d824e1d8dacdf2245225dc9ad479743f7f87b637cb1e6c2",
+    "lilt-js": "b694376c1a2aafceee5cd864c74a69753d76ae6f739bbf8f37d4bad7a8a8c9a8",
+    "fixtures.py": "70eee092359b275c2c4e7ea27a89184fcfea0deca36dcd84585d45b80955ca97"
+  },
+  "chrome": "Chrome/156.0.8078.47",
+  "resources": {
+    "lilt": {
+      "wall_seconds": 0.435,
+      "child_cpu_s": 1.865,
+      "max_individual_RSS_native": 19712,
+      "peak_sampled_PSS_MiB": 4.44,
+      "child_block_writes_MiB": 0.254,
+      "artifacts_delta_MiB": 0.111,
+      "flags": [],
+      "disk_MiB": [
+        1008657.84,
+        1008657.84
+      ],
+      "samples": 1
+    },
+    "chrome": {
+      "wall_seconds": 3.459,
+      "child_cpu_s": 2.363,
+      "max_individual_RSS_native": 207220,
+      "peak_sampled_PSS_MiB": 352.91,
+      "child_block_writes_MiB": 11.059,
+      "artifacts_delta_MiB": 3.686,
+      "flags": [],
+      "disk_MiB": [
+        1008657.84,
+        1008657.84
+      ],
+      "samples": 4
+    }
+  },
+  "jobs": 6,
+  "disabled": {
+    "title": "WAIT",
+    "scripts": 0,
+    "exit": 0
+  },
+  "controls": [
+    {
+      "name": "classic-only",
+      "group": "control",
+      "expected": "M:classic",
+      "chrome": "M:classic",
+      "lilt": {
+        "title": "M:classic",
+        "scripts": 2,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "preload-is-not-execution",
+      "group": "control",
+      "expected": "M:classic",
+      "chrome": "M:classic",
+      "lilt": {
+        "title": "M:classic",
+        "scripts": 2,
+        "exit": 0
+      },
+      "status": "match"
+    }
+  ],
+  "total": 27,
+  "chrome_matched": 27,
+  "counts": {
+    "match": 27
+  },
+  "tests": [
+    {
+      "name": "inline-strict",
+      "group": "execution",
+      "expected": "M:true",
+      "chrome": "M:true",
+      "lilt": {
+        "title": "M:true",
+        "scripts": 2,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "entry-strict",
+      "group": "execution",
+      "expected": "M:true",
+      "chrome": "M:true",
+      "lilt": {
+        "title": "M:true",
+        "scripts": 2,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "mjs-extension",
+      "group": "execution",
+      "expected": "M:42",
+      "chrome": "M:42",
+      "lilt": {
+        "title": "M:42",
+        "scripts": 2,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "classic-before-module",
+      "group": "execution",
+      "expected": "M:before:after:module",
+      "chrome": "M:before:after:module",
+      "lilt": {
+        "title": "M:before:after:module",
+        "scripts": 4,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "inline-and-entry-order",
+      "group": "execution",
+      "expected": "M:classic:a:b:c",
+      "chrome": "M:classic:a:b:c",
+      "lilt": {
+        "title": "M:classic:a:b:c",
+        "scripts": 5,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "module-before-ready",
+      "group": "execution",
+      "expected": "M:module:ready:loaded",
+      "chrome": "M:module:ready:loaded",
+      "lilt": {
+        "title": "M:module:ready:loaded",
+        "scripts": 3,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "module-scope",
+      "group": "execution",
+      "expected": "M:private:undefined",
+      "chrome": "M:private:undefined",
+      "lilt": {
+        "title": "M:private:undefined",
+        "scripts": 3,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "separate-inline-evaluations",
+      "group": "execution",
+      "expected": "M:run:run",
+      "chrome": "M:run:run",
+      "lilt": {
+        "title": "M:run:run",
+        "scripts": 3,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "one-external-evaluation",
+      "group": "execution",
+      "expected": "M:run",
+      "chrome": "M:run",
+      "lilt": {
+        "title": "M:run",
+        "scripts": 3,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "inline-named",
+      "group": "bindings",
+      "expected": "M:42",
+      "chrome": "M:42",
+      "lilt": {
+        "title": "M:42",
+        "scripts": 2,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "default-and-alias",
+      "group": "bindings",
+      "expected": "M:42",
+      "chrome": "M:42",
+      "lilt": {
+        "title": "M:42",
+        "scripts": 2,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "namespace",
+      "group": "bindings",
+      "expected": "M:alpha,beta:42",
+      "chrome": "M:alpha,beta:42",
+      "lilt": {
+        "title": "M:alpha,beta:42",
+        "scripts": 2,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "live-update",
+      "group": "bindings",
+      "expected": "M:1:2",
+      "chrome": "M:1:2",
+      "lilt": {
+        "title": "M:1:2",
+        "scripts": 2,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "explicit-reexport",
+      "group": "bindings",
+      "expected": "M:42",
+      "chrome": "M:42",
+      "lilt": {
+        "title": "M:42",
+        "scripts": 2,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "star-not-default",
+      "group": "bindings",
+      "expected": "M:true:42",
+      "chrome": "M:true:42",
+      "lilt": {
+        "title": "M:true:42",
+        "scripts": 2,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "nested-relative-paths",
+      "group": "graph",
+      "expected": "M:leaf:middle:42",
+      "chrome": "M:leaf:middle:42",
+      "lilt": {
+        "title": "M:leaf:middle:42",
+        "scripts": 2,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "diamond-once",
+      "group": "graph",
+      "expected": "M:shared:left:right:42",
+      "chrome": "M:shared:left:right:42",
+      "lilt": {
+        "title": "M:shared:left:right:42",
+        "scripts": 2,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "safe-cycle",
+      "group": "graph",
+      "expected": "M:42",
+      "chrome": "M:42",
+      "lilt": {
+        "title": "M:42",
+        "scripts": 2,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "shared-module-map",
+      "group": "graph",
+      "expected": "M:dep:1:2",
+      "chrome": "M:dep:1:2",
+      "lilt": {
+        "title": "M:dep:1:2",
+        "scripts": 3,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "external-meta",
+      "group": "metadata",
+      "expected": "M:true",
+      "chrome": "M:true",
+      "lilt": {
+        "title": "M:true",
+        "scripts": 2,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "inline-meta",
+      "group": "metadata",
+      "expected": "M:true",
+      "chrome": "M:true",
+      "lilt": {
+        "title": "M:true",
+        "scripts": 2,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "nested-meta",
+      "group": "metadata",
+      "expected": "M:true",
+      "chrome": "M:true",
+      "lilt": {
+        "title": "M:true",
+        "scripts": 2,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "microtask",
+      "group": "async",
+      "expected": "M:sync:task",
+      "chrome": "M:sync:task",
+      "lilt": {
+        "title": "M:sync:task",
+        "scripts": 2,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "top-level-await",
+      "group": "async",
+      "expected": "M:42",
+      "chrome": "M:42",
+      "lilt": {
+        "title": "M:42",
+        "scripts": 2,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "dependency-await",
+      "group": "async",
+      "expected": "M:first:42",
+      "chrome": "M:first:42",
+      "lilt": {
+        "title": "M:first:42",
+        "scripts": 2,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "dynamic-import",
+      "group": "async",
+      "expected": "M:42",
+      "chrome": "M:42",
+      "lilt": {
+        "title": "M:42",
+        "scripts": 2,
+        "exit": 0
+      },
+      "status": "match"
+    },
+    {
+      "name": "dynamic-shares-static",
+      "group": "async",
+      "expected": "M:once:true",
+      "chrome": "M:once:true",
+      "lilt": {
+        "title": "M:once:true",
+        "scripts": 2,
+        "exit": 0
+      },
+      "status": "match"
+    }
+  ]
+}

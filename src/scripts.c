@@ -91,23 +91,31 @@ static gboolean collect_page(Document *doc,ScriptPage *p){
     if(!p->document_id||!store_string(p->origin,sizeof p->origin,origin_string(&doc->origin)))return FALSE;
     if(g_str_has_prefix(doc->url,"file:///")&&doc->body&&!store_string(p->onload,sizeof p->onload,attr(doc->body,"onload")))return FALSE;
     if(!store_string(p->title,TITLE,doc->title)||!store_string(p->agent,sizeof p->agent,ua_current()))return FALSE;
-    /* Non-async classic scripts in source order, then deferred external
-     * scripts before DOMContentLoaded. The tree already exists in this mode. */
-    for(int defer=0;defer<2;defer++){
-        for(guint i=0;i<doc->nodes->len;i++){
-            Node *n=g_ptr_array_index(doc->nodes,i);
-            if(!tag(n,"script")||!n->script)continue;
-            if((field_has(n,"defer")&&*attr(n,"src"))!=defer)continue;
-            if(p->scripts>=SCRIPT_LIMIT)return FALSE;
-            const char *code=n->script;while(g_ascii_isspace(*code))code++;
-            size_t at=p->offsets[p->scripts],len=strlen(code);
-            if(g_str_has_prefix(code,"<![CDATA[")){
-                const char *end=strstr(code+9,"]]>");if(!end)return FALSE;
-                code+=9;len=(size_t)(end-code);
-            }
-            if(len+1>PROGRAM-at)return FALSE;
-            memcpy(p->code+at,code,len);p->code[at+len]=0;p->scripts++;p->offsets[p->scripts]=at+len+1;
+    /* The parent prepares an immutable catalog. Module imports may only
+     * resolve to known, approved module entries and preload resources. */
+    for(guint i=0;i<doc->nodes->len;i++){
+        Node *n=g_ptr_array_index(doc->nodes,i);
+        if(!n->script)continue;
+        gboolean hint=tag(n,"link")&&!g_ascii_strcasecmp(attr(n,"rel"),"modulepreload");
+        if(!hint&&!tag(n,"script"))continue;
+        gboolean module=!g_ascii_strcasecmp(attr(n,"type"),"module");
+        if(!module&&field_has(n,"nomodule"))continue;
+        if(p->scripts>=SCRIPT_LIMIT)return FALSE;
+        ProgramInfo *info=&p->source[p->scripts];
+        gboolean async=field_has(n,"async")&&(n->script_url||module);
+        if(hint)info->kind=MODULE_PRELOAD;
+        else if(module)info->kind=async?MODULE_ASYNC:MODULE_ENTRY;
+        else if(async)info->kind=CLASSIC_ASYNC;
+        else if(n->script_url&&field_has(n,"defer"))info->kind=CLASSIC_DEFER;
+        if(n->script_url&&!store_string(info->url,sizeof info->url,n->script_url))return FALSE;
+        const char *code=n->script;while(g_ascii_isspace(*code))code++;
+        size_t at=p->offsets[p->scripts],len=strlen(code);
+        if(g_str_has_prefix(code,"<![CDATA[")){
+            const char *end=strstr(code+9,"]]>");if(!end)return FALSE;
+            code+=9;len=(size_t)(end-code);
         }
+        if(len+1>PROGRAM-at)return FALSE;
+        memcpy(p->code+at,code,len);p->code[at+len]=0;p->scripts++;p->offsets[p->scripts]=at+len+1;
     }
     for(guint i=0;i<doc->nodes->len;i++){
         Node *n=g_ptr_array_index(doc->nodes,i);
@@ -526,7 +534,9 @@ gboolean scripts_finish(Document *d,GAsyncResult *res){
 static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
     ScriptPage *p=g_new0(ScriptPage,1);
     if(!collect_page(doc,p)){doc->script_status=-1;g_free(p);return;}
-    if(!p->scripts&&!*p->onload){g_free(p);return;}
+    int active=0;
+    for(unsigned i=0;i<p->scripts;i++)active+=p->source[i].kind!=MODULE_PRELOAD;
+    if(!active&&!*p->onload){g_free(p);return;}
     doc->script_status=-1;
 #ifdef LILT_MEDIA_ISOLATED
     p->progressive=gui&&p->mse_allowed;
@@ -566,7 +576,7 @@ static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
     if(!ok)g_subprocess_force_exit(proc);
     if(!interactive)ok=g_subprocess_wait_check(proc,NULL,NULL)&&ok;
     if(ok&&!result->media_action&&apply_page(doc,p,result,published,video,audio)){
-        doc->script_status=(int)p->scripts+!!*p->onload;
+        doc->script_status=active+!!*p->onload;
         if(interactive&&(has_controls||result->timer_ms)){
             ScriptSession *s=doc->session=g_new0(ScriptSession,1);
             s->has_controls=has_controls;

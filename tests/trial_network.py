@@ -37,9 +37,22 @@ def form(n,other):
     if n=="multiple-hashes":code=signed(sri("sha256",b"old"),sri("sha512",START))
     if n=="strongest":code=signed(sri("sha256",START),sri("sha512",b"new"))
     if n=="inline":code='<script>document.title="not allowed"</script>'
-    if n=="nonclassic":code='<script type="module" src="/other.js"></script><script async src="/other.js"></script>'
+    if n=="nonclassic":code='<script type="importmap" src="/other.js"></script><script nomodule src="/other.js"></script>'
     if n in ("denied-media","fresh-a","fresh-b","same"):code=f'<script src="/{n}.js"></script>'
     if n=="wrong-document":mime="application/xhtml+xml"
+    if n=="module":
+        code='<link rel=modulepreload href="/dep.mjs"><script type=module src="/main.mjs"></script>'
+    if n=="module-policy":
+        code='<link rel=modulepreload href="/denied.mjs"><script type=module src="/denied.mjs"></script>'
+        header="default-src 'none'; script-src 'none'"
+    if n=="module-outside":
+        code=f'<link rel=modulepreload href="{other}/foreign.mjs"><script type=module src="{other}/foreign.mjs"></script>'
+    if n=="module-rejected":
+        code='<link rel=modulepreload href="/wrong.js"><script type=module src="/probe.mjs"></script>'
+    if n=="module-sri":
+        code='<script type=module integrity="'+sri("sha256",b"wrong")+'" src="/main.mjs"></script>'
+    if n=="module-async":
+        code='<script async src="/first.js"></script><script defer src="/last.js"></script>'
     if n.startswith("read-"):
         header += "; connect-src 'none'" if n=="read-policy" else "; connect-src 'self'"
         code=f'<script src="/{n}.js"></script>'
@@ -55,6 +68,9 @@ class Handler(BaseHTTPRequestHandler):
         host=f"{self.server.scheme}://127.0.0.1:{self.server.server_port}"
         other=f"{self.server.scheme}://127.0.0.1:{self.server.other}"
         code={"first.js":b'document.title="first";',
+              "main.mjs":b'import {x} from "./dep.mjs";document.title=[document.readyState,x,import.meta.url===origin+"/main.mjs"].join(":")',
+              "dep.mjs":b'export const x=await Promise.resolve(42);',
+              "probe.mjs":b'import("./wrong.js").catch(e=>document.title=e.name);',
               "second.js":b'document.title+=":second";',
               "last.js":b'document.title+=":last";',
               "fresh-a.js":b'globalThis.privateFixture=42;document.title="sets global";',
@@ -234,7 +250,7 @@ def exercise(scheme):
             print(out.stdout,flush=True,end='')
             out.check_returncode()
             counts.append(out.stdout.count('trial '))
-            if counts[-1]==49:
+            if counts[-1]==55:
                 for fmt,tracks in TRACKS.items():
                     expect=' '.join(k+'='+hashlib.sha256(v).hexdigest() for k,v in tracks.items())+' ok'
                     assert out.stdout.count(expect)==1
@@ -243,7 +259,9 @@ def exercise(scheme):
                 for fmt,payload in SAMPLES.items():
                     assert out.stdout.count('sha256='+hashlib.sha256(payload).hexdigest()+' ok')==1
                     for i in range(4):assert primary.requests.count(f'/media-{fmt}-{i}')==1
-            else:assert counts[-1]==45
+            else:assert counts[-1]==51
+            assert primary.requests.count("/dep.mjs")==1 and primary.requests.count("/main.mjs")==2
+            assert "/denied.mjs" not in primary.requests and "/foreign.mjs" not in primary.requests
             assert len(secondary.requests)==before,"cross-origin server received a request"
             assert "/other.js" not in primary.requests
             assert "/no-request" not in primary.requests

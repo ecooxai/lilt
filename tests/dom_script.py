@@ -122,8 +122,24 @@ cases=[(name,'<script>(async()=>{'+script+'})().then(x=>document.title=String(x)
 ("timer capacity",'<script>let ids=[];for(let i=0;i<32;i++)ids.push(setInterval(()=>{},5));try{setTimeout(()=>{},5)}catch(e){ids.forEach(clearTimeout);document.title=e.name+":"+typeof setInterval(()=>{},5)}</script>',"RangeError:number"),
 ("performance clock",'<script>document.title=typeof performance.now()+":"+String(performance.now()>=0)</script>',"number:true"),
 ("sibling classic","<script src='logic/init.js?rev=2'></script><script>document.title=token+':body'</script>","first:body"),
+("inline module","<script type=module>document.title=[this===undefined,document.readyState,import.meta.url].join('|')</script>","true|interactive|file:///index.html"),
+("separate module scopes","<script type=module>let x=2;document.title=''+x</script><script type=module>let x=3;document.title+=x</script>","23"),
+("module readiness","<script>let seen=[]; document.addEventListener('readystatechange',()=>seen.push(document.readyState));document.addEventListener('DOMContentLoaded',()=>seen.push('D'));window.addEventListener('load',()=>document.title=seen.join(':'))</script><script type=module>seen.push('M')</script>","interactive:M:D:complete"),
+("top level await","<script type=module>document.title=await Promise.resolve('settled')</script>","settled"),
+("unsettled module","<script type=module>await new Promise(()=>{})</script>",None),
+("module resolution","<script type=module>document.title=import.meta.resolve('./logic/../value.mjs')</script>","file:///value.mjs"),
+("module graph","<link rel=modulepreload href=logic/value.mjs><script type=module src=logic/root.js></script>","7|file:///logic/root.js"),
+("module cycle","<link rel=modulepreload href=logic/inner.mjs><script type=module src=logic/outer.mjs></script>","42"),
+("module graph identity","<link rel=modulepreload href=logic/value.mjs><script type=module src=logic/root.js></script><script type=module src=logic/root.js></script><script type=module>import {value} from './logic/./value.mjs';document.title+=':'+value</script>","7|file:///logic/root.js:7"),
+("dynamic import","<link rel=modulepreload href=logic/value.mjs><script>import('./logic/value.mjs').then(m=>document.title='dynamic:'+m.value)</script>","dynamic:6"),
+("dynamic import denied","<script>import('./logic/init.js').catch(e=>document.title=e.name)</script>","TypeError"),
+("module namespace","<script type=module>import * as x from './logic/init.js'</script>",None),
+("classic not module","<script src=logic/init.js></script><script type=module>import './logic/init.js'</script>",None),
+("preload inert","<link rel=modulepreload href=logic/end.js><script>document.title='notrun'</script>","notrun"),
+("nomodule skip","<script nomodule src=logic/tail.js></script><script nomodule>throw Error()</script><script type=module>document.title='modern'</script>","modern"),
 ("deferred order","<script defer src='logic/end.js'></script><script>document.title='markup'</script><script defer src='logic/tail.js'></script>","markup:end:tail"),
-("unsupported script types","<script>document.title='kept'</script><script type=module src='logic/end.js'></script><script async src='logic/end.js'></script>","kept"),
+("unsupported script types","<script>document.title='kept'</script><script type=importmap src='logic/end.js'></script><script type='application/json' src='logic/end.js'></script>","kept"),
+("module and async enabled","<script>document.title='kept'</script><script type=module src='logic/end.js'></script><script async src='logic/end.js'></script>","kept:end:end"),
 ("non script sibling","<script>document.title='kept'</script><script src='logic/text.txt'></script>","kept"),
 ("form controls","<input id=q type=text value=river><input type=checkbox id=star checked><select id=k><option value=one>First</option><option value=two selected>Second</option></select><script>document.title=[q.value,star.checked,k.value].join(':')</script>","river:true:two"),
 ("clone document","<section><p id=one class=\"old\">Hello</p></section><script>let other=document.cloneNode(true),y=other.getElementById('one');y.className='two';document.title=[other instanceof Document,other.defaultView===null,other.body.ownerDocument===other,y.className,one.className,y.textContent].join(':')</script>","true:true:true:two:old:Hello"),
@@ -194,6 +210,10 @@ start=time.monotonic()
 with TemporaryDirectory(dir="tmp") as tmp:
     scripts=Path(tmp)/"logic"
     scripts.mkdir()
+    (scripts/"value.mjs").write_text("export let value=6;export function inc(){value++}")
+    (scripts/"root.js").write_text("import{value,inc}from './value.mjs';inc();document.title=value+'|'+import.meta.url")
+    (scripts/"outer.mjs").write_text("import{add}from './inner.mjs';export const n=40;document.title=String(add())")
+    (scripts/"inner.mjs").write_text("import{n}from './outer.mjs';export function add(){return n+2}")
     (scripts/"init.js").write_text("globalThis.token='first';")
     (scripts/"end.js").write_text("document.title+=':end';")
     (scripts/"tail.js").write_text("document.title+=':tail';")

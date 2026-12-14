@@ -13,17 +13,21 @@ static int acquire(Document *d,const Response *r,SoupSession *session){
     guint requested=0,accepted=0;
     for(guint i=0;i<d->nodes->len&&requested<24&&budget;i++){
         Node *n=g_ptr_array_index(d->nodes,i);
-        if(!tag(n,"script")||n->script||!*attr(n,"src")||field_has(n,"async")||
-           field_has(n,"crossorigin")||field_has(n,"nomodule")||field_has(n,"nonce"))continue;
-        if(*attr(n,"type")&&!classic_mime(attr(n,"type")))continue;
-        char *url=resolve_url(d->url,attr(n,"src"));
+        gboolean hint=tag(n,"link")&&!g_ascii_strcasecmp(attr(n,"rel"),"modulepreload");
+        gboolean module=!g_ascii_strcasecmp(attr(n,"type"),"module");
+        const char *src=attr(n,hint?"href":"src");
+        if((!tag(n,"script")&&!hint)||n->script||!*src||field_has(n,"crossorigin")||
+           (field_has(n,"nomodule")&&!module)||field_has(n,"nonce"))continue;
+        if(*attr(n,"type")&&!module&&!classic_mime(attr(n,"type")))continue;
+        char *url=resolve_url(d->url,src);
         if(!url||!origin_allows(&d->origin,url)){g_free(url);continue;}
         requested++;
         Response *js=request(url,d->url,budget,session,NULL,NULL);
         if(js){
             gsize bytes=g_bytes_get_size(js->body);
             if(classic_source(d,n,js,budget)){
-                accepted++;budget-=bytes+1;
+                if(!hint)accepted++;
+                budget-=bytes+1;
             }else budget=bytes>=budget?0:budget-bytes;
             free_response(js);
         }

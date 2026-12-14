@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <fcntl.h>
 #include <unistd.h>
-/* Only the opt-in local parent can load classic scripts. Open beneath the
+/* Only the opt-in local parent can load scripts. Open beneath the
  * document directory one component at a time. No worker file capabilities,
  * no redirects, and no interpretation of a remote base as a local directory. */
 static char *sibling_program(const char *owner,const char *url,size_t remaining,GCancellable *cancel){
@@ -14,7 +14,7 @@ static char *sibling_program(const char *owner,const char *url,size_t remaining,
     char *file=g_filename_from_uri(clean,NULL,NULL),*path=NULL,*result=NULL;
     g_free(clean);
     int dir=-1,fd=-1;
-    if(!base||!file||!g_str_has_suffix(file,".js"))goto done;
+    if(!base||!file||(!g_str_has_suffix(file,".js")&&!g_str_has_suffix(file,".mjs")))goto done;
     path=g_path_get_dirname(base);
     size_t length=strlen(path);
     if(length<2||!g_str_has_prefix(file,path)||file[length]!='/')goto done;
@@ -54,21 +54,33 @@ done:
 }
 static void local_programs(Document *d,GCancellable *cancel){
     if(!enable_local_scripts||!local(d->url))return;
+    /* Map the selected document directory onto a virtual root; never expose
+     * absolute host paths to import.meta or to the worker. */
+    g_autofree char *folder=g_strndup(d->url,strcspn(d->url,"?#"));
+    char *slash=strrchr(folder,'/');if(!slash)return;
+    slash[1]=0;
     size_t remaining=131072;
     int loads=0;
     for(unsigned i=0;i<d->nodes->len&&remaining&&loads<24;i++){
         Node *n=g_ptr_array_index(d->nodes,i);
-        if(!tag(n,"script"))continue;
+        gboolean hint=tag(n,"link")&&!g_ascii_strcasecmp(attr(n,"rel"),"modulepreload");
+        if(!hint&&!tag(n,"script"))continue;
+        const char *type=attr(n,"type");
+        gboolean module=!g_ascii_strcasecmp(type,"module");
+        if(field_has(n,"nomodule")&&!module)continue;
         if(n->script){
             size_t bytes=strlen(n->script)+1;
             if(bytes>=remaining)break;
             remaining-=bytes;continue;
         }
-        const char *src=attr(n,"src"),*type=attr(n,"type");
-        if(!*src||field_has(n,"async")||field_has(n,"integrity")||
-           (*type&&g_ascii_strcasecmp(type,"text/javascript")&&g_ascii_strcasecmp(type,"application/javascript")))continue;
+        const char *src=attr(n,hint?"href":"src");
+        if(!*src||field_has(n,"integrity")||
+           (*type&&!module&&g_ascii_strcasecmp(type,"text/javascript")&&g_ascii_strcasecmp(type,"application/javascript")))continue;
         char *resolved=resolve_url(d->base,src);loads++;
-        if(resolved)n->script=sibling_program(d->url,resolved,remaining,cancel);
+        if(resolved&&g_str_has_prefix(resolved,folder)){
+            n->script=sibling_program(d->url,resolved,remaining,cancel);
+            if(n->script)n->script_url=g_strconcat("file:///",resolved+strlen(folder),NULL);
+        }
         g_free(resolved);
         if(n->script)remaining-=strlen(n->script)+1;
     }

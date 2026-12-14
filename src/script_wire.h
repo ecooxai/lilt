@@ -9,7 +9,7 @@ static inline int script_data_name(const char *key){
     return 1;
 }
 #include "script_action.h"
-#define SCRIPT_ABI 0x4c4c0011U
+#define SCRIPT_ABI 0x4c4c0012U
 enum { SCRIPT_CLIP_PARTS=64, SCRIPT_CLIP_MAX=4*1024*1024 };
 typedef struct {
     uint32_t bytes,count,node,pieces[SCRIPT_CLIP_PARTS];
@@ -20,6 +20,8 @@ typedef struct {uint64_t document_id;uint32_t abi,sequence,target,event,sources;
 #define DETACHED (UINT32_MAX-1)
 enum { NODES=256, PROGRAM=131072, SCRIPT_LIMIT=24, TITLE=1024, TEXT=2048, INLINE_CSS=1024 };
 enum { EXTRA_ATTRS=6, SCRIPT_MAX_WAIT=60000 };
+enum { CLASSIC_SYNC, CLASSIC_ASYNC, CLASSIC_DEFER, MODULE_ENTRY, MODULE_ASYNC, MODULE_PRELOAD };
+typedef struct {uint8_t kind;char url[1024];} ProgramInfo;
 typedef struct {char name[48],value[192];uint8_t present;} JAttr;
 typedef struct {
     uint32_t index,parent,order,present;
@@ -40,5 +42,6 @@ typedef struct {
     char title[TITLE],agent[513],onload[1024];
     JNode nodes[NODES];
     char code[PROGRAM];
+    ProgramInfo source[SCRIPT_LIMIT];
 } ScriptPage;
 #endif

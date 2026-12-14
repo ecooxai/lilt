@@ -48,7 +48,7 @@ typedef struct {
     char family[64];
 } Style;
 typedef struct Node {
-    char *name, *text, *script, *edited, *content, *bg_current;
+    char *name, *text, *script, *script_url, *edited, *content, *bg_current;
     GHashTable *vars;
     struct Node *pseudo[4];
     gboolean own_color, own_font, own_family, first_used, line_used;
