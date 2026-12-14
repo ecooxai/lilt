@@ -123,6 +123,12 @@ for these checks. Keep the ordinary :100 preview script-free during development.
   Reviewed fixture labels still distinguish private test-only origins, production
   network navigation, and explicit local files. No automatic imports outside
   the declared catalog. No public script activation.
+* **cdfdf58:** the private request broker checks the page origin against
+  exact or wildcard response grants on every cross-origin GET. CSP connect
+  restrictions still intersect, redirects stay in the controlled origin set,
+  and requests requiring credentials or preflight remain denied. The paired
+  fixtures exercise 84 additional documents (304 total); this does not
+  enable public script execution or open arbitrary network access.
 * **Next:** advance streaming, task execution and policy-enforced resource
   loaders using controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any

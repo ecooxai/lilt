@@ -309,6 +309,12 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   unchanged WPT cohorts. 136.38s smoke, 73.23 CPU-s, 245.6 MiB sampled PSS,
   42.89 MiB writes, +13.96 MiB artifacts. Local opt-in and private fixtures
   only; no arbitrary network imports.
+- cdfdf58 50/100: Cross-origin GET checks on paired fixtures.
+  84 new private CORS cases brought isolated script documents to 304.
+  Credential-free GET follows only approved redirect origins and rejects
+  missing, duplicate or malformed grants and disallowed CSP. Selected
+  pre-existing WPT gates unchanged. Custom module sample: 27/27 trace matches
+  vs Chrome. Public scripts remain off.
 
 ## Next priorities
 

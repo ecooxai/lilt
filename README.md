@@ -279,7 +279,10 @@ does not run remote JavaScript. Its [URL comparison](tools/wpt-origin/README.md)
 covers selected normalized origin and serialized HTTP(S) URL values; this
 is distinct from website compatibility. Private test-only builds can run
 scripts, declared module graphs and bounded fetch trials against two synthetic
-loopback origins. An additional private GTK test checks the complete path
+loopback origins. This includes credential-free cross-origin GET with
+explicit per-hop origin checks, restrictive CSP intersection and invalid
+grant rejection. No preflight, credential forwarding or general XHR
+support is implied. An additional private GTK test checks the complete path
 from two generated HTTPS pages through signed scripts, same-origin GETs,
 separate track assembly, replay, frame colors and a dummy audio sink.
 The MP4 page loads its pieces immediately; the WebM page requests them

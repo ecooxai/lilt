@@ -660,6 +660,17 @@
       "pacific": "2026-12-14 05:44:14 PST",
       "elapsed_seconds": 16927,
       "elapsed": "04:42:07"
+    },
+    {
+      "commit": "cdfdf580dd22741b13ebb51e2da2fecaa90a5edc",
+      "score": 50,
+      "title": "Cross-origin GET checks on paired fixtures",
+      "proof": "84 new private CORS cases brought isolated script documents to 304. Credential-free GET follows only approved redirect origins and rejects missing, duplicate or malformed grants and disallowed CSP. Selected pre-existing WPT gates unchanged. Custom module sample: 27/27 trace matches vs Chrome. Public scripts remain off.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 13:51:26 UTC",
+      "pacific": "2026-12-14 05:51:26 PST",
+      "elapsed_seconds": 17359,
+      "elapsed": "04:49:19"
     }
   ],
   "visuals": [
