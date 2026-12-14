@@ -47,8 +47,10 @@ movement, pause/reopen, invalid input rejection and cancellation on disable.
 
 The browser may call **lilt_player_open** from trusted native file selection.
 It accepts an absolute local path only. Do not call it from navigation, links,
-page scripts or automatic downloads. It does not provide HTML video, YouTube,
-streaming, audio output, DRM or media capture. No capture or sound device is used.
+page scripts or automatic downloads. For a user-activated, separately validated
+local or loopback fixture, use **lilt_player_open_bytes** instead. Neither entry
+point is a full web media engine, a streaming client or a YouTube, DRM or capture
+implementation.
 
 - Requires a trusted FFmpeg executable on PATH with MOV, Matroska and the relevant
   video decoder. Builds use only C and GTK 3; there is no dependency on browser
@@ -70,3 +72,47 @@ streaming, audio output, DRM or media capture. No capture or sound device is use
   (libx264 MP4 and libvpx-vp9 WebM), then tests actual widget pixels, pause,
   stop/replay, forward seek, EOF and malformed/nonlocal inputs. The test
   fixtures are build/media-player/fixture.mp4 and build/media-player/fixture.webm.
+
+### Media handed to the player by the browser
+
+**lilt_player_open_bytes(parent, bytes, mime, error)** accepts a complete, bounded
+clip (12 bytes through 16 MiB). It verifies the exact video/mp4 or video/webm
+MIME type and container signature. The player references the immutable GBytes;
+the caller may unref it immediately. To pass only an already-open regular file
+to the decoder, it creates an unlinked temporary descriptor before writing a
+single byte. It never accepts a URL. A separate descriptor is used when
+unmuting and when seeking, so the decoders never share the same file offset.
+
+**Caller responsibility:** require an explicit user gesture. Independently
+validate the source and any redirects, restrict to a trusted same-directory
+local fixture or synthetic loopback HTTP fixture and enforce the input limit
+during loading. The player cannot infer origin or permissions from decoded
+bytes. It is not appropriate for arbitrary remote website content.
+
+### Audio
+
+Videos always begin muted. Click **Unmute** for optional local sound output.
+Pause, stop, five-second seeks and mute affect both tracks. Stopping or closing
+releases the sound device, cancels pending reads and terminates the dedicated
+decoder subprocesses. Replay after stopping starts muted.
+
+This feature needs SDL2 at runtime (not SDL3). It dynamically resolves the
+[SDL2 audio interface](https://wiki.libsdl.org/SDL2/SDL_QueueAudio) on the first
+unmute attempt. It does not require SDL headers or an audio server to build.
+On older Linux toolchains where dlopen is not provided by libc, link -ldl.
+Nothing opens a hardware input device. Without SDL2, a usable output sink or a
+suitable track, video remains available in silence.
+
+A second pipe-only FFmpeg process decodes audio to mono 24 kHz signed 16-bit PCM.
+For each displayed frame the player supplies exactly 1,000 samples (1/24 s).
+The queue applies backpressure at two blocks and remains below three blocks;
+this limits software lead, not speaker or device latency. This is not an
+audio-master clock or a hardware lip-sync measurement.
+
+The normal **media/tests/player.sh** test exercises both file and byte entry
+points. **media/tests/player-audio.sh** uses a generated H.264/AAC clip with
+tone/silence/tone markers, checks PCM peaks at start, middle and after seek,
+and verifies frame-to-block pairing, pause, mute, stop and replay. Both scripts
+force SDL2 dummy output when testing. The audio test explicitly refuses to
+open an output device if the selected driver is not dummy. Limit pixel checks
+to the test's own synthetic GTK window.

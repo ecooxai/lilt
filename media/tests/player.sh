@@ -3,8 +3,9 @@ set -eu
 cd "$(dirname "$0")/../.."
 ulimit -c 0
 export NO_AT_BRIDGE=1
+export SDL_AUDIODRIVER=dummy
 mkdir -p build/media-player
-cc -std=c11 -O1 -g -Wall -Wextra -Werror "$@" \
+cc -DLILT_REQUIRE_DUMMY -std=c11 -O1 -g -Wall -Wextra -Werror "$@" \
     media/tests/test_player.c media/player.c $(pkg-config --cflags --libs gtk+-3.0) \
     -o build/test-player
 make_clip() {

@@ -9,6 +9,7 @@
 enum { PW=640, PH=360, CHANNELS=4, FRAME_BYTES=PW*PH*CHANNELS,
        FPS=24, DURATION_CAP=300, MAX_FILE_BYTES=256*1024*1024 };
 typedef struct LocalMovie LocalMovie;
+typedef struct SoundFeed SoundFeed;
 
 /* Exactly one outstanding async operation at a time; detach on Stop/close.
  * An outstanding callback retains only this structure, never any GTK objects. */
@@ -26,6 +27,9 @@ struct LocalMovie {
     GtkWidget *window, *view, *toggle, *status, *time, *stop;
     cairo_surface_t *image;
     char *filename;
+    GBytes *bytes;
+    GtkWidget *sound_button, *sound_status;
+    SoundFeed *audio;
     struct stat file;
     gboolean mov, paused;
     guint frame;
@@ -38,7 +42,33 @@ static gboolean movie_error(GError **err, const char *msg) {
     g_set_error_literal(err, G_IO_ERROR, G_IO_ERROR_FAILED, msg);
     return FALSE;
 }
+static int private_clip_fd(GBytes *clip, GError **err) {
+    /* Unlink before the first write. No document-controlled paths, URLs or
+     * externally addressable file containing the media, including on crashes. */
+    char *name = NULL;
+    int fd = g_file_open_tmp("lilt-clip-XXXXXX", &name, err);
+    if (fd < 0) return -1;
+    int rc = unlink(name);
+    g_free(name);
+    if (rc || fcntl(fd,F_SETFD,FD_CLOEXEC) < 0) goto fail;
+    gsize left = 0;
+    const guint8 *p = g_bytes_get_data(clip,&left);
+    while (left) {
+        ssize_t n = write(fd,p,left);
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) goto fail;
+        p += n;
+        left -= (gsize)n;
+    }
+    if (lseek(fd,0,SEEK_SET) == 0) return fd;
+fail:
+    close(fd);
+    movie_error(err,"Could not prepare a private playback buffer.");
+    return -1;
+}
+
 static int movie_fd(LocalMovie *m, GError **err) {
+    if (m->bytes) return private_clip_fd(m->bytes,err);
     struct stat st;
     int fd = open(m->filename, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK);
     if (fd < 0 || fstat(fd,&st) || !S_ISREG(st.st_mode) || st.st_size != m->file.st_size ||
@@ -57,6 +87,8 @@ static int movie_fd(LocalMovie *m, GError **err) {
     return fd;
 }
 
+#include "player_audio.h"
+
 static void free_feed(MovieFeed *feed) {
     g_clear_object(&feed->cancel);
     g_clear_object(&feed->proc);
@@ -64,6 +96,7 @@ static void free_feed(MovieFeed *feed) {
 }
 
 static void detach_feed(LocalMovie *m) {
+    detach_sound(m);
     MovieFeed *feed = m->feed;
     if (!feed) return;
     m->feed = NULL;
@@ -75,6 +108,8 @@ static void detach_feed(LocalMovie *m) {
 }
 
 static void set_state(LocalMovie *m, const char *message) {
+    gtk_widget_set_sensitive(m->sound_button,m->feed != NULL);
+    if (!m->audio && !m->feed) sound_off(m,"Muted");
     gtk_label_set_text(GTK_LABEL(m->status), message);
     gtk_button_set_label(GTK_BUTTON(m->toggle),
                          m->feed && !m->paused ? "Pause" : "Play");
@@ -129,6 +164,13 @@ static void pump_movie(MovieFeed *feed) {
     if (m->paused || feed->busy || feed->timer) return;
     if (feed->ready) {
         gint64 now = g_get_monotonic_time();
+        /* Audio is pulled in 1/24 second blocks, one per presented frame.
+         * Push back on video before the device can queue a third full block. */
+        if (m->audio && !m->audio->ready) return;
+        if (m->audio && output.GetQueuedAudioSize(m->audio->device) >= 2*AUDIO_BLOCK) {
+            feed->timer = g_timeout_add(8,next_frame,feed);
+            return;
+        }
         if (now < feed->due) {
             feed->timer = g_timeout_add((guint)((feed->due-now+999)/1000), next_frame, feed);
             return;
@@ -138,6 +180,14 @@ static void pump_movie(MovieFeed *feed) {
         cairo_surface_mark_dirty(m->image);
         gtk_widget_queue_draw(m->view);
         if (!feed->due) set_state(m,"Playing");
+        if (m->audio) {
+            SoundFeed *a=m->audio;
+            if (!output.QueueAudio(a->device,a->pcm,AUDIO_BLOCK)) {
+                if (!a->blocks) output.PauseAudioDevice(a->device,0);
+                a->blocks++;
+                sound_next(a);
+            } else sound_off(m,"Audio unavailable");
+        }
         m->frame++;
         if (!(m->frame % FPS)) update_time(m);
         feed->due = MAX(now - G_USEC_PER_SEC/FPS,feed->due) + G_USEC_PER_SEC/FPS;
@@ -192,6 +242,7 @@ static gboolean start_movie(LocalMovie *m, guint seconds, GError **err) {
     GSubprocess *proc = g_subprocess_launcher_spawnv(launcher,args,err);
     g_object_unref(launcher);
     if (!proc) return FALSE;
+    gboolean resume_audio = m->audio != NULL;
     detach_feed(m);
     m->feed = g_new0(MovieFeed,1);
     m->feed->owner = m;
@@ -200,6 +251,8 @@ static gboolean start_movie(LocalMovie *m, guint seconds, GError **err) {
     m->paused = FALSE;
     m->frame = seconds * FPS;
     set_state(m, seconds ? "Seeking…" : "Opening…");
+    sound_off(m,"Muted");
+    if (resume_audio) sound_on(m);
     update_time(m);
     pump_movie(m->feed);
     return TRUE;
@@ -226,6 +279,7 @@ static void movie_gone(GtkWidget *widget,gpointer data) {
     detach_feed(m);
     cairo_surface_destroy(m->image);
     g_free(m->filename);
+    g_clear_pointer(&m->bytes,g_bytes_unref);
     g_free(m);
 }
 
@@ -241,6 +295,7 @@ static void movie_toggle(GtkButton *button,gpointer data) {
     LocalMovie *m = data;
     if (!m->feed) { play_from(m,0); return; }
     m->paused = !m->paused;
+    if (m->audio && m->audio->blocks) output.PauseAudioDevice(m->audio->device,m->paused);
     set_state(m,m->paused ? "Paused" : "Playing");
     if (!m->paused) {
         m->feed->due = 0;
@@ -277,6 +332,24 @@ static GtkWidget *control(GtkWidget *bar, const char *text, GCallback action, Lo
     return widget;
 }
 
+static gboolean launch_movie(GtkWindow *parent, LocalMovie *m, GError **err);
+
+gboolean lilt_player_open_bytes(GtkWindow *parent, GBytes *media, const char *mime, GError **err) {
+    if (!media || !mime || (strcmp(mime,"video/mp4") && strcmp(mime,"video/webm")))
+        return movie_error(err,"Expected video/mp4 or video/webm.");
+    gsize size = 0;
+    const guint8 *sig = g_bytes_get_data(media,&size);
+    if (size < 12 || size > 16u*1024u*1024u)
+        return movie_error(err,"Choose a nonempty clip of at most 16 MiB.");
+    gboolean mov = !strcmp(mime,"video/mp4");
+    if (mov ? memcmp(sig+4,"ftyp",4) : memcmp(sig,"\x1a\x45\xdf\xa3",4))
+        return movie_error(err,"Clip signature does not match its media type.");
+    LocalMovie *m = g_new0(LocalMovie,1);
+    m->mov = mov;
+    m->bytes = g_bytes_ref(media);
+    return launch_movie(parent,m,err);
+}
+
 gboolean lilt_player_open(GtkWindow *parent, const char *filename, GError **err) {
     if (!filename || !g_path_is_absolute(filename))
         return movie_error(err,"Select an absolute local MP4 or WebM path.");
@@ -291,6 +364,10 @@ gboolean lilt_player_open(GtkWindow *parent, const char *filename, GError **err)
     m->file = st;
     m->mov = !g_ascii_strcasecmp(suffix,".mp4");
     m->filename = g_strdup(filename);
+    return launch_movie(parent,m,err);
+}
+
+static gboolean launch_movie(GtkWindow *parent, LocalMovie *m, GError **err) {
     m->image = cairo_image_surface_create(CAIRO_FORMAT_RGB24,PW,PH);
     if (cairo_surface_status(m->image)!=CAIRO_STATUS_SUCCESS ||
         cairo_image_surface_get_stride(m->image)!=PW*CHANNELS) {
@@ -324,9 +401,13 @@ gboolean lilt_player_open(GtkWindow *parent, const char *filename, GError **err)
     gtk_label_set_ellipsize(GTK_LABEL(m->status), PANGO_ELLIPSIZE_END);
     gtk_label_set_xalign(GTK_LABEL(m->status),0);
     gtk_box_pack_start(GTK_BOX(bar),m->status,TRUE,TRUE,0);
-    GtkWidget *note = gtk_label_new("Video only · 5 min max");
-    gtk_style_context_add_class(gtk_widget_get_style_context(note),"dim-label");
-    gtk_box_pack_end(GTK_BOX(bar),note,FALSE,FALSE,0);
+    m->sound_button = control(bar,"Unmute",G_CALLBACK(toggle_sound),m);
+    m->sound_status = gtk_label_new("Muted");
+    gtk_style_context_add_class(gtk_widget_get_style_context(m->sound_status),"dim-label");
+    gtk_box_pack_end(GTK_BOX(bar),m->sound_status,FALSE,FALSE,0);
+#ifdef LILT_REQUIRE_DUMMY
+    g_object_set_data(G_OBJECT(m->window),"lilt-movie",m);
+#endif
     if (!start_movie(m,0,err)) {
         gtk_widget_destroy(m->window);
         return FALSE;

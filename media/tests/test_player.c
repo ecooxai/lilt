@@ -20,9 +20,18 @@ static void spin(unsigned ms) {
         g_usleep(1500);
     } while (g_get_monotonic_time()<until);
 }
+static gboolean play_bytes;
 static GtkWidget *launch(const char *path) {
     GError *err=NULL;
-    gboolean ok=lilt_player_open(NULL,path,&err);
+    gboolean ok=FALSE;
+    if (play_bytes) {
+        char *contents=NULL;
+        gsize n=0;
+        g_assert_true(g_file_get_contents(path,&contents,&n,&err));
+        GBytes *bytes=g_bytes_new_take(contents,n);
+        ok=lilt_player_open_bytes(NULL,bytes,g_str_has_suffix(path,".mp4") ? "video/mp4" : "video/webm",&err);
+        g_bytes_unref(bytes);
+    } else ok=lilt_player_open(NULL,path,&err);
     g_assert_no_error(err);
     g_assert_true(ok);
     GList *list=gtk_window_list_toplevels();
@@ -116,6 +125,28 @@ static void play(gconstpointer data) {
     gtk_widget_destroy(win);
     spin(100);
 }
+static void bytes_reject(void) {
+    GBytes *tiny = g_bytes_new_static("a",1);
+    g_assert_false(lilt_player_open_bytes(NULL,NULL,"video/mp4",NULL));
+    g_assert_false(lilt_player_open_bytes(NULL,tiny,"video/mp4",NULL));
+    g_assert_false(lilt_player_open_bytes(NULL,tiny,NULL,NULL));
+    g_bytes_unref(tiny);
+    GBytes *spoof = g_bytes_new_static("abcdftypmp42",12);
+    g_assert_false(lilt_player_open_bytes(NULL,spoof,"video/webm",NULL));
+    g_assert_false(lilt_player_open_bytes(NULL,spoof,"text/html",NULL));
+    g_bytes_unref(spoof);
+    gsize len=16*1024*1024+1;
+    char *p=g_malloc0(len);
+    memcpy(p+4,"ftyp",4);
+    GBytes *large=g_bytes_new_take(p,len);
+    g_assert_false(lilt_player_open_bytes(NULL,large,"video/mp4",NULL));
+    g_bytes_unref(large);
+}
+static void play_clip(gconstpointer p) {
+    play_bytes=TRUE;
+    play(p);
+    play_bytes=FALSE;
+}
 static void invalid(void) {
     g_assert_true(g_file_set_contents(bad,"\0\0\0\x18""ftypmp42badcontent",21,NULL));
     GtkWidget *win=launch(bad);
@@ -136,6 +167,9 @@ int main(int argc,char **argv) {
     g_test_add_func("/player/decode-error",invalid);
     g_test_add_data_func("/player/mp4",mp4,play);
     g_test_add_data_func("/player/webm",webm,play);
+    g_test_add_func("/bytes/reject",bytes_reject);
+    g_test_add_data_func("/bytes/mp4",mp4,play_clip);
+    g_test_add_data_func("/bytes/webm",webm,play_clip);
     int status=g_test_run();
     g_free(mp4);g_free(webm);g_free(bad);g_free(root);
     return status;
