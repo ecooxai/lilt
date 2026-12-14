@@ -385,6 +385,72 @@
       "pacific": "2026-12-14 02:59:03 PST",
       "elapsed_seconds": 7016,
       "elapsed": "01:56:56"
+    },
+    {
+      "commit": "10152d74df02eda374e95e8f4c51a983b4ace9bb",
+      "score": 26,
+      "title": "Bounded audio / camera file-source preview",
+      "proof": "Settings-only input studio, not MediaDevices. Five GTK checks including synthetic MP4/WebM, audio meter and end-of-loop. Standalone alternate-codec and sanitizer checks. 2.860 s build, 59.019 s smoke, 215.7 MiB peak sampled harness PSS.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 11:01:38 UTC",
+      "pacific": "2026-12-14 03:01:38 PST",
+      "elapsed_seconds": 7171,
+      "elapsed": "01:59:31"
+    },
+    {
+      "commit": "c120bbf7872fbcb9228778c11d4913c40733ed82",
+      "score": 27,
+      "title": "Shared table columns, display contents and text shaping",
+      "proof": "19 C checks, 4.020 s build, 48.242 s smoke, 215.9 MiB peak sampled harness PSS. [129 WPT reftests](../tools/wpt-wide/results/4601ce0ff4.json): 124 raw matches, 119 of Chrome’s 123 passes, just 2 cross-engine pixel-identical pairs. Dynamic 19/22 controlled, static 42/42, Blink 16/16, synchronous DOM 120/123.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 11:13:03 UTC",
+      "pacific": "2026-12-14 03:13:03 PST",
+      "elapsed_seconds": 7856,
+      "elapsed": "02:10:56"
+    },
+    {
+      "commit": "8b4f2a6056409580184abdf0bd740fa0fd8b64ad",
+      "score": 28,
+      "title": "Flexible rows and columns",
+      "proof": "20 C checks, 3.764 s build, 60.584 s isolated smoke, 220.3 MiB sampled harness PSS. [Separate 100-pair Flexbox sample](../tools/wpt-flex/README.md): 22→33 nonuniform matches, 11→9 visually flagged among matches. Three actual regressions under review. 124/129 wider CSS, 119 shared with Chrome.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 11:16:46 UTC",
+      "pacific": "2026-12-14 03:16:46 PST",
+      "elapsed_seconds": 8079,
+      "elapsed": "02:14:39"
+    },
+    {
+      "commit": "223350b5a8c1018c2c23458617100a3ee517ba61",
+      "score": 29,
+      "title": "Process-isolated HTML media in development build",
+      "proof": "9/9 [isolated decoder checks](../media/decoder/README.md), 9/9 pop-out and audio, 7/7 legacy. 3.880 s build, 58.669 s smoke (228.0 MiB sampled harness PSS). Synthetic local MP4/WebM decoder processes ~29 MiB RSS each. Linux x86-64 exact-version opt-in build only; remote media still disabled.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 11:19:35 UTC",
+      "pacific": "2026-12-14 03:19:35 PST",
+      "elapsed_seconds": 8248,
+      "elapsed": "02:17:28"
+    },
+    {
+      "commit": "6d9f978984071775a61c7811616cead82a451c14",
+      "score": 30,
+      "title": "Structural pseudo-classes and safer flex sizing",
+      "proof": "21 C checks, 5.454 s build, 59.608 s smoke, 219.0 MiB sampled harness PSS. 51/100 nonuniform Flexbox matches vs Chrome 98 (automated pair check, not visual confirmation). Structural An+B, natural column minimums and safe overflow.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 11:23:58 UTC",
+      "pacific": "2026-12-14 03:23:58 PST",
+      "elapsed_seconds": 8511,
+      "elapsed": "02:21:51"
+    },
+    {
+      "commit": "645c376b08c1bf7e126ca3346d64a78e4a0b1b93",
+      "score": 31,
+      "title": "Editable local page controls and classic scripts",
+      "proof": "20 interactive GTK states, 68 script checks, 3.193 s build, 64.070 s smoke, 221.0 MiB sampled harness PSS. 42/42 WPT and 16/16 Blink static, 19/22 dynamic with controls, 119/129 shared wide, 120/123 synchronous DOM. External classic .js files are opt-in, local and bounded. [Remote gates](../docs/REMOTE_JS_GATES.md) remain open.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 11:27:53 UTC",
+      "pacific": "2026-12-14 03:27:53 PST",
+      "elapsed_seconds": 8746,
+      "elapsed": "02:25:46"
     }
   ],
   "visuals": [
@@ -471,6 +537,42 @@
       "elapsed_seconds": 6882,
       "elapsed": "01:54:42",
       "sha256": "20f15313bbb555ae63decbbe70fcaecc3e0b1d6b63ad94113f502a719b29bdac"
+    },
+    {
+      "title": "Reading room · All titles",
+      "description": "Post-commit local GTK app on private Xvfb. Synthetic data, no remote scripting.",
+      "file": "visuals/reading-room-1.png",
+      "checkpoint": "645c376",
+      "captured": "2026-12-14T11:28:00.304698+00:00",
+      "utc": "2026-12-14 11:28:00 UTC",
+      "pacific": "2026-12-14 03:28:00 PST",
+      "elapsed_seconds": 8753,
+      "elapsed": "02:25:53",
+      "sha256": "f23878774188afe45182af36bacb792b66593028505008d967d394751ba56891"
+    },
+    {
+      "title": "Reading room · Starred essays",
+      "description": "Post-commit local GTK app on private Xvfb. Synthetic data, no remote scripting.",
+      "file": "visuals/reading-room-2.png",
+      "checkpoint": "645c376",
+      "captured": "2026-12-14T11:28:00.662699+00:00",
+      "utc": "2026-12-14 11:28:00 UTC",
+      "pacific": "2026-12-14 03:28:00 PST",
+      "elapsed_seconds": 8753,
+      "elapsed": "02:25:53",
+      "sha256": "81555fc9303be7af39309a2695ddd71c5f163da83736e34558f3a2ff72b8fe79"
+    },
+    {
+      "title": "Reading room · A pinned note",
+      "description": "Post-commit local GTK app on private Xvfb. Synthetic data, no remote scripting.",
+      "file": "visuals/reading-room-3.png",
+      "checkpoint": "645c376",
+      "captured": "2026-12-14T11:28:00.848700+00:00",
+      "utc": "2026-12-14 11:28:00 UTC",
+      "pacific": "2026-12-14 03:28:00 PST",
+      "elapsed_seconds": 8753,
+      "elapsed": "02:25:53",
+      "sha256": "785ed42b8bf68dcc80e0561e40a945b138a6bdb39fd2e898724b81712346e0ce"
     }
   ],
   "firsts": {

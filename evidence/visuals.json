@@ -47,5 +47,26 @@
     "file": "visuals/field-atlas-3.png",
     "checkpoint": "dd88165",
     "captured": "2026-12-14T10:56:49.160366+00:00"
+  },
+  {
+    "title": "Reading room · All titles",
+    "description": "Post-commit local GTK app on private Xvfb. Synthetic data, no remote scripting.",
+    "file": "visuals/reading-room-1.png",
+    "checkpoint": "645c376",
+    "captured": "2026-12-14T11:28:00.304698+00:00"
+  },
+  {
+    "title": "Reading room · Starred essays",
+    "description": "Post-commit local GTK app on private Xvfb. Synthetic data, no remote scripting.",
+    "file": "visuals/reading-room-2.png",
+    "checkpoint": "645c376",
+    "captured": "2026-12-14T11:28:00.662699+00:00"
+  },
+  {
+    "title": "Reading room · A pinned note",
+    "description": "Post-commit local GTK app on private Xvfb. Synthetic data, no remote scripting.",
+    "file": "visuals/reading-room-3.png",
+    "checkpoint": "645c376",
+    "captured": "2026-12-14T11:28:00.848700+00:00"
   }
 ]

@@ -142,6 +142,44 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   the process owner before any capture. Record real website firsts only in
   evidence/firsts.json as described in evidence/index.md.
 
+- 6a3f017 23/100: detached trees, HTML documents and clones, supporting
+  120/123 strict passes on selected synchronous DOM assertions (the same 120
+  Chrome also passes). 63 bridge checks, private smoke 42.844 s. Report
+  tools/wpt-dom/results/d867d8deaf.json. Not the complete official harness.
+- dd88165 25/100: isolated local interaction event loop. 11 GTK states,
+  queued clicks, keyboard activation, worker timeout and navigation recovery.
+  46.447 s smoke. Three original safe examples in evidence/visuals/.
+- 10152d7 26/100: local-only camera/audio file preview in Settings, not
+  webpage getUserMedia. Five GTK tests, alternate synthetic formats, safety
+  checks; build 2.860 s, smoke 59.019 s, 215.7 MiB sampled harness peak PSS.
+- c120bbf 27/100: shared HTML/CSS table grids, typography and logical-size
+  improvements. 19 C tests. Wide CSS 124/129 self-matches vs Chrome 123,
+  with 119 jointly matched, 4 Chrome-only, 5 Lilt-only (not extra confirmed
+  passes), 1 neither and 2 pixel-identical across engines. Build 4.020 s,
+  smoke 48.242 s, 215.9 MiB sampled peak. See 4601ce0ff4 in tools/wpt-wide.
+- 8b4f2a6 28/100: first Flex layout. Static sample 22→33 nonuniform pairs
+  (11→9 visibly suspect). 20 C checks. 3.764 s build, 60.584 s smoke,
+  220.3 MiB sampled peak. Three visual regressions found by review.
+- 223350b 29/100: HTML MP4/WebM sandboxed decoder on verified Linux
+  build. 3.880 s build, 58.669 s smoke, 228.0 MiB sampled peak. Actual
+  workers ~29 MiB each with seccomp active and no-new-privileges. Compatible
+  distro headers verified in ignored tmp/; see media/decoder/README.md.
+  Existing direct-file player is distinct. Remote network video still off.
+- 6d9f978 30/100: structural nth-child/nth-of-type selectors, safe overflow
+  and automatic flex minimum sizes. 21 C tests, build 5.454 s, smoke 59.608 s,
+  219.0 MiB sampled peak. Flexbox restored 51/100 nonuniform matches (Chrome
+  98/100), not equivalent to a full visual pass; review needed.
+- 645c376 31/100: opt-in local form input/change with native controls
+  and constrained local sibling classic scripts. 68 script bridge checks,
+  20 private GTK states including Reading room search, select, checkbox,
+  textarea, pin and clean reload. Build 3.193 s, smoke 64.070 s, sampled
+  harness PSS 221.0 MiB. Static WPT 42/42, Blink 16/16, dynamic 19/22 with a
+  control, wide 124/129 raw (119 jointly), synchronous DOM 120/123 unchanged.
+  See docs/REMOTE_JS_GATES.md before any proposal to enable remote scripts.
+  Preview remains script-disabled on the public sites; three pages returned
+  HTTP 200 at startup. This is **not** YouTube playback, successful Google
+  results or a ChatGPT exchange. All three firsts remain pending.
+
 ## Next priorities
 
 1. Continue browser interaction and HTML media from controlled fixtures.

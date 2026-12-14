@@ -14,7 +14,12 @@ request, but Lilt does not yet run its web application or play its streams.
 Use a C11 compiler and pkg-config with GTK 3, GLib 2.66+, libsoup 3, epoxy,
 Pango and Cairo. On Ubuntu the main development packages are libgtk-3-dev,
 libsoup-3.0-dev and libepoxy-dev. The GPU backend needs desktop OpenGL 3.2.
-Local video requires a patched FFmpeg executable. Tests can use Xvfb.
+Local video requires an FFmpeg executable. On the project’s verified Linux
+x86-64 build, HTML video bytes go through a separate restricted C decoder
+linked against matching FFmpeg shared libraries. The offline build probe is
+strict: without the matching checked headers and libraries it retains the
+legacy local-only process path. See [decoder setup and licensing](media/decoder/README.md).
+Tests can use Xvfb.
 
     cd ~/project/lilt
     make -j30
@@ -105,11 +110,14 @@ the saved files and inspect viewport colors and video-only stream metadata.
 HTTP(S) navigation uses default TLS verification. The current loader reads up
 to 4 MiB per body, limits redirects and only loads bounded same-origin PNG/JPEG
 and CSS resources. Local HTML subresources must stay beneath the document's
-folder. Text, simple links, headings, lists, block and inline content, small
-tables, selected CSS selectors, box-model declarations, borders, gradients and
-basic positioning work. HTML parsing, CSS, layout, Unicode and accessibility
-are incomplete. Local XHTML test files use the HTML parser, not a standalone
-XML implementation. No full cookie/session, storage, extension or download
+folder. Text, simple links, headings, lists, block and inline content, selected
+CSS selectors, box-model declarations, borders, gradients and basic positioning
+work. Tables share column widths across row groups, including simple spans.
+Flex containers support row/column direction, wrapping, order, growth/shrink,
+gaps, alignment and link hit testing. Full intrinsic sizing, row spans, border
+conflict resolution, baseline alignment and orthogonal writing remain partial.
+XHTML style and script content decode character references outside CDATA, but
+there is no standalone XML parser. Unicode and accessibility remain incomplete. No full cookie/session, storage, extension or download
 system is implemented.
 
 An **optional Linux-only local JavaScript experiment** builds a standalone C
@@ -119,8 +127,13 @@ build/deps/LICENSE.quickjs. The worker runs in its own process on Linux
 x86-64 or AArch64, with a syscall filter, a 16 MiB JS heap, address-space,
 execution-time and stack limits. A small validated message transfers text,
 class and style changes back to Lilt. This is not a security audit or a
-production sandbox. Inline classic scripts run on **explicitly enabled local
-files only**. The initial frame includes a small event system,
+production sandbox. Classic scripts run on **explicitly enabled local files only**.
+In addition to inline code, the parent can read regular .js files beneath the
+document directory, without following symlinks or loading network programs.
+Simple scripts run in source order after a tree snapshot; external defer runs
+after ordinary scripts. Async, modules and integrity-tagged resources are
+skipped, not approximated as safe executable code. Only open trusted local
+files with this switch. The initial frame includes a small event system,
 bounded microtasks, class lists, basic attribute reflection, selector lists,
 combinators, a subset of relational selectors and an initial geometry snapshot.
 Selectors support escaped names, attribute flags and a bounded subset of
@@ -132,20 +145,30 @@ No remote execution, fetch, browser event loop, WebRTC, MSE, EME or DRM.
     make scripts
     ./build/lilt --enable-local-scripts examples/script.html
     ./build/lilt --enable-local-scripts examples/field-guide.html
+    ./build/lilt --enable-local-scripts examples/reading-room.html
 
 In the Field Atlas fixture, click **Save this stop** and **Next habitat**.
 The GUI preserves one isolated local-file scripting realm across deliberate
-type=button clicks (also Tab + Enter/Space). Listener state, microtasks,
+type=button clicks (also Tab + Enter/Space), simple text/search/textarea
+edits, single-choice selects and checkboxes. Reading room is an offline demo:
+filter by title and format, check Starred, and pin a note. No persistence.
+Visible local text values are sent to the opt-in worker as UTF-8 strings up to
+2,047 bytes; longer values stay in the editor. A burst of edits may coalesce
+before a change event. Disabled, readonly, password and hidden typed input
+are excluded. No complete form event/default-action semantics yet.
+Listener state, microtasks,
 class/text changes, document titles and safe dynamic nodes are committed only
 after validation. A worker receives no GTK resources, paths, network handles
 or raw keyboard events. Only the browser's private command pipe can be read;
 the snapshot output is size-bounded and IDs are matched to that tab's tree.
 Navigation drops the session. A timed-out handler leaves the last good frame
 visible. Each session has a 16 MiB JS heap, one CPU-second, a 15-minute wall
-deadline and at most 192 clicks. Entering another page starts over. This is
+deadline and at most 192 control updates. Entering another page starts over. This is
 not an unrestricted JS event loop; there are no remote scripts, network APIs,
 device permissions or automatic form submissions. Screenshot mode is still
 one-shot. The Linux-only helper cannot be enabled via a web page.
+See the [remote execution validation gates](docs/REMOTE_JS_GATES.md) for why
+network pages are kept outside this preview.
 
 GTK, GLib, Cairo, Pango, libsoup and libepoxy are external system libraries,
 not bundled browser engines. GTK, GLib, Pango and libsoup are LGPL libraries;
@@ -157,9 +180,9 @@ Node and shell files are external testing, fixture and build tools.
 ## Verification
 
     mkdir -p tmp
-    export DISPLAY=:100 NO_AT_BRIDGE=1
+    export NO_AT_BRIDGE=1
     make -j30 all scripts build/check build/gui-test build/gl-test build/ua-test
-    make check gui-check gl-check ua-check
+    xvfb-run -a -n 110 make check gui-check gl-check ua-check
     sh tests/script.sh
     sh media/tests/run.sh
     xvfb-run -a -n 110 sh media/tests/clips.sh
@@ -169,7 +192,7 @@ Node and shell files are external testing, fixture and build tools.
     /usr/bin/python3 tests/dom_script.py
     make build/live-test && xvfb-run -a -n 110 ./build/live-test
     /usr/bin/python3 tools/wpt-dom/run.py --jobs 8
-    make -j30 controls-check record-check
+    xvfb-run -a -n 110 make controls-check record-check
     LILT_JOBS=30 /usr/bin/python3 tools/wpt/run.py lilt --file
     LILT_TEST_SUITE=blink LILT_JOBS=30 /usr/bin/python3 tools/wpt/run.py lilt --file
 
@@ -177,7 +200,7 @@ For a monitored build and local regression pass, install Python psutil for
 the **test runner only**, then run these commands from the project root:
 
     /usr/bin/python3 tests/monitor.py build make -s -j30 test-build
-    /usr/bin/python3 tests/monitor.py smoke make -s smoke
+    /usr/bin/python3 tests/monitor.py smoke xvfb-run -a -n 110 make -s smoke
 
 This records process-tree CPU and proportional-set-size samples each second
 in tmp/. Short-lived processes and peaks can be missed. The [static
@@ -198,6 +221,8 @@ Run the CSS/DOM dynamic subset from tools/dynamic with
 script-dependent visual difference are separate checks. The [wider sample](tools/wpt-wide/README.md)
 adds 129 distinct CSS reftests and a matching Chrome baseline. From that
 folder, use `LILT_JOBS=30 /usr/bin/python3 run.py lilt --binary ../../build/lilt`.
+The [separate Flexbox sample](tools/wpt-flex/README.md) contains 100 additional
+static pairs. Blank matches and visually incorrect pairs are reported separately.
 The [synchronous DOM sample](tools/wpt-dom/README.md) checks a separate
 123 subtests in 31 pinned upstream files, using a reporting adapter with
 unchanged upstream assertion predicates and Chrome testharness cross-checks.

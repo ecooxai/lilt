@@ -208,5 +208,41 @@
     25,
     "Persistent local button interaction",
     "11 real GTK states, including rapid clicks, keyboard, navigation and a timed-out handler. 1.440 s GUI check, 46.447 s smoke. Browser and worker hashes recorded in [DOM check](../tools/wpt-dom/results/e432b3f2ed.json). Safe local gallery below."
+  ],
+  [
+    "10152d7",
+    26,
+    "Bounded audio / camera file-source preview",
+    "Settings-only input studio, not MediaDevices. Five GTK checks including synthetic MP4/WebM, audio meter and end-of-loop. Standalone alternate-codec and sanitizer checks. 2.860 s build, 59.019 s smoke, 215.7 MiB peak sampled harness PSS."
+  ],
+  [
+    "c120bbf",
+    27,
+    "Shared table columns, display contents and text shaping",
+    "19 C checks, 4.020 s build, 48.242 s smoke, 215.9 MiB peak sampled harness PSS. [129 WPT reftests](../tools/wpt-wide/results/4601ce0ff4.json): 124 raw matches, 119 of Chrome’s 123 passes, just 2 cross-engine pixel-identical pairs. Dynamic 19/22 controlled, static 42/42, Blink 16/16, synchronous DOM 120/123."
+  ],
+  [
+    "8b4f2a6",
+    28,
+    "Flexible rows and columns",
+    "20 C checks, 3.764 s build, 60.584 s isolated smoke, 220.3 MiB sampled harness PSS. [Separate 100-pair Flexbox sample](../tools/wpt-flex/README.md): 22→33 nonuniform matches, 11→9 visually flagged among matches. Three actual regressions under review. 124/129 wider CSS, 119 shared with Chrome."
+  ],
+  [
+    "223350b",
+    29,
+    "Process-isolated HTML media in development build",
+    "9/9 [isolated decoder checks](../media/decoder/README.md), 9/9 pop-out and audio, 7/7 legacy. 3.880 s build, 58.669 s smoke (228.0 MiB sampled harness PSS). Synthetic local MP4/WebM decoder processes ~29 MiB RSS each. Linux x86-64 exact-version opt-in build only; remote media still disabled."
+  ],
+  [
+    "6d9f978",
+    30,
+    "Structural pseudo-classes and safer flex sizing",
+    "21 C checks, 5.454 s build, 59.608 s smoke, 219.0 MiB sampled harness PSS. 51/100 nonuniform Flexbox matches vs Chrome 98 (automated pair check, not visual confirmation). Structural An+B, natural column minimums and safe overflow."
+  ],
+  [
+    "645c376",
+    31,
+    "Editable local page controls and classic scripts",
+    "20 interactive GTK states, 68 script checks, 3.193 s build, 64.070 s smoke, 221.0 MiB sampled harness PSS. 42/42 WPT and 16/16 Blink static, 19/22 dynamic with controls, 119/129 shared wide, 120/123 synchronous DOM. External classic .js files are opt-in, local and bounded. [Remote gates](../docs/REMOTE_JS_GATES.md) remain open."
   ]
 ]
