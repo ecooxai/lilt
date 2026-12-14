@@ -718,5 +718,29 @@
     68,
     "Refresh the desktop after the 49-stage geometry gate",
     "Selected 79 synchronous geometry and observer checks: Chrome, V8 and QuickJS returned 79; 78 directly asserted. Both engines passed a separate ten-step GTK scroll and relayout sequence with six pixel checks. 23 mixed samples, no lost shared cases. Monitored 273s, peak sampled tree PSS 937.03 MiB; no flags. See evidence/standards/lens74r.json."
+  ],
+  [
+    "211b1dd",
+    68,
+    "Expose typed layout snapshots to getComputedStyle",
+    "Both engines read styles computed by the native renderer; this first step improved the selected CSSOM sample from 8 to 29 of 62 shared cases."
+  ],
+  [
+    "092f46c",
+    68,
+    "Share declarations and normalize CSS property access",
+    "Array-like declaration order, priorities and shorthand handling in the workers. No claim of complete CSS parsing."
+  ],
+  [
+    "b9c121f",
+    68,
+    "Apply same-turn style edits and named-attribute mutations",
+    "Both JS engines now match 61 of 62 asserted CSSOM results vs Chrome 62. All 15 independent controls and 21 script/paint checks passed per engine. Live sheet.cssRules editing remains missing. Layout is still snapshot-based."
+  ],
+  [
+    "3ecd5c4",
+    68,
+    "Refresh the desktop after the 52-stage style gate",
+    "24 paired samples. No lost shared case. Prior parallel compiler surge halted; serial rebuild plus all acceptance stages in 422s, peak sampled PSS 534.7 MiB, no flags. See evidence/standards/style75r.json."
   ]
 ]

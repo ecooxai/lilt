@@ -1320,6 +1320,50 @@
       "pacific": "2026-12-14 12:09:24 PST",
       "elapsed_seconds": 40037,
       "elapsed": "11:07:17"
+    },
+    {
+      "commit": "211b1dd90742371f4a396c9156ab26964f492bca",
+      "score": 68,
+      "title": "Expose typed layout snapshots to getComputedStyle",
+      "proof": "Both engines read styles computed by the native renderer; this first step improved the selected CSSOM sample from 8 to 29 of 62 shared cases.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 20:12:35 UTC",
+      "pacific": "2026-12-14 12:12:35 PST",
+      "elapsed_seconds": 40228,
+      "elapsed": "11:10:28"
+    },
+    {
+      "commit": "092f46c321ed0dbebbd1fc4b0d15afaf73825a37",
+      "score": 68,
+      "title": "Share declarations and normalize CSS property access",
+      "proof": "Array-like declaration order, priorities and shorthand handling in the workers. No claim of complete CSS parsing.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 20:20:15 UTC",
+      "pacific": "2026-12-14 12:20:15 PST",
+      "elapsed_seconds": 40688,
+      "elapsed": "11:18:08"
+    },
+    {
+      "commit": "b9c121fa56463d31048c2b18cf8622188a7b718a",
+      "score": 68,
+      "title": "Apply same-turn style edits and named-attribute mutations",
+      "proof": "Both JS engines now match 61 of 62 asserted CSSOM results vs Chrome 62. All 15 independent controls and 21 script/paint checks passed per engine. Live sheet.cssRules editing remains missing. Layout is still snapshot-based.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 20:28:25 UTC",
+      "pacific": "2026-12-14 12:28:25 PST",
+      "elapsed_seconds": 41178,
+      "elapsed": "11:26:18"
+    },
+    {
+      "commit": "3ecd5c4ebbfecaed05b7892ab3c8e451d6714567",
+      "score": 68,
+      "title": "Refresh the desktop after the 52-stage style gate",
+      "proof": "24 paired samples. No lost shared case. Prior parallel compiler surge halted; serial rebuild plus all acceptance stages in 422s, peak sampled PSS 534.7 MiB, no flags. See evidence/standards/style75r.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 20:35:37 UTC",
+      "pacific": "2026-12-14 12:35:37 PST",
+      "elapsed_seconds": 41610,
+      "elapsed": "11:33:30"
     }
   ],
   "visuals": [

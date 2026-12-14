@@ -8,6 +8,17 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 
 ## Verified
 
+- 20:35 UTC · Linux desktop 3ecd5c4 **68/100**. Computed style
+  from the renderer plus immediate declaration and attribute changes.
+  61/62 shared, Chrome 62/62 on a selected CSSOM corpus. Both workers
+  passed 15 extra controls and 21 CSSOM/paint tests. No support for live
+  sheet.cssRules mutation; no synchronous geometry update. The earlier
+  parallel compile ramped memory rapidly and was stopped. The observed
+  serial build and complete 52-stage gate took 422s; no flags.
+  Actual public search and playback pending.
+  [Paired gate and resources](../evidence/standards/style75r.json).
+  [Previous handoff](archive/continue-20261214-2035-style.md).
+
 - 20:09 UTC · Linux desktop 92e31c1 **68/100**. Geometry and observer
   snapshots from the last GTK layout in both engines. Real private
   HTTPS players stayed unloaded at 0% and 25%, loaded at full visibility;
@@ -49,8 +60,10 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   failure as a crash reproducer. Isolated QuickJS produced no actual
   playback or proven search result.
 
-- 8d6750d 68/100: Drive lazy loading from real layout and scroll in both JS engines.
-- 92e31c1 68/100: Refresh the desktop after the 49-stage geometry gate.
+- 211b1dd 68/100: Expose typed layout snapshots to getComputedStyle.
+- 092f46c 68/100: Share declarations and normalize CSS property access.
+- b9c121f 68/100: Apply same-turn style edits and named-attribute mutations.
+- 3ecd5c4 68/100: Refresh the desktop after the 52-stage style gate.
 
 ## Next priorities
 
