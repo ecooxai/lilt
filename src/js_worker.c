@@ -381,6 +381,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
 #endif
     mse_stop(c);shadow_end(c);ce_end(c);mo_end(c);byte_streams_end(c);blob_end(c);codecs_end(c);urls_end(c);params_end(c);permissions_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
     for(unsigned i=0;i<page.count;i++){JS_FreeValue(c,token_lists[i]);JS_FreeValue(c,elements[i]);}
+    attr_finish(c); /* Release detached styles before the wire count shrinks. */
     if(!interactive&&!status)compact_output(original);
     JS_FreeValue(c,token_proto);
     JS_FreeValue(c,style_proto);JS_FreeValue(c,doc);JS_FreeValue(c,global);return status;

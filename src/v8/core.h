@@ -20,6 +20,7 @@
 typedef V JSValue;
 typedef V JSValueConst;
 typedef V JSAtom;
+#define JS_ATOM_NULL JS_EXCEPTION
 typedef uint32_t JSClassID;
 typedef struct V8Realm JSRuntime;
 typedef struct V8Realm JSContext;
@@ -63,7 +64,7 @@ typedef struct {
     JSValue args[3];
 } V8Hook;
 struct V8Realm {
-    V isolate,context,base[4];
+    V isolate,context,base[4],stringify;
     uintptr_t handles[3];
     JSValue thrown;
     int pending,checkpoint_failed;

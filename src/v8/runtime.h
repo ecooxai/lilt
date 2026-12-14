@@ -42,18 +42,32 @@ static int v8_before_input(void){
     V8CTX=v8__Context__New(V8ISO,NULL,NULL,NULL);
     if(!V8CTX)return -1;
     v8__Context__Enter(V8CTX);
-#ifdef LILT_TEST_NETWORK
+#if defined(LILT_TEST_NETWORK) || defined(LILT_V8_OBSERVER)
     v8__Context__AllowCodeGenerationFromStrings(V8CTX,false);
 #endif
     vm.base[0]=v8__Undefined(V8ISO);vm.base[1]=v8__Null(V8ISO);
     vm.base[2]=v8__Boolean__New(V8ISO,true);vm.base[3]=v8__Boolean__New(V8ISO,false);
+    /* Pin the intrinsic before exposing the realm. The embedding helper
+     * JSON::Stringify coerces an undefined result into the text "undefined";
+     * response bodies need the language API's actual undefined instead. */
+    V global=v8__Context__Global(V8CTX);
+    V json=v8__Object__Get(global,V8CTX,v8_key("JSON"));
+    if(!json)return -1;
+    vm.stringify=v8__Object__Get(json,V8CTX,v8_key("stringify"));
+    if(!vm.stringify||!v8__Value__IsFunction(vm.stringify))return -1;
     vm.class_count=3;
+#ifdef LILT_V8_OBSERVER
+    /* No procfs in the private mount namespace. The parent independently
+     * checks inaccessible reservations and usable AS before sending data. */
+    if(v8_limits(RLIMIT_AS,UINT64_C(17240)*1024*1024))return -1;
+#else
     FILE *fp=fopen("/proc/self/statm","r");
     if(!fp)return -1;
     unsigned long pages=0;long page_size=sysconf(_SC_PAGESIZE);
     int rc=fscanf(fp,"%lu",&pages);fclose(fp);
     if(rc!=1||page_size<1||!pages||pages>UINT64_C(24)*1024*1024*1024/(unsigned long)page_size||
        v8_limits(RLIMIT_AS,pages*(rlim_t)page_size+budget))return -1;
+#endif
     return 0;
 }
 static JSRuntime *JS_NewRuntime(void){return &vm;}

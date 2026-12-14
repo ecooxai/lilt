@@ -39,9 +39,9 @@ int main(int argc,char **argv){
     ScriptEngine initial=engine_default(),opposite=initial==SCRIPT_V8?SCRIPT_QUICKJS:SCRIPT_V8;
     g_assert_cmpint(engine_read(),==,initial);
     turn(&a,initial,opposite,FALSE,FALSE);
-    ua_begin();turn(&a,initial,opposite,TRUE,FALSE);
-    g_assert_cmpint(engine_current(),==,initial);ua_end();
-    ua_begin();g_assert_cmpint(engine_current(),==,opposite);ua_end();
+    engine_begin();turn(&a,initial,opposite,TRUE,FALSE);
+    g_assert_cmpint(engine_current(),==,initial);engine_end();
+    engine_begin();g_assert_cmpint(engine_current(),==,opposite);engine_end();
     turn(&a,opposite,initial,TRUE,FALSE);
     turn(&a,initial,SCRIPT_V8,TRUE,TRUE);
     g_assert_cmpint(engine_current(),==,SCRIPT_V8);

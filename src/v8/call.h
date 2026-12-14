@@ -169,8 +169,7 @@ static JSValue JS_ParseJSON(JSContext *c,const char *buf,size_t n,const char *na
 }
 static JSValue JS_JSONStringify(JSContext *c,JSValueConst v,JSValueConst replacer,JSValueConst space){
     if(!JS_IsUndefined(replacer)||!JS_IsUndefined(space))return JS_ThrowTypeError(c,"Unsupported JSON conversion");
-    V8_SCOPE;V result=v8__JSON__Stringify(V8CTX,raw(v));
-    if(!result&&!v8__TryCatch__HasCaught(vs.tc)){v8_done(&vs);return JS_UNDEFINED;}
-    V8_RETURN(result);
+    V8_SCOPE;V arg=raw(v);
+    V8_RETURN(v8__Object__CallAsFunction(vm.stringify,V8CTX,raw(JS_UNDEFINED),1,&arg));
 }
 #endif

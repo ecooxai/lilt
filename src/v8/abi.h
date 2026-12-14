@@ -144,7 +144,6 @@ extern V v8__ArrayBufferView__Buffer(V);
 extern size_t v8__ArrayBufferView__ByteLength(V);
 extern size_t v8__ArrayBufferView__ByteOffset(V);
 extern V v8__JSON__Parse(V,V);
-extern V v8__JSON__Stringify(V,V);
 extern V v8__Promise__Resolver__New(V);
 extern V v8__Promise__Resolver__GetPromise(V);
 extern int v8__Promise__Resolver__Resolve(V,V,V);

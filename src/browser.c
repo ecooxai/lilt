@@ -315,7 +315,7 @@ static void run_job(GTask *task,gpointer origin,gpointer data,GCancellable *canc
      * context. Never let GTK dispatch a worker's transport sources. */
     GMainContext *io=g_main_context_new();
     g_main_context_push_thread_default(io);
-    ua_begin();GError *err=NULL;PageSource page={0};
+    engine_begin();ua_begin();GError *err=NULL;PageSource page={0};
     Response *r=open_navigation(&page,j->url,cancel,&err);
     if(r&&!g_cancellable_is_cancelled(cancel)){
         j->status=(int)r->status;j->doc=document_load(r,cancel,&err);
@@ -328,7 +328,7 @@ static void run_job(GTask *task,gpointer origin,gpointer data,GCancellable *canc
         }
     }
     page_close(&page);
-    ua_end();
+    ua_end();engine_end();
     g_main_context_pop_thread_default(io);g_main_context_unref(io);
     if(err)g_task_return_error(task,err);
     else g_task_return_boolean(task,j->doc!=NULL);
