@@ -5,6 +5,14 @@ from pathlib import Path
 from subprocess import run
 import time,re
 queries=[
+("headers rows","let h=new Headers([['X','a '],['a','v'],['X','b']]);return h.get('x')==='a, b'&&[...h].join(':')==='a,v:x,a, b'"),
+("headers live","let h=new Headers({a:'A',b:'B'});let i=h.entries();let a=i.next().value;h.delete('b');h.set('C','C');return a[0]==='a'&&i.next().value[1]==='C'&&i.next().done"),
+("headers cookies","let h=new Headers;h.append('Set-Cookie','a=b');h.append('Set-Cookie','c=d');const r=new Response(null,{headers:h});return h.getSetCookie().length===2&&!r.headers.has('Set-Cookie')"),
+("headers invalid","for(let item of [['','a'],['a:b','x'],['c','x\\ny'],['a','水']]){try{new Headers([item]);return false}catch(e){if(!(e instanceof TypeError))return false}}return true"),
+("headers foreach","let h=new Headers({cc:'3',aa:'1'});let v='';h.forEach((x,k,t)=>{v+=k+x;if(k==='aa')t.set('bb','2')});return v==='aa1bb2cc3'"),
+("response redirect","const r=Response.redirect('https://example.org',307);return r.status===307&&!r.ok&&r.headers.get('location')==='https://example.org/'&&r.body===null"),
+("response bytes","let a=new Response(new DataView(new Uint8Array([6,9,3]).buffer,1,1));let b=a.clone();let x=a.body.getReader();try{a.clone();return false}catch(e){return e instanceof TypeError&&!a.bodyUsed&&!b.body.locked}"),
+("blob metadata","const b=new Blob(['é',new Uint8Array([1,2])],{type:'Text/Plain'});return b.size===4&&b.type==='text/plain'&&b.slice(-2).size===2&&b.stream() instanceof ReadableStream"),
 ("dataview bounded","let x=new Uint8Array([65,226,153,165,66]),w=new DataView(x.buffer,1,3);Object.defineProperty(w,'byteOffset',{value:0});return new TextDecoder().decode(w)==='♥'"),
 ("dataview recovery","let t=new TextDecoder('utf-8',{fatal:true}),b=new Uint8Array([226,153,165]).buffer;try{t.decode(new DataView(b,0,2))}catch(e){return e instanceof TypeError&&t.decode(new DataView(b))==='♥'}"),
 ("utf16 byte streaming","let t=new TextDecoder('UTF-16'),s='';for(const q of [255,254,61,216,128,222,65,0])s+=t.decode(new Uint8Array([q]),{stream:true});return t.encoding==='utf-16le'&&s+t.decode()==='🚀A'"),
@@ -48,7 +56,16 @@ queries=[
 ("query short method", "try{new URLSearchParams().append('a')}catch(e){return e instanceof TypeError}"),
 ("query inherited record", "let q=new URLSearchParams(Object.assign(Object.create({ignored:2}),{a:3}));return q+''==='a=3'"),
 ]
-cases=[(name,'<script>document.title=String((()=>{'+script+'})())</script>',"true") for name,script in queries]+[
+async_cases=[
+("stream clone","const b=new Uint8Array([66,67,1]); const r=new Response(b.subarray(0,2));b.fill(0);const c=r.clone(),reader=r.body.getReader();const a=await reader.read();let done=(await reader.read()).done;await reader.closed;reader.releaseLock();return !r.body.locked&&r.bodyUsed&&done&&new TextDecoder().decode(a.value)==='BC'&&await c.text()==='BC'"),
+("multipart return","const q=new FormData;q.append('key','abc');q.append('key','中文');let r=new Response(q);const out=await r.formData();return out.getAll('key').join(',')==='abc,中文'"),
+("urlencoded return","const q=new URLSearchParams('one=a+b&two=2');const d=await new Response(q).formData();return d.get('one')==='a b'&&d.get('two')==='2'"),
+("stream cancel","const stream=new ReadableStream();const reader=stream.getReader(),item=reader.read();await reader.cancel();const x=await item;await reader.closed;return x.done&&x.value===undefined"),
+("consumption","const r=Response.json({a:'🔹'});const b=r.clone();let data=await r.json();const again=await r.json().then(()=>false,e=>e instanceof TypeError);return data.a==='🔹'&&again&&b.headers.get('content-type')==='application/json'&&r.bodyUsed&&!b.bodyUsed"),
+("blob bytes","const b=new Blob(['ok',new Uint8Array([0,65])]);return (await b.slice(0,2).text())==='ok'&&(await b.bytes()).join(':')==='111:107:0:65'"),
+("read multi","let s='x'.repeat(18500),v=new Response(s),r=v.body.getReader(),out='';for(;;){let x=await r.read();if(x.done)break;out+=new TextDecoder().decode(x.value)}return out===s"),
+]
+cases=[(name,'<script>(async()=>{'+script+'})().then(x=>document.title=String(x)).catch(e=>document.title=e.name)</script>',"true") for name,script in async_cases]+[(name,'<script>document.title=String((()=>{'+script+'})())</script>',"true") for name,script in queries]+[
 ("fixture broker not installed",'<script>document.title=typeof window.fetch</script>',"undefined"),
 ("opaque local origin",'<script>document.title=window.origin</script>',"null"),
 ("no virtual access",'<script>navigator.mediaDevices.getUserMedia({audio:true,video:true}).catch(e=>document.title=e.name)</script>',"NotAllowedError"),

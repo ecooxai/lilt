@@ -42,6 +42,8 @@ static const Expect checks[]={
     {"read-batch","8 reads, 1 refusal",1},
     {"read-credential","TypeError",1},
     {"read-bytes","0:255:128:16",1},
+    {"read-stream","hello:hello:true",1},
+    {"read-body","basic:application/octet-stream:4",1},
 #ifdef LILT_MEDIA_ISOLATED
     {"read-media-mp4","ended:mp4",1},
     {"read-media-webm","ended:webm",1},

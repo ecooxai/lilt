@@ -5,8 +5,7 @@
 /* The worker never opens a socket. Only a separately compiled, synthetic-
  * origin test uses this transport. No filesystem or privileged operations. */
 typedef struct {
-    JSValue resolve,reject,response,headers;
-    int consumed;
+    JSValue resolve,reject;
     TrialQuery query;
     TrialResult result;
 } FetchTask;
@@ -17,7 +16,6 @@ static void fetch_end(JSContext *c){
     for(unsigned i=0;i<fetch_count;i++){
         FetchTask *f=&fetch_tasks[i];
         JS_FreeValue(c,f->resolve);JS_FreeValue(c,f->reject);
-        JS_FreeValue(c,f->response);JS_FreeValue(c,f->headers);
     }
 }
 static JSValue fetch_error(JSContext *c,const char *message){
@@ -45,47 +43,30 @@ static JSValue fetch_get(JSContext *c,JSValueConst self,int argc,JSValueConst *a
     }
     JS_FreeCString(c,target);return promise;
 }
-static JSValue fetch_body(JSContext *c,JSValueConst obj,int argc,JSValueConst *argv,int key){
-    for(unsigned i=0;i<fetch_count;i++){
-        FetchTask *t=&fetch_tasks[i];
-        if(key==2&&identical(t->headers,obj)){
-            if(argc<1)return JS_ThrowTypeError(c,"Expected a header name");
-            const char *name=JS_ToCString(c,argv[0]);if(!name)return JS_EXCEPTION;
-            int known=!strcasecmp(name,"content-type");JS_FreeCString(c,name);
-            return known?JS_NewString(c,t->result.mime):JS_NULL;
-        }
-        if(!identical(t->response,obj))continue;
-        if(key==3)return JS_NewBool(c,t->consumed);
-        if(t->consumed)return media_promise(c,fetch_error(c,"Body already read"),1);
-        t->consumed=1;
-        if(key==4){
-            JSValue data=JS_NewArrayBufferCopy(c,(const uint8_t*)t->result.data,t->result.bytes);
-            return JS_IsException(data)?JS_EXCEPTION:media_promise(c,data,0);
-        }
-        if(strcasecmp(t->result.mime,"text/plain")&&strcasecmp(t->result.mime,"application/json"))
-            return media_promise(c,fetch_error(c,"Expected an array buffer"),1);
-        JSValue value=key?JS_ParseJSON(c,t->result.data,t->result.bytes,"response.json"):
-            JS_NewStringLen(c,t->result.data,t->result.bytes);
-        return JS_IsException(value)?media_promise(c,JS_GetException(c),1):media_promise(c,value,0);
-    }
-    return JS_ThrowTypeError(c,"Expected a response");
-}
+/* Wire results share the same immutable, bounded body as Response().
+ * Only the sealed host result supplies URL, type and status. */
 static JSValue fetch_response(JSContext *c,FetchTask *task){
-    TrialResult *r=&task->result;
-    JSValue body=task->response=JS_NewObject(c);
-    JSValue headers=task->headers=JS_NewObject(c);
-    if(JS_IsException(body)||JS_IsException(headers))return JS_EXCEPTION;
-    JS_DefinePropertyValueStr(c,body,"status",JS_NewInt32(c,(int)r->status),JS_PROP_ENUMERABLE);
-    JS_DefinePropertyValueStr(c,body,"url",JS_NewString(c,r->url),JS_PROP_ENUMERABLE);
-    JS_DefinePropertyValueStr(c,body,"ok",JS_NewBool(c,r->status>=200&&r->status<300),JS_PROP_ENUMERABLE);
-    JS_DefinePropertyValueStr(c,body,"redirected",JS_NewBool(c,r->redirected),JS_PROP_ENUMERABLE);
-    JS_DefinePropertyValueStr(c,body,"type",JS_NewString(c,"basic"),JS_PROP_ENUMERABLE);
-    JS_DefinePropertyValueStr(c,body,"headers",JS_DupValue(c,headers),JS_PROP_ENUMERABLE);
-    media_getset(c,body,"bodyUsed",fetch_body,3,0);
-    method(c,headers,"get",fetch_body,1,2);
-    method(c,body,"text",fetch_body,0,0);method(c,body,"json",fetch_body,0,1);
-    method(c,body,"arrayBuffer",fetch_body,0,4);
-    return JS_DupValue(c,body);
+    TrialResult *wire=&task->result;
+    JSValue obj=response_object(c,JS_UNDEFINED);
+    if(JS_IsException(obj))return obj;
+    WebResponse *r=JS_GetOpaque(obj,response_class);
+    r->kind="basic";r->redirected=wire->redirected;r->status=wire->status;
+    JS_FreeValue(c,r->url);r->url=JS_NewString(c,wire->url);
+    if(JS_IsException(r->url))goto fail;
+    r->headers=headers_make(c,JS_UNDEFINED,JS_UNDEFINED,HD_RESPONSE);
+    if(JS_IsException(r->headers))goto fail;
+    HttpFields *h=JS_GetOpaque(r->headers,headers_class);
+    if(headers_ascii(c,h,"content-type",wire->mime))goto fail;
+    h->guard=HD_IMMUTABLE;
+    if(r->status!=204&&r->status!=205&&r->status!=304){
+        Payload *buf=NULL;
+        if(payload_append(c,&buf,wire->data,wire->bytes))goto fail;
+        r->stream=byte_stream_make(c,buf);
+        payload_drop(JS_GetRuntime(c),buf);if(JS_IsException(r->stream))goto fail;
+    }
+    return obj;
+fail:
+    JS_FreeValue(c,obj);return JS_EXCEPTION;
 }
 static int fetch_drain(JSContext *c,JSRuntime *rt){
     for(unsigned i=0;i<fetch_count;i++){

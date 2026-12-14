@@ -114,6 +114,17 @@ class Handler(BaseHTTPRequestHandler):
         elif name=="bytes":mime='application/octet-stream';body=bytes([0,255,128,16])
         elif name.startswith("read-") and name.endswith(".js"):
             js={
+                "read-stream.js":"""const r=await fetch('/message'),c=r.clone();
+                    if(!(r instanceof Response)||!(r.body instanceof ReadableStream))throw Error('type');
+                    const reader=r.body.getReader(),first=await reader.read();
+                    if(!(await reader.read()).done||!r.bodyUsed||!r.body.locked||c.bodyUsed)throw Error('state');
+                    reader.releaseLock();
+                    const denied=await r.text().then(()=>false,e=>e instanceof TypeError);
+                    document.title=new TextDecoder().decode(first.value)+':'+await c.text()+':'+denied;""",
+                "read-body.js":"""const r=await fetch('/bytes');
+                    let refused=false;try{r.headers.set('content-type','text/plain')}catch(e){refused=e instanceof TypeError}
+                    if(!refused||!(r.headers instanceof Headers))throw Error('mutable');
+                    const b=await r.blob();document.title=r.type+':'+b.type+':'+b.size;""",
                 "read-bytes.js":"""const response=await fetch('/bytes'),data=await response.arrayBuffer();
                     if(response.bodyUsed)document.title=new Uint8Array(data).join(':');""",
                 "read-json.js":"""const r=await fetch('/data?check=A%20B&k=%2B#drop');
@@ -207,7 +218,7 @@ def exercise(scheme):
             print(out.stdout,flush=True,end='')
             out.check_returncode()
             counts.append(out.stdout.count('trial '))
-            if counts[-1]==41:
+            if counts[-1]==43:
                 for fmt,tracks in TRACKS.items():
                     expect=' '.join(k+'='+hashlib.sha256(v).hexdigest() for k,v in tracks.items())+' ok'
                     assert out.stdout.count(expect)==1
@@ -216,7 +227,7 @@ def exercise(scheme):
                 for fmt,payload in SAMPLES.items():
                     assert out.stdout.count('sha256='+hashlib.sha256(payload).hexdigest()+' ok')==1
                     for i in range(4):assert primary.requests.count(f'/media-{fmt}-{i}')==1
-            else:assert counts[-1]==37
+            else:assert counts[-1]==39
             assert len(secondary.requests)==before,"cross-origin server received a request"
             assert "/other.js" not in primary.requests
             assert "/no-request" not in primary.requests

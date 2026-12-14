@@ -7,8 +7,8 @@
 enum { QUERY_COUNT=2048, QUERY_LIMIT=131072 };
 typedef struct {char *p;size_t n;} QueryText;
 typedef struct {QueryText key,value;} QueryPair;
-typedef struct {JSValue owner;QueryPair *items;unsigned count,capacity;size_t bytes;} Query;
-typedef struct {JSValue owner;unsigned index;int mode,done;} QueryIter;
+typedef struct {JSValue owner;QueryPair *items;unsigned count,capacity;size_t bytes;int form;} Query;
+typedef struct {JSValue owner;Query *pairs;unsigned index;int mode,done;} QueryIter;
 static JSClassID params_class,params_iter_class;
 static JSAtom params_it;
 static JSValue params_from,params_array;
@@ -26,11 +26,11 @@ static void query_finish(JSRuntime *rt,JSValue self){
     }
 }
 static void query_iter_finish(JSRuntime *rt,JSValue self){
-    QueryIter *it=JS_GetOpaque(self,params_iter_class);
+    QueryIter *it=JS_GetOpaque(self,JS_GetClassID(self));
     if(it){JS_FreeValueRT(rt,it->owner);js_free_rt(rt,it);}
 }
 static void query_iter_mark(JSRuntime *rt,JSValueConst self,JS_MarkFunc *mark){
-    QueryIter *it=JS_GetOpaque(self,params_iter_class);
+    QueryIter *it=JS_GetOpaque(self,JS_GetClassID(self));
     if(it)JS_MarkValue(rt,it->owner,mark);
 }
 static int query_hex(unsigned char c){
@@ -214,7 +214,7 @@ static JSValue params_new(JSContext *c,JSValueConst target,int argc,JSValueConst
     JSValue self=JS_NewObjectProtoClass(c,proto,params_class);JS_FreeValue(c,proto);
     if(JS_IsException(self))return self;
     Query *q=js_mallocz(c,sizeof *q);if(!q){JS_FreeValue(c,self);return JS_EXCEPTION;}
-    JS_SetOpaque(self,q);q->owner=JS_UNDEFINED;
+    JS_SetOpaque(self,q);q->owner=JS_UNDEFINED;q->form=mode==1;
     if(!argc||JS_IsUndefined(argv[0]))return self;
     if(mode==1){JS_FreeValue(c,self);return JS_ThrowTypeError(c,"Automatic form population is unavailable");}
     JSValueConst obj=argv[0];int failed=0;
@@ -319,8 +319,9 @@ static JSValue params_method(JSContext *c,JSValueConst self,int argc,JSValueCons
 done:
     query_dispose(JS_GetRuntime(c),item);return ret;
 }
-static JSValue params_iter(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
-    Query *q=JS_GetOpaque2(c,self,params_class);if(!q)return JS_EXCEPTION;
+/* The acquire-site owns the brand check. Keeping the owner live pins its
+ * list object while an iterator re-reads mutable entries at each step. */
+static JSValue pair_iterate(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode,Query *q,JSClassID klass){
     if(mode==3){
         if(!argc||!JS_IsFunction(c,argv[0]))return JS_ThrowTypeError(c,"Expected a callback");
         /* Re-read the count and tuple on each step; callbacks may edit this list. */
@@ -335,17 +336,21 @@ static JSValue params_iter(JSContext *c,JSValueConst self,int argc,JSValueConst 
         }
         return JS_UNDEFINED;
     }
-    JSValue it=JS_NewObjectClass(c,params_iter_class);if(JS_IsException(it))return it;
+    JSValue it=JS_NewObjectClass(c,klass);if(JS_IsException(it))return it;
     QueryIter *data=js_mallocz(c,sizeof *data);
     if(!data){JS_FreeValue(c,it);return JS_EXCEPTION;}
-    data->owner=JS_DupValue(c,self);data->mode=mode;JS_SetOpaque(it,data);
+    data->owner=JS_DupValue(c,self);data->pairs=q;data->mode=mode;JS_SetOpaque(it,data);
     return it;
 }
-static JSValue params_next(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
+static JSValue params_iter(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
+    Query *q=JS_GetOpaque2(c,self,params_class);
+    return q?pair_iterate(c,self,argc,argv,mode,q,params_iter_class):JS_EXCEPTION;
+}
+static JSValue pair_next(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode,JSClassID klass){
     (void)argc;(void)argv;
     if(mode)return JS_DupValue(c,self);
-    QueryIter *it=JS_GetOpaque2(c,self,params_iter_class);if(!it)return JS_EXCEPTION;
-    Query *q=JS_GetOpaque2(c,it->owner,params_class);if(!q)return JS_EXCEPTION;
+    QueryIter *it=JS_GetOpaque2(c,self,klass);if(!it)return JS_EXCEPTION;
+    Query *q=it->pairs;
     JSValue value=JS_UNDEFINED;
     if(it->index>=q->count)it->done=1;
     if(!it->done){
@@ -366,6 +371,9 @@ static JSValue params_next(JSContext *c,JSValueConst self,int argc,JSValueConst 
     JS_DefinePropertyValueStr(c,result,"value",value,JS_PROP_C_W_E);
     JS_DefinePropertyValueStr(c,result,"done",JS_NewBool(c,it->done),JS_PROP_C_W_E);
     return result;
+}
+static JSValue params_next(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
+    return pair_next(c,self,argc,argv,mode,params_iter_class);
 }
 static void query_mark(JSRuntime *rt,JSValueConst self,JS_MarkFunc *mark){
     Query *q=JS_GetOpaque(self,params_class);if(q)JS_MarkValue(rt,q->owner,mark);

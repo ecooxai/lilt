@@ -1,0 +1,35 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "scripts": [
+    {
+      "name": "init-001",
+      "file": "fetch/api/response/response-init-001.any.js",
+      "sha256": "a4f53fc2c718a3a6d9f2692f6778e88dc74f7c938940ba47ffc4ac5dd9096482"
+    },
+    {
+      "name": "init-contenttype",
+      "file": "fetch/api/response/response-init-contenttype.any.js",
+      "sha256": "0812b00fb59a414652e82cea3b9f858204edb4646f6d9cb724a87c375fd3898e"
+    },
+    {
+      "name": "error",
+      "file": "fetch/api/response/response-error.any.js",
+      "sha256": "f5c0863dd92f0e973c4fda128ec9d869cf36a226bd891f387e3faa01e29389cd"
+    },
+    {
+      "name": "static-error",
+      "file": "fetch/api/response/response-static-error.any.js",
+      "sha256": "d55c1c97d9db34123e02a73b44965e31bb638b75ef38cbaf1fe01b0050c49355"
+    },
+    {
+      "name": "static-json",
+      "file": "fetch/api/response/response-static-json.any.js",
+      "sha256": "467229540cf61c12ee730be8d658d921b9b70afebfc9b8379ca6afe8b6a1b060"
+    },
+    {
+      "name": "consume-empty",
+      "file": "fetch/api/response/response-consume-empty.any.js",
+      "sha256": "4f17b29d20607de6866450735185508d450ba3e2475bd4c74817cc53852fff3b"
+    }
+  ]
+}

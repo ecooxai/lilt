@@ -1,0 +1,731 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "sha256": {
+    "lilt": "1a19b57d7be7f654b3e95fb73edc8350985f9c030b6b32e357570a847375eceb",
+    "lilt-js": "a166c98c612efb8c17c9fada745894f0087062626c9006967cba5932057e12ec"
+  },
+  "jobs": 6,
+  "chrome": "Chrome/156.0.8078.47",
+  "controls": "DOM-fd81923f-P1.F1.F1.R0.P0.P1.F1.P1.F1.F1.R0",
+  "guard": "DOM-f7b0c99e-R0.R0",
+  "overall": {
+    "total": 69,
+    "chrome_original": 68,
+    "chrome_positive_assertions": 68,
+    "lilt_returned": 0,
+    "strict": {
+      "unsupported": 53,
+      "fail": 16
+    }
+  },
+  "by_api": {
+    "consume-empty": {
+      "total": 14,
+      "chrome_original": 13,
+      "chrome_positive_assertions": 13,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 14
+      }
+    },
+    "error": {
+      "total": 10,
+      "chrome_original": 10,
+      "chrome_positive_assertions": 10,
+      "lilt_returned": 0,
+      "strict": {
+        "fail": 10
+      }
+    },
+    "init-001": {
+      "total": 9,
+      "chrome_original": 9,
+      "chrome_positive_assertions": 9,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 9
+      }
+    },
+    "init-contenttype": {
+      "total": 18,
+      "chrome_original": 18,
+      "chrome_positive_assertions": 18,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 18
+      }
+    },
+    "static-error": {
+      "total": 2,
+      "chrome_original": 2,
+      "chrome_positive_assertions": 2,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 2
+      }
+    },
+    "static-json": {
+      "total": 16,
+      "chrome_original": 16,
+      "chrome_positive_assertions": 16,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 10,
+        "fail": 6
+      }
+    }
+  },
+  "resources": {
+    "chrome": {
+      "wall_seconds": 0.936,
+      "child_cpu_s": 1.278,
+      "max_individual_RSS_native": 206824,
+      "peak_sampled_PSS_MiB": 10.84,
+      "child_block_writes_MiB": 7.781,
+      "artifacts_delta_MiB": 3.344,
+      "flags": [],
+      "disk_MiB": [
+        1008855.61,
+        1008855.61
+      ],
+      "samples": 1
+    },
+    "lilt": {
+      "wall_seconds": 0.182,
+      "child_cpu_s": 0.291,
+      "max_individual_RSS_native": 17920,
+      "peak_sampled_PSS_MiB": 4.11,
+      "child_block_writes_MiB": 0.055,
+      "artifacts_delta_MiB": 0.001,
+      "flags": [],
+      "disk_MiB": [
+        1008855.61,
+        1008855.61
+      ],
+      "samples": 1
+    }
+  },
+  "tests": [
+    {
+      "file": "init-001",
+      "name": "Check default value for type attribute",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-001",
+      "name": "Check default value for url attribute",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-001",
+      "name": "Check default value for ok attribute",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-001",
+      "name": "Check default value for status attribute",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-001",
+      "name": "Check default value for statusText attribute",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-001",
+      "name": "Check default value for body attribute",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-001",
+      "name": "Check status init values and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-001",
+      "name": "Check statusText init values and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-001",
+      "name": "Test that Response.headers has the [SameObject] extended attribute",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-contenttype",
+      "name": "Default Content-Type for Response with empty body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-contenttype",
+      "name": "Default Content-Type for Response with Blob body (no type set)",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-contenttype",
+      "name": "Default Content-Type for Response with Blob body (empty type)",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-contenttype",
+      "name": "Default Content-Type for Response with Blob body (set type)",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-contenttype",
+      "name": "Default Content-Type for Response with buffer source body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-contenttype",
+      "name": "Default Content-Type for Response with FormData body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-contenttype",
+      "name": "Default Content-Type for Response with URLSearchParams body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-contenttype",
+      "name": "Default Content-Type for Response with string body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-contenttype",
+      "name": "Default Content-Type for Response with ReadableStream body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-contenttype",
+      "name": "Can override Content-Type for Response with empty body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-contenttype",
+      "name": "Can override Content-Type for Response with Blob body (no type set)",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-contenttype",
+      "name": "Can override Content-Type for Response with Blob body (empty type)",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-contenttype",
+      "name": "Can override Content-Type for Response with Blob body (set type)",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-contenttype",
+      "name": "Can override Content-Type for Response with buffer source body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-contenttype",
+      "name": "Can override Content-Type for Response with FormData body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-contenttype",
+      "name": "Can override Content-Type for Response with URLSearchParams body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-contenttype",
+      "name": "Can override Content-Type for Response with string body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-contenttype",
+      "name": "Can override Content-Type for Response with ReadableStream body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "error",
+      "name": "Throws RangeError when responseInit's status is 0",
+      "group": "error",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "error",
+      "name": "Throws RangeError when responseInit's status is 100",
+      "group": "error",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "error",
+      "name": "Throws RangeError when responseInit's status is 199",
+      "group": "error",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "error",
+      "name": "Throws RangeError when responseInit's status is 600",
+      "group": "error",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "error",
+      "name": "Throws RangeError when responseInit's status is 1000",
+      "group": "error",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "error",
+      "name": "Throws TypeError when responseInit's statusText is \n",
+      "group": "error",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "error",
+      "name": "Throws TypeError when responseInit's statusText is \u0100",
+      "group": "error",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "error",
+      "name": "Throws TypeError when building a response with body and a body status of 204",
+      "group": "error",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "error",
+      "name": "Throws TypeError when building a response with body and a body status of 205",
+      "group": "error",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "error",
+      "name": "Throws TypeError when building a response with body and a body status of 304",
+      "group": "error",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "static-error",
+      "name": "Check response returned by static method error()",
+      "group": "static-error",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "static-error",
+      "name": "the 'guard' of the Headers instance should be immutable",
+      "group": "static-error",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "static-json",
+      "name": "Check response returned by static json() with init undefined",
+      "group": "static-json",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "static-json",
+      "name": "Check response returned by static json() with init {\"status\":400}",
+      "group": "static-json",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "static-json",
+      "name": "Check response returned by static json() with init {\"statusText\":\"foo\"}",
+      "group": "static-json",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "static-json",
+      "name": "Check response returned by static json() with init {\"headers\":{}}",
+      "group": "static-json",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "static-json",
+      "name": "Check response returned by static json() with init {\"headers\":{\"content-type\":\"foo/bar\"}}",
+      "group": "static-json",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "static-json",
+      "name": "Check response returned by static json() with init {\"headers\":{\"x-foo\":\"bar\"}}",
+      "group": "static-json",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "static-json",
+      "name": "Throws TypeError when calling static json() with a status of 204",
+      "group": "static-json",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "static-json",
+      "name": "Throws TypeError when calling static json() with a status of 205",
+      "group": "static-json",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "static-json",
+      "name": "Throws TypeError when calling static json() with a status of 304",
+      "group": "static-json",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "static-json",
+      "name": "Check static json() encodes JSON objects correctly",
+      "group": "static-json",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "static-json",
+      "name": "Check static json() throws when data is not encodable",
+      "group": "static-json",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "static-json",
+      "name": "Check static json() throws when data is circular",
+      "group": "static-json",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "static-json",
+      "name": "Check static json() propagates JSON serializer errors",
+      "group": "static-json",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "static-json",
+      "name": "Check response returned by static json() with input \ud834\udf06",
+      "group": "static-json",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "static-json",
+      "name": "Check response returned by static json() with input U+df06U+d834",
+      "group": "static-json",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "static-json",
+      "name": "Check response returned by static json() with input U+dead",
+      "group": "static-json",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "consume-empty",
+      "name": "Consume response's body as text",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "consume-empty",
+      "name": "Consume response's body as blob",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "consume-empty",
+      "name": "Consume response's body as arrayBuffer",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "consume-empty",
+      "name": "Consume response's body as json (error case)",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "consume-empty",
+      "name": "Consume response's body as formData with correct multipart type (error case)",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "consume-empty",
+      "name": "Consume response's body as formData with correct urlencoded type",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "consume-empty",
+      "name": "Consume response's body as formData without correct type (error case)",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "consume-empty",
+      "name": "Consume empty blob response body as arrayBuffer",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "consume-empty",
+      "name": "Consume empty text response body as arrayBuffer",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "consume-empty",
+      "name": "Consume empty blob response body as text",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "consume-empty",
+      "name": "Consume empty text response body as text",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "consume-empty",
+      "name": "Consume empty URLSearchParams response body as text",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "consume-empty",
+      "name": "Consume empty FormData response body as text",
+      "group": "consume-empty",
+      "chrome_original": 1,
+      "chrome_adapter": "F2",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "consume-empty",
+      "name": "Consume empty ArrayBuffer response body as text",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    }
+  ]
+}
