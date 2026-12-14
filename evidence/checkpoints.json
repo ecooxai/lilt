@@ -616,5 +616,41 @@
     67,
     "Verify shared DOM changes and refresh the three-tab preview",
     "32 independent Linux stages passed (184.59 s cumulative, 498.21 MiB peak sampled process-tree PSS, no resource flags). Same exact previous positive IDs retained across the 19 selected paired standards cohorts, no timeouts. 9 local WebGPU screenshots; 27 requests/16 media parts/13 states/5 synthetic frames through the scaled GTK controller. Dedicated :100 three-tab preview SHA a0bca8884647, verified by mapped owner and HTTP 200 for YouTube, ChatGPT, Google, scripts off. None of those live workflows verified. See evidence/standards/dom67r.json."
+  ],
+  [
+    "8e9b545",
+    67,
+    "Check interface misses with a separate disconnected observer",
+    "The QuickJS lab compared a limited standard-constructor counter against the ordinary immutable entry transcript. It records no site source, arbitrary lookup name, stack or page string. This is a diagnostic, not live rendering."
+  ],
+  [
+    "3b0cd5e",
+    67,
+    "Maintain traversal cursors during filter mutations",
+    "25 local fixtures. On 61 selected traversal WPT cases, Lilt returned 61 vs Chrome 59, 58 shared positive assertions and one shared no-assertion row. Two Lilt-only raw returns; no Chrome-only or timeout. See evidence/standards/dual71.json."
+  ],
+  [
+    "f5722d8",
+    67,
+    "Separate recent constructor misses from earlier reads",
+    "Six synthetic observer controls distinguish direct, earlier, accessor and negative cases. No reliable recent interface hint on the two isolated public entries. Undefined .prototype remains a symptom, not an identified missing API."
+  ],
+  [
+    "6c07ac0",
+    67,
+    "Integrate selectable standalone V8 and QuickJS packages",
+    "Linux x86-64 built the pinned C ABI dependencies offline. Third-party V8 is JavaScript only, not Chromium. Script settings, worker readiness, native profiles, 620 private network documents and controlled media paths tested. The Linux arm64 and two macOS artifacts were pinned and checked, not executed."
+  ],
+  [
+    "633834a",
+    67,
+    "Compare isolated realms and identify the chosen runtime",
+    "Common synthetic isolation checks verified. An opt-in real watch-page run in the disconnected V8 realm returned no validated frame, so no search entry or V8 site result is claimed. Separate QuickJS watch/search tried 47/38 admitted scripts and committed DOM mutations; no video, media request, advancing playback or search result was demonstrated. See evidence/diagnostics/20261214-isolated-entry/dual-quickjs.json."
+  ],
+  [
+    "5bada27",
+    68,
+    "Launch the verified dual desktop build on display :100",
+    "34 monitored stages, 219.87 s cumulative, peak sampled PSS 709.15 MiB, zero resource flags. Nine local canvas images identical under both VMs across T4, CPU Vulkan and unavailable-adapter paths. Twenty selected mixed cohorts: 1,316 both, 16 Lilt-only, 57 Chrome-only, 9 neither, zero timeouts (raw outcomes, not total WPT). Mapped :100, V8 selected, SHA e042260d53fa. YouTube, ChatGPT and Google responded HTTP 200, remote scripts off. No site workflow passed. See evidence/standards/dual71.json."
   ]
 ]

@@ -8,6 +8,17 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 
 ## Verified
 
+- 19:08 UTC · 5bada27 primary desktop promotion **68/100**.
+  Desktop defaults to the V8 worker with QuickJS selectable. A fresh
+  mapped display :100 launch showed the three requested tabs in order,
+  scripts off. The 20 mixed cohort reports retain raw IDs, not full WPT.
+  [Functional gate](../evidence/standards/dual71.json).
+- The opt-in V8 watch-page path did **not** return a usable result.
+  No retry after the separate high-volume synthetic check also lacked
+  a validated V8 result. Preserve limits and do not investigate site
+  failure as a crash reproducer. Isolated QuickJS produced no actual
+  playback or proven search result.
+
 - 18:55 UTC, V8 workstream through cae5d22 (integrates primary 834558a).
   The dual package (`make browser`) defaults to V8; Settings also offers
   the existing QuickJS backend, not a new independent JS interpreter.
@@ -585,6 +596,13 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 - 834558a 67/100: Exercise the reserved window.parent name.
 - d209bf9 67/100: Verify shared DOM changes and refresh the three-tab preview.
 
+- 8e9b545 67/100: Check interface misses with a separate disconnected observer.
+- 3b0cd5e 67/100: Maintain traversal cursors during filter mutations.
+- f5722d8 67/100: Separate recent constructor misses from earlier reads.
+- 6c07ac0 67/100: Integrate selectable standalone V8 and QuickJS packages.
+- 633834a 67/100: Compare isolated realms and identify the chosen runtime.
+- 5bada27 68/100: Launch the verified dual desktop build on display :100.
+
 ## Next priorities
 
 1. YouTube first. Anonymous entry/BOM diagnostics are explicitly opt-in,
@@ -593,8 +611,8 @@ The user's daily browser target is at least 99/100 relative to Chromium at
    search, Play, network media, or rendered public player yet. Resolve the
    initial browser API faults before widening any transport. Preserve CSP
    and the disposable boundary. No login or access-control bypass.
-2. Coordinate the independent C V8 JS runtime integration after equivalent
-   private GTK, WebGPU, isolation and paired test acceptance. Keep CPU
+2. Keep both JS backends covered by equivalent private GTK, WebGPU,
+   isolation and paired acceptance. Keep CPU
    startup even with no adapter. GPU fixtures are restricted laboratory
    draw checks, not general WebGPU. WebGL2 follows WebGPU.
 3. Track ordinary ChatGPT chat, Google search, TikTok and X after YouTube.

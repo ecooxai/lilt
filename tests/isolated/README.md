@@ -74,3 +74,14 @@ issue order for the identical immutable bytes. Neither raw strings nor a
 property trace leave the process. The corpus includes positive, accessor,
 unrecognized-name, intervening-read and present-constructor controls in
 addition to the normal isolation and manifest acceptance checks.
+
+### Paired isolated engine checks (diagnostic only)
+
+`dual.py` tests both independently confined runtimes against identical
+synthetic payloads. The separate fingerprinted V8 path checks non-executable
+address reservations, mapped memory ceilings, process identity, two pipes
+and confinement before input. The public-entry option is not part of any
+build, browser preference or regular gate. A missing or malformed frame is
+not a zero-error run. The December 14 watch observation from V8 had no
+validated result; no public V8 retest or larger scale trial is planned.
+Do not infer ordinary web access, media or sign-in from any phase total.

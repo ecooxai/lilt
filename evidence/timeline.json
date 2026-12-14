@@ -1133,6 +1133,72 @@
       "pacific": "2026-12-14 10:45:19 PST",
       "elapsed_seconds": 34992,
       "elapsed": "09:43:12"
+    },
+    {
+      "commit": "8e9b54516300bcd37baa317011def2b706ad4b04",
+      "score": 67,
+      "title": "Check interface misses with a separate disconnected observer",
+      "proof": "The QuickJS lab compared a limited standard-constructor counter against the ordinary immutable entry transcript. It records no site source, arbitrary lookup name, stack or page string. This is a diagnostic, not live rendering.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 18:47:36 UTC",
+      "pacific": "2026-12-14 10:47:36 PST",
+      "elapsed_seconds": 35129,
+      "elapsed": "09:45:29"
+    },
+    {
+      "commit": "3b0cd5e46a7fe70034be5fffe392e4586f3fdb4e",
+      "score": 67,
+      "title": "Maintain traversal cursors during filter mutations",
+      "proof": "25 local fixtures. On 61 selected traversal WPT cases, Lilt returned 61 vs Chrome 59, 58 shared positive assertions and one shared no-assertion row. Two Lilt-only raw returns; no Chrome-only or timeout. See evidence/standards/dual71.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 18:51:20 UTC",
+      "pacific": "2026-12-14 10:51:20 PST",
+      "elapsed_seconds": 35353,
+      "elapsed": "09:49:13"
+    },
+    {
+      "commit": "f5722d8cebebb75158498433617a9e4404800e9b",
+      "score": 67,
+      "title": "Separate recent constructor misses from earlier reads",
+      "proof": "Six synthetic observer controls distinguish direct, earlier, accessor and negative cases. No reliable recent interface hint on the two isolated public entries. Undefined .prototype remains a symptom, not an identified missing API.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 18:56:51 UTC",
+      "pacific": "2026-12-14 10:56:51 PST",
+      "elapsed_seconds": 35684,
+      "elapsed": "09:54:44"
+    },
+    {
+      "commit": "6c07ac0afb227c13adc41c502829c0e7d9c51a64",
+      "score": 67,
+      "title": "Integrate selectable standalone V8 and QuickJS packages",
+      "proof": "Linux x86-64 built the pinned C ABI dependencies offline. Third-party V8 is JavaScript only, not Chromium. Script settings, worker readiness, native profiles, 620 private network documents and controlled media paths tested. The Linux arm64 and two macOS artifacts were pinned and checked, not executed.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 18:56:51 UTC",
+      "pacific": "2026-12-14 10:56:51 PST",
+      "elapsed_seconds": 35684,
+      "elapsed": "09:54:44"
+    },
+    {
+      "commit": "633834ac908920b5cb3e134949f7dd4594ec5000",
+      "score": 67,
+      "title": "Compare isolated realms and identify the chosen runtime",
+      "proof": "Common synthetic isolation checks verified. An opt-in real watch-page run in the disconnected V8 realm returned no validated frame, so no search entry or V8 site result is claimed. Separate QuickJS watch/search tried 47/38 admitted scripts and committed DOM mutations; no video, media request, advancing playback or search result was demonstrated. See evidence/diagnostics/20261214-isolated-entry/dual-quickjs.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 19:02:47 UTC",
+      "pacific": "2026-12-14 11:02:47 PST",
+      "elapsed_seconds": 36040,
+      "elapsed": "10:00:40"
+    },
+    {
+      "commit": "5bada2716fb1d6ec6ef907615cc623205966fdcf",
+      "score": 68,
+      "title": "Launch the verified dual desktop build on display :100",
+      "proof": "34 monitored stages, 219.87 s cumulative, peak sampled PSS 709.15 MiB, zero resource flags. Nine local canvas images identical under both VMs across T4, CPU Vulkan and unavailable-adapter paths. Twenty selected mixed cohorts: 1,316 both, 16 Lilt-only, 57 Chrome-only, 9 neither, zero timeouts (raw outcomes, not total WPT). Mapped :100, V8 selected, SHA e042260d53fa. YouTube, ChatGPT and Google responded HTTP 200, remote scripts off. No site workflow passed. See evidence/standards/dual71.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 19:08:27 UTC",
+      "pacific": "2026-12-14 11:08:27 PST",
+      "elapsed_seconds": 36380,
+      "elapsed": "10:06:20"
     }
   ],
   "visuals": [
