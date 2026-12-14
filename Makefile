@@ -88,6 +88,7 @@ smoke: test-build
 	./build/gl-test
 	/usr/bin/python3 tests/check_ua.py
 	sh tests/script.sh
+	/usr/bin/python3 tests/dom_script.py
 	./build/controls
 	/usr/bin/python3 tests/record_page.py
 	sh media/tests/run.sh

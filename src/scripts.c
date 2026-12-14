@@ -16,18 +16,29 @@ static void set_attr(Node *n,const char *k,const char *v){
     g_hash_table_replace(n->attr,g_strdup(k),g_strdup(v));
 }
 static gboolean collect_page(Document *doc,ScriptPage *p){
+    p->abi=SCRIPT_ABI;
+    if(doc->body&&!store_string(p->onload,sizeof p->onload,attr(doc->body,"onload")))return FALSE;
     if(!store_string(p->title,TITLE,doc->title)||!store_string(p->agent,sizeof p->agent,ua_current()))return FALSE;
     for(guint i=0;i<doc->nodes->len;i++){
         Node *n=g_ptr_array_index(doc->nodes,i);
         if(tag(n,"script")&&n->script){
             if(p->scripts>=SCRIPT_LIMIT)return FALSE;
-            size_t at=p->offsets[p->scripts],len=strlen(n->script);
+            const char *code=n->script;while(g_ascii_isspace(*code))code++;
+            size_t at=p->offsets[p->scripts],len=strlen(code);
+            if(g_str_has_prefix(code,"<![CDATA[")){
+                const char *end=strstr(code+9,"]]>");if(!end)return FALSE;
+                code+=9;len=(size_t)(end-code);
+            }
             if(len+1>PROGRAM-at)return FALSE;
-            memcpy(p->code+at,n->script,len+1);p->scripts++;p->offsets[p->scripts]=at+len+1;continue;
+            memcpy(p->code+at,code,len);p->code[at+len]=0;p->scripts++;p->offsets[p->scripts]=at+len+1;continue;
         }
         if(n->text||!n->parent||tag(n,"script")||tag(n,"style")||tag(n,"meta"))continue;
         if(p->count>=NODES)return FALSE;
         JNode *o=&p->nodes[p->count++];o->index=i;
+        o->parent=ORIGINAL_ROOT;o->order=p->count;
+        for(guint k=p->count-1;k>0;k--){
+            if(g_ptr_array_index(doc->nodes,p->nodes[k-1].index)==n->parent){o->parent=k-1;break;}
+        }
         if(!store_string(o->name,sizeof o->name,n->name)||
             !store_string(o->id,sizeof o->id,attr(n,"id"))||
             !store_string(o->classes,sizeof o->classes,attr(n,"class"))||
@@ -40,31 +51,95 @@ static gboolean collect_page(Document *doc,ScriptPage *p){
     }
     return TRUE;
 }
+static void unlink_node(Node *n){
+    if(!n->parent)return;
+    if(n->prev)n->prev->next=n->next;else n->parent->first=n->next;
+    if(n->next)n->next->prev=n->prev;else n->parent->last=n->prev;
+    n->next=n->prev=n->parent=NULL;
+}
+static void append_node(Node *parent,Node *n){
+    n->parent=parent;n->prev=parent->last;n->next=NULL;
+    if(n->prev)n->prev->next=n;else parent->first=n;
+    parent->last=n;
+}
+static gboolean allowed_name(const char *s){
+    if(!strcmp(s,"#text"))return TRUE;
+    static const char *names[]={"a","article","aside","b","blockquote","br","code","dd","div","dl","dt","em",
+        "footer","h1","h2","h3","h4","h5","h6","header","hr","i","li","main","nav","ol","p","pre","section",
+        "style","small","span","strong","sub","sup","table","tbody","td","th","tr","u","ul",NULL};
+    for(int i=0;names[i];i++)if(!strcmp(s,names[i]))return TRUE;
+    return FALSE;
+}
 static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage *result){
-    if(page->count!=result->count||!valid(result->title,TITLE))return FALSE;
+    if(result->abi!=SCRIPT_ABI||result->count<page->count||result->count>NODES||!valid(result->title,TITLE))return FALSE;
+    Node *nodes[NODES]={NULL};
+    guint order[NODES]={0},pending=0;
+    size_t bytes=doc->text_bytes;
+    /* Treat even successful worker output as untrusted. Validate the complete
+     * graph, lengths and immutable identities before applying any mutation. */
     for(guint i=0;i<result->count;i++){
-        const JNode *n=&result->nodes[i];
-        if(n->index!=page->nodes[i].index||!valid(n->text,TEXT)||!valid(n->style,INLINE_CSS)||
-            !valid(n->classes,sizeof n->classes))return FALSE;
-    }
-    for(guint i=0;i<result->count;i++){
-        const JNode *before=&page->nodes[i],*changed=&result->nodes[i];
-        Node *target=g_ptr_array_index(doc->nodes,before->index);
-        if(strcmp(before->text,changed->text)){
-            Node *leaf=g_new0(Node,1);leaf->name=g_strdup("#text");
-            leaf->parent=target;leaf->text=g_strdup(changed->text);
-            target->first=target->last=leaf;g_ptr_array_add(doc->nodes,leaf);
+        const JNode *n=&result->nodes[i],*before=&page->nodes[i];
+        if(!valid(n->name,sizeof n->name)||!valid(n->id,sizeof n->id)||!valid(n->text,TEXT)||
+           !valid(n->style,INLINE_CSS)||!valid(n->classes,sizeof n->classes))return FALSE;
+        if(i<page->count){
+            if(n->index!=before->index||strcmp(before->name,n->name))return FALSE;
+            nodes[i]=g_ptr_array_index(doc->nodes,before->index);
+        }else if(n->index!=ORIGINAL_ROOT||!allowed_name(n->name))return FALSE;
+        if(i>=page->count||strcmp(n->text,before->text))bytes+=strlen(n->text);
+        if(bytes>LILT_MAX_TEXT)return FALSE;
+        if(n->parent==ORIGINAL_ROOT&&(i>=page->count||before->parent!=ORIGINAL_ROOT))return FALSE;
+        guint cursor=i,depth=0;
+        while(cursor!=ORIGINAL_ROOT&&cursor!=DETACHED){
+            if(cursor>=result->count||++depth>LILT_MAX_DEPTH)return FALSE;
+            cursor=result->nodes[cursor].parent;
         }
+        if(n->parent<result->count&&!strcmp(result->nodes[n->parent].name,"#text"))return FALSE;
+        if(i>=page->count||n->parent!=before->parent||n->order!=before->order){
+            guint at=pending;
+            while(at>0&&result->nodes[order[at-1]].order>n->order){order[at]=order[at-1];at--;}
+            order[at]=i;pending++;
+        }
+    }
+    if(doc->nodes->len+result->count*2>LILT_MAX_NODES)return FALSE;
+    for(guint i=0;i<result->count;i++){
+        const JNode *before=&page->nodes[i],*changed=&result->nodes[i];Node *target=nodes[i];
+        if(!target){
+            nodes[i]=target=g_new0(Node,1);target->name=g_strdup(changed->name);g_ptr_array_add(doc->nodes,target);
+        }
+        if(tag(target,"#text")){target->text=g_strdup(changed->text);continue;}
+        if(strcmp(before->text,changed->text)){
+            while(target->first)unlink_node(target->first);
+            if(*changed->text){
+                Node *leaf=g_new0(Node,1);leaf->name=g_strdup("#text");leaf->text=g_strdup(changed->text);
+                append_node(target,leaf);g_ptr_array_add(doc->nodes,leaf);
+            }
+        }
+        if(strcmp(before->id,changed->id))set_attr(target,"id",changed->id);
         if(strcmp(before->style,changed->style))set_attr(target,"style",changed->style);
         if(strcmp(before->classes,changed->classes))set_attr(target,"class",changed->classes);
     }
+    for(guint k=0;k<pending;k++)unlink_node(nodes[order[k]]);
+    for(guint k=0;k<pending;k++){
+        guint i=order[k],parent=result->nodes[i].parent;
+        if(parent<result->count)append_node(nodes[parent],nodes[i]);
+    }
+    for(guint i=page->count;i<result->count;i++){
+        Node *style=nodes[i];if(!tag(style,"style")||!style->parent)continue;
+        Node *top=style;while(top->parent)top=top->parent;
+        if(top!=doc->root)continue;
+        GString *css=g_string_new(NULL);
+        for(Node *k=style->first;k&&css->len<16384;k=k->next)if(k->text)g_string_append(css,k->text);
+        if(css->len<=16384)add_css(doc,css->str);
+        g_string_free(css,TRUE);
+    }
+    doc->text_bytes=bytes;
     g_free(doc->title);doc->title=g_strdup(result->title);return TRUE;
 }
 void run_scripts(Document *doc,GCancellable *cancel){
     if(!enable_local_scripts||!g_str_has_prefix(doc->url,"file:///"))return;
     ScriptPage *p=g_new0(ScriptPage,1);
     if(!collect_page(doc,p)){doc->script_status=-1;g_free(p);return;}
-    if(!p->scripts){g_free(p);return;}
+    if(!p->scripts&&!*p->onload){g_free(p);return;}
     doc->script_status=-1;
     char *exe=g_file_read_link("/proc/self/exe",NULL);
     if(!exe){g_free(p);return;}
@@ -77,13 +152,17 @@ void run_scripts(Document *doc,GCancellable *cancel){
     GSubprocess *proc=g_subprocess_launcher_spawn(launcher,NULL,worker,NULL);
     g_free(worker);g_object_unref(launcher);
     if(!proc){g_free(p);return;}
-    GBytes *input=g_bytes_new_static(p,sizeof *p),*output=NULL;
-    gboolean ok=g_subprocess_communicate(proc,input,cancel,&output,NULL,NULL);
+    /* One fixed-size request and reply. Never collect arbitrary worker output. */
+    ScriptPage *result=g_new0(ScriptPage,1);gsize got=0;
+    GOutputStream *input=g_subprocess_get_stdin_pipe(proc);
+    GInputStream *output=g_subprocess_get_stdout_pipe(proc);
+    gboolean ok=g_output_stream_write_all(input,p,sizeof *p,NULL,cancel,NULL);
+    g_output_stream_close(input,NULL,NULL);
+    if(ok)ok=g_input_stream_read_all(output,result,sizeof *result,&got,cancel,NULL)&&got==sizeof *result;
+    guint8 unexpected;
+    if(ok)ok=g_input_stream_read(output,&unexpected,1,cancel,NULL)==0;
     if(!ok)g_subprocess_force_exit(proc);
-    if(ok && output && g_subprocess_get_successful(proc)&&g_bytes_get_size(output)==sizeof *p){
-        const ScriptPage *result=g_bytes_get_data(output,NULL);
-        if(apply_page(doc,p,result))doc->script_status=(int)p->scripts;
-    }
-    g_bytes_unref(input);g_clear_pointer(&output,g_bytes_unref);g_object_unref(proc);g_free(p);
+    if(g_subprocess_wait_check(proc,NULL,NULL)&&ok&&apply_page(doc,p,result))
+        doc->script_status=(int)p->scripts+!!*p->onload;
+    g_free(result);g_object_unref(proc);g_free(p);
 }
-
