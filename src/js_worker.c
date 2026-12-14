@@ -208,11 +208,12 @@ static JSValue bounding_rect(JSContext *c,JSValueConst self,int argc,JSValueCons
 }
 #include "cssom.h"
 #include "dom_tokens.h"
+static void mse_element(JSContext *c,JSValue obj);
 static int init_node(JSContext *c,unsigned i){
     JNode *n=&page.nodes[i];int kind=node_kind(n->name);
     JSValue o=elements[i]=JS_NewObjectProto(c,kind==9?doc_proto:kind==11?fragment_proto:proto_target);
     if(JS_IsException(o))return -1;
-    if(!strcmp(n->name,"video"))media_video(c,o);
+    if(!strcmp(n->name,"video")){media_video(c,o);mse_element(c,o);}
     setstr(c,o,"textContent",n->text);
     if(n->field){
         setstr(c,o,"value",n->initial);
@@ -317,6 +318,7 @@ static int emit_event(JSContext *c,JSRuntime *rt,JSValue global,JSValue doc,int 
 #endif
 #include "url_params.h"
 #include "encoding.h"
+#include "dom_mse.h"
 #include "dom_timer.h"
 #include "dom_session.h"
 static int execute(JSContext *c,JSRuntime *rt,int interactive){
@@ -331,7 +333,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     JS_SetPropertyStr(c,global,"navigator",JS_DupValue(c,navigator));
     setstr(c,doc,"title",page.title);setstr(c,doc,"readyState","loading");
     unsigned original=page.count;
-    int status=params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||timers_begin(c,global)||input_init(c,global,navigator);
+    int status=params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||timers_begin(c,global)||input_init(c,global,navigator)||mse_begin(c,global);
     JS_FreeValue(c,navigator);
 #ifdef LILT_TEST_NETWORK
     if(!status)method(c,global,"fetch",fetch_get,1,0);
@@ -360,7 +362,8 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
 #endif
     if(!status)status=collect(c,doc);
     if(interactive&&!status)status=run_local_events(c,rt,doc,original);
-    JS_FreeValue(c,intrinsic_u8);urls_end(c);params_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
+    if(!interactive&&!status)mse_prepare(&page);
+    mse_stop(c);JS_FreeValue(c,intrinsic_u8);urls_end(c);params_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
     for(unsigned i=0;i<page.count;i++){JS_FreeValue(c,token_lists[i]);JS_FreeValue(c,elements[i]);}
     if(!interactive&&!status)compact_output(original);
     JS_FreeValue(c,token_proto);
@@ -382,6 +385,7 @@ int main(int argc,char **argv){
     for(unsigned i=0;i<page.scripts;i++)if(page.offsets[i+1]<=page.offsets[i]||page.offsets[i+1]>PROGRAM||
         page.code[page.offsets[i+1]-1]!=0)return 2;
     if(!page.document_id||!memchr(page.origin,0,sizeof page.origin))return 2;
+    if(page.mse_allowed>1||page.clip.bytes||page.clip.count)return 2;
     if(page.title[TITLE-1]||page.agent[512]||page.onload[1023])return 2;
     for(unsigned i=0;i<page.count;i++){
         JNode *n=&page.nodes[i];
@@ -397,6 +401,8 @@ int main(int argc,char **argv){
     JS_SetInterruptHandler(rt,interrupt,NULL);
     int status=execute(c,rt,interactive);
     JS_FreeContext(c);JS_FreeRuntime(rt);
-    if(status)return 4;
-    return interactive?0:transfer(&page,sizeof page,1)?5:0;
+    int rc=status?4:0;
+    if(!status&&!interactive&&(transfer(&page,sizeof page,1)||mse_send(&page)))rc=5;
+    g_clear_pointer(&mse.sealed,g_bytes_unref);
+    return rc;
 }

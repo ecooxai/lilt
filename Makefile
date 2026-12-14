@@ -6,7 +6,7 @@ CPPFLAGS += -I. $(SYS_CFLAGS)
 CFLAGS ?= -std=c11 -O2 -g -Wall -Wextra -Wpedantic
 LDLIBS += $(SYS_LIBS) -lm -pthread
 ENGINE = src/origin.c src/stream.c src/record.c src/controls.c src/identity.c src/compositor.c src/scripts.c src/dom.c src/net.c src/navigation.c src/find.c src/color.c src/style.c src/render.c src/home.c
-MEDIA = $(wildcard media/*.c)
+MEDIA = $(wildcard media/*.c) media/mse/mse.c
 ifneq ($(MEDIA),)
 CPPFLAGS += -DLILT_MEDIA
 endif
@@ -40,11 +40,11 @@ gui-check: build/gui-test
 scripts: build/lilt-js
 build/deps/libqjs-core.a: tools/quickjs.sh
 	sh tools/quickjs.sh
-URL_CORE = src/encoding.h src/url_api.h src/url_params.h src/url_core.h src/origin.h src/origin.c
+URL_CORE = src/dom_mse.h media/mse/mse.c media/mse/mse.h media/mse/types.h src/encoding.h src/url_api.h src/url_params.h src/url_core.h src/origin.h src/origin.c
 JS_CFLAGS = -O2 -Wall -std=c11 -isystem build/deps $(shell pkg-config --cflags gio-2.0)
 JS_LIBS = build/deps/libqjs-core.a $(shell pkg-config --libs gio-2.0) -lm -lpthread
 build/lilt-js: src/js_worker.c $(URL_CORE) src/dom_input.h src/dom_timer.h src/dom_session.h src/dom_tree.h src/dom_selector.h src/dom_attrs.h src/dom_events.h src/dom_tokens.h src/cssom.h src/script_wire.h src/script_action.h build/deps/libqjs-core.a
-	$(CC) $(JS_CFLAGS) src/js_worker.c src/origin.c $(JS_LIBS) -o $@
+	$(CC) $(JS_CFLAGS) src/js_worker.c src/origin.c media/mse/mse.c $(JS_LIBS) -o $@
 
 build/gl-test: tests/gl.c $(APP_SUPPORT) src/lilt.h src/compositor.h
 	@mkdir -p build
@@ -79,6 +79,10 @@ record-check: build/record-gui
 	@mkdir -p tmp
 	/usr/bin/python3 tests/record_page.py
 
+build/mse-gui: tests/mse_gui.c src/browser.c $(APP_SUPPORT) src/lilt.h
+	@mkdir -p build
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< $(APP_SUPPORT) $(LDLIBS) -o $@
+
 build/live-test: tests/live.c tests/live_grant.h src/browser.c src/tab_input.h $(APP_SUPPORT) src/lilt.h
 	@mkdir -p build
 	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< $(APP_SUPPORT) $(LDLIBS) -o $@
@@ -89,12 +93,12 @@ build/trial-scripts.o: src/scripts.c src/script_wire.h src/lilt.h
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -DLILT_TEST_NETWORK -MMD -MP -c $< -o $@
 build/lilt-js-trial: src/js_worker.c src/fetch_task.h src/fetch_wire.h build/lilt-js
-	$(CC) $(JS_CFLAGS) -DLILT_TEST_NETWORK src/js_worker.c src/origin.c $(JS_LIBS) -o $@
+	$(CC) $(JS_CFLAGS) -DLILT_TEST_NETWORK src/js_worker.c src/origin.c media/mse/mse.c $(JS_LIBS) -o $@
 build/trial-loader: tests/trial_loader.c tests/trial_fetch.h src/net.c src/classic_policy.h build/trial-scripts.o $(TRIAL_SUPPORT) | build/lilt-js-trial
 	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< build/trial-scripts.o $(TRIAL_SUPPORT) $(LDLIBS) -o $@
 -include build/trial-scripts.d build/trial-loader.d
 
-TEST_BINS := build/trial-loader build/live-test build/preview-test build/check build/gui-test build/gl-test build/ua-test build/controls build/controls-gui build/record-gui
+TEST_BINS := build/mse-gui build/trial-loader build/live-test build/preview-test build/check build/gui-test build/gl-test build/ua-test build/controls build/controls-gui build/record-gui
 -include $(TEST_BINS:=.d)
 # Optional process-isolated HTML media path. No network or package installation
 # is performed by this dependency probe. Fallback builds retain the existing
@@ -102,7 +106,8 @@ TEST_BINS := build/trial-loader build/live-test build/preview-test build/check b
 MEDIA_ISOLATION :=
 ifeq ($(shell test -r media/decoder/build.sh && sh media/decoder/build.sh --available && echo yes),yes)
 MEDIA_ISOLATION := -DLILT_MEDIA_ISOLATED
-build/media/inline_video.o build/media/player.o: CPPFLAGS += $(MEDIA_ISOLATION)
+build/media/inline_video.o build/media/player.o build/src/scripts.o build/trial-scripts.o: CPPFLAGS += $(MEDIA_ISOLATION)
+build/trial-loader: private CPPFLAGS += $(MEDIA_ISOLATION)
 build/lilt-media: media/decoder/main.c media/decoder/isolate.h media/decoder/build.sh
 	@mkdir -p build
 	sh media/decoder/build.sh $@
@@ -114,7 +119,7 @@ FORCE_MEDIA:
 build/.media-mode: FORCE_MEDIA
 	@mkdir -p build
 	@printf '%s\n' '$(MEDIA_ISOLATION)' | cmp -s - $@ || printf '%s\n' '$(MEDIA_ISOLATION)' > $@
-build/media/inline_video.o build/media/player.o: build/.media-mode
+build/media/inline_video.o build/media/player.o build/src/scripts.o build/trial-scripts.o: build/.media-mode
 
 .PHONY: test-build smoke
 test-build: all scripts $(TEST_BINS)
@@ -138,6 +143,8 @@ smoke: test-build
 	sh media/tests/player-audio.sh $(MEDIA_ISOLATION)
 ifneq ($(MEDIA_ISOLATION),)
 	sh media/tests/isolated.sh
+	sh media/mse/check.sh
+	/usr/bin/python3 tests/mse.py --gui
 else
 	sh media/tests/inline-video.sh
 	sh media/tests/stream-audio.sh

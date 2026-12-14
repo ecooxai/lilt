@@ -43,6 +43,7 @@ def form(n,other):
     if n.startswith("read-"):
         header += "; connect-src 'none'" if n=="read-policy" else "; connect-src 'self'"
         code=f'<script src="/{n}.js"></script>'
+    if n.startswith("read-media-"):code='<video id="media" controls></video>'+code
     return BASE+code.encode()+b"</body>",mime,header
 
 class Handler(BaseHTTPRequestHandler):
@@ -60,8 +61,36 @@ class Handler(BaseHTTPRequestHandler):
               "fresh-b.js":b'document.title=typeof globalThis.privateFixture;',
               "same.js":('if(window.origin==="'+host+'")document.title="correct origin";').encode(),
               "denied-media.js":b'navigator.mediaDevices.getUserMedia({video:true}).catch(e=>document.title=e.name);'}
-        if name.startswith("read-") and name.endswith(".js"):
+        if name.startswith("read-media-") and name.endswith(".js"):
+            fmt=name[11:-3]
+            source="""const source=new MediaSource();
+              const tag=document.getElementById('media');
+              tag.src=URL.createObjectURL(source);
+              source.onsourceopen=()=>{
+                const queue=source.addSourceBuffer('video/FORMAT');
+                let part=0;
+                const pump=async()=>{
+                  if(part===4){source.endOfStream();return;}
+                  const reply=await fetch('/media-FORMAT-'+part++);
+                  if(!reply.ok)throw Error('fetch');
+                  const bytes=await reply.arrayBuffer();
+                  if(!reply.bodyUsed)throw Error('body');
+                  queue.appendBuffer(bytes);
+                };
+                queue.onupdateend=()=>pump().catch(e=>document.title=e.name);
+                pump().catch(e=>document.title=e.name);
+              };
+              source.onsourceended=()=>{document.title=source.readyState+':FORMAT';};"""
+            body=source.replace('FORMAT',fmt).encode()
+        elif name.startswith("media-"):
+            _,fmt,number=name.split("-")
+            data=SAMPLES[fmt];i=int(number);mime='video/'+fmt
+            body=data[i*len(data)//4:(i+1)*len(data)//4]
+        elif name=="bytes":mime='application/octet-stream';body=bytes([0,255,128,16])
+        elif name.startswith("read-") and name.endswith(".js"):
             js={
+                "read-bytes.js":"""const response=await fetch('/bytes'),data=await response.arrayBuffer();
+                    if(response.bodyUsed)document.title=new Uint8Array(data).join(':');""",
                 "read-json.js":"""const r=await fetch('/data?check=A%20B&k=%2B#drop');
                     if(r.status!==200||!r.ok||r.redirected||r.bodyUsed||r.headers.get("Content-Type")!=="application/json")throw Error("metadata");
                     const value=await r.json(); if(!r.bodyUsed)throw Error("unconsumed");
@@ -149,7 +178,15 @@ def exercise(scheme):
             before=len(secondary.requests)
             cmd=["./build/trial-loader",str(primary.server_port)]
             if tls:cmd.append(str(work/"root.pem"))
-            subprocess.run(cmd,env=env,timeout=18,check=True)
+            out=subprocess.run(cmd,env=env,timeout=18,check=False,stdout=subprocess.PIPE,text=True)
+            print(out.stdout,flush=True,end='')
+            out.check_returncode()
+            counts.append(out.stdout.count('trial '))
+            if counts[-1]==39:
+                for fmt,payload in SAMPLES.items():
+                    assert out.stdout.count('sha256='+hashlib.sha256(payload).hexdigest()+' ok')==1
+                    for i in range(4):assert primary.requests.count(f'/media-{fmt}-{i}')==1
+            else:assert counts[-1]==37
             assert len(secondary.requests)==before,"cross-origin server received a request"
             assert "/other.js" not in primary.requests
             assert "/no-request" not in primary.requests
@@ -158,6 +195,13 @@ def exercise(scheme):
             assert primary.requests.count("/redirect.js")==1 and primary.requests.count("/outside.js")==1
 
 start=time.monotonic()
+counts=[]
+SAMPLES={}
+if Path("build/lilt-media").exists():
+    with tempfile.TemporaryDirectory(prefix="mse-net-",dir="tmp") as folder:
+        subprocess.run(["sh","media/mse/fixtures.sh",folder],check=True,timeout=15)
+        SAMPLES={fmt:(Path(folder)/("segments."+fmt)).read_bytes() for fmt in ("mp4","webm")}
 exercise("http")
 exercise("https")
-print(f"144 isolated trial documents + production HTTP and TLS negative controls passed in {time.monotonic()-start:.3f}s")
+assert len(counts)==4 and len(set(counts))==1
+print(f"{sum(counts)} isolated trial documents + production HTTP and TLS negative controls passed in {time.monotonic()-start:.3f}s")

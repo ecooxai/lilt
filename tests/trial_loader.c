@@ -69,7 +69,12 @@ static const Expect checks[]={
     {"read-missing","false:404:not here",1},
     {"read-syntax","SyntaxError",1},
     {"read-batch","8 reads, 1 refusal",1},
-    {"read-credential","TypeError",1}
+    {"read-credential","TypeError",1},
+    {"read-bytes","0:255:128:16",1},
+#ifdef LILT_MEDIA_ISOLATED
+    {"read-media-mp4","ended:mp4",1},
+    {"read-media-webm","ended:webm",1},
+#endif
 };
 int main(int argc,char **argv){
     if((argc!=2&&argc!=3)||!*argv[1]||strlen(argv[1])>5||strspn(argv[1],"0123456789")!=strlen(argv[1]))return 2;
@@ -106,6 +111,13 @@ int main(int argc,char **argv){
         g_assert_cmpint(d->script_status,==,count);
         g_assert_cmpstr(d->title,==,t->title);g_assert_null(d->session);
         g_assert_cmpuint(d->synthetic_sources,==,0);
+        if(g_str_has_prefix(t->path,"read-media-")){
+            g_assert_nonnull(d->buffered_clip);g_assert_nonnull(d->buffered_video);
+            g_assert_true(tag(d->buffered_video,"video"));
+            g_assert_cmpstr(d->buffered_type,==,!strcmp(t->path,"read-media-mp4")?"video/mp4":"video/webm");
+            char *sha=g_compute_checksum_for_bytes(G_CHECKSUM_SHA256,d->buffered_clip);
+            g_print("sha256=%s ",sha);g_free(sha);
+        }else g_assert_null(d->buffered_clip);
         g_print("ok\n");
         free_document(d);free_response(r);g_free(url);
     }

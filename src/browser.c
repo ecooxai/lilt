@@ -526,7 +526,7 @@ static void start_edit(Tab *t,Node *n){
     status(t,field_readonly(n)?"Read-only":kind==FIELD_AREA?"Editing · Ctrl+Enter submits · Esc returns":"Editing · Esc returns to the page");
 }
 #ifdef LILT_MEDIA
-typedef struct {char *owner,*url;Node *node;gboolean popup;LiltVideo *opened;} Clip;
+typedef struct {char *owner,*url,*type;GBytes *bytes;Node *node;gboolean popup;LiltVideo *opened;} Clip;
 static void stream_changed(gpointer data,const char *message){
     Tab *t=data;
     if(t->closed||!t->app->alive)return;
@@ -539,13 +539,20 @@ static void stream_changed(gpointer data,const char *message){
         (int)ceil(n->w*t->zoom)+6,(int)ceil(n->h*t->zoom)+6);
 }
 static void drop_clip(gpointer ptr){
-    Clip *clip=ptr;lilt_video_free(clip->opened);g_free(clip->owner);g_free(clip->url);g_free(clip);
+    Clip *clip=ptr;lilt_video_free(clip->opened);g_clear_pointer(&clip->bytes,g_bytes_unref);
+    g_free(clip->type);g_free(clip->owner);g_free(clip->url);g_free(clip);
 }
 static void read_clip(GTask *task,gpointer source,gpointer data,GCancellable *cancel){
     (void)source;Clip *clip=data;GError *error=NULL;
     GMainContext *io=g_main_context_new();
     g_main_context_push_thread_default(io);
-    ua_begin();Response *r=fetch_clip(clip->owner,clip->url,cancel,&error);ua_end();
+    Response *r=NULL;
+    if(clip->bytes){
+        r=g_new0(Response,1);r->status=200;r->mime=g_strdup(clip->type);
+        r->body=g_bytes_ref(clip->bytes);
+    }else{
+        ua_begin();r=fetch_clip(clip->owner,clip->url,cancel,&error);ua_end();
+    }
     g_main_context_pop_thread_default(io);g_main_context_unref(io);
     if(r&&!clip->popup&&!g_cancellable_is_cancelled(cancel)){
         clip->opened=lilt_video_open(r->body,r->mime,&error);
@@ -574,14 +581,16 @@ static void clip_ready(GObject *source,GAsyncResult *result,gpointer ptr){
 }
 static void play_clip(Tab *t,Node *n,gboolean popup){
     if(!popup&&t->stream&&n==t->movie){stream_toggle(t->stream);return;}
-    GError *error=NULL;char *url=video_target(t->doc,n,&error);
-    if(!url){status(t,error?error->message:"No source.");g_clear_error(&error);return;}
+    gboolean buffered=t->doc->buffered_video==n&&t->doc->buffered_clip;
+    GError *error=NULL;char *url=buffered?NULL:video_target(t->doc,n,&error);
+    if(!url&&!buffered){status(t,error?error->message:"No source.");g_clear_error(&error);return;}
     cancel_clip(t);
     Clip *clip=g_new0(Clip,1);clip->owner=g_strdup(t->doc->url);clip->url=url;clip->node=n;clip->popup=popup;
+    if(buffered){clip->bytes=g_bytes_ref(t->doc->buffered_clip);clip->type=g_strdup(t->doc->buffered_type);}
     t->refs++;t->clip=g_cancellable_new();
     GTask *task=g_task_new(NULL,t->clip,clip_ready,t);
     g_task_set_task_data(task,clip,drop_clip);
-    status(t,"Loading a local video…");g_task_run_in_thread(task,read_clip);g_object_unref(task);
+    status(t,buffered?"Opening segmented video…":"Loading a local video…");g_task_run_in_thread(task,read_clip);g_object_unref(task);
 }
 #endif
 /* Dispatch only explicit local action buttons, never form submission.

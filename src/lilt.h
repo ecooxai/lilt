@@ -84,6 +84,9 @@ struct Document {
     ScriptSession *session;
     gboolean action_limit;
     guint synthetic_sources;
+    Node *buffered_video;
+    GBytes *buffered_clip;
+    char *buffered_type;
     GPtrArray *nodes, *rules, *controls;
     GArray *links;
     GRegex *find_pattern;

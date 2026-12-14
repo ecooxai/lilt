@@ -1,0 +1,93 @@
+#ifndef LILT_MSE_TYPES_H
+#define LILT_MSE_TYPES_H
+#include <stddef.h>
+#include <string.h>
+
+/* Shared with the C script worker. ASCII only, no GLib, heap or locale.
+ * The host rechecks the declaration; this is not container validation. */
+#define LILT_MSE_MAX_BYTES (16u * 1024u * 1024u)
+#define LILT_MSE_MAX_TYPE 255u
+#define LILT_MSE_MAX_APPENDS 65536u
+
+static inline char *lilt_mse_trim(char *p) {
+    while (*p==' ' || *p=='\t') ++p;
+    size_t n=strlen(p);
+    while (n && (p[n-1]==' ' || p[n-1]=='\t')) p[--n]=0;
+    return p;
+}
+
+static inline int lilt_mse_avc(const char *s) {
+    if (strncmp(s,"avc1",4) && strncmp(s,"avc3",4)) return 0;
+    if (!s[4]) return 1;
+    if (s[4]!='.' || strlen(s+5)!=6) return 0;
+    for (s+=5;*s;++s)
+        if (!(*s>='0' && *s<='9') && !(*s>='a' && *s<='f')) return 0;
+    return 1;
+}
+static inline int lilt_mse_vp(const char *s) {
+    if (!strcmp(s,"vp8") || !strcmp(s,"vp8.0") ||
+        !strcmp(s,"vp9") || !strcmp(s,"vp9.0") || !strcmp(s,"vp09")) return 1;
+    if (strncmp(s,"vp09.",5)) return 0;
+    int fields[8]={0}, n=0;
+    for (s+=4;*s;) {
+        if (n==8 || *s++!='.' || s[0]<'0' || s[0]>'9' || s[1]<'0' || s[1]>'9')
+            return 0;
+        fields[n++]=(s[0]-'0')*10+s[1]-'0';
+        s+=2;
+    }
+    if ((n!=3 && n!=8) || fields[0]>3) return 0;
+    switch (fields[1]) {
+    case 10: case 11: case 20: case 21: case 30: case 31: case 40: case 41:
+    case 50: case 51: case 52: case 60: case 61: case 62: break;
+    default: return 0;
+    }
+    if (fields[0]<2 ? fields[2]!=8 : (fields[2]!=10 && fields[2]!=12)) return 0;
+    return n==3 || (fields[3]<=3 && fields[7]<=1);
+}
+
+/* Return 1 for MP4, 2 for WebM, zero otherwise. Only a single muxed video
+ * stream is supported. A separately declared audio-only buffer is not. */
+static inline int lilt_mse_type_kind(const char *type) {
+    if (!type) return 0;
+    char buf[LILT_MSE_MAX_TYPE+1];
+    size_t i=0;
+    for (;type[i];++i) {
+        unsigned char c=(unsigned char)type[i];
+        if (i>=LILT_MSE_MAX_TYPE || (c<32 && c!='\t') || c>126) return 0;
+        buf[i]=(char)(c>='A' && c<='Z' ? c+32 : c);
+    }
+    buf[i]=0;
+    char *params=strchr(buf,';');
+    if (params) *params++=0;
+    const char *mime=lilt_mse_trim(buf);
+    int kind=!strcmp(mime,"video/mp4") ? 1 : !strcmp(mime,"video/webm") ? 2 : 0;
+    if (!kind || !params) return kind;
+    char *values=strchr(params,'=');
+    if (!values) return 0;
+    *values++=0;
+    if (strcmp(lilt_mse_trim(params),"codecs")) return 0;
+    values=lilt_mse_trim(values);
+    if (*values=='"') {
+        size_t len=strlen(values);
+        if (len<2 || values[len-1]!='"') return 0;
+        values[len-1]=0;
+        ++values;
+    }
+    int video=0, audio=0;
+    while (values) {
+        char *next=strchr(values,',');
+        if (next) *next++=0;
+        const char *s=lilt_mse_trim(values);
+        if (kind==1 ? lilt_mse_avc(s) : lilt_mse_vp(s)) ++video;
+        else if (kind==1 ? !strcmp(s,"mp4a.40.2") :
+                 (!strcmp(s,"opus") || !strcmp(s,"vorbis"))) ++audio;
+        else return 0;
+        if (video>1 || audio>1) return 0;
+        values=next;
+    }
+    return video==1 ? kind : 0;
+}
+static inline int lilt_mse_type_ok(const char *type) {
+    return lilt_mse_type_kind(type)!=0;
+}
+#endif

@@ -44,11 +44,13 @@ void trial_answer(Document *d,const TrialQuery *q,TrialResult *out){
     /* No fragments, user information, non-HTTP protocols or credentials. */
     char *fragment=strchr(url,'#');if(fragment)*fragment=0;
     Response *reply=request(url,d->url,TRIAL_RESOURCE,trial_session,NULL,NULL);
+    gboolean raw=reply&&(!g_ascii_strcasecmp(reply->mime,"application/octet-stream")||
+        !g_ascii_strcasecmp(reply->mime,"video/mp4")||!g_ascii_strcasecmp(reply->mime,"video/webm"));
     if(reply&&origin_allows(&d->origin,reply->url)&&reply->status>=200&&reply->status<600&&
-       (!g_ascii_strcasecmp(reply->mime,"text/plain")||!g_ascii_strcasecmp(reply->mime,"application/json"))&&
+       (raw||!g_ascii_strcasecmp(reply->mime,"text/plain")||!g_ascii_strcasecmp(reply->mime,"application/json"))&&
        strlen(reply->url)<sizeof out->url&&strlen(reply->mime)<sizeof out->mime){
         gsize len=0;const char *body=g_bytes_get_data(reply->body,&len);
-        if(len<=TRIAL_RESOURCE&&(!len||g_utf8_validate(body,(gssize)len,NULL))){
+        if(len<=TRIAL_RESOURCE&&(raw||!len||g_utf8_validate(body,(gssize)len,NULL))){
             out->status=(guint)reply->status;out->bytes=(guint)len;
             out->redirected=strcmp(url,reply->url)!=0;
             g_strlcpy(out->mime,reply->mime,sizeof out->mime);

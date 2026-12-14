@@ -57,6 +57,12 @@ static JSValue fetch_body(JSContext *c,JSValueConst obj,int argc,JSValueConst *a
         if(key==3)return JS_NewBool(c,t->consumed);
         if(t->consumed)return media_promise(c,fetch_error(c,"Body already read"),1);
         t->consumed=1;
+        if(key==4){
+            JSValue data=JS_NewArrayBufferCopy(c,(const uint8_t*)t->result.data,t->result.bytes);
+            return JS_IsException(data)?JS_EXCEPTION:media_promise(c,data,0);
+        }
+        if(strcasecmp(t->result.mime,"text/plain")&&strcasecmp(t->result.mime,"application/json"))
+            return media_promise(c,fetch_error(c,"Expected an array buffer"),1);
         JSValue value=key?JS_ParseJSON(c,t->result.data,t->result.bytes,"response.json"):
             JS_NewStringLen(c,t->result.data,t->result.bytes);
         return JS_IsException(value)?media_promise(c,JS_GetException(c),1):media_promise(c,value,0);
@@ -77,6 +83,7 @@ static JSValue fetch_response(JSContext *c,FetchTask *task){
     media_getset(c,body,"bodyUsed",fetch_body,3,0);
     method(c,headers,"get",fetch_body,1,2);
     method(c,body,"text",fetch_body,0,0);method(c,body,"json",fetch_body,0,1);
+    method(c,body,"arrayBuffer",fetch_body,0,4);
     return JS_DupValue(c,body);
 }
 static int fetch_drain(JSContext *c,JSRuntime *rt){

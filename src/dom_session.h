@@ -17,7 +17,8 @@ static int send_frame(void){
         JNode *out=&frame.nodes[j];*out=page.nodes[source_ids[j]];
         if(out->parent<page.count)out->parent=wire_ids[out->parent];
     }
-    return transfer(&frame,offsetof(ScriptPage,nodes)+sizeof(JNode)*sent_count,1);
+    mse_prepare(&frame);
+    return transfer(&frame,offsetof(ScriptPage,nodes)+sizeof(JNode)*sent_count,1)||mse_send(&frame);
 }
 static int notify_control(JSContext *c,JSValueConst target,const char *name){
     JSValue event=new_event(c,name,0,1,0,!strcmp(name,"input"));
