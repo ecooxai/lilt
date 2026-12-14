@@ -200,19 +200,7 @@ static JSValue attr_op(JSContext *c,JSValueConst self,int argc,JSValueConst *arg
     }
     JS_FreeValue(c,target);return result;
 }
-static JSValue style_set(JSContext *c,JSValueConst self,int argc,JSValueConst *argv){
-    if(argc<2)return JS_UNDEFINED;
-    char css[INLINE_CSS]={0};
-    if(property(c,self,"cssText",css,sizeof css)<0)return JS_EXCEPTION;
-    const char *key=JS_ToCString(c,argv[0]),*value=JS_ToCString(c,argv[1]);
-    const char *prio=argc>=3?JS_ToCString(c,argv[2]):NULL;
-    size_t from=strlen(css);
-    int n=key&&value&&!strpbrk(key,":;{}")&&!strpbrk(value,";{}")?
-       snprintf(css+from,sizeof css-from,";%s:%s%s",key,value,prio&&!strcasecmp(prio,"important")?" !important":""):-1;
-    JS_FreeCString(c,key);JS_FreeCString(c,value);JS_FreeCString(c,prio);
-    if(n<0||(size_t)n>=sizeof css-from)return JS_ThrowRangeError(c,"Invalid inline declaration");
-    setstr(c,self,"cssText",css);return JS_UNDEFINED;
-}
+#include "cssom.h"
 static JSValue token_op(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode,JSValue *bound){
     (void)self;
     char current[256]={0};
@@ -251,8 +239,7 @@ static int init_node(JSContext *c,unsigned i){
     char upper[64]={0};for(size_t j=0;j<sizeof upper;j++)upper[j]=n->name[j]>='a'&&n->name[j]<='z'?n->name[j]-32:n->name[j];
     setstr(c,o,"tagName",upper);setstr(c,o,"nodeName",n->name[0]=='#'?"#text":upper);
     JS_SetPropertyStr(c,o,"nodeType",JS_NewInt32(c,n->name[0]=='#'?3:1));
-    JSValue style=JS_NewObject(c);setstr(c,style,"cssText",n->style);
-    JS_SetPropertyStr(c,style,"setProperty",JS_NewCFunction(c,style_set,"setProperty",2));
+    JSValue style=JS_NewObjectProto(c,style_proto);setstr(c,style,"cssText",n->style);
     JS_SetPropertyStr(c,o,"style",style);
     JSValue list=JS_NewObject(c);
     static const char *tokens[]={"add","remove","contains","toggle"};
@@ -294,18 +281,6 @@ static JSValue create_element(JSContext *c,JSValueConst self,int argc,JSValueCon
 }
 static int collect(JSContext *c,JSValue doc){
     if(property(c,doc,"title",page.title,TITLE)<0)return -1;
-    static const char *names[][2]={
-        {"color","color"},{"background","background"},{"backgroundColor","background-color"},
-        {"fontSize","font-size"},{"display","display"},{"width","width"},{"height","height"},
-        {"margin","margin"},{"padding","padding"},{"border","border"},{"fontWeight","font-weight"},
-        {"marginTop","margin-top"},{"marginBottom","margin-bottom"},{"marginRight","margin-right"},{"marginLeft","margin-left"},
-        {"paddingTop","padding-top"},{"paddingBottom","padding-bottom"},{"paddingRight","padding-right"},{"paddingLeft","padding-left"},
-        {"minHeight","min-height"},{"maxHeight","max-height"},{"minWidth","min-width"},{"maxWidth","max-width"},
-        {"position","position"},{"top","top"},{"left","left"},{"visibility","visibility"},{"outline","outline"},
-        {"borderTop","border-top"},{"borderBottom","border-bottom"},{"borderLeft","border-left"},{"borderRight","border-right"},
-        {"borderColor","border-color"},{"borderStyle","border-style"},{"borderWidth","border-width"},
-        {"lineHeight","line-height"},{"textAlign","text-align"},{"overflow","overflow"},{"counterReset","counter-reset"}
-    };
     for(unsigned i=0;i<page.count;i++){
         JNode *n=&page.nodes[i];JSValue o=elements[i];
         if(property(c,o,"id",n->id,sizeof n->id)<0)return -1;
@@ -316,14 +291,6 @@ static int collect(JSContext *c,JSValue doc){
         if(JS_IsException(style))return -1;
         if(JS_IsObject(style)){
             if(property(c,style,"cssText",n->style,INLINE_CSS)<0){JS_FreeValue(c,style);return -1;}
-            for(unsigned k=0;k<sizeof names/sizeof *names;k++){
-                char value[128];int found=property(c,style,names[k][0],value,sizeof value);
-                if(found<0){JS_FreeValue(c,style);return -1;}
-                if(!found)continue;
-                size_t used=strlen(n->style);
-                int added=snprintf(n->style+used,INLINE_CSS-used,";%s:%s",names[k][1],value);
-                if(added<0||(size_t)added>=INLINE_CSS-used){JS_FreeValue(c,style);return -1;}
-            }
         }
         JS_FreeValue(c,style);
     }
@@ -402,7 +369,7 @@ static int execute(JSContext *c,JSRuntime *rt){
     selectors(c,doc,1);method(c,doc,"createElement",create_element,1,0);method(c,doc,"createTextNode",create_element,1,1);
     method(c,doc,"addEventListener",on_event,2,0);method(c,doc,"removeEventListener",on_event,2,1);
     method(c,global,"addEventListener",on_event,2,0);method(c,global,"removeEventListener",on_event,2,1);
-    int status=0;serial=page.count;
+    int status=style_prototype(c);serial=page.count;
     for(unsigned i=0;i<page.count;i++){
         if(init_node(c,i)<0){status=1;break;}
         JNode *n=&page.nodes[i];JSValue o=elements[i];
@@ -426,7 +393,7 @@ static int execute(JSContext *c,JSRuntime *rt){
     if(!status)status=collect(c,doc);
     for(int i=0;i<listener_count;i++){JS_FreeValue(c,listeners[i].target);JS_FreeValue(c,listeners[i].fn);}
     for(unsigned i=0;i<page.count;i++)JS_FreeValue(c,elements[i]);
-    JS_FreeValue(c,doc);JS_FreeValue(c,global);return status;
+    JS_FreeValue(c,style_proto);JS_FreeValue(c,doc);JS_FreeValue(c,global);return status;
 }
 int main(void){
     const struct rlimit cpu={1,1},mem={96u*1024*1024,96u*1024*1024},core={0,0};

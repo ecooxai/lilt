@@ -263,6 +263,26 @@ static gboolean gradient(Document *doc,Style *s,char *v){
 static void apply(Document *d,Node *n,char *key,char *v,double ref){
     Style *s=&n->style;
     if(!strcmp(key,"color")){color(v,&s->color);return;}
+    if(!strcmp(key,"perspective")){
+        if(!strcmp(v,"none"))s->perspective_box=FALSE;
+        else if(length(v,s->font,ref,d,-1)>=0)s->perspective_box=TRUE;
+        return;
+    }
+    if(!strcmp(key,"transform")){
+        if(!strcmp(v,"none")){s->transform_box=FALSE;s->translate_x=s->translate_y=0;return;}
+        char *open=strchr(v,'('),*close=strrchr(v,')');
+        if(!open||!close||close<=open||close[1])return;
+        *open=0;*close=0;
+        if(!word("translate translatex translatey translate3d",v))return;
+        char *args=open+1,*rest=strchr(args,',');
+        if(rest)*rest++=0;
+        if(rest&&strchr(rest,','))*strchr(rest,',')=0;
+        double first=length(args,s->font,ref,d,NAN),second=rest?length(rest,s->font,d->viewport_h,d,NAN):0;
+        if(!isfinite(first)||!isfinite(second))return;
+        s->transform_box=TRUE;
+        s->translate_x=!strcmp(v,"translatey")?0:first;
+        s->translate_y=!strcmp(v,"translatey")?first:second;return;
+    }
     if(!strcmp(key,"background-size")){
         char *a[2];int count=split(v,a,2);
         if(count>=1)s->tile_w=length(a[0],s->font,ref,d,0);

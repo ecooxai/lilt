@@ -5,6 +5,10 @@ from pathlib import Path
 from subprocess import run
 import time,re
 cases=[
+("inline style",'<div id="x" style="color: red; width: 5px;"></div><script>const s=x.style;s.color="green";s.marginLeft="13px";document.title=s.getPropertyValue("color")+" "+s.width+" "+s.getPropertyValue("margin-left")</script>',"green 5px 13px"),
+("priority",'<div id="x"></div><script>const s=x.style;s.setProperty("font-size","32px","important");document.title=s.fontSize+" "+s.getPropertyPriority("font-size")+" "+s.removeProperty("font-size")+" "+!s.fontSize</script>',"32px important 32px true"),
+("clear",'<div id="x" style="color: pink; transform: translateX(44px)"></div><script>x.style.transform="";document.title=String(!x.style.transform)+" "+x.style.color</script>',"true pink"),
+("custom casing",'<div id="x"></div><script>const s=x.style;s.setProperty("--Tone","green");s.setProperty("--tone","blue");document.title=s.getPropertyValue("--Tone")+" "+s.getPropertyValue("--tone")</script>',"green blue"),
 ("implicit document",'<title>initial</title><p id=p>A</p><script>document.body.className="page"; document.title=document.documentElement.tagName+" "+document.head.tagName+" "+p.parentNode.className</script>',"HTML HEAD page"),
 ("lifecycle",'<p id="x">old</p><script>let log=[];document.addEventListener("DOMContentLoaded",()=>log.push(document.readyState));window.addEventListener("load",()=>{log.push(document.readyState);document.title=log.join(",")})</script>',"interactive,complete"),
 ("classes",'<div id="intro" class="a b"></div><script>intro.classList.remove("a");intro.classList.add("green","bar");intro.classList.toggle("bar");document.title=intro.className+" "+document.querySelectorAll(".green").length</script>',"b green 1"),

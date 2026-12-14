@@ -27,7 +27,8 @@ typedef struct {
     double top,left,spacing_x,spacing_y;
     double outline;
     GdkRGBA outline_color;
-    gboolean inline_box, left_set, top_set, floated, clear;
+    gboolean inline_box, left_set, top_set, floated, clear, transform_box, perspective_box;
+    double translate_x,translate_y;
     int background_kind;
     double tile_w, tile_h, pos_x, pos_y, angle, stop1, stop2, radius_bg;
     gboolean stop1_px, stop2_px;

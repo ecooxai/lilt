@@ -127,12 +127,14 @@ static void block(Flow *outer,Node *n,const char *href){
     double flow_y=y;
     if(s->position>=ABSOLUTE_BOX){
         Node *container=n->parent;
-        while(container && container->style.position==STATIC_BOX)container=container->parent;
-        if(s->position==FIXED_BOX)container=NULL;
+        while(container && !(container->style.transform_box||container->style.perspective_box) &&
+              (s->position==FIXED_BOX||container->style.position==STATIC_BOX))
+            container=container->parent;
         if(s->left_set)x=(container?container->x+container->style.border[L]:0)+s->left+s->margin[L];
         else if(outer->parent->style.center)x=outer->x+outer->w/2+s->margin[L];
         if(s->top_set)y=(container?container->y+container->style.border[T]:0)+s->top+s->margin[T];
     }else if(s->position==RELATIVE_BOX){x+=s->left;y+=s->top;}
+    x+=s->translate_x;y+=s->translate_y;
     n->x=x;n->y=y;
     guint slot=fr->ops->len;
     emit(fr,PAINT_BOX,n,x,y,total,0);
