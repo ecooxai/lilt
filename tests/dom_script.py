@@ -5,6 +5,8 @@ from pathlib import Path
 from subprocess import run
 import time,re
 cases=[
+("attributes",'<div id="x" data-topic="Lilt"></div><script>const original=x.getAttribute("data-topic");x.setAttribute("data-topic","Study");x.setAttribute("aria-label","Sample");x.removeAttribute("aria-label");document.title=original+" "+x.getAttribute("data-topic")+" "+x.hasAttribute("aria-label")</script>',"Lilt Study false"),
+("initial geometry",'<div style="padding:4px;width:100px;height:60px;border:2px solid blue" id="x"></div><script>const box=x.getBoundingClientRect();document.title=[box.width,box.height,x.clientWidth,x.clientHeight,box.right-box.x].join("-")</script>',"112-72-108-68-112"),
 ("inline style",'<div id="x" style="color: red; width: 5px;"></div><script>const s=x.style;s.color="green";s.marginLeft="13px";document.title=s.getPropertyValue("color")+" "+s.width+" "+s.getPropertyValue("margin-left")</script>',"green 5px 13px"),
 ("priority",'<div id="x"></div><script>const s=x.style;s.setProperty("font-size","32px","important");document.title=s.fontSize+" "+s.getPropertyPriority("font-size")+" "+s.removeProperty("font-size")+" "+!s.fontSize</script>',"32px important 32px true"),
 ("clear",'<div id="x" style="color: pink; transform: translateX(44px)"></div><script>x.style.transform="";document.title=String(!x.style.transform)+" "+x.style.color</script>',"true pink"),

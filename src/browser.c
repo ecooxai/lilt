@@ -43,7 +43,7 @@ typedef struct {
     gboolean closed,hot;
     int refs,opening;
 } Tab;
-typedef struct {char *url;gboolean add;Document *doc;int status;} Job;
+typedef struct {char *url;gboolean add;Document *doc;int status,width,height;} Job;
 static Tab *current(App *a){
     int i=gtk_notebook_get_current_page(GTK_NOTEBOOK(a->book));
     GtkWidget *panel=gtk_notebook_get_nth_page(GTK_NOTEBOOK(a->book),i);
@@ -109,7 +109,7 @@ static void run_job(GTask *task,gpointer origin,gpointer data,GCancellable *canc
     ua_begin();GError *err=NULL;Response *r=fetch(j->url,cancel,&err);
     if(r){
         j->status=(int)r->status;j->doc=document_from_response(r,&err);
-        if(j->doc){load_resources(j->doc,cancel);run_scripts(j->doc,cancel);}
+        if(j->doc){load_resources(j->doc,cancel);j->doc->viewport_w=j->width;j->doc->viewport_h=j->height;run_scripts(j->doc,cancel);}
         free_response(r);
     }
     ua_end();
@@ -163,6 +163,9 @@ static void finish_job(GObject *src,GAsyncResult *res,gpointer data){
 static void navigate(Tab *t,const char *url,gboolean add){
     if(!t||!url||!*url)return;
     Job *j=g_new0(Job,1);j->url=g_strdup(url);j->add=add;
+    int width=gtk_widget_get_allocated_width(t->view),height=gtk_widget_get_allocated_height(t->view);
+    j->width=width>1?(int)floor(width/t->zoom):1106;
+    j->height=height>1?(int)floor(height/t->zoom):702;
     dismiss_field(t);t->focused=NULL;
     cancel_tab(t);t->opening=t->app->opening;
     t->cancel=g_cancellable_new();

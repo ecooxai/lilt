@@ -15,6 +15,38 @@ static void set_attr(Node *n,const char *k,const char *v){
     if(!n->attr)n->attr=g_hash_table_new_full(g_str_hash,g_str_equal,g_free,g_free);
     g_hash_table_replace(n->attr,g_strdup(k),g_strdup(v));
 }
+static gboolean allowed_data(const char *key){
+    if(!g_str_has_prefix(key,"data-")&&!g_str_has_prefix(key,"aria-")&&strcmp(key,"title")&&strcmp(key,"role"))return FALSE;
+    for(const char *c=key;*c;c++)if(!g_ascii_isalnum(*c)&&*c!='-'&&*c!='_'&&*c!='.')return FALSE;
+    return TRUE;
+}
+static void save_attributes(Node *n,JNode *o){
+    if(!n->attr)return;
+    GHashTableIter iter;gpointer k,v;unsigned i=0;
+    g_hash_table_iter_init(&iter,n->attr);
+    while(i<EXTRA_ATTRS&&g_hash_table_iter_next(&iter,&k,&v)){
+        JAttr *a=&o->attrs[i];
+        if(!allowed_data(k)||strlen(k)>=sizeof a->name||strlen(v)>=sizeof a->value)continue;
+        store_string(a->name,sizeof a->name,k);store_string(a->value,sizeof a->value,v);
+        a->present=1;i++;
+    }
+}
+static void save_geometry(Document *doc,ScriptPage *p){
+    /* This is the initial layout snapshot, not a synchronous reflow of JS
+     * mutations. A second independent render computes the final document. */
+    int w=doc->viewport_w>0?doc->viewport_w:800,h=doc->viewport_h>0?doc->viewport_h:600;
+    cairo_rectangle_t box={0,0,w,h};
+    cairo_surface_t *surface=cairo_recording_surface_create(CAIRO_CONTENT_COLOR_ALPHA,&box);
+    cairo_t *cr=cairo_create(surface);render(doc,cr,w,h);
+    cairo_destroy(cr);cairo_surface_destroy(surface);
+    for(unsigned k=0;k<p->count;k++){
+        JNode *o=&p->nodes[k];Node *n=g_ptr_array_index(doc->nodes,o->index);
+        const Style *s=&n->style;
+        if(s->display!=BLOCK&&s->display!=LIST&&s->display!=RULE)continue;
+        o->x=n->x;o->y=n->y;o->cw=n->w+s->padding[1]+s->padding[3];
+        o->w=o->cw+s->border[1]+s->border[3];o->h=n->h;o->ch=MAX(0,n->h-s->border[0]-s->border[2]);
+    }
+}
 static gboolean collect_page(Document *doc,ScriptPage *p){
     p->abi=SCRIPT_ABI;
     if(doc->body&&!store_string(p->onload,sizeof p->onload,attr(doc->body,"onload")))return FALSE;
@@ -34,7 +66,7 @@ static gboolean collect_page(Document *doc,ScriptPage *p){
         }
         if(n->text||!n->parent||tag(n,"script")||tag(n,"style")||tag(n,"meta"))continue;
         if(p->count>=NODES)return FALSE;
-        JNode *o=&p->nodes[p->count++];o->index=i;
+        JNode *o=&p->nodes[p->count++];o->index=i;save_attributes(n,o);
         o->parent=ORIGINAL_ROOT;o->order=p->count;
         for(guint k=p->count-1;k>0;k--){
             if(g_ptr_array_index(doc->nodes,p->nodes[k-1].index)==n->parent){o->parent=k-1;break;}
@@ -81,6 +113,11 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
         const JNode *n=&result->nodes[i],*before=&page->nodes[i];
         if(!valid(n->name,sizeof n->name)||!valid(n->id,sizeof n->id)||!valid(n->text,TEXT)||
            !valid(n->style,INLINE_CSS)||!valid(n->classes,sizeof n->classes))return FALSE;
+        for(guint k=0;k<EXTRA_ATTRS;k++){
+            const JAttr *a=&n->attrs[k];
+            if(!valid(a->name,sizeof a->name)||!valid(a->value,sizeof a->value)||
+               ((*a->name||a->present)&&!allowed_data(a->name)))return FALSE;
+        }
         if(i<page->count){
             if(n->index!=before->index||strcmp(before->name,n->name))return FALSE;
             nodes[i]=g_ptr_array_index(doc->nodes,before->index);
@@ -114,6 +151,12 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
                 append_node(target,leaf);g_ptr_array_add(doc->nodes,leaf);
             }
         }
+        for(guint k=0;k<EXTRA_ATTRS;k++){
+            const JAttr *a=&changed->attrs[k];
+            if(!*a->name)continue;
+            if(a->present)set_attr(target,a->name,a->value);
+            else if(target->attr)g_hash_table_remove(target->attr,a->name);
+        }
         if(strcmp(before->id,changed->id))set_attr(target,"id",changed->id);
         if(strcmp(before->style,changed->style))set_attr(target,"style",changed->style);
         if(strcmp(before->classes,changed->classes))set_attr(target,"class",changed->classes);
@@ -141,6 +184,7 @@ void run_scripts(Document *doc,GCancellable *cancel){
     if(!collect_page(doc,p)){doc->script_status=-1;g_free(p);return;}
     if(!p->scripts&&!*p->onload){g_free(p);return;}
     doc->script_status=-1;
+    save_geometry(doc,p);
     char *exe=g_file_read_link("/proc/self/exe",NULL);
     if(!exe){g_free(p);return;}
     char *dir=g_path_get_dirname(exe),*worker=g_build_filename(dir,"lilt-js",NULL);g_free(exe);g_free(dir);

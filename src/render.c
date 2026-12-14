@@ -67,6 +67,19 @@ static void inline_text(Flow *f,Style *s,const char *text,const char *href){
             g_string_append_len(f->text,p,text-p);
         }
     }
+    if(f->parent->pseudo[2]&&!f->parent->first_used&&(int)f->text->len>start){
+        const char *p=f->text->str+start;
+        while(*p&&g_unichar_isspace(g_utf8_get_char(p)))p=g_utf8_next_char(p);
+        if(*p){
+            int index=(int)(p-f->text->str);
+            style_text(f,s,start,index,href);
+            p=g_utf8_next_char(p);
+            while(*p&&g_unichar_combining_class(g_utf8_get_char(p)))p=g_utf8_next_char(p);
+            start=(int)(p-f->text->str);
+            style_text(f,&f->parent->pseudo[2]->style,index,start,href);
+            f->parent->first_used=TRUE;
+        }
+    }
     style_text(f,s,start,f->text->len,href);
 }
 static void record_links(Flow *f,PangoLayout *layout,double x,double y){
@@ -146,6 +159,7 @@ static void block(Flow *outer,Node *n,const char *href){
     if(tag(n,"body")&&!s->border[T]&&!s->padding[T]) {
         child.pending=MAX(0,s->margin[T]);child.y-=child.pending;
     }
+    if(n->pseudo[0])visit(&child,n->pseudo[0],href);
     if(tag(n,"tr")){
         double bottom=top,gap=n->parent?n->parent->style.spacing_x:0;
         for(Node *k=n->first;k;k=k->next)if(tag(k,"td")||tag(k,"th")){
@@ -160,6 +174,7 @@ static void block(Flow *outer,Node *n,const char *href){
             visit(&child,k,href);
         }
     }
+    if(n->pseudo[1])visit(&child,n->pseudo[1],href);
     flush(&child);
     gboolean merge_bottom=s->height<0&&!s->border[B]&&!s->padding[B]&&!s->minheight&&
         !s->clip&&!s->inline_box&&s->position<ABSOLUTE_BOX&&!s->floated&&n->parent;
@@ -275,7 +290,9 @@ static void visit(Flow *f,Node *n,const char *href){
     }
     if(s->display==BLOCK||s->display==RULE||s->display==LIST){block(f,n,href);return;}
     if(s->position==RELATIVE_BOX){flush(f);f->x+=s->left;f->y+=s->top;}
+    if(n->pseudo[0])visit(f,n->pseudo[0],href);
     for(Node *k=n->first;k;k=k->next)visit(f,k,href);
+    if(n->pseudo[1])visit(f,n->pseudo[1],href);
     if(s->position==RELATIVE_BOX){flush(f);f->x-=s->left;f->y-=s->top;}
 }
 

@@ -8,7 +8,20 @@ const char *attr(const Node *n,const char *key) {
     return s?s:"";
 }
 gboolean tag(const Node *n,const char *name){ return n && !strcmp(n->name,name); }
+static void drop_node(gpointer ptr);
+void clear_generated(Node *n){
+    for(int i=0;i<3;i++){
+        Node *pseudo=n->pseudo[i];
+        if(!pseudo)continue;
+        if(pseudo->first)drop_node(pseudo->first);
+        drop_node(pseudo);n->pseudo[i]=NULL;
+    }
+    g_clear_pointer(&n->vars,g_hash_table_unref);
+    g_clear_pointer(&n->content,g_free);
+    n->own_color=n->own_font=n->own_family=n->first_used=FALSE;
+}
 static void drop_node(gpointer ptr){
+    clear_generated(ptr);
     Node *n=ptr; g_free(n->name);g_free(n->text);g_free(n->script);g_free(n->edited);
     if(n->attr) g_hash_table_unref(n->attr);
     g_clear_object(&n->pix);

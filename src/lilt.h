@@ -36,7 +36,10 @@ typedef struct {
     char family[64];
 } Style;
 typedef struct Node {
-    char *name, *text, *script, *edited;
+    char *name, *text, *script, *edited, *content;
+    GHashTable *vars;
+    struct Node *pseudo[3];
+    gboolean own_color, own_font, own_family, first_used;
     int toggle;
     GHashTable *attr;
     struct Node *parent, *first, *last, *next, *prev;
@@ -44,7 +47,7 @@ typedef struct Node {
     double x, y, w, h, intrinsic;
     GdkPixbuf *pix;
 } Node;
-typedef struct { char *selector, *body; unsigned priority, order; } Rule;
+typedef struct { char *selector, *body; unsigned priority, order, pseudo; } Rule;
 typedef struct { double x,y,w,h; const char *href; } Link;
 struct Document {
     GPtrArray *nodes, *rules, *controls;
@@ -53,13 +56,14 @@ struct Document {
     char *title,*url,*base;
     int viewport_w,viewport_h,height;
     gboolean truncated;
-    size_t text_bytes,work;
+    size_t text_bytes,work,pseudo_count,generated_bytes;
     int image_count, script_status;
 };
 const char *attr(const Node *node,const char *key);
 gboolean tag(const Node *node,const char *name);
 Document *parse_document(const char *url,const char *source,size_t size);
 void free_document(Document *d);
+void clear_generated(Node *n);
 Document *document_from_response(Response *r,GError **err);
 void add_css(Document *doc,const char *text);
 void compute_styles(Document *doc,int width,int height);

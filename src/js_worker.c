@@ -4,6 +4,8 @@
 #include "script_wire.h"
 #include "quickjs.h"
 #include <errno.h>
+#include <ctype.h>
+#include <math.h>
 #include <linux/audit.h>
 #include <linux/filter.h>
 #include <linux/seccomp.h>
@@ -184,17 +186,60 @@ static JSValue append_or_remove(JSContext *c,JSValueConst self,int argc,JSValueC
     }
     return JS_UNDEFINED;
 }
+static JSValue data_attr(JSContext *c,JSValueConst self,const char *key,JSValueConst *argv,int mode){
+    int id=node_id(self);if(id<0)return JS_ThrowTypeError(c,"Not an element");
+    JNode *n=&page.nodes[id];
+    unsigned at=EXTRA_ATTRS,spare=EXTRA_ATTRS;
+    for(unsigned i=0;i<EXTRA_ATTRS;i++){
+        if(!strcasecmp(n->attrs[i].name,key)){at=i;break;}
+        if(!*n->attrs[i].name&&spare==EXTRA_ATTRS)spare=i;
+    }
+    int present=at!=EXTRA_ATTRS&&n->attrs[at].present;
+    if(mode==3)return JS_NewBool(c,present);
+    if(mode==0)return present?JS_NewString(c,n->attrs[at].value):JS_NULL;
+    if(mode==2){if(present)n->attrs[at].present=0;return JS_UNDEFINED;}
+    if(at==EXTRA_ATTRS)at=spare;
+    if(at==EXTRA_ATTRS||strlen(key)>=sizeof n->attrs[at].name)
+        return JS_ThrowRangeError(c,"Too many attributes");
+    size_t len=0;const char *value=JS_ToCStringLen(c,&len,argv[1]);
+    if(!value)return JS_EXCEPTION;
+    if(len>=sizeof n->attrs[at].value||memchr(value,0,len)){
+        JS_FreeCString(c,value);return JS_ThrowRangeError(c,"Invalid attribute");
+    }
+    for(size_t k=0;k<=strlen(key);k++)n->attrs[at].name[k]=(char)tolower((unsigned char)key[k]);
+    memcpy(n->attrs[at].value,value,len+1);n->attrs[at].present=1;JS_FreeCString(c,value);
+    return JS_UNDEFINED;
+}
+static JSValue bounding_rect(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
+    (void)argc;(void)argv;(void)mode;
+    int id=node_id(self);if(id<0)return JS_ThrowTypeError(c,"Not an element");
+    JNode *n=&page.nodes[id];
+    JSValue o=JS_NewObject(c);
+    if(JS_IsException(o))return o;
+    double x=n->x,y=n->y,w=n->w,h=n->h;
+    if(!connected((unsigned)id))x=y=w=h=0;
+    const char *keys[]={"x","y","width","height","left","top","right","bottom"};
+    double vals[]={x,y,w,h,x,y,x+w,y+h};
+    for(unsigned i=0;i<8;i++)JS_SetPropertyStr(c,o,keys[i],JS_NewFloat64(c,vals[i]));
+    return o;
+}
 static JSValue attr_op(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
     if(argc<(mode==1?2:1))return JS_ThrowTypeError(c,"Missing attribute");
     const char *k=JS_ToCString(c,argv[0]);if(!k)return JS_EXCEPTION;
+    if(!strncasecmp(k,"data-",5)||!strncasecmp(k,"aria-",5)||!strcasecmp(k,"title")||!strcasecmp(k,"role")){
+        JSValue v=data_attr(c,self,k,argv,mode);JS_FreeCString(c,k);return v;
+    }
     const char *key=!strcasecmp(k,"class")?"className":!strcasecmp(k,"id")?"id":!strcasecmp(k,"style")?"cssText":NULL;
     JS_FreeCString(c,k);
-    if(!key)return mode==0?JS_NULL:JS_UNDEFINED;
+    if(!key)return mode==0?JS_NULL:mode==3?JS_FALSE:JS_UNDEFINED;
     JSValue target=!strcmp(key,"cssText")?JS_GetPropertyStr(c,self,"style"):JS_DupValue(c,self);
     if(JS_IsException(target))return JS_EXCEPTION;
     JSValue result=JS_UNDEFINED;
     if(mode==0)result=JS_GetPropertyStr(c,target,key);
-    else{
+    else if(mode==3){
+        JSValue v=JS_GetPropertyStr(c,target,key);
+        result=JS_NewBool(c,JS_ToBool(c,v));JS_FreeValue(c,v);
+    }else{
         JSValue v=mode==1?JS_ToString(c,argv[1]):JS_NewString(c,"");
         if(JS_IsException(v)||JS_SetPropertyStr(c,target,key,v)<0)result=JS_EXCEPTION;
     }
@@ -259,6 +304,11 @@ static int init_node(JSContext *c,unsigned i){
     selectors(c,o,0);
     method(c,o,"appendChild",append_or_remove,1,0);method(c,o,"removeChild",append_or_remove,1,1);
     method(c,o,"remove",append_or_remove,0,2);method(c,o,"append",append_or_remove,1,3);
+    method(c,o,"getBoundingClientRect",bounding_rect,0,0);
+    const char *metrics[]={"offsetLeft","offsetTop","offsetWidth","offsetHeight","clientWidth","clientHeight"};
+    const double sizes[]={n->x,n->y,n->w,n->h,n->cw,n->ch};
+    for(unsigned i=0;i<6;i++)JS_DefinePropertyValueStr(c,o,metrics[i],JS_NewFloat64(c,round(sizes[i])),JS_PROP_ENUMERABLE);
+    method(c,o,"hasAttribute",attr_op,1,3);
     method(c,o,"getAttribute",attr_op,1,0);method(c,o,"setAttribute",attr_op,2,1);method(c,o,"removeAttribute",attr_op,1,2);
     return 0;
 }
@@ -405,6 +455,7 @@ int main(void){
     if(page.title[TITLE-1]||page.agent[512]||page.onload[1023])return 2;
     for(unsigned i=0;i<page.count;i++){
         JNode *n=&page.nodes[i];
+        for(unsigned k=0;k<EXTRA_ATTRS;k++)if(n->attrs[k].name[47]||n->attrs[k].value[191])return 2;
         if(n->name[63]||n->id[127]||n->classes[255]||n->style[INLINE_CSS-1]||n->text[TEXT-1])return 2;
     }
     JSRuntime *rt=JS_NewRuntime();if(!rt)return 3;

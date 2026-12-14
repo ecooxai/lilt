@@ -1,0 +1,252 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "engine": "lilt",
+  "version": "b42aa2ea45a3d325500f12351d194d2ebda47aaf01732306aed8a7706ae16b60",
+  "worker": "8cc6dfe8b989cda3c428875423fe0aa50ce89844b9e120bd21177d5644b4266e",
+  "jobs": 10,
+  "elapsed_s": 0.362,
+  "rows": [
+    {
+      "test": "css/CSS2/borders/border-dynamic-001.xht",
+      "reference": "css/CSS2/borders/border-dynamic-001-ref.xht",
+      "status": "MATCH",
+      "scripts": 1,
+      "off_scripts": 0,
+      "exit": 0,
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 130144,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/CSS2/borders/border-dynamic-002.xht",
+      "reference": "css/CSS2/borders/border-dynamic-001-ref.xht",
+      "status": "MATCH",
+      "scripts": 1,
+      "off_scripts": 0,
+      "exit": 0,
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 130144,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/CSS2/normal-flow/margin-collapsing-dynamic.html",
+      "reference": "css/reference/ref-filled-green-100px-square.xht",
+      "status": "INCONCLUSIVE",
+      "scripts": 1,
+      "off_scripts": 0,
+      "exit": 0,
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 0,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/CSS2/normal-flow/max-height-separates-margin-dynamic.html",
+      "reference": "css/reference/ref-filled-green-100px-square-only.html",
+      "status": "FAIL",
+      "scripts": 1,
+      "off_scripts": 0,
+      "exit": 0,
+      "different_pixels": 1900,
+      "changed_vs_scripts_off": 0,
+      "nonblank_pair_match": false
+    },
+    {
+      "test": "css/CSS2/normal-flow/min-height-separates-margin-dynamic.html",
+      "reference": "css/reference/ref-filled-green-100px-square-only.html",
+      "status": "FAIL",
+      "scripts": 1,
+      "off_scripts": 0,
+      "exit": 0,
+      "different_pixels": 900,
+      "changed_vs_scripts_off": 0,
+      "nonblank_pair_match": false
+    },
+    {
+      "test": "css/CSS2/selectors/first-letter-dynamic-003a.xht",
+      "reference": "css/CSS2/selectors/first-letter-dynamic-003-ref.xht",
+      "status": "MATCH",
+      "scripts": 1,
+      "off_scripts": 0,
+      "exit": 0,
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 993,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/CSS2/selectors/first-letter-dynamic-003b.xht",
+      "reference": "css/CSS2/selectors/first-letter-dynamic-003-ref.xht",
+      "status": "MATCH",
+      "scripts": 1,
+      "off_scripts": 0,
+      "exit": 0,
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 172,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-cascade/layer-media-toggle.html",
+      "reference": "css/css-cascade/reference/ref-filled-green-100px-square.xht",
+      "status": "SCRIPT_ERROR",
+      "scripts": -1,
+      "off_scripts": 0,
+      "exit": 0,
+      "different_pixels": 10000,
+      "changed_vs_scripts_off": 0,
+      "nonblank_pair_match": false
+    },
+    {
+      "test": "css/css-display/display-contents-dynamic-before-after-001.html",
+      "reference": "css/css-display/display-contents-pass-green-no-red-ref.html",
+      "status": "MATCH",
+      "scripts": 1,
+      "off_scripts": 0,
+      "exit": 0,
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 116,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-display/display-contents-dynamic-before-after-first-letter-001.html",
+      "reference": "css/css-display/display-contents-pass-green-no-red-ref.html",
+      "status": "MATCH",
+      "scripts": 1,
+      "off_scripts": 0,
+      "exit": 0,
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 222,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-flexbox/dynamic-orthogonal-flex-item.html",
+      "reference": "css/reference/ref-filled-green-100px-square-only.html",
+      "status": "MATCH",
+      "scripts": 1,
+      "off_scripts": 0,
+      "exit": 0,
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 10000,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-flexbox/fieldset-as-item-dynamic.html",
+      "reference": "css/reference/ref-filled-green-100px-square-only.html",
+      "status": "MATCH",
+      "scripts": 1,
+      "off_scripts": 0,
+      "exit": 0,
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 10000,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-position/position-absolute-dynamic-auto-overflow.html",
+      "reference": "css/reference/ref-filled-green-100px-square.xht",
+      "status": "MATCH",
+      "scripts": 1,
+      "off_scripts": 0,
+      "exit": 0,
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 10000,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-pseudo/before-after-dynamic-custom-property-001.html",
+      "reference": "css/css-pseudo/before-after-dynamic-custom-property-001-ref.html",
+      "status": "MATCH",
+      "scripts": 1,
+      "off_scripts": 0,
+      "exit": 0,
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 362,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-pseudo/before-after-marker-sheet-dynamic.html",
+      "reference": "css/css-pseudo/before-after-marker-sheet-dynamic-ref.html",
+      "status": "MATCH",
+      "scripts": 1,
+      "off_scripts": 0,
+      "exit": 0,
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 531,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-pseudo/before-dynamic-display-none.html",
+      "reference": "css/reference/pass_if_pass_below.html",
+      "status": "MATCH",
+      "scripts": 1,
+      "off_scripts": 0,
+      "exit": 0,
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 9983,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-pseudo/before-preceding-whitespace-dynamic.html",
+      "reference": "css/reference/pass_if_two_words.html",
+      "status": "INCONCLUSIVE",
+      "scripts": 1,
+      "off_scripts": 0,
+      "exit": 0,
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 0,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-transforms/perspective-containing-block-dynamic-1a.html",
+      "reference": "css/css-transforms/containing-block-dynamic-1-ref.html",
+      "status": "MATCH",
+      "scripts": 1,
+      "off_scripts": 0,
+      "exit": 0,
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 20000,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-transforms/perspective-containing-block-dynamic-1b.html",
+      "reference": "css/css-transforms/containing-block-dynamic-1-ref.html",
+      "status": "MATCH",
+      "scripts": 1,
+      "off_scripts": 0,
+      "exit": 0,
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 20000,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-transforms/transform-containing-block-dynamic-1a.html",
+      "reference": "css/css-transforms/containing-block-dynamic-1-ref.html",
+      "status": "MATCH",
+      "scripts": 1,
+      "off_scripts": 0,
+      "exit": 0,
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 20400,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-transforms/transform-containing-block-dynamic-1b.html",
+      "reference": "css/css-transforms/containing-block-dynamic-1-ref.html",
+      "status": "MATCH",
+      "scripts": 1,
+      "off_scripts": 0,
+      "exit": 0,
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 20000,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-variables/variable-generated-content-dynamic-001.html",
+      "reference": "css/css-variables/variable-generated-content-dynamic-001-ref.html",
+      "status": "MATCH",
+      "scripts": 1,
+      "off_scripts": 0,
+      "exit": 0,
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 255,
+      "nonblank_pair_match": true
+    }
+  ]
+}

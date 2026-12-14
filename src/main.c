@@ -45,7 +45,7 @@ int main(int argc,char **argv){
     Document *d=r?document_from_response(r,&err):NULL;
     int result=0;
     if(d){
-        load_resources(d,NULL);run_scripts(d,NULL);
+        load_resources(d,NULL);d->viewport_w=w;d->viewport_h=h;run_scripts(d,NULL);
         if(out && !snapshot(d,out,w,h,&err))result=1;
         if(dump){
             char *t=g_strescape(d->title,NULL);

@@ -64,6 +64,26 @@ static void layout(void){
     g_assert_cmpuint(px(s,40,20),==,0xff);
     cairo_surface_destroy(s);free_document(d);
 }
+static void css_generated(void){
+    Document *d=from("<style>html{--prefix:'Ke';--fg:green}div{color:var(--fg)}div::before{content:var(--prefix) 'y'}div::after{content:' = ' attr(data-value)}div::first-letter{color:blue}</style>"
+                     "<div id='host' data-value='One'> binding</div><div id='b'></div>");
+    Node *n=by(d,"host");
+    cairo_surface_t *s=paint(d);cairo_surface_destroy(s);
+    g_assert_true(n->pseudo[0]&&n->pseudo[0]->first&&n->pseudo[1]&&n->pseudo[1]->first);
+    g_assert_cmpstr(n->pseudo[0]->first->text,==,"Key");
+    g_assert_cmpstr(n->pseudo[1]->first->text,==," = One");
+    g_assert_cmpfloat(n->style.color.green,>,.49);
+    g_assert_true(n->first_used&&n->pseudo[2]->style.color.blue==1);
+    g_assert_cmpstr(n->first->text,==," binding");
+    g_hash_table_replace(n->attr,g_strdup("data-value"),g_strdup("Two"));
+    s=paint(d);cairo_surface_destroy(s);
+    g_assert_cmpstr(n->pseudo[1]->first->text,==," = Two");
+    free_document(d);
+    d=from("<style>body::before{--loop:var(--loop);content:var(--loop)}body::after{content:var(--unknown,'fallback')}</style>");
+    s=paint(d);cairo_surface_destroy(s);
+    g_assert_cmpint(d->body->pseudo[0]->style.display,==,HIDDEN);
+    g_assert_cmpstr(d->body->pseudo[1]->first->text,==,"fallback");free_document(d);
+}
 static void links(void){
     Document *d=from("<body><a href='/page'>First <b>link</b></a><p>Next</p></body>");
     cairo_surface_t *s=paint(d);
@@ -106,6 +126,7 @@ static void many(void){
 int main(int argc,char **argv){
     g_test_init(&argc,&argv,NULL);
     g_test_add_func("/lilt/dom",dom);g_test_add_func("/lilt/url",href);g_test_add_func("/lilt/css",css);
+    g_test_add_func("/lilt/generated-content",css_generated);
     g_test_add_func("/lilt/implicit-document",implicit_document);
     g_test_add_func("/lilt/layout",layout);g_test_add_func("/lilt/links",links);
     g_test_add_func("/lilt/limits",limits);g_test_add_func("/lilt/malformed",malformed);
