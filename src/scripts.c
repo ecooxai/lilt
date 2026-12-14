@@ -84,6 +84,9 @@ static gboolean mixed_light(const Node *n){
 static gboolean collect_page(Document *doc,ScriptPage *p,ProgramSet *set){
     p->abi=SCRIPT_ABI;p->hidden=!!doc->script_hidden;
     p->local_inputs=!!g_str_has_prefix(doc->url,"file:///");
+#if LILT_FILE_CLASSIC
+    p->local_inline=p->local_inputs&&enable_local_scripts&&!doc->policy&&!doc->policy_incomplete&&!doc->truncated;
+#endif
     p->capture_allowed=p->local_inputs?DEVICE_CAMERA|DEVICE_MIC:doc->capture_allowed;
     p->capture_all=p->local_inputs?0:doc->capture_all;
 #ifdef LILT_MEDIA_ISOLATED
@@ -110,20 +113,27 @@ static gboolean collect_page(Document *doc,ScriptPage *p,ProgramSet *set){
         gboolean hint=tag(n,"link")&&!g_ascii_strcasecmp(attr(n,"rel"),"modulepreload");
         if(!hint&&!tag(n,"script"))continue;
         gboolean module=!g_ascii_strcasecmp(attr(n,"type"),"module");
-        if(!module&&field_has(n,"nomodule"))continue;
+        gboolean suppressed=!module&&field_has(n,"nomodule");
+        /* Inactive parser scripts are still DOM nodes. Only retain an
+         * explicitly opted-in local element and never catalog its source. */
+        if(suppressed&&(!p->local_inputs||hint||n->script_url||field_has(n,"src")))continue;
         if(p->scripts>=SCRIPT_LIMIT)return FALSE;
         g_array_set_size(set->info,p->scripts+1);
         ProgramInfo *info=&g_array_index(set->info,ProgramInfo,p->scripts);
         info->order=i+1;info->parent=ORIGINAL_ROOT;
         if(!hint){
-            info->bits=(field_has(n,"async")?PS_ASYNC:0)|(field_has(n,"defer")?PS_DEFER:0);
+            info->bits=(field_has(n,"async")?PS_ASYNC:0)|(field_has(n,"defer")?PS_DEFER:0)|
+                       (field_has(n,"nomodule")?PS_NOMODULE:0);
             struct {const char *key;unsigned mask;char *out;size_t cap;} fields[]={
                 {"src",PS_SRC,info->source,sizeof info->source},
                 {"type",PS_TYPE,info->type,sizeof info->type},
                 {"crossorigin",PS_CROSSORIGIN,info->crossorigin,sizeof info->crossorigin},
                 {"integrity",PS_INTEGRITY,info->integrity,sizeof info->integrity},
                 {"id",PS_ID,info->id,sizeof info->id},
-                {"class",PS_CLASS,info->classes,sizeof info->classes}
+                {"class",PS_CLASS,info->classes,sizeof info->classes},
+                {"fetchpriority",PS_PRIORITY,info->priority,sizeof info->priority},
+                {"referrerpolicy",PS_REFERRER,info->referrer,sizeof info->referrer},
+                {"charset",PS_CHARSET,info->charset,sizeof info->charset}
             };
             for(size_t k=0;k<G_N_ELEMENTS(fields);k++)if(field_has(n,fields[k].key)){
                 if(!store_string(fields[k].out,fields[k].cap,attr(n,fields[k].key)))return FALSE;
@@ -131,14 +141,15 @@ static gboolean collect_page(Document *doc,ScriptPage *p,ProgramSet *set){
             }
         }
         gboolean async=field_has(n,"async")&&(n->script_url||module);
-        if(hint)info->kind=MODULE_PRELOAD;
+        if(suppressed)info->kind=SCRIPT_INERT;
+        else if(hint)info->kind=MODULE_PRELOAD;
         else if(module)info->kind=async?MODULE_ASYNC:MODULE_ENTRY;
         else if(async)info->kind=CLASSIC_ASYNC;
         else if(n->script_url&&field_has(n,"defer"))info->kind=CLASSIC_DEFER;
         if(n->script_url&&!store_string(info->url,sizeof info->url,n->script_url))return FALSE;
         /* XML CDATA is handled in the parser. Never transform verified
          * external JavaScript, including leading whitespace or comments. */
-        const char *code=n->script;
+        const char *code=suppressed?"":n->script;
         size_t at=p->offsets[p->scripts],len=strlen(code);
         if(len+1>PROGRAM-at)return FALSE;
         set->text[p->scripts++]=code;p->offsets[p->scripts]=(uint32_t)(at+len+1);
@@ -240,7 +251,8 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
 #endif
     gboolean prefix=result->prefix_bytes||result->audio_bytes;
     if(result->capture_allowed!=page->capture_allowed||result->capture_all!=page->capture_all||
-       result->local_inputs!=page->local_inputs||result->mse_allowed!=page->mse_allowed||result->progressive!=page->progressive||
+       result->local_inputs!=page->local_inputs||result->local_inline!=page->local_inline||
+       result->mse_allowed!=page->mse_allowed||result->progressive!=page->progressive||
        !!video!=!!result->clip.bytes||
        !!audio!=!!result->audio.bytes||(audio&&(!video||g_bytes_get_size(audio)!=(prefix?result->audio_bytes:result->audio.bytes))))return FALSE;
     Node *buffered=NULL;
@@ -683,7 +695,7 @@ static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
     ProgramSet set={.info=programs};
     if(!collect_page(doc,p,&set)){doc->script_status=-1;g_free(p);return;}
     int active=0;
-    for(unsigned i=0;i<p->scripts;i++)active+=g_array_index(programs,ProgramInfo,i).kind!=MODULE_PRELOAD;
+    for(unsigned i=0;i<p->scripts;i++)active+=g_array_index(programs,ProgramInfo,i).kind<MODULE_PRELOAD;
     if(!active&&!*p->onload){g_free(p);return;}
     doc->script_status=-1;
 #ifdef LILT_MEDIA_ISOLATED

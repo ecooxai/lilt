@@ -74,6 +74,7 @@ static int write_attr_from(JSContext *c,unsigned i,DomAttr *a,const char *ns,con
     const char *colon=*ns?strchr(name,':'):NULL;
     if(mo_queue(c,(int)i,MO_ATTR,colon?colon+1:name,ns,a?a->value:NULL,NULL,0,NULL,0,-1,-1))return -1;
     int exists=a!=NULL;
+    if(!a&&!*ns&&!strcmp(name,"async")&&!strcmp(page.nodes[i].name,"script"))script_force_async[i]=0;
     if(!a)a=&m->a[m->count++];
     if(name!=a->name)strcpy(a->name,name);
     if(ns!=a->ns)strcpy(a->ns,ns);

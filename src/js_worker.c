@@ -87,6 +87,15 @@ static int property(JSContext *c,JSValue v,const char *key,char *out,size_t cap)
 static uint32_t serial;
 static unsigned parser_script_count;
 static uint8_t script_force_async[NODES];
+#if LILT_FILE_CLASSIC
+static uint8_t file_created[NODES],file_started[NODES];
+static unsigned file_count,file_depth,file_bytes,file_created_count;
+static int local_inserted(JSContext *c,int parent,const int *added,int n);
+#else
+static inline int local_inserted(JSContext *c,int parent,const int *added,int n){
+    (void)c;(void)parent;(void)added;(void)n;return 0;
+}
+#endif
 static int script_index(JSContext *);
 static JSValue create_element(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode);
 static void method(JSContext *c,JSValue o,const char *key,JSCFunctionMagic *fn,int nargs,int mode){
@@ -251,7 +260,12 @@ static JSValue create_element(JSContext *c,JSValueConst self,int argc,JSValueCon
     else for(size_t k=0;k<len;k++)n->name[k]=s[k]>='A'&&s[k]<='Z'?s[k]+32:s[k];
     JS_FreeCString(c,s);
     owner[i]=node_id(self);
-    if(!strcmp(n->name,"script"))script_force_async[i]=1;
+    if(!strcmp(n->name,"script")){
+        script_force_async[i]=1;
+#if LILT_FILE_CLASSIC
+        if(page.local_inline){file_created[i]=1;file_created_count++;}
+#endif
+    }
     if(init_node(c,i)<0)return JS_EXCEPTION;
     int node=mode?(int)i:ce_create(c,(int)i);
     return node<0?JS_EXCEPTION:JS_DupValue(c,elements[node]);
@@ -409,7 +423,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     if(!status)status=script_parser_nodes(c,original);
     unsigned parsed=original+parser_script_count;
     if(!status&&(template_parse_hosts(c,parsed)<0||shadow_parse(c,parsed)<0))status=1;
-    for(unsigned i=0;i<parsed&&!status;i++){
+    for(unsigned i=0;i<original&&!status;i++){
         JNode *n=&page.nodes[i];JSValue o=elements[i];
         if(*n->id&&shadow_tree_root((int)i)==-1){
             JSAtom id=JS_NewAtom(c,n->id);
@@ -471,6 +485,8 @@ int main(int argc,char **argv){
         }
     }
     if(!page.document_id||!memchr(page.origin,0,sizeof page.origin)||!memchr(page.address,0,sizeof page.address))return 2;
+    if(page.local_inline&&(!LILT_FILE_CLASSIC||page.local_inline!=1||page.local_inputs!=1||
+                           strcmp(page.address,"file:///index.html")))return 2;
     if(page.local_inputs>1||page.capture_allowed>DEVICE_ALL||(page.capture_all&~page.capture_allowed)||
        page.local_inputs!=(!strcmp(page.address,"file:///index.html"))||
        page.log.count||page.faults||page.hidden>1||page.visibility_listener||page.progressive>1||(page.progressive&&(!interactive||!page.mse_allowed))||page.prefix_offset||page.prefix_bytes||page.audio_offset||page.audio_bytes||

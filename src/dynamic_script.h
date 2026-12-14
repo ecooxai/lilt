@@ -50,18 +50,9 @@ static void dynamic_attach(unsigned id){
         at=page.nodes[child].order;dynamic_attach((unsigned)child);
     }
 }
-static int dynamic_event(JSContext *c,JSRuntime *rt,unsigned id,int ok){
-    JSValue ev=new_event(c,ok?"load":"error",0,0,0,0);
-    if(JS_IsException(ev))return -1;
-    EventState *state=event_state(ev);
-    if(state)state->trusted=1;
-    JSValue ret=dispatch(c,elements[id],ev);
-    JS_FreeValue(c,ev);int fail=JS_IsException(ret);JS_FreeValue(c,ret);
-    return fail||jobs(c,rt)||interrupt(rt,NULL)?-1:0;
-}
 static int dynamic_load(JSContext *c,JSRuntime *rt,unsigned step,const DynamicEntry *entry){
     unsigned id=entry->node;
-    if(!entry->request)return dynamic_event(c,rt,id,0);
+    if(!entry->request)return resource_script_event(c,rt,id,0);
     TrialQuery q=*entry->request;q.step=step;q.id=++fetch_sent;
     TrialResult r={0};
     if(transfer(&q,sizeof q,1)||transfer(&r,offsetof(TrialResult,data),0))return -1;
@@ -70,7 +61,7 @@ static int dynamic_load(JSContext *c,JSRuntime *rt,unsigned step,const DynamicEn
        !memchr(r.url,0,sizeof r.url)||!memchr(r.mime,0,sizeof r.mime))return -1;
     if(!r.status){
         if(r.bytes||clock_gettime(CLOCK_MONOTONIC,&start))return -1;
-        return dynamic_event(c,rt,id,0);
+        return resource_script_event(c,rt,id,0);
     }
     if(r.status!=200||!r.bytes||r.bytes>=PROGRAM-dynamic_bytes||
        (strcasecmp(r.mime,"text/javascript")&&strcasecmp(r.mime,"application/javascript")))return -1;
@@ -78,13 +69,13 @@ static int dynamic_load(JSContext *c,JSRuntime *rt,unsigned step,const DynamicEn
     if(!text||transfer(text,r.bytes,0)||memchr(text,0,r.bytes))return -1;
     text[r.bytes]=0;dynamic_bytes+=r.bytes+1;
     if(clock_gettime(CLOCK_MONOTONIC,&start))return -1;
+    int saved=dynamic_current;
     dynamic_current=(int)id;
     JSValue value=JS_Eval(c,text,r.bytes,r.url,JS_EVAL_TYPE_GLOBAL);
-    dynamic_current=-1;
     int error=JS_IsException(value);
     JS_FreeValue(c,value);
-    if(error&&report_pending(c,r.url)<0)return -1;
-    if(jobs(c,rt)||interrupt(rt,NULL))return -1;
-    return dynamic_event(c,rt,id,1);
+    int failed=(error&&report_pending(c,r.url)<0)||jobs(c,rt)||interrupt(rt,NULL);
+    dynamic_current=saved;
+    return failed?-1:resource_script_event(c,rt,id,1);
 }
 #endif

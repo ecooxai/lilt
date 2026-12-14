@@ -28,13 +28,61 @@ cases={
     eq(x.textContent==='not code');x.setAttribute('name','temp');d.body.appendChild(x);
     eq(l.length===2&&l.item(1)===x&&l.namedItem('temp')===x);
     x.remove();eq(l.length===1&&l[1]===undefined);""")),
+  'nomodule':(2, one("window.wrong=true","nomodule id=legacy")+one(
+       "window.good=document.scripts[1].noModule&&document.getElementById('legacy').noModule&&!window.wrong","type=module nomodule")+
+       one("if(good&&document.currentScript===null)document.title='PASS'","type=module")),
+  'direct text':(1, check("""const x=d.createElement('script'), span=d.createElement('span');
+      span.textContent='nested';x.text='a';x.appendChild(span);x.appendChild(d.createTextNode('b'));eq(x.text==='ab');
+      x.text=null;eq(x.text==='null'&&x.textContent==='null');""")),
   'microtask':(1,one("""const source=document.currentScript;
-    Promise.resolve().then(()=>{if(source===document.scripts[0]&&document.currentScript===null)document.title='PASS'});""")),
+    Promise.resolve().then(()=>{if(source===document.scripts[0]&&document.currentScript===source)document.title='PASS'});""")),
+  'parser boundary':(2,one("""if(document.scripts.length===1&&!document.getElementById('upcoming')&&
+       typeof window.upcoming==='undefined')window.ready=true;""")+check("""eq(window.ready&&l.length===2&&c===window.upcoming);""",'id=upcoming')),
+  'enum':(1,check("""eq(c.crossOrigin==='anonymous'&&c.fetchPriority==='high'&&c.referrerPolicy==='origin');
+       c.fetchPriority='unknown';eq(c.fetchPriority==='auto'&&c.getAttribute('fetchpriority')==='unknown');
+       c.crossOrigin='USE-CREDENTIALS';eq(c.crossOrigin==='use-credentials');
+       c.referrerPolicy='bad';eq(c.referrerPolicy==='');c.charset='utf-8';eq(c.getAttribute('charset')==='utf-8');""",
+       'fetchpriority=HIGH referrerpolicy=Origin crossorigin=INVALID')),
+  'supports':(1,check("""eq(HTMLScriptElement.supports('classic')&&HTMLScriptElement.supports('module'));
+       eq(!HTMLScriptElement.supports('Module')&&!HTMLScriptElement.supports('importmap'));
+       const x=d.createElement('script');eq(x.async);x.setAttribute('async','');x.removeAttribute('async');eq(!x.async);
+       eq(x.fetchPriority==='auto'&&x.referrerPolicy===''&&x.crossOrigin===null);""")),
   'module':(2,one("window.sync=document.currentScript;")+one("""if(document.currentScript===null&&sync===document.scripts[0]&&
      document.scripts.item(1).type==='module')document.title='PASS';""",'type=module')),
   'load':(1,one("""if(document.currentScript)window.addEventListener('load',function(){
      if(document.currentScript===null)document.title='PASS';
   });""")),
+  'generated':(1,one("""const parentScript=document.currentScript;
+      const x=document.createElement('script');x.id='posted';window.log=[];
+      x.text="log.push(document.currentScript.id);Promise.resolve().then(()=>log.push(document.currentScript.id))";
+      document.body.appendChild(x);log.push(document.currentScript.id);
+      x.remove();document.body.appendChild(x);
+      Promise.resolve().then(()=>{if(document.currentScript===parentScript&&log.join('/')==='posted/owner/owner')document.title='PASS'});
+      """,'id=owner')),
+  'generated subtree':(1,check("""const box=d.createElement('div'),x=d.createElement('script');
+       x.textContent="window.executions++";window.executions=0;box.appendChild(x);
+       eq(!window.executions);d.body.appendChild(box);eq(window.executions===1);
+       box.appendChild(x.cloneNode(true));eq(window.executions===1);""")),
+  'disabled cases':(1,check("""window.count=0;
+       for(const key of ['src','noModule','type']){
+           const x=d.createElement('script');x[key]=key==='noModule'?true:key==='type'?'module':'unrequested.js';
+           x.text='count++';d.body.appendChild(x)
+       }
+       eq(count===0);""")),
+  'inert string markup':(1,check("""const x=d.createElement('div');window.denied=true;
+       x.innerHTML='<script>window.denied=false<'+ '/script>';d.body.appendChild(x);
+       eq(window.denied);""")),
+  'program count cap':(1,check("""window.executions=0;let refused=0;
+      for(let j=0;j<17;j++){
+          const x=d.createElement('script');x.text='window.executions++';
+          try{d.body.appendChild(x)}catch(e){if(e.name==='RangeError')refused++;else throw e}
+      }
+      eq(window.executions===16&&refused===1&&d.currentScript===c);""")),
+  'nested depth cap':(1,check("""window.level=0;window.omitted=false;
+      function next(){window.level++;if(window.level>=6)return;
+         const x=d.createElement('script');x.text='next()';
+         try{d.body.appendChild(x)}catch(e){if(e.name==='RangeError')window.omitted=true;else throw e}}
+      next();eq(window.level===5&&window.omitted&&d.currentScript===c);""")),
   'nested':(1,check("""let called=0;const cb=()=>{eq(c===d.currentScript);called++};
     d.addEventListener('signal',cb);d.dispatchEvent(new Event('signal'));eq(called===1);""")),
   'readonly':(1,check("""eq(c.async&&c.defer);d.currentScript=window;eq(d.currentScript===c);
@@ -60,6 +108,15 @@ with tempfile.TemporaryDirectory(dir='tmp') as folder:
                text=True,capture_output=True,timeout=6)
             if p.returncode or 'title="PASS"' not in p.stdout or ('scripts=%s errors=0 '%count) not in p.stdout:
                 fail.append((name,p.returncode,p.stdout[:108],p.stderr[:120]))
+        # Even script-src allowing parser inline code is not a grant for
+        # this limited file-only dynamically-created-script experiment.
+        locked=START.replace('<head>',"""<head><meta http-equiv="Content-Security-Policy" content="script-src 'unsafe-inline'">""")
+        doc.write_text(locked+one("""const x=document.createElement('script');document.title='locked';
+            x.text='document.title="unexpected"';document.body.appendChild(x);""")+END)
+        p=subprocess.run(['./build/lilt','--js-engine',engine,'--enable-local-scripts','--dump',str(doc)],
+               text=True,capture_output=True,timeout=6)
+        if p.returncode or 'title="locked"' not in p.stdout or 'scripts=1 errors=0 ' not in p.stdout:
+            fail.append(('file-policy-deny',p.returncode,p.stdout[:108],p.stderr[:120]))
         if fail:
             print('FAILED',engine,[f[0] for f in fail]);raise RuntimeError(fail[0])
-        print('PASS',len(cases),engine,'parser-owned script DOM probes, %.3fs cumulative'%(time.monotonic()-start))
+        print('PASS',len(cases)+1,engine,'parser-owned script DOM probes, %.3fs cumulative'%(time.monotonic()-start))

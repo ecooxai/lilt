@@ -61,7 +61,7 @@ static int module_attributes(JSContext *c,void *unused,JSValueConst attributes){
     }
     return 0;
 }
-static int program_eval(JSContext *c,JSRuntime *rt,unsigned i){
+static int program_turn(JSContext *c,JSRuntime *rt,unsigned i){
 #ifdef LILT_ENTRY_FRAME
     trial_metrics->attempted++;
 #ifdef LILT_BUNDLE_FRAME
@@ -70,10 +70,8 @@ static int program_eval(JSContext *c,JSRuntime *rt,unsigned i){
 #endif
     ProgramInfo *s=&program_info[i];JSValue value;
     if(s->kind<MODULE_ENTRY){
-        dynamic_current=script_node[i];
         value=JS_Eval(c,source_bytes+page.offsets[i],page.offsets[i+1]-page.offsets[i]-1,
                       *s->url?s->url:page.address,JS_EVAL_TYPE_GLOBAL);
-        dynamic_current=-1; /* before error listeners and the microtask checkpoint */
     }else if(*s->url){
         value=JS_LoadModule(c,page.address,s->url);
     }else{
@@ -89,7 +87,7 @@ static int program_eval(JSContext *c,JSRuntime *rt,unsigned i){
          * same document must still receive their own turn. Module graph and
          * resource policy failures remain fail-closed. */
         unsigned active=0;
-        for(unsigned j=0;j<page.scripts;j++)active+=program_info[j].kind!=MODULE_PRELOAD;
+        for(unsigned j=0;j<page.scripts;j++)active+=program_info[j].kind<MODULE_PRELOAD;
         if(handled<0||(!handled&&active<2))return 1;
         value=JS_UNDEFINED;
     }
@@ -98,6 +96,21 @@ static int program_eval(JSContext *c,JSRuntime *rt,unsigned i){
      * pending timers/network cannot block initial document delivery. */
     if(!error&&s->kind>=MODULE_ENTRY&&JS_PromiseState(c,value)!=JS_PROMISE_FULFILLED)error=1;
     JS_FreeValue(c,value);return error;
+}
+/* The classic script is current through cleanup, including the outermost
+ * microtask checkpoint. Restore the previous entry before the element load
+ * event and its own listener jobs. Modules never set currentScript. */
+static int program_eval(JSContext *c,JSRuntime *rt,unsigned i){
+    int saved=dynamic_current;
+    const ProgramInfo *p=program_info+i;
+    int node=script_node[i];
+    dynamic_current=p->kind<MODULE_ENTRY?node:-1;
+    int status=program_turn(c,rt,i);
+    dynamic_current=saved;
+    if(status)return status;
+    if((p->bits&PS_SRC)&&*p->url&&node>=0)
+        return resource_script_event(c,rt,(unsigned)node,1);
+    return 0;
 }
 static int ready_change(JSContext *c,JSRuntime *rt,JSValue doc,const char *state){
     setstr(c,doc,"readyState",state);
@@ -109,15 +122,17 @@ static int ready_change(JSContext *c,JSRuntime *rt,JSValue doc,const char *state
 }
 static int run_programs(JSContext *c,JSRuntime *rt,JSValue global,JSValue doc){
     JS_SetModuleLoaderFunc2(rt,module_normalize,module_load,module_attributes,NULL);
-    for(unsigned i=0;i<page.scripts;i++)
+    for(unsigned i=0;i<page.scripts;i++){
+        if(script_reveal(c,global,i))return 1;
         if(program_info[i].kind==CLASSIC_SYNC&&program_eval(c,rt,i))return 1;
+    }
     stamp(NT_INTERACTIVE);
     if(ready_change(c,rt,doc,"interactive"))return 1;
     /* All authorized resources are already available. Use reproducible
      * document order for the ready async queue, then ordered defer/modules. */
     for(int async=1;async>=0;--async)for(unsigned i=0;i<page.scripts;i++){
         int kind=program_info[i].kind;
-        if(kind==CLASSIC_SYNC||kind==MODULE_PRELOAD)continue;
+        if(kind==CLASSIC_SYNC||kind>=MODULE_PRELOAD)continue;
         if((kind==CLASSIC_ASYNC||kind==MODULE_ASYNC)!=async)continue;
         if(program_eval(c,rt,i))return 1;
     }

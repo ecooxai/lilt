@@ -73,3 +73,17 @@ external, deferred and generated external scripts retained their own identity
 in the Promise checkpoint. A dynamic inline script saw itself synchronously,
 then its Promise observed the restored outer parser script. Load listeners
 and DOMContentLoaded saw null. See results/chrome-156-trace.json.
+
+## Candidate 681c98a0
+
+QuickJS worker 79526a99 and V8 worker 95da3bcb each passed all 35 selected
+assertion-bearing cases, as did Chrome: 35 shared, 0 one-sided, 0 neither,
+no timeouts. These results don't cover general remote execution. Independent
+local checks cover 23 lifecycle/limit cases on each worker; a separate private
+HTTP/TLS gate covers 620 cases per worker.
+
+Generated inline classic execution is confined to explicit, unsandboxed-by-CSP
+local-file fixtures (at most 8,192 bytes per script, 32 KiB total, 16 scripts,
+depth 4), not the GPU, public, network-trial or disconnected observer paths.
+Static parser nodes come from a snapshot. Script collections are a limited
+model rather than exotic objects; import maps aren't implemented.

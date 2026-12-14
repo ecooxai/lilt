@@ -257,11 +257,14 @@ class Handler(BaseHTTPRequestHandler):
                   const list=document.scripts;
                   if(self instanceof HTMLScriptElement && self.getAttribute('src')==='/first.js' &&
                      self.src===origin+'/first.js' && self.text==='' &&
-                     self.async===!!position && !self.defer && list.length>=2 &&
+                     self.async===!!position && !self.defer && list.length===2 &&
                      self.ownerDocument===document && self.isConnected){
                       self.src='/no-request';self.remove();document.body.appendChild(self);
                       if(document.currentScript===self && list[list.length-1]===self)
-                          Promise.resolve().then(()=>{if(document.currentScript===null)document.title='first'});
+                          Promise.resolve().then(()=>{if(document.currentScript===self)document.title='pending'});
+                      self.addEventListener('load',ev=>{
+                          if(ev.isTrusted && document.currentScript===null && document.title==='pending')document.title='first';
+                      });
                   }
                }""",
               "main.mjs":b'import {x} from "./dep.mjs";document.title=[document.readyState,x,import.meta.url===origin+"/main.mjs"].join(":")',
@@ -271,7 +274,12 @@ class Handler(BaseHTTPRequestHandler):
               "last.js":b"""{
                    const c=document.currentScript;
                    if(c && c.src===origin+'/last.js' && c.defer && !c.async && c.text==='' &&
-                      document.readyState==='interactive')document.title+=':last';
+                      document.readyState==='interactive'){
+                       Promise.resolve().then(()=>{if(document.currentScript===c)document.title+=':last'});
+                       c.addEventListener('load',ev=>{
+                           if(!ev.isTrusted || document.currentScript!==null)document.title='unexpected';
+                       });
+                   }
                }""",
               "fresh-a.js":b'globalThis.privateFixture=42;document.title="sets global";',
               "fresh-b.js":b'document.title=typeof globalThis.privateFixture;',

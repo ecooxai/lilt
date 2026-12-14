@@ -22,9 +22,16 @@ static inline int script_presentation(const char *tag,const char *key){
 #include "capture_constants.h"
 #ifdef LILT_LOCAL_WEBGPU
 #include "../gpu/web_wire.h"
-#define SCRIPT_ABI 0x4c475002U
+#define SCRIPT_ABI 0x4c475003U
 #else
-#define SCRIPT_ABI 0x4c4c001eU
+#define SCRIPT_ABI 0x4c4c001fU
+#endif
+/* No data-driven policy relaxation: this feature is absent in the
+ * network fixtures, remote observers, and GPU lab, independent of input. */
+#if !defined(LILT_TEST_NETWORK) && !defined(LILT_ISOLATED_ENTRY) && !defined(LILT_ENTRY_FRAME) && !defined(LILT_BUNDLE_FRAME) && !defined(LILT_LOCAL_WEBGPU) && !defined(LILT_OBSERVER)
+#define LILT_FILE_CLASSIC 1
+#else
+#define LILT_FILE_CLASSIC 0
 #endif
 /* Explicit pre-document negotiation. This couples our own two executables;
  * it is a version/ordering check, not attestation of an unknown binary. */
@@ -53,24 +60,30 @@ enum { PROGRAM=4*1024*1024 };
 enum { WIRE_NODES=256, SCRIPT_LIMIT=96, NODES=WIRE_NODES+SCRIPT_LIMIT,
        TITLE=1024, TEXT=2048, INLINE_CSS=1024 };
 enum { EXTRA_ATTRS=6, SCRIPT_MAX_WAIT=60000, SCRIPT_ERRORS=16 };
-enum { CLASSIC_SYNC, CLASSIC_ASYNC, CLASSIC_DEFER, MODULE_ENTRY, MODULE_ASYNC, MODULE_PRELOAD };
+enum { CLASSIC_SYNC, CLASSIC_ASYNC, CLASSIC_DEFER, MODULE_ENTRY, MODULE_ASYNC, MODULE_PRELOAD, SCRIPT_INERT };
 /* Do not copy a nonce, executable text or arbitrary attributes as metadata.
  * The source catalog is immutable. The worker projects a distinct mutable
  * script element; changing its properties cannot change a program's bytes. */
 enum { PS_SRC=1, PS_TYPE=2, PS_INTEGRITY=4, PS_CROSSORIGIN=8,
-       PS_ASYNC=16, PS_DEFER=32, PS_ID=64, PS_CLASS=128 };
+       PS_ASYNC=16, PS_DEFER=32, PS_ID=64, PS_CLASS=128,
+       PS_PRIORITY=256, PS_REFERRER=512, PS_CHARSET=1024, PS_NOMODULE=2048, PS_KNOWN=4095 };
 typedef struct {
-    uint8_t kind,bits;
+    uint8_t kind;
+    uint16_t bits;
     uint32_t order,parent;
     char url[1024],id[128],classes[256],source[1024],type[96],integrity[192],crossorigin[32];
+    char priority[32],referrer[64],charset[48];
 } ProgramInfo;
 static inline int program_valid(const ProgramInfo *s,unsigned n,unsigned previous){
-    return s->kind<=MODULE_PRELOAD && s->order>previous && s->order<100000 &&
+    return s->kind<=SCRIPT_INERT && s->order>previous && s->order<100000 &&
         (s->parent==ORIGINAL_ROOT || s->parent<n) &&
         !s->url[sizeof s->url-1] && !s->id[sizeof s->id-1] && !s->classes[sizeof s->classes-1] &&
         !s->source[sizeof s->source-1] && !s->type[sizeof s->type-1] &&
         !s->integrity[sizeof s->integrity-1] && !s->crossorigin[sizeof s->crossorigin-1] &&
-        (s->kind!=MODULE_PRELOAD||*s->url);
+        !s->priority[sizeof s->priority-1] && !s->referrer[sizeof s->referrer-1] &&
+        !s->charset[sizeof s->charset-1] && !(s->bits&~PS_KNOWN) &&
+        (s->kind!=MODULE_PRELOAD||*s->url) &&
+        (s->kind!=SCRIPT_INERT||((s->bits&PS_NOMODULE)&&!(s->bits&PS_SRC)&&!*s->url));
 }
 typedef struct {char name[48],value[192];uint8_t present;} JAttr;
 typedef struct {
@@ -88,7 +101,7 @@ typedef struct {
     uint32_t abi,frame_kind,frame_sequence,frame_bytes;
     uint32_t count,scripts,timer_ms,mse_allowed;
     uint32_t hidden,visibility_listener,faults;
-    uint32_t capture_allowed,capture_all,local_inputs;
+    uint32_t capture_allowed,capture_all,local_inputs,local_inline;
     uint32_t media_action,progressive,prefix_offset,prefix_bytes,audio_offset,audio_bytes;
     int64_t media_seek_us;
     ScriptClip clip,audio;

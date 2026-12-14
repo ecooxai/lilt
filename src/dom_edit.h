@@ -109,7 +109,7 @@ static int insert_node(JSContext *c,int p,int kid,int before){
     for(int j=0;j<n_tail;j++)page.nodes[tail[j]].order=++serial;
     if(mo_queue(c,p,MO_CHILD,NULL,NULL,NULL,ids,n,NULL,0,prev,before))return -1;
     for(int j=0;j<n;j++)if(ce_trigger(c,ids[j],CE_CONNECTED))return -1;
-    return 0;
+    return local_inserted(c,p,ids,n);
 }
 static int attach_one(JSContext *c,int id,int kid){return insert_node(c,id,kid,-1);}
 static int swap_children(JSContext *c,int p,int *plus,int adds,int pack){
@@ -138,7 +138,7 @@ static int swap_children(JSContext *c,int p,int *plus,int adds,int pack){
         int k=plus[0];packed_leaf[k]=1;packed_id[p]=k+1;
         memcpy(page.nodes[p].text,page.nodes[k].text,strlen(page.nodes[k].text)+1);
     }
-    return 0;
+    return local_inserted(c,p,plus,adds);
 }
 static int text_change(JSContext *c,int id,const char *s){
     JNode *node=page.nodes+id;
@@ -150,7 +150,7 @@ static int text_change(JSContext *c,int id,const char *s){
     }
     if(node_kind(node->name)==9)return 0;
     if(!mo_active&&!packed_id[id]&&!shadow_is_root(id)&&strcmp(node->name,"slot")&&child_after(id,0,page.count,0)<0){
-        memcpy(node->text,s,strlen(s)+1);return 0;
+        memcpy(node->text,s,strlen(s)+1);return local_inserted(c,id,NULL,0);
     }
     int leaf=-1;
     if(*s){leaf=make_node(c,"#text",s,owner_of(id));if(leaf<0)return -1;}
@@ -365,7 +365,7 @@ static JSValue edit_children_inner(JSContext *c,JSValueConst self,int argc,JSVal
     }
     if(m&&mo_queue(c,p,MO_CHILD,NULL,NULL,NULL,items,m,NULL,0,prev,-1))return JS_EXCEPTION;
     for(int j=0;j<m;j++)if(ce_trigger(c,items[j],CE_CONNECTED))return JS_EXCEPTION;
-    return JS_UNDEFINED;
+    return local_inserted(c,p,items,m)?JS_EXCEPTION:JS_UNDEFINED;
 }
 static JSValue edit_children(JSContext *c,JSValueConst self,int argc,JSValueConst *args,int mode){
     int begin=ce_queued;
