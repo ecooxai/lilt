@@ -100,6 +100,39 @@ static void text_render(void){
         cairo_surface_destroy(sa);cairo_surface_destroy(sb);free_document(a);free_document(b);
     }
 }
+static void colors(void){
+    GdkRGBA c;
+    struct vector {const char *input; double r,g,b,a;} cases[]={
+        {"#2f68",2./15,1,.4,8./15},{"rgba( 0%, 100% ,0% ,1 )",0,1,0,1},
+        {"rgb(120% -3% 25% / 20%)",1,0,.25,.2},{"hsl(.5turn 100% 50% / 42%)",0,1,1,.42},
+        {"hwb(0 30% 20%)",.8,.3,.3,1},{"color(display-p3 1 0 0)",1,0,0,1},
+        {"lch(100% 0 270)",1,1,1,1},{"lab(0% 0 0)",0,0,0,1},
+        {"oklch(50% 0.2 0)",.70492,.02351,.37073,1},
+        {"color(srgb-linear .214041 .214041 .214041)",.5,.5,.5,1},
+        {"color-mix(in srgb, red, blue 25%)",.75,0,.25,1},
+        {"color-mix(in srgb, 40% red, transparent 10%)",1,0,0,.4},
+        {"contrast-color(#ffff00)",0,0,0,1},{"contrast-color(#000020)",1,1,1,1},
+        {"light-dark(red, blue)",1,0,0,1}
+    };
+    for(guint i=0;i<G_N_ELEMENTS(cases);i++){
+        struct vector *t=&cases[i];
+        g_test_message("%s",t->input);
+        g_assert_true(css_color(t->input,NULL,&c));
+        g_assert_cmpfloat_with_epsilon(c.red,t->r,.00015);
+        g_assert_cmpfloat_with_epsilon(c.green,t->g,.00015);
+        g_assert_cmpfloat_with_epsilon(c.blue,t->b,.00015);
+        g_assert_cmpfloat_with_epsilon(c.alpha,t->a,.00015);
+    }
+    const char *bad[]={"hsla(0 30%)","rgb(0 1)","#22222","color(fake 1 0 1)",
+       "hsl(20%,100%,100%)","color-mix(in srgb,red 0%,blue 0%)","rgb(0, 1, 3 / 4)","rgb(1e999 0 0)"};
+    for(guint i=0;i<G_N_ELEMENTS(bad);i++)g_assert_false(css_color(bad[i],NULL,&c));
+    Document *d=from("<style>body{margin:0} #a{width:20px;height:20px;background:currentcolor;opacity:40%}"
+      "#a{color:var(--fg);--fg:blue}#b{height:10px;background:blue}</style><div id=a><article id=b></article></div>");
+    cairo_surface_t *s=paint(d);
+    g_assert_cmpuint(px(s,5,5),==,0x9999ff);
+    g_assert_cmpuint(px(s,5,15),==,0x9999ff);
+    cairo_surface_destroy(s);free_document(d);
+}
 static void media_layers(void){
     Document *d=from("<style>@layer base, hue; @layer hue{div{color:green;background:blue!important}}"
         "@layer base{#sample{color:red;background:green!important}}"
@@ -162,6 +195,7 @@ static void many(void){
 int main(int argc,char **argv){
     g_test_init(&argc,&argv,NULL);
     g_test_add_func("/lilt/dom",dom);g_test_add_func("/lilt/url",href);g_test_add_func("/lilt/css",css);
+    g_test_add_func("/lilt/color",colors);
     g_test_add_func("/lilt/layers",media_layers);
     g_test_add_func("/lilt/text-render",text_render);
     g_test_add_func("/lilt/generated-content",css_generated);

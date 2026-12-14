@@ -25,7 +25,7 @@ typedef struct {
     gboolean auto_left, auto_right, border_box, bold, italic, mono, underline, center, pre, nowrap, invisible, clip;
     enum { STATIC_BOX, RELATIVE_BOX, ABSOLUTE_BOX, FIXED_BOX } position;
     double top,left,spacing_x,spacing_y;
-    double outline,letter_spacing,indent;
+    double outline,letter_spacing,indent,opacity;
     enum { TEXT_DEFAULT, TEXT_UPPER, TEXT_LOWER, TEXT_TITLE } transform_text;
     gboolean smallcaps;
     GdkRGBA outline_color;
@@ -38,7 +38,7 @@ typedef struct {
     char family[64];
 } Style;
 typedef struct Node {
-    char *name, *text, *script, *edited, *content;
+    char *name, *text, *script, *edited, *content, *bg_current;
     GHashTable *vars;
     struct Node *pseudo[4];
     gboolean own_color, own_font, own_family, first_used, line_used;
@@ -68,6 +68,7 @@ Document *parse_document(const char *url,const char *source,size_t size);
 void free_document(Document *d);
 void clear_generated(Node *n);
 Document *document_from_response(Response *r,GError **err);
+gboolean css_color(const char *text,const GdkRGBA *current,GdkRGBA *out);
 void add_css(Document *doc,const char *text);
 void add_sheet(Document *doc,Node *owner,const char *text);
 void compute_styles(Document *doc,int width,int height);

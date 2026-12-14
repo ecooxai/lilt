@@ -4,7 +4,7 @@
 #include <string.h>
 
 enum { T, R, B, L };
-typedef enum { PAINT_BOX, PAINT_TEXT, PAINT_IMAGE, PAINT_CLIP, END_CLIP, PAINT_DOT, PAINT_CONTROL } Kind;
+typedef enum { PAINT_BOX, PAINT_TEXT, PAINT_IMAGE, PAINT_CLIP, END_CLIP, PAINT_DOT, PAINT_CONTROL, ISOLATE, COMPOSITE } Kind;
 typedef struct { Kind kind; Node *n; PangoLayout *layout; double x,y,w,h; } Item;
 typedef struct { int start,end;const char *href; } Span;
 typedef struct {
@@ -12,6 +12,7 @@ typedef struct {
     cairo_t *cr;
     GArray *ops;
     size_t paint_count;
+    guint layers,max_layers,group_count;
 } Frame;
 typedef struct {
     Frame *frame;
@@ -42,14 +43,15 @@ static void style_text(Flow *f,Style *s,int a,int b,const char *href){
     if(s->italic)pango_font_description_set_style(fd,PANGO_STYLE_ITALIC);
     insert(f->attrs,pango_attr_font_desc_new(fd),a,b);
     pango_font_description_free(fd);
-    GdkRGBA c=s->color;
+    GdkRGBA c=s->color;double alpha=s->display==INLINE?s->opacity:1;
+    c.alpha*=alpha;
     insert(f->attrs,pango_attr_foreground_new(c.red*65535,c.green*65535,c.blue*65535),a,b);
     if(s->invisible||c.alpha<1)
-        insert(f->attrs,pango_attr_foreground_alpha_new(s->invisible?1:c.alpha*65535),a,b);
+        insert(f->attrs,pango_attr_foreground_alpha_new(s->invisible?1:MAX(1,c.alpha*65535)),a,b);
     if(s->bg.alpha>0 && s->display==INLINE){
-        GdkRGBA bg=s->bg;
+        GdkRGBA bg=s->bg;bg.alpha*=alpha;
         insert(f->attrs,pango_attr_background_new(bg.red*65535,bg.green*65535,bg.blue*65535),a,b);
-        if(bg.alpha<1)insert(f->attrs,pango_attr_background_alpha_new(bg.alpha*65535),a,b);
+        if(bg.alpha<1)insert(f->attrs,pango_attr_background_alpha_new(MAX(1,bg.alpha*65535)),a,b);
     }
     if(s->underline)insert(f->attrs,pango_attr_underline_new(PANGO_UNDERLINE_SINGLE),a,b);
 #if PANGO_VERSION_CHECK(1,50,0)
@@ -215,6 +217,9 @@ static void block(Flow *outer,Node *n,const char *href){
     }else if(s->position==RELATIVE_BOX){x+=s->left;y+=s->top;}
     x+=s->translate_x;y+=s->translate_y;
     n->x=x;n->y=y;
+    gboolean isolate=s->opacity<1&&fr->layers<fr->max_layers&&fr->group_count<128;
+    if(isolate){emit(fr,ISOLATE,n,0,0,0,0);fr->layers++;fr->group_count++;}
+    else if(s->opacity<1)fr->doc->truncated=TRUE;
     guint slot=fr->ops->len;
     emit(fr,PAINT_BOX,n,x,y,total,0);
     if(s->clip)emit(fr,PAINT_CLIP,n,x,y,total,0);
@@ -256,6 +261,7 @@ static void block(Flow *outer,Node *n,const char *href){
         g_array_index(fr->ops,Item,slot+1).h=n->h;
         emit(fr,END_CLIP,n,0,0,0,0);
     }
+    if(isolate){emit(fr,COMPOSITE,n,0,0,0,0);fr->layers--;}
     if(s->position<ABSOLUTE_BOX){
         /* Adjoining margins of an empty flow block collapse through the box.
          * Do not count both margins as independent content in the parent. */
@@ -479,6 +485,11 @@ static void paint_control(cairo_t *cr,Node *n,double x,double y,double w,double 
 static void paint(Frame *f,Item *op){
     Node *n=op->n;Style *s=&n->style;cairo_t *cr=f->cr;
     double x=op->x,y=op->y,w=op->w,h=op->h;
+    if(op->kind==ISOLATE){cairo_push_group(cr);return;}
+    if(op->kind==COMPOSITE){
+        cairo_pop_group_to_source(cr);cairo_paint_with_alpha(cr,s->opacity);
+        cairo_set_source_rgb(cr,0,0,0);return;
+    }
     if(op->kind==END_CLIP){cairo_restore(cr);return;}
     if(op->kind==PAINT_CLIP){
         cairo_save(cr);
@@ -524,7 +535,13 @@ void render(Document *d,cairo_t *cr,int width,int height){
         gdk_cairo_set_source_rgba(cr,&canvas->style.bg);cairo_paint(cr);
     }
     if(canvas)tile(cr,&canvas->style,0,0,width,height);
-    Frame frame={d,cr,g_array_new(FALSE,FALSE,sizeof(Item)),0};
+    /* Keep at most 64 MiB of concurrent full-viewport opacity surfaces. */
+    double x0,y0,x1,y1;cairo_clip_extents(cr,&x0,&y0,&x1,&y1);
+    double area=MAX(1,ceil(x1-x0)*ceil(y1-y0));
+    if(cairo_surface_get_type(cairo_get_target(cr))==CAIRO_SURFACE_TYPE_RECORDING)
+        area=MAX(1.,(double)width*height);
+    Frame frame={.doc=d,.cr=cr,.ops=g_array_new(FALSE,FALSE,sizeof(Item)),
+                 .max_layers=(guint)MIN(8.,16777216./area)};
     Flow outer={&frame,d->root,g_string_new(NULL),pango_attr_list_new(),g_array_new(FALSE,FALSE,sizeof(Span)),FALSE,0,0,width,0,0,0,0,NULL};
     block(&outer,d->root,NULL);
     d->height=CLAMP(ceil(outer.y+outer.pending),height,LILT_MAX_HEIGHT);

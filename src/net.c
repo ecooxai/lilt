@@ -191,7 +191,7 @@ void load_resources(Document *doc,GCancellable *c){
         if(!r)continue;
         gsize len=g_bytes_get_size(r->body);bytes+=len;
         if(sheet&&r->status==200&&len&&len<=262144&&(!web(r->url)||!strcmp(r->mime,"text/css"))){
-            char *css=g_utf8_make_valid(g_bytes_get_data(r->body,NULL),len);add_css(doc,css);g_free(css);
+            char *css=g_utf8_make_valid(g_bytes_get_data(r->body,NULL),len);add_sheet(doc,n,css);g_free(css);
         }else if(!sheet && r->status==200){
             n->pix=image_decode(r);
             if(n->pix){doc->image_count++;pixels+=(size_t)gdk_pixbuf_get_width(n->pix)*gdk_pixbuf_get_height(n->pix);}

@@ -18,6 +18,7 @@ void clear_generated(Node *n){
     }
     g_clear_pointer(&n->vars,g_hash_table_unref);
     g_clear_pointer(&n->content,g_free);
+    g_clear_pointer(&n->bg_current,g_free);
     n->own_color=n->own_font=n->own_family=n->first_used=n->line_used=FALSE;
 }
 static void drop_node(gpointer ptr){

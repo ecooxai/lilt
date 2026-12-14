@@ -114,6 +114,10 @@ static void add_group(Document *d,const char *text,guint layer,const char *media
             if(next_layer)add_group(d,b,next_layer,media,depth+1);
         }else if(g_str_has_prefix(p,"@media ")&&!media&&strlen(p+7)<1024){
             add_group(d,b,layer,g_strstrip(p+7),depth+1);
+        }else if(g_str_has_prefix(p,"@supports (color:")&&g_str_has_suffix(p,")")){
+            p[strlen(p)-1]=0;
+            GdkRGBA test;
+            if(css_color(p+strlen("@supports (color:"),NULL,&test))add_group(d,b,layer,media,depth+1);
         }else if(*p!='@'&&e-b<=8192){
             char **sels=g_strsplit(p,",",65);
             gboolean valid=TRUE;
@@ -237,21 +241,7 @@ static int cmp_rule(const void *aa,const void *bb){
     if(a->priority!=b->priority)return (a->priority>b->priority)?1:-1;
     return (int)a->order-(int)b->order;
 }
-static gboolean color(const char *s,GdkRGBA *out){
-    if(!strcmp(s,"transparent")){*out=(GdkRGBA){0,0,0,0};return TRUE;}
-    if(*s=='#'&&(strlen(s)==5||strlen(s)==9)){
-        int n=strlen(s)==5?1:2;unsigned v[4]={0};
-        for(int i=0;i<n*4;i++){
-            int digit=g_ascii_xdigit_value(s[i+1]);if(digit<0)return FALSE;
-            v[i/n]=v[i/n]*16+digit;
-        }
-        double m=n==1?15.0:255.0;
-        *out=(GdkRGBA){v[0]/m,v[1]/m,v[2]/m,v[3]/m};return TRUE;
-    }
-    GdkRGBA c;
-    if(!gdk_rgba_parse(&c,s)||!isfinite(c.red+c.green+c.blue+c.alpha))return FALSE;
-    *out=c;return TRUE;
-}
+static gboolean color(const char *s,GdkRGBA *out){return css_color(s,NULL,out);}
 static void fill(double v[4],double n){ for(int i=0;i<4;i++)v[i]=n; }
 static double length(const char *s,double em,double percent,Document *d,double fallback){
     if(!s)return fallback;
@@ -354,7 +344,21 @@ static gboolean gradient(Document *doc,Style *s,char *v){
 }
 static void apply(Document *d,Node *n,char *key,char *v,double ref){
     Style *s=&n->style;
-    if(!strcmp(key,"color")){color(v,&s->color);return;}
+    if(!strcmp(key,"color")){
+        GdkRGBA parent=n->parent?n->parent->style.color:(GdkRGBA){0,0,0,1};
+        if(!strcmp(v,"inherit")||!strcmp(v,"unset"))s->color=parent;
+        else if(!strcmp(v,"initial"))s->color=(GdkRGBA){0,0,0,1};
+        else css_color(v,&parent,&s->color);
+        return;
+    }
+    if(!strcmp(key,"opacity")){
+        char *end;double o=g_ascii_strtod(v,&end);
+        if(v!=end&&isfinite(o)){
+            if(!strcmp(end,"%")){o/=100;end++;}
+            if(!*end)s->opacity=CLAMP(o,0,1);
+        }
+        return;
+    }
     if(!strcmp(key,"text-transform")){
         if(!strcmp(v,"uppercase"))s->transform_text=TEXT_UPPER;
         else if(!strcmp(v,"lowercase"))s->transform_text=TEXT_LOWER;
@@ -406,8 +410,20 @@ static void apply(Document *d,Node *n,char *key,char *v,double ref){
         s->background_kind=0;if(gradient(d,s,v))return;
     }
     if(!strcmp(key,"background-color")||!strcmp(key,"background")){
-        if(!strcmp(v,"currentcolor"))s->bg=s->color;
-        else if(!color(v,&s->bg)){char *a[12];int count=split(v,a,12);for(int i=0;i<count;i++)if(color(a[i],&s->bg))break;}
+        const char *value=v;gboolean inherited=!strcmp(v,"inherit")&&n->parent;
+        if(inherited){
+            if(!n->parent->bg_current){s->bg=n->parent->style.bg;g_clear_pointer(&n->bg_current,g_free);return;}
+            value=n->parent->bg_current;
+        }
+        if(!css_color(value,&s->color,&s->bg)){
+            if(strcmp(key,"background"))return;
+            char *a[12];int count=split(v,a,12),i;
+            for(i=0;i<count;i++)if(css_color(a[i],&s->color,&s->bg))break;
+            if(i==count)return;
+            value=a[i];
+        }
+        g_clear_pointer(&n->bg_current,g_free);
+        if(strstr(value,"currentcolor"))n->bg_current=g_strdup(value);
         return;
     }
     if(!strcmp(key,"display")){
@@ -559,8 +575,10 @@ static char *css_split_value(char *p){
     }
     return NULL;
 }
-static void declarations(Document *d,Node *n,const char *css,double ref,gboolean important){
+static void declarations(Document *d,Node *n,const char *css,double ref,gboolean important,int phase){
     if(!*css||strlen(css)>16384)return;
+    if(!phase&&!strstr(css,"--"))return;
+    if(phase==1&&!strchr(css,'c')&&!strchr(css,'C'))return;
     if(important&&!strchr(css,'!'))return;
     d->work+=strlen(css)/8;
     char *s=g_strdup(css),*p=s;
@@ -574,10 +592,11 @@ static void declarations(Document *d,Node *n,const char *css,double ref,gboolean
             if(high)*flag=0;
             if(high==important){
                 char *key=g_strstrip(p),*val=g_strstrip(colon);
-                if(g_str_has_prefix(key,"--")&&strlen(key)<129&&strlen(val)<8192){
+                if(!phase&&g_str_has_prefix(key,"--")&&strlen(key)<129&&strlen(val)<8192){
                     if(!n->vars)n->vars=g_hash_table_new_full(g_str_hash,g_str_equal,g_free,g_free);
                     if(g_hash_table_size(n->vars)<64)g_hash_table_replace(n->vars,g_strdup(key),g_strdup(val));
-                }else if(*key&&*val){
+                }else if(phase&&*key&&*val&&!g_str_has_prefix(key,"--")&&
+                         ((phase==1)==(!g_ascii_strcasecmp(key,"color")))){
                     for(char *a=key;*a;a++)*a=g_ascii_tolower(*a);
                     if(!strcmp(key,"content")&&n->name[0]==':'){
                         g_free(n->content);n->content=g_strdup(val);
@@ -600,7 +619,7 @@ static void declarations(Document *d,Node *n,const char *css,double ref,gboolean
 }
 static void defaults(Document *d,Node *n,double ref){
     Style *s=&n->style;
-    *s=(Style){.width=-1,.height=-1,.maxwidth=50000,.maxheight=LILT_MAX_HEIGHT,.font=16,.color={0,0,0,1}};
+    *s=(Style){.width=-1,.height=-1,.maxwidth=50000,.maxheight=LILT_MAX_HEIGHT,.font=16,.opacity=1,.color={0,0,0,1}};
     g_strlcpy(s->family,"Liberation Serif",sizeof s->family);
     if(n->parent){
         const Style *p=&n->parent->style;
@@ -665,9 +684,9 @@ static Node *decoration(Document *d,Node *n,guint which,double ref){
     }
     return *slot;
 }
-static void cascade(Document *d,Node *n,Rule *rule,double ref,gboolean important){
+static void cascade(Document *d,Node *n,Rule *rule,double ref,gboolean important,int phase){
     Node *target=rule->pseudo?decoration(d,n,rule->pseudo,ref):n;
-    if(target)declarations(d,target,rule->body,ref,important);
+    if(target)declarations(d,target,rule->body,ref,important,phase);
 }
 static void make_content(Document *d,Node *host,guint index,double ref){
     Node *n=host->pseudo[index];if(!n)return;
@@ -741,18 +760,22 @@ void compute_styles(Document *d,int width,int height){
             Rule *selected[LILT_MAX_RULES];int count=0;
             for(guint j=0;j<d->rules->len&&d->work<3000000;j++){
                 Rule *r=g_ptr_array_index(d->rules,j);
-                if(r->enabled&&matches(d,n,r->selector)){selected[count++]=r;cascade(d,n,r,ref,FALSE);}
+                if(r->enabled&&matches(d,n,r->selector))selected[count++]=r;
             }
-            declarations(d,n,attr(n,"style"),ref,FALSE);
-            /* Important declarations reverse layer order, not specificity
-             * or source order within one layer. Inline important wins last. */
-            for(int end=count;end;){
-                int begin=end-1;
-                while(begin&&selected[begin-1]->layer==selected[end-1]->layer)begin--;
-                for(int j=begin;j<end;j++)cascade(d,n,selected[j],ref,TRUE);
-                end=begin;
+            /* A later custom property is visible to earlier var() references;
+             * computed foreground color is similarly available to backgrounds. */
+            for(int phase=0;phase<3&&d->work<3000000;phase++){
+                for(int j=0;j<count;j++)cascade(d,n,selected[j],ref,FALSE,phase);
+                declarations(d,n,attr(n,"style"),ref,FALSE,phase);
+                /* !important reverses layer order, but not specificity. */
+                for(int end=count;end;){
+                    int begin=end-1;
+                    while(begin&&selected[begin-1]->layer==selected[end-1]->layer)begin--;
+                    for(int j=begin;j<end;j++)cascade(d,n,selected[j],ref,TRUE,phase);
+                    end=begin;
+                }
+                declarations(d,n,attr(n,"style"),ref,TRUE,phase);
             }
-            declarations(d,n,attr(n,"style"),ref,TRUE);
         }
         if(d->work>=3000000)d->truncated=TRUE;
         if((s->position>=ABSOLUTE_BOX||s->floated)&&s->display==INLINE)s->display=BLOCK;
