@@ -240,12 +240,13 @@ static void tree_finish(JSContext *c){
 static int display_node(unsigned i){
     int kind=node_kind(page.nodes[i].name);
     if(packed_leaf[i]||(kind!=1&&kind!=3)||!connected(i))return 0;
-    /* Runtime script nodes are private to the worker. Their text and source
-     * metadata are neither rendered nor interpreted by the parent. */
+    /* Runtime script and meta nodes stay queryable in the realm. Neither
+     * belongs on the render wire: a new meta element cannot reinterpret
+     * already-frozen response policy, encoding or navigation in the host. */
     if(shadow_count&&!strcmp(page.nodes[i].name,"style")&&shadow_is_root(shadow_tree_root((int)i)))return 0;
     unsigned n=i;
     for(unsigned depth=0;n<page.count&&depth<page.count;depth++,n=shadow_paint_parent(n))
-        if(!strcmp(page.nodes[n].name,"script"))return 0;
+        if(!strcmp(page.nodes[n].name,"script")||!strcmp(page.nodes[n].name,"meta"))return 0;
     return n==ORIGINAL_ROOT;
 }
 static void compact_output(unsigned original){

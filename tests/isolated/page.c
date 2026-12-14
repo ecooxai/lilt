@@ -5,6 +5,10 @@
 #include "src/dom.c"
 #include "tests/observer/observe.h"
 ObserverResult *trial_metrics;
+#ifdef LILT_SCAN_FRAME
+#undef LILT_ENTRY_FRAME
+#include "src/url_core.h"
+#endif
 #include "src/scripts.c"
 #include "src/classic_policy.h"
 #include "tests/observer/observe.h"
@@ -68,6 +72,29 @@ static unsigned document_issue(Document *d,const Response *r){
     }
     return 0;
 }
+#ifdef LILT_SCAN_FRAME
+#include "static.h"
+#endif
+#ifdef LILT_SCAN_FRAME
+/* No QuickJS linked into this discovery process. Return at most seven
+ * after-open-tag offsets, never a URL from a worker-owned string. Each
+ * offset is a pointer into one document whose digest the caller already owns. */
+static void discover(Document *d,const char *policy,ObserverResult *out){
+    out->status=OBS_OK;
+    for(guint j=0;j<d->nodes->len;j++){
+        Node *n=g_ptr_array_index(d->nodes,j);
+        if(!tag(n,"script")||template_content(n)||!field_has(n,"src"))continue;
+        if(out->candidates==SCRIPT_LIMIT){out->status=OBS_REJECTED;return;}
+        out->candidates++;
+        g_autofree char *url=entry_source(d,n,policy);
+        if(!url||field_has(n,"nomodule")||(*attr(n,"type")&&!classic_mime(attr(n,"type")))){
+            out->denied++;continue;
+        }
+        if(out->accepted==7){out->missing++;continue;}
+        out->open_end[out->accepted++]=n->raw_offset;
+    }
+}
+#else
 static int run_page(Document *d,ObserverResult *out){
     g_autoptr(GArray) programs=g_array_new(FALSE,TRUE,sizeof(ProgramInfo));
     ProgramSet set={.info=programs};
@@ -113,7 +140,9 @@ static int run_page(Document *d,ObserverResult *out){
     return 1;
 }
 
+#endif
 void observe_transcript(const unsigned char *buf,const ObserverInput *in,ObserverResult *out){
+    (void)inline_source;
     (void)classic_source; /* no external catalog in the first gate */
     trial_metrics=out;
     guint32 meta[6];
@@ -138,6 +167,10 @@ void observe_transcript(const unsigned char *buf,const ObserverInput *in,Observe
     unsigned why=document_issue(d,&r);
     if(!why&&(fixture?!classic_document(d,&r):!entry_policy(policy,NULL)))why=9;
     if(why){out->marker=fixture?0:why;goto done;}
+#ifdef LILT_SCAN_FRAME
+    discover(d,policy,out);
+done:
+#else
     for(guint j=0;j<d->nodes->len;j++){
         Node *n=g_ptr_array_index(d->nodes,j);
         if(!tag(n,"script")||template_content(n))continue;
@@ -167,5 +200,6 @@ done:
             if(tag(node,"a")&&*attr(node,"href"))out->link_nodes++;
         }
     }
+#endif
     free_document(d);
 }

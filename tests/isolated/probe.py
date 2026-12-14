@@ -42,6 +42,12 @@ def checks(binary,cmd,digest):
     run('exact origin, two effective script lists',shipped(GOOD,paired+", script-src 'unsafe-inline'"),(0,1,1,0,0,0,31))
     run('exact origin, blocking list',shipped(GOOD,paired+", script-src 'none'"),(0,1,0,0,1,0,0))
     run('missing qualifying nonce',shipped(GOOD,"script-src 'unsafe-inline'"),(3,0,0,0,0,0,9))
+    info=GOOD.replace('const marker',"""const meta=document.createElement('meta');
+    meta.setAttribute('name','description');meta.setAttribute('content','sample');
+    document.head.appendChild(meta);
+    if(meta.parentNode!==document.head||document.querySelector('meta')!==meta)throw Error('metadata');
+    const marker""")
+    run('live nonrendered metadata',shipped(info,paired),(0,1,1,0,0,0,31))
     js=GOOD.replace('const marker',"""let refused=0;
     for (let fn of [()=>{document.body.innerHTML='<b>unsafe</b>'},
          ()=>new DOMParser().parseFromString('<p>none</p>','text/html'),

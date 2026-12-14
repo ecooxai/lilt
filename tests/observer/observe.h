@@ -4,7 +4,9 @@
 #include "src/script_wire.h"
 enum {
     OBS_READY=0x4f425231u, OBS_MAGIC=0x4f424931u, OBS_DONE=0x4f424f31u,
-#ifdef LILT_ENTRY_FRAME
+#if defined(LILT_SCAN_FRAME)
+    OBS_VERSION=3,
+#elif defined(LILT_ENTRY_FRAME)
     OBS_VERSION=2,
 #else
     OBS_VERSION=1,
@@ -19,7 +21,9 @@ typedef struct {
 } ObserverInput;
 typedef struct {
     uint32_t magic,status,candidates,accepted,missing,denied,faults,marker;
-#ifdef LILT_ENTRY_FRAME
+#if defined(LILT_SCAN_FRAME)
+    uint32_t open_end[8];
+#elif defined(LILT_ENTRY_FRAME)
     uint32_t attempted,issue_index,issue_kind,mutations,video_nodes,link_nodes,commit_stage,entry_nodes;
 #endif
 } ObserverResult;

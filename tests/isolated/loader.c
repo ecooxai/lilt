@@ -11,6 +11,7 @@
 #include "src/identity.h"
 #include "tests/observer/observe.h"
 #include "targets.h"
+#include "path.h"
 
 static gboolean public_endpoint(GSocketAddress *sa){
     if(!G_IS_INET_SOCKET_ADDRESS(sa)||g_inet_socket_address_get_port(G_INET_SOCKET_ADDRESS(sa))!=443)return FALSE;
@@ -25,13 +26,20 @@ static gboolean public_endpoint(GSocketAddress *sa){
         !(b[0]==198&&(b[1]==18||b[1]==19||(b[1]==51&&b[2]==100)))&&
         !(b[0]==203&&b[1]==0&&b[2]==113);
 }
+typedef struct {GCancellable *cancel;GInetAddress *before;int verified;} Peer;
 static void checking(SoupMessage *msg,GSocketClientEvent event,GIOStream *stream,gpointer data){
     (void)msg;
     if(event!=G_SOCKET_CLIENT_CONNECTING&&event!=G_SOCKET_CLIENT_CONNECTED)return;
-    if(!G_IS_SOCKET_CONNECTION(stream)){g_cancellable_cancel(data);return;}
+    Peer *gate=data;
+    if(!G_IS_SOCKET_CONNECTION(stream)){g_cancellable_cancel(gate->cancel);return;}
     g_autoptr(GSocketAddress) peer=g_socket_connection_get_remote_address(G_SOCKET_CONNECTION(stream),NULL);
-    if(event==G_SOCKET_CLIENT_CONNECTING&&!peer)return;
-    if(!public_endpoint(peer))g_cancellable_cancel(data);
+    if(!public_endpoint(peer)){g_cancellable_cancel(gate->cancel);return;}
+    GInetAddress *addr=g_inet_socket_address_get_address(G_INET_SOCKET_ADDRESS(peer));
+    if(event==G_SOCKET_CLIENT_CONNECTING){
+        g_set_object(&gate->before,addr);gate->verified=0;
+    }else if(!gate->before||!g_inet_address_equal(addr,gate->before)){
+        g_cancellable_cancel(gate->cancel);
+    }else gate->verified=1;
 }
 static int push(const void *data,gsize len){
     const guint8 *next=data;
@@ -43,14 +51,35 @@ static int push(const void *data,gsize len){
 }
 int main(int argc,char **argv){
     struct stat st;
-    if(argc!=2||fstat(1,&st)||!S_ISFIFO(st.st_mode))return 2;
+    if((argc!=2&&argc!=3)||fstat(1,&st)||!S_ISFIFO(st.st_mode))return 2;
     const struct rlimit zero={0,0},cpu={4,4},mem={512u*1024*1024,512u*1024*1024};
     if(setrlimit(RLIMIT_CORE,&zero)||setrlimit(RLIMIT_FSIZE,&zero)||
        setrlimit(RLIMIT_CPU,&cpu)||setrlimit(RLIMIT_AS,&mem))return 3;
     alarm(12);
     const char *url=NULL;
-    if(!strcmp(argv[1],"watch"))url=pages[0];
-    if(!strcmp(argv[1],"search"))url=pages[1];
+    const int asset=argc==3;
+    g_autofree char *target=NULL;
+    gsize total=MAX_TRANSCRIPT;
+    if(asset){
+        if(strcmp(argv[1],"asset")||fstat(0,&st)||!S_ISFIFO(st.st_mode))return 4;
+        char path[422]={0};
+        gsize path_size=0;
+        while(path_size<sizeof path-1){
+            ssize_t n=read(0,path+path_size,sizeof path-1-path_size);
+            if(n<0)return 4;
+            if(n==0)break;
+            path_size+=(gsize)n;
+        }
+        if(path_size!=strlen(path)||!static_path(path))return 4;
+        char *end=NULL;
+        guint64 limit=g_ascii_strtoull(argv[2],&end,10);
+        if(!end||*end||limit<1024||limit>8u*1024*1024)return 4;
+        total=(gsize)limit;
+        target=g_strconcat("https://www.youtube.com",path,NULL);url=target;
+    }else{
+        if(!strcmp(argv[1],"watch"))url=pages[0];
+        if(!strcmp(argv[1],"search"))url=pages[1];
+    }
     if(!url)return 4;
     g_autoptr(SoupSession) s=soup_session_new();
     soup_session_set_proxy_resolver(s,NULL);
@@ -62,12 +91,19 @@ int main(int argc,char **argv){
     g_autoptr(SoupMessage) m=soup_message_new("GET",url);
     if(!m)return 5;
     soup_message_set_flags(m,SOUP_MESSAGE_NO_REDIRECT|SOUP_MESSAGE_DO_NOT_USE_AUTH_CACHE);
-    g_signal_connect(m,"network-event",G_CALLBACK(checking),cancel);
+    Peer gate={.cancel=cancel};
+    g_signal_connect(m,"network-event",G_CALLBACK(checking),&gate);
     SoupMessageHeaders *hdr=soup_message_get_request_headers(m);
-    soup_message_headers_replace(hdr,"Accept","text/html");
+    soup_message_headers_replace(hdr,"Accept",asset?"*/*":"text/html");
     soup_message_headers_replace(hdr,"Accept-Encoding","identity");
     g_autoptr(GInputStream) str=soup_session_send(s,m,cancel,NULL);
-    if(!str||g_cancellable_is_cancelled(cancel))return 6;
+    GSocketAddress *remote=soup_message_get_remote_address(m);
+    gboolean pinned=gate.verified&&gate.before&&public_endpoint(remote)&&
+        g_inet_address_equal(gate.before,g_inet_socket_address_get_address(G_INET_SOCKET_ADDRESS(remote)));
+    g_clear_object(&gate.before);
+    if(!str||g_cancellable_is_cancelled(cancel)||!pinned)return 6;
+    g_autofree char *actual=g_uri_to_string(soup_message_get_uri(m));
+    if(!actual||strcmp(actual,url))return 16;
     if(!public_endpoint(soup_message_get_remote_address(m))||
        !soup_message_get_tls_peer_certificate(m)||soup_message_get_tls_peer_certificate_errors(m))return 7;
     if(soup_message_get_status(m)!=200)return 8;
@@ -78,13 +114,17 @@ int main(int argc,char **argv){
     gboolean ok_encoding=!enc||!g_ascii_strcasecmp(enc,"utf-8")||!g_ascii_strcasecmp(enc,"utf8");
     if(opts)g_hash_table_unref(opts);
     if(!ok_encoding)return 15;
-    if(!mime||g_ascii_strcasecmp(mime,"text/html")||soup_message_headers_get_one(res,"Content-Encoding")||
+    if(!mime)return 9;
+    gboolean correct=asset?(!g_ascii_strcasecmp(mime,"text/javascript")||!g_ascii_strcasecmp(mime,"application/javascript"))
+                           :!g_ascii_strcasecmp(mime,"text/html");
+    if(!correct||soup_message_headers_get_one(res,"Content-Encoding")||
        soup_message_headers_get_one(res,"Refresh"))return 9;
     const char *csp=soup_message_headers_get_list(res,"Content-Security-Policy");
     if(!csp)csp="";
     if(strlen(csp)>16384||!g_utf8_validate(csp,-1,NULL))return 10;
     const guint32 meta[]={200,0,strlen(url),strlen(mime),strlen(csp),0};
-    gsize cap=MAX_TRANSCRIPT-sizeof meta-strlen(url)-strlen(mime)-strlen(csp);
+    if(sizeof meta+strlen(url)+strlen(mime)+strlen(csp)>=total)return 11;
+    gsize cap=total-sizeof meta-strlen(url)-strlen(mime)-strlen(csp);
     goffset expected=soup_message_headers_get_content_length(res);
     if(expected>(goffset)cap)return 11;
     g_autofree guint8 *buf=g_malloc(cap+1);

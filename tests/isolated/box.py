@@ -54,8 +54,9 @@ def verify(pid,binary,digest):
             not any(int(x) for x in lines[0].split(':',1)[1].split()),'network isolation')
 
 def probe(binary,cmd,digest,payload,timeout=4.5):
-    v2=binary.name=='lilt-page'
-    expected_ready=(iso.READY[0],2,iso.READY[2],64) if v2 else iso.READY
+    scan=binary.name=='lilt-scan'
+    v2=binary.name=='lilt-page' or scan
+    expected_ready=(iso.READY[0],3 if scan else 2,iso.READY[2],64) if v2 else iso.READY
     size=expected_ready[-1]
     due=time.monotonic()+timeout
     p=subprocess.Popen(cmd,cwd='/',env={},close_fds=True,stdin=subprocess.PIPE,stdout=subprocess.PIPE,
@@ -79,7 +80,12 @@ def probe(binary,cmd,digest,payload,timeout=4.5):
         require(answer[0]==iso.DONE and answer[1]<=4 and answer[2]<=96 and
             answer[2]==sum(answer[3:6]) and answer[6]<=96 and answer[7]<=31,'result values')
         require(not (Path('/proc')/str(target)).exists(),'worker reaping')
-        if v2:
+        if scan:
+            n=answer[3]
+            offsets=answer[8:8+n]
+            require(n<=7 and tuple(sorted(set(offsets)))==offsets and
+                    all(0<x<len(payload) for x in offsets) and not any(answer[8+n:]),'manifest offsets')
+        elif v2:
             started,idx,kind,changes,videos,links,commit,nodes=answer[8:]
             require(idx<=started<=answer[3] and kind<=63 and changes<=256 and videos<=65536 and
                     links<=65536 and commit<=27 and nodes<=256,'diagnostic bounds')
