@@ -844,5 +844,11 @@
     68,
     "Navigate from native search input to an advancing private player",
     "diagnostics/20261214-search-watch/checks.json"
+  ],
+  [
+    "35f5e5f",
+    68,
+    "Show prior responses in a separate, confined native window",
+    "[Disconnected response tests](diagnostics/20261214-offline-presentation/checks.json) · 17/17 twice, generated reflow, native reads; not live-site use"
   ]
 ]

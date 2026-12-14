@@ -1551,6 +1551,17 @@
       "pacific": "2026-12-14 14:46:34 PST",
       "elapsed_seconds": 49467,
       "elapsed": "13:44:27"
+    },
+    {
+      "commit": "35f5e5f8a52746d56dd8d7b89a7ff3001136e997",
+      "score": 68,
+      "title": "Show prior responses in a separate, confined native window",
+      "proof": "[Disconnected response tests](diagnostics/20261214-offline-presentation/checks.json) · 17/17 twice, generated reflow, native reads; not live-site use",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 23:00:16 UTC",
+      "pacific": "2026-12-14 15:00:16 PST",
+      "elapsed_seconds": 50289,
+      "elapsed": "13:58:09"
     }
   ],
   "visuals": [
@@ -2501,6 +2512,30 @@
       "elapsed_seconds": 49241,
       "elapsed": "13:40:41",
       "sha256": "45fa58f5dc25671d52e54fe502d8ae58f044e20f34730763899952c9648e50c9"
+    },
+    {
+      "file": "diagnostics/20261214-offline-presentation/journal-0.png",
+      "checkpoint": "35f5e5f",
+      "captured": "2026-12-14T22:58:48.303658+00:00",
+      "title": "Offline journal · before scripts",
+      "description": "Synthetic data, detached Xvfb, no live visit",
+      "utc": "2026-12-14 22:58:48 UTC",
+      "pacific": "2026-12-14 14:58:48 PST",
+      "elapsed_seconds": 50201,
+      "elapsed": "13:56:41",
+      "sha256": "62266e197652e0da5f7433979eb048153871ebad99e4648285e24b0ce35d99ce"
+    },
+    {
+      "file": "diagnostics/20261214-offline-presentation/journal-1.png",
+      "checkpoint": "35f5e5f",
+      "captured": "2026-12-14T22:58:48.590110+00:00",
+      "title": "Offline journal · after scripts",
+      "description": "Synthetic data, detached Xvfb, no live visit",
+      "utc": "2026-12-14 22:58:48 UTC",
+      "pacific": "2026-12-14 14:58:48 PST",
+      "elapsed_seconds": 50201,
+      "elapsed": "13:56:41",
+      "sha256": "fdbd479909e1ff92c598bb5b8ea93c08a54d70ead8e9fd1fe840ea1f24588b6f"
     }
   ],
   "firsts": {

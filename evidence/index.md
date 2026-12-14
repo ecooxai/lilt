@@ -166,6 +166,7 @@ Timestamps are exact Git commit records, not claims about first frame or exact t
 | 2026-12-14 22:16:48 | 2026-12-14 14:16:48 | 13:14:41 | 8580e1ef | 68/100 | **Play the first verified image before fetching the final two private HTTPS media segments.**. Synthetic Lilt stream: 11/11 controls. Native F5 interrupts pending GET 5 and resets the same GTK window. Full decoded sample/pixel reference comparison; not a site result. |
 | 2026-12-14 22:31:45 | 2026-12-14 14:31:45 | 13:29:38 | 8065bba7 | 68/100 | **Run a relocated C-only private browser capsule**. diagnostics/20261214-browser-capsule/checks.json |
 | 2026-12-14 22:46:34 | 2026-12-14 14:46:34 | 13:44:27 | 56147739 | 68/100 | **Navigate from native search input to an advancing private player**. diagnostics/20261214-search-watch/checks.json |
+| 2026-12-14 23:00:16 | 2026-12-14 15:00:16 | 13:58:09 | 35f5e5f8 | 68/100 | **Show prior responses in a separate, confined native window**. [Disconnected response tests](diagnostics/20261214-offline-presentation/checks.json) · 17/17 twice, generated reflow, native reads; not live-site use |
 
 ## Original safe visuals
 
@@ -250,5 +251,7 @@ Approximate capture times for archived images are original file modification tim
 - [Private search · playing at 0 ms](diagnostics/20261214-search-watch/search-3-1.png) · Controlled three-document workflow, synthetic content only · 2026-12-14 22:42:47 UTC / 2026-12-14 14:42:47 PST · +13:40:40 · related 5614773
 - [Private search · playing at 500 ms](diagnostics/20261214-search-watch/search-3-3.png) · Controlled three-document workflow, synthetic content only · 2026-12-14 22:42:48 UTC / 2026-12-14 14:42:48 PST · +13:40:41 · related 5614773
 - [Private search · playing at 750 ms](diagnostics/20261214-search-watch/search-3-4.png) · Controlled three-document workflow, synthetic content only · 2026-12-14 22:42:48 UTC / 2026-12-14 14:42:48 PST · +13:40:41 · related 5614773
+- [Offline journal · before scripts](diagnostics/20261214-offline-presentation/journal-0.png) · Synthetic data, detached Xvfb, no live visit · 2026-12-14 22:58:48 UTC / 2026-12-14 14:58:48 PST · +13:56:41 · related 35f5e5f
+- [Offline journal · after scripts](diagnostics/20261214-offline-presentation/journal-1.png) · Synthetic data, detached Xvfb, no live visit · 2026-12-14 22:58:48 UTC / 2026-12-14 14:58:48 PST · +13:56:41 · related 35f5e5f
 
 Full hashes, UTC timestamps and proofs: [timeline.json](timeline.json). Refresh after review with `/usr/bin/python3 tools/timeline.py`.

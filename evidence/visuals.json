@@ -551,5 +551,19 @@
     "captured": "2026-12-14T22:42:48.382920+00:00",
     "title": "Private search · playing at 750 ms",
     "description": "Controlled three-document workflow, synthetic content only"
+  },
+  {
+    "file": "diagnostics/20261214-offline-presentation/journal-0.png",
+    "checkpoint": "35f5e5f",
+    "captured": "2026-12-14T22:58:48.303658+00:00",
+    "title": "Offline journal · before scripts",
+    "description": "Synthetic data, detached Xvfb, no live visit"
+  },
+  {
+    "file": "diagnostics/20261214-offline-presentation/journal-1.png",
+    "checkpoint": "35f5e5f",
+    "captured": "2026-12-14T22:58:48.590110+00:00",
+    "title": "Offline journal · after scripts",
+    "description": "Synthetic data, detached Xvfb, no live visit"
   }
 ]

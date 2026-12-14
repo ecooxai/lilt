@@ -7,6 +7,20 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 100. This record is a development checkpoint, **not completion**.
 
 ## Verified
+- 22:59 UTC · 35f5e5f **68/100**. [Disconnected v5 response
+  delivery](../evidence/diagnostics/20261214-offline-presentation/checks.json)
+  and [scope](../tests/isolated/screen/offline/README.md). Controlled
+  synthetic .invalid origin only. The standalone C consumer accepts
+  previously unseen dimensions, colors and text from verified parcels.
+  Its renderer is already gone by the time an independent GTK surface
+  can display checked pixels. No online broker, no live role, no desktop
+  or site milestone. Keep the earlier C HTTPS package regression separate.
+  [Previous handoff](archive/continue-20261214-2300-offline.md).
+  Next: do not retry watch or search scripts. The immediate separations
+  are real endpoint authority vs. test .invalid input, restricted one-shot
+  text/rendering vs. active layout, unknown dispatch-seven failure, and
+  no live resource or media callbacks on an unpinned tab.
+
 - 22:46 UTC · 5614773 **68/100**. [Standalone C package](../evidence/diagnostics/20261214-browser-capsule/checks.json)
   and [native form → results → watch](../evidence/diagnostics/20261214-search-watch/checks.json).
   Eight local scenarios, 45 readbacks; relocated repeat 5/5 plus six launch
