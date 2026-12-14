@@ -35,7 +35,7 @@ static void save_attributes(Node *n,JNode *o){
         g_hash_table_iter_init(&iter,n->attr);
         while(i<EXTRA_ATTRS&&g_hash_table_iter_next(&iter,&k,&v)){
             JAttr *a=&o->attrs[i];
-            if(script_data_name(k)!=writable||strlen(k)>=sizeof a->name||strlen(v)>=sizeof a->value)continue;
+            if(script_presentation(n->name,k)!=writable||strlen(k)>=sizeof a->name||strlen(v)>=sizeof a->value)continue;
             if(!strcmp(k,"id")||!strcmp(k,"class")||!strcmp(k,"style")||!strcmp(k,"media"))continue;
             store_string(a->name,sizeof a->name,k);store_string(a->value,sizeof a->value,v);
             a->present=1;i++;
@@ -166,7 +166,7 @@ static gboolean allowed_name(const char *s){
     if(!strcmp(s,"#text"))return TRUE;
     static const char *names[]={"a","article","aside","b","blockquote","br","button","code","dd","div","dl","dt","em",
         "footer","h1","h2","h3","h4","h5","h6","header","hr","i","li","main","nav","ol","p","pre","section",
-        "style","small","span","strong","sub","sup","table","tbody","td","th","tr","u","ul",NULL};
+        "style","small","span","strong","sub","sup","table","tbody","td","th","tr","u","ul","video",NULL};
     for(int i=0;names[i];i++)if(!strcmp(s,names[i]))return TRUE;
     return FALSE;
 }
@@ -191,13 +191,7 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
     if(video){
         guint size=prefix?result->prefix_bytes:result->clip.bytes;
         if(!page->mse_allowed||doc->buffered_clip||g_bytes_get_size(video)!=size||
-           result->clip.node>=doc->nodes->len)return FALSE;
-        buffered=g_ptr_array_index(doc->nodes,result->clip.node);
-        if(!tag(buffered,"video"))return FALSE;
-        gboolean matched=FALSE;
-        for(guint i=0;i<page->count;i++)if(page->nodes[i].index==result->clip.node&&
-            published[i]==buffered&&!result->nodes[i].virtual_frame&&result->nodes[i].parent!=DETACHED)matched=TRUE;
-        if(!matched)return FALSE;
+           result->clip.node>=result->count)return FALSE;
     }
     Node *nodes[NODES]={NULL};
     guint order[NODES]={0},pending=0;
@@ -211,7 +205,7 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
         for(guint k=0;k<EXTRA_ATTRS;k++){
             const JAttr *a=&n->attrs[k];
             if(!valid(a->name,sizeof a->name)||!valid(a->value,sizeof a->value)||
-               ((*a->name||a->present)&&!script_data_name(a->name)&&
+               ((*a->name||a->present)&&!script_presentation(n->name,a->name)&&
                 (i>=page->count||memcmp(a,&before->attrs[k],sizeof *a))))return FALSE;
         }
         if(n->virtual_frame&&(strcmp(n->name,"video")||n->virtual_frame>SOURCE_BLACK||
@@ -233,6 +227,15 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
         while(cursor!=ORIGINAL_ROOT&&cursor!=DETACHED){
             if(cursor>=result->count||++depth>LILT_MAX_DEPTH)return FALSE;
             cursor=result->nodes[cursor].parent;
+        }
+        if(video&&i==result->clip.node){
+            /* A newly created node has no native identity until commit. Validate
+             * its complete ancestry first. Later appends stay pinned to the
+             * same host-owned video and may never target a capture preview. */
+            if(cursor!=ORIGINAL_ROOT||strcmp(n->name,"video")||n->virtual_frame)return FALSE;
+            buffered=nodes[i];
+            if((buffered&&!tag(buffered,"video"))||
+               (doc->buffered_video&&doc->buffered_video!=buffered))return FALSE;
         }
         if(n->parent<result->count&&!strcmp(result->nodes[n->parent].name,"#text"))return FALSE;
         if(i>=page->count||n->parent!=before->parent||n->order!=before->order){
@@ -278,7 +281,7 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
         }
         for(guint k=0;k<EXTRA_ATTRS;k++){
             const JAttr *a=&changed->attrs[k];
-            if(!*a->name||!script_data_name(a->name))continue;
+            if(!*a->name||!script_presentation(changed->name,a->name))continue;
             if(a->present)set_attr(target,a->name,a->value);
             else if(target->attr)g_hash_table_remove(target->attr,a->name);
         }
@@ -312,7 +315,7 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
         g_string_free(css,TRUE);
     }
     if(video){
-        doc->buffered_video=buffered;
+        doc->buffered_video=nodes[result->clip.node];
         if(!prefix)doc->buffered_clip=g_bytes_ref(video);
         if(audio&&!prefix)doc->buffered_audio=g_bytes_ref(audio);
         if(!doc->buffered_type)doc->buffered_type=g_strdup(lilt_mse_type_kind(result->clip.mime)==1?"video/mp4":"video/webm");
@@ -437,7 +440,8 @@ static gboolean receive_clips(GInputStream *in,const ScriptPage *frame,GBytes **
     if(frame->progressive>1||(!prefix&&(frame->prefix_offset||frame->audio_offset))||
        (!a->bytes&&(frame->audio_bytes||frame->audio_offset)))return FALSE;
     if(!v->bytes)return !v->count&&!a->bytes&&!a->count&&!prefix;
-    if(!frame->mse_allowed||!valid(v->mime,sizeof v->mime)||!valid(a->mime,sizeof a->mime)||
+    if(!frame->mse_allowed||v->node>=frame->count||
+       !valid(v->mime,sizeof v->mime)||!valid(a->mime,sizeof a->mime)||
        v->bytes>SCRIPT_CLIP_MAX||a->bytes>SCRIPT_CLIP_MAX-v->bytes||
        v->count>SCRIPT_CLIP_PARTS||a->count>SCRIPT_CLIP_PARTS-v->count)return FALSE;
     int muxed=0,kind=lilt_mse_track_kind(v->mime,&muxed);

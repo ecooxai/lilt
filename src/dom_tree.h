@@ -189,6 +189,8 @@ static void compact_output(unsigned original){
         int kind=node_kind(page.nodes[i].name);
         indices[i]=(i<original||((kind==1||kind==3)&&connected(i)))?used++:DETACHED;
     }
+    if(page.clip.bytes)page.clip.node=indices[page.clip.node];
+    if(page.audio.bytes)page.audio.node=indices[page.audio.node];
     for(unsigned i=0;i<page.count;i++)if(indices[i]!=DETACHED){
         JNode *n=page.nodes+i;
         if(n->parent<page.count)n->parent=indices[n->parent];

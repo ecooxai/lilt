@@ -18,6 +18,8 @@ static int send_frame(unsigned sequence){
         if(out->parent<page.count)out->parent=wire_ids[out->parent];
     }
     mse_prepare(&frame);
+    if(frame.clip.bytes)frame.clip.node=wire_ids[frame.clip.node];
+    if(frame.audio.bytes)frame.audio.node=wire_ids[frame.audio.node];
     if(!wire_seal(&frame,sequence?FRAME_ACTION:FRAME_INITIAL,sequence))return -1;
     return transfer(&frame,frame.frame_bytes,1)||mse_send(&frame);
 }

@@ -9,11 +9,18 @@ static inline int script_data_name(const char *key){
     for(const char *c=key;*c;c++)if(!((*c>='a'&&*c<='z')||(*c>='0'&&*c<='9')||*c=='-'||*c=='_'||*c=='.'))return 0;
     return 1;
 }
+/* Keep presentation-only media attributes separate from URL, source and
+ * permission state. This is the shared host/worker write allowlist. */
+static inline int script_presentation(const char *tag,const char *key){
+    return script_data_name(key)||(!strcmp(tag,"video")&&
+           (!strcmp(key,"width")||!strcmp(key,"height")||!strcmp(key,"controls")||!strcmp(key,"playsinline")));
+}
 #include "script_action.h"
-#define SCRIPT_ABI 0x4c4c0018U
+#define SCRIPT_ABI 0x4c4c0019U
 enum { FRAME_DOCUMENT=1, FRAME_INITIAL, FRAME_ACTION };
 enum { SCRIPT_CLIP_PARTS=64, SCRIPT_CLIP_MAX=4*1024*1024 };
 typedef struct {
+    /* node is a frame-relative index, never an index in the native DOM. */
     uint32_t bytes,count,node,pieces[SCRIPT_CLIP_PARTS];
     char mime[256];
 } ScriptClip;

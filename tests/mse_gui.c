@@ -79,6 +79,18 @@ static gboolean drive(gpointer unused){
         g_assert_cmpint(d->script_status,==,2);
         g_assert_cmpint(d->script_errors,==,0);
         g_assert_cmpuint(d->controls->len,==,2);
+        Node *player=g_ptr_array_index(d->controls,0);
+        g_assert_true(tag(player,"video")&&player->scriptable);
+        g_assert_true(field_has(player,"controls")&&field_has(player,"playsinline"));
+        g_assert_cmpstr(attr(player,"width"),==,"448");
+        g_assert_cmpstr(attr(player,"height"),==,"252");
+        g_assert_cmpstr(attr(player,"id"),==,"screen");
+        g_assert_cmpstr(attr(player->parent,"id"),==,"slot");
+        g_assert_false(field_has(player,"src"));
+        guint players=0;
+        for(guint k=0;k<d->nodes->len;k++)players+=tag(g_ptr_array_index(d->nodes,k),"video");
+        g_assert_cmpuint(players,==,1);
+        if(d->buffered_video)g_assert_true(d->buffered_video==player);
         Node *generated=g_ptr_array_index(d->controls,1);
         g_assert_true(tag(generated,"button")&&generated->scriptable);
         g_assert_cmpstr(attr(generated,"type"),==,"button");

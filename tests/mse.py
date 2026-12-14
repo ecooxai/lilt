@@ -221,6 +221,22 @@ def run(d,dual=False):
         assert p.returncode==0 and f'title="ready:{fmt}:{size}"' in p.stdout and 'scripts=1' in p.stdout
         assert 'errors=0 ' in p.stdout
         print('TimeRanges before and after EOF, immutable snapshot, track intersection:',stage,fmt,'OK')
+        # The CLI compacts detached elements independently of the live GUI.
+        # Select the newly generated video, not a same-tag detached decoy.
+        custom=d/('created-'+fmt+'.html')
+        html=page.read_text().replace('<video id=screen width=448 height=252 controls></video>', '<div id=slot></div>')
+        assert '<video' not in html
+        html=html.replace('<script>',"""<script>
+        document.createElement('video');
+        const clip=document.createElement('video');
+        clip.controls=true;clip.width=448;clip.height=252;clip.id='screen';
+        document.getElementById('slot').appendChild(clip);
+        """)
+        custom.write_text(html)
+        other=subprocess.run([*cmd[:-1],str(custom)],text=True,timeout=8,capture_output=True,check=True)
+        assert f'title="ready:{fmt}:{size}"' in other.stdout and 'scripts=1' in other.stdout,other.stdout[:200]
+        assert 'errors=0 ' in other.stdout
+        print('Dynamic local MediaSource and detached-node compaction:',stage,fmt,'OK')
     if '--gui' in sys.argv:
         subprocess.run(['./build/mse-gui',str(d/'mp4.html'),str(d/'webm-button.html'),stage],check=True,timeout=24)
 if __name__=='__main__':

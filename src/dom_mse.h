@@ -199,7 +199,7 @@ static JSValue mse_method(JSContext *c,JSValueConst obj,int argc,JSValueConst *a
     t->parser=lilt_mse_new(lilt_mse_container(family),NULL);memcpy(t->header.mime,type,n+1);
     JS_FreeCString(c,type);
     if(!t->parser)return throw_dom(c,"NotSupportedError","Cannot initialize media parser");
-    t->family=family;t->muxed=muxed;t->header.node=page.nodes[mse.attached].index;
+    t->family=family;t->muxed=muxed;t->header.node=(uint32_t)mse.attached;
     t->buffer=JS_NewObjectProto(c,sb_proto);
     if(JS_IsException(t->buffer)){mse.failed=1;return JS_EXCEPTION;}
     mse.order[mse.count++]=slot;
@@ -234,9 +234,39 @@ static JSValue mse_src(JSContext *c,JSValueConst obj,int argc,JSValueConst *argv
     size_t len=0;const char *v=JS_ToCStringLen(c,&len,argv[0]);if(!v)return JS_EXCEPTION;
     int accepted=mse.issued&&len==strlen(mse.url)&&!memcmp(v,mse.url,len);
     JS_FreeCString(c,v);
-    if(!accepted||mse.attached>=0||page.nodes[id].index==ORIGINAL_ROOT||video_attached[id])
+    if(!accepted||mse.attached>=0||video_attached[id])
         return throw_dom(c,"NotSupportedError","Only a fresh in-document MediaSource may be assigned");
     mse.attached=id;return mse_schedule(c,MS_OPEN,0);
+}
+static JSValue video_attribute(JSContext *c,JSValueConst obj,int argc,JSValueConst *argv,int op){
+    static const char *names[]={"width","height","controls","playsinline"};
+    int id=node_id(obj),key=op%100;
+    if(id<0||strcmp(page.nodes[id].name,"video")||key<0||key>3)
+        return JS_ThrowTypeError(c,"Expected a video");
+    const char *name=names[key];
+    if(op<100){
+        const char *v=attr_value((unsigned)id,name);
+        if(key>1)return JS_NewBool(c,v!=NULL);
+        if(!v)return JS_NewInt32(c,0);
+        v+=strspn(v," \t\r\n\f");if(*v=='+')++v;
+        uint32_t x=0;
+        while(*v>='0'&&*v<='9'){
+            unsigned n=(unsigned)(*v++-'0');
+            if(x>(UINT32_MAX-n)/10)return JS_NewInt32(c,0);
+            x=x*10+n;
+        }
+        return JS_NewUint32(c,x);
+    }
+    if(!argc)return JS_ThrowTypeError(c,"Missing attribute value");
+    char digits[16];const char *value="";
+    if(key<2){
+        uint32_t number=0;
+        if(JS_ToUint32(c,&number,argv[0])<0)return JS_EXCEPTION;
+        snprintf(digits,sizeof digits,"%u",number);value=digits;
+    }else if(!JS_ToBool(c,argv[0]))value=NULL;
+    if(write_attr(c,(unsigned)id,attr_lookup((unsigned)id,"",name),"",name,value))
+        return JS_EXCEPTION;
+    return JS_UNDEFINED;
 }
 static void mse_element(JSContext *c,JSValue obj){
     if(!page.mse_allowed)return;
@@ -276,6 +306,10 @@ static int media_interfaces(JSContext *c,JSValueConst global){
     media_properties(c,media_proto);
     media_getset(c,video_proto,"videoWidth",video_method,4,0);
     media_getset(c,video_proto,"videoHeight",video_method,5,0);
+    media_getset(c,video_proto,"width",video_attribute,0,1);
+    media_getset(c,video_proto,"height",video_attribute,1,1);
+    media_getset(c,video_proto,"controls",video_attribute,2,1);
+    media_getset(c,video_proto,"playsInline",video_attribute,3,1);
     for(int k=0;k<4;k++){
         JSValue proto=k==0?media_proto:k==1?video_proto:audio_proto;
         JSValue ctor=JS_NewCFunctionMagic(c,new_media_element,names[k],0,JS_CFUNC_constructor_magic,k);
@@ -332,6 +366,9 @@ static void mse_stop(JSContext *c){
 static void mse_prepare(ScriptPage *out){
     out->clip=(ScriptClip){0};out->audio=(ScriptClip){0};
     out->prefix_bytes=out->prefix_offset=out->audio_offset=out->audio_bytes=0;
+    /* A detached script-owned video must never select an unrelated native
+     * control. Keep bytes private until it is part of the visible document. */
+    if(mse.attached<0||!connected((unsigned)mse.attached))return;
     MseTrack *t=&mse.tracks[0],*a=&mse.tracks[1];
     int single=mse.count==1&&t->muxed;
     int pair=mse.count==2&&t->header.bytes&&a->header.bytes;

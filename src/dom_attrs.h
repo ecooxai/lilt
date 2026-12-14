@@ -156,13 +156,13 @@ static int attr_flush(unsigned i){
     for(int k=0;k<4;k++)if(attr_value(i,core_names[k]))n->present|=(1u<<k);
     for(unsigned k=0;k<EXTRA_ATTRS;k++){
         JAttr *a=&n->attrs[k];
-        if(!*a->name||!script_data_name(a->name))continue;
+        if(!*a->name||!script_presentation(n->name,a->name))continue;
         const char *v=attr_value(i,a->name);a->present=v!=NULL;
         if(v){if(strlen(v)>=sizeof a->value)return -1;strcpy(a->value,v);}
     }
     for(unsigned k=0;k<m->count;k++){
         DomAttr *a=&m->a[k];
-        if(*a->ns||!script_data_name(a->name))continue;
+        if(*a->ns||!script_presentation(n->name,a->name))continue;
         unsigned j=0;while(j<EXTRA_ATTRS&&*n->attrs[j].name&&strcmp(n->attrs[j].name,a->name))j++;
         if(j==EXTRA_ATTRS||strlen(a->name)>=sizeof n->attrs[j].name||strlen(a->value)>=sizeof n->attrs[j].value)return -1;
         JAttr *slot=&n->attrs[j];slot->present=1;strcpy(slot->name,a->name);strcpy(slot->value,a->value);

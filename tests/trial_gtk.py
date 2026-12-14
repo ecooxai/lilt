@@ -39,7 +39,17 @@ class Sender(BaseHTTPRequestHandler):
             except OSError:pass
         else:self.wfile.write(body)
 
-BOOT=b"""const launch=document.createElement('button');
+BOOT=b"""const discarded=document.createElement('video');
+const screenNode=document.createElement('video');
+if(screenNode.controls||screenNode.width||screenNode.height||screenNode.playsInline)throw Error('defaults');
+screenNode.id='screen';screenNode.width=448;screenNode.height=252;
+screenNode.controls=true;screenNode.playsInline=true;
+screenNode.removeAttribute('controls');if(screenNode.controls)throw Error('presence');
+screenNode.controls=true;
+if(!screenNode.hasAttribute('controls')||screenNode.getAttribute('width')!=='448'||
+   screenNode.height!==252||!screenNode.playsInline)throw Error('reflection');
+document.getElementById('slot').appendChild(screenNode);
+const launch=document.createElement('button');
 launch.setAttribute('type','button');launch.id='start';launch.textContent='Prepare clip';
 document.body.appendChild(launch);globalThis.bootstrapReady=true;"""
 def resources(folder,fmt):
@@ -47,7 +57,9 @@ def resources(folder,fmt):
     before,script=page.read_text().split('<script>')
     script,after=script.split('</script>')
     before=before.replace('<button id=start type=button>Prepare clip</button>', '')
+    before=before.replace('<video id=screen width=448 height=252 controls></video>','<div id=slot></div>')
     assert 'id=start' not in before and '<button' not in before
+    assert '<video' not in before and 'id=screen' not in before
     script=script.replace("start.onclick=begin;", "document.getElementById('start').onclick=begin;")
     script=b"if(globalThis.bootstrapReady!==true)throw Error('bootstrap missing');"+script.encode()
     assert len(script)<9000
@@ -55,7 +67,7 @@ def resources(folder,fmt):
     tag='<script'+disclosure+'>'+BOOT.decode()+'</script>'
     tag+='<script src="/screen.js" integrity="'+sri('sha256',script)+'"></script>'
     page=(before+tag+after).encode()
-    assert len(page)<2050
+    assert len(page)<2600
     files={'/'+fmt:('text/html',page),'/screen.js':('text/javascript',script)}
     for kind in ('video','audio'):
         b=(folder/(kind+'.'+fmt)).read_bytes()
@@ -137,6 +149,7 @@ def check():
         assert 'ended:mp4:' in p.stdout and 'playing:webm:' in p.stdout
         actions(folder,servers,ports)
     print("Bootstrap: nonce and hash, SRI, generated buttons, click and playhead OK")
+    print("Dynamic video: two generated players, detached decoy omitted, dimensions and controls reflected")
     print(f'Private HTTPS GTK: 20 requests, 16 media parts, 13 states, 5 frames, 2 origins in {time.monotonic()-start:.3f}s')
 
 if __name__=='__main__':check()
