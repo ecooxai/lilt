@@ -7,6 +7,14 @@ def make_page(dir, name, action=False, dual=False, network=False):
     path=dir/(('video.' if dual else 'segments.')+name)
     video=path.read_bytes()
     audio=(dir/('audio.'+name)).read_bytes() if dual else b''
+    # Choose a real fragment boundary for these generated inputs only.
+    # Half the bytes may still be metadata or an incomplete first fragment.
+    def first_unit(data):
+        if not data:return 0
+        marker=b'moof' if name=='mp4' else b'\x1f\x43\xb6\x75'
+        cut=data.index(marker,data.index(marker)+4)+16
+        assert 201<cut<len(data)
+        return cut
     b=video+audio
     assert len(b)<26500
     arr='' if network else ','.join(str(x) for x in b)
@@ -66,7 +74,26 @@ def make_page(dir, name, action=False, dual=False, network=False):
       const url=URL.createObjectURL(src);
       element.src=url;
       element.play().catch(e=>{if(e.name==='NotAllowedError')denied++;});
+      let firstEmpty,firstPiece,pieceEnd,preEnd;
+      function ranges(){
+        const values=Array.from(src.sourceBuffers,x=>x.buffered);
+        const playable=element.buffered;
+        if(!(playable instanceof TimeRanges)||values.some(t=>!(t instanceof TimeRanges)))throw Error('brand');
+        if(values.some(t=>!t.length)){
+          if(playable.length)throw Error('one track still empty');
+          return playable;
+        }
+        const lo=Math.max(...values.map(t=>t.start(0))),hi=Math.min(...values.map(t=>t.end(0)));
+        if(values.some(t=>t.length!==1)||playable.length!==1||
+           playable.start(0)!==lo||playable.end(0)!==hi)throw Error('track intersection');
+        return playable;
+      }
       src.addEventListener('sourceended',()=>{
+        const last=ranges();
+        if(!firstEmpty||firstEmpty.length!==0||!firstPiece||firstPiece.end(0)!==pieceEnd||
+           pieceEnd<=0||pieceEnd>=1.95||last.length!==1||preEnd!==last.end(0)||
+           last.start(0)<0||last.start(0)>.050||Math.abs(last.end(0)-2)>.055)
+          throw Error('snapshot or frame timestamps');
         if(denied===1&&src.readyState==='ended'&&pieces===5*tracks&&notifications===5*tracks&&abortCount===tracks&&entered===5*tracks&&src.sourceBuffers.length===tracks){
            document.getElementById('status').textContent=tracks+' buffer(s) · '+pieces+' chunks · '+bytes.length+' bytes · ready';
            document.title='ready:FORMAT:'+bytes.length;
@@ -86,14 +113,22 @@ def make_page(dir, name, action=False, dual=False, network=False):
         URL.revokeObjectURL(url);
         function deliver(sink,chunk){
           if(!(sink instanceof SourceBuffer)||sink.updating)throw Error('buffer');
-          const stops=[1,31,201,Math.floor(chunk.length/2),chunk.length];
+          firstEmpty=sink.buffered;
+          if(firstEmpty.length||firstEmpty===sink.buffered)throw Error('initial ranges');
+          const first=sink===video?VIDEO_UNIT:AUDIO_UNIT;
+          const stops=[1,31,201,first,chunk.length];
           let offset=0,index=0;
           sink.addEventListener('updatestart',()=>{if(sink.updating)entered++;});
           sink.onabort=()=>abortCount++;
           sink.onupdate=()=>{if(!sink.updating)notifications++;};
           sink.onupdateend=()=>{
             if(sink.updating)throw Error('race');
-            if(index===stops.length){if(++done===tracks)src.endOfStream();return;}
+            const now=ranges();
+            if(now.length&&now.end(0)<1.95&&!firstPiece){firstPiece=now;pieceEnd=now.end(0);}
+            if(index===stops.length){
+              if(++done===tracks){preEnd=ranges().end(0);src.endOfStream();}
+              return;
+            }
             const end=stops[index++],view=chunk.subarray(offset,end);
             sink.appendBuffer(index===1?view.slice().buffer:index===3?new DataView(view.buffer,view.byteOffset,view.byteLength):view);
             if(!sink.updating)throw Error('awaiting');
@@ -135,8 +170,7 @@ def make_page(dir, name, action=False, dual=False, network=False):
         # via eight bounded GETs, not an array literal in generated HTML.
         s=s.replace('const bytes=new Uint8Array([ARRAY]);','')
         s=s.replace('5*tracks','4*tracks')
-        s=s.replace('[1,31,201,Math.floor(chunk.length/2),chunk.length]',
-                    '[1,2,3,4].map(i=>Math.floor(i*chunk.length/4))')
+        s=s.replace('[1,31,201,first,chunk.length]','[1,31,first,chunk.length]')
         s=s.replace('Loading local test bytes','Loading isolated HTTPS test media')
         s=s.replace('    ACTION','''    const bytes=new Uint8Array(TOTAL_SIZE);
     const download=async(kind,start,size)=>{
@@ -153,6 +187,7 @@ def make_page(dir, name, action=False, dual=False, network=False):
       .then(prepare).catch(e=>document.title='failed:'+e.name);
     ACTION
 '''.replace('TOTAL_SIZE',str(len(b))))
+    s=s.replace('VIDEO_UNIT',str(first_unit(video))).replace('AUDIO_UNIT',str(first_unit(audio)))
     s=s.replace('SOUND',audio_type).replace('DUAL','true' if dual else 'false').replace('SPLIT',str(len(video)))
     s=s.replace('MIME',mime).replace('ARRAY',arr).replace('FORMAT',name)
     init='begin' if network else 'prepare'
@@ -172,6 +207,8 @@ def run(d,dual=False):
         p=subprocess.run(cmd,text=True,timeout=8,capture_output=True)
         print(fmt,p.returncode,p.stdout[:130],p.stderr[:80],flush=True)
         assert p.returncode==0 and f'title="ready:{fmt}:{size}"' in p.stdout and 'scripts=1' in p.stdout
+        assert 'errors=0 ' in p.stdout
+        print('TimeRanges before and after EOF, immutable snapshot, track intersection:',stage,fmt,'OK')
     if '--gui' in sys.argv:
         subprocess.run(['./build/mse-gui',str(d/'mp4.html'),str(d/'webm-button.html'),stage],check=True,timeout=24)
 if __name__=='__main__':

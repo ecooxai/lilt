@@ -1,0 +1,1303 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "sha256": {
+    "lilt": "3cd5d25cc3642d4150bc2e383bfcbec037520b4ab6280c666239cf8db8121687",
+    "lilt-js": "6ac545b8cf7c558ebd1cce06e83f34258da925f72d241d272c794a5ea767e5e8"
+  },
+  "jobs": 4,
+  "chrome": "Chrome/156.0.8078.47",
+  "controls": "DOM-c3f20357-P1.F1.F1.R0.P0.F1.P1.P1.F1.P1.F1.F1.R0",
+  "guard": "DOM-93bec5d-P1.P1.F1.F1.F1.F1.F1",
+  "overall": {
+    "total": 64,
+    "chrome_original": 64,
+    "chrome_positive_assertions": 64,
+    "lilt_returned": 50,
+    "strict": {
+      "pass": 47,
+      "fail": 14,
+      "inconclusive": 3
+    }
+  },
+  "by_api": {
+    "Test invalid MIME format": {
+      "total": 13,
+      "chrome_original": 13,
+      "chrome_positive_assertions": 13,
+      "lilt_returned": 12,
+      "strict": {
+        "pass": 12,
+        "fail": 1
+      }
+    },
+    "Test invalid MSE MIME media type": {
+      "total": 3,
+      "chrome_original": 3,
+      "chrome_positive_assertions": 3,
+      "lilt_returned": 3,
+      "strict": {
+        "pass": 3
+      }
+    },
+    "Test invalid codec ID": {
+      "total": 4,
+      "chrome_original": 4,
+      "chrome_positive_assertions": 4,
+      "lilt_returned": 4,
+      "strict": {
+        "pass": 4
+      }
+    },
+    "Test invalid inclusion of codecs parameter for mpeg audio types": {
+      "total": 6,
+      "chrome_original": 6,
+      "chrome_positive_assertions": 6,
+      "lilt_returned": 6,
+      "strict": {
+        "pass": 6
+      }
+    },
+    "Test invalid mismatch between MIME type and codec ID": {
+      "total": 7,
+      "chrome_original": 7,
+      "chrome_positive_assertions": 7,
+      "lilt_returned": 7,
+      "strict": {
+        "pass": 7
+      }
+    },
+    "Test valid MP4 type": {
+      "total": 15,
+      "chrome_original": 15,
+      "chrome_positive_assertions": 15,
+      "lilt_returned": 7,
+      "strict": {
+        "pass": 7,
+        "fail": 8
+      }
+    },
+    "Test valid WebM type": {
+      "total": 9,
+      "chrome_original": 9,
+      "chrome_positive_assertions": 9,
+      "lilt_returned": 6,
+      "strict": {
+        "pass": 6,
+        "fail": 3
+      }
+    },
+    "closed": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "inconclusive": 1
+      }
+    },
+    "network": {
+      "total": 2,
+      "chrome_original": 2,
+      "chrome_positive_assertions": 2,
+      "lilt_returned": 1,
+      "strict": {
+        "inconclusive": 1,
+        "fail": 1
+      }
+    },
+    "ready": {
+      "total": 2,
+      "chrome_original": 2,
+      "chrome_positive_assertions": 2,
+      "lilt_returned": 1,
+      "strict": {
+        "inconclusive": 1,
+        "fail": 1
+      }
+    },
+    "url": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    },
+    "url-null": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    }
+  },
+  "resources": {
+    "chrome": {
+      "wall_seconds": 1.037,
+      "child_cpu_s": 1.472,
+      "max_individual_RSS_native": 206900,
+      "peak_sampled_PSS_MiB": 143.97,
+      "child_block_writes_MiB": 8.152,
+      "artifacts_delta_MiB": 3.351,
+      "flags": [],
+      "disk_MiB": [
+        1007525.71,
+        1007525.71
+      ],
+      "samples": 2
+    },
+    "lilt": {
+      "wall_seconds": 0.178,
+      "child_cpu_s": 0.263,
+      "max_individual_RSS_native": 17920,
+      "peak_sampled_PSS_MiB": 3.63,
+      "child_block_writes_MiB": 0.043,
+      "artifacts_delta_MiB": 0.002,
+      "flags": [],
+      "disk_MiB": [
+        1007525.71,
+        1007525.71
+      ],
+      "samples": 1
+    }
+  },
+  "tests": [
+    {
+      "file": "types",
+      "index": 1,
+      "name": "Test invalid MIME format \"video\"",
+      "group": "Test invalid MIME format",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 2,
+      "name": "Test invalid MIME format \"video/\"",
+      "group": "Test invalid MIME format",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 3,
+      "name": "Test invalid MIME format \"video/webm\"",
+      "group": "Test invalid MIME format",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "types",
+      "index": 4,
+      "name": "Test invalid MIME format \"video/webm;\"",
+      "group": "Test invalid MIME format",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 5,
+      "name": "Test invalid MIME format \"video/webm;codecs\"",
+      "group": "Test invalid MIME format",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 6,
+      "name": "Test invalid MIME format \"video/webm;codecs=\"",
+      "group": "Test invalid MIME format",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 7,
+      "name": "Test invalid MIME format \"video/webm;codecs=\"\"",
+      "group": "Test invalid MIME format",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 8,
+      "name": "Test invalid MIME format \"video/webm;codecs=\"\"\"",
+      "group": "Test invalid MIME format",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 9,
+      "name": "Test invalid MIME format \"video/webm;codecs=\",\"\"",
+      "group": "Test invalid MIME format",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 10,
+      "name": "Test invalid MIME format \"audio/webm;aaacodecsbbb=opus\"",
+      "group": "Test invalid MIME format",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 11,
+      "name": "Test invalid MIME format \"unsupported_mediatype\"",
+      "group": "Test invalid MIME format",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 12,
+      "name": "Test invalid MIME format \"\"",
+      "group": "Test invalid MIME format",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 13,
+      "name": "Test invalid MIME format \"null\"",
+      "group": "Test invalid MIME format",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 14,
+      "name": "Test invalid MSE MIME media type \"xxx\"",
+      "group": "Test invalid MSE MIME media type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 15,
+      "name": "Test invalid MSE MIME media type \"text/html\"",
+      "group": "Test invalid MSE MIME media type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 16,
+      "name": "Test invalid MSE MIME media type \"image/jpeg\"",
+      "group": "Test invalid MSE MIME media type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 17,
+      "name": "Test invalid mismatch between MIME type and codec ID \"audio/webm;codecs=\"vp8\"\"",
+      "group": "Test invalid mismatch between MIME type and codec ID",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 18,
+      "name": "Test invalid mismatch between MIME type and codec ID \"audio/mp4;codecs=\"avc1.4d001e\"\"",
+      "group": "Test invalid mismatch between MIME type and codec ID",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 19,
+      "name": "Test invalid mismatch between MIME type and codec ID \"audio/mp4;codecs=\"vorbis\"\"",
+      "group": "Test invalid mismatch between MIME type and codec ID",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 20,
+      "name": "Test invalid mismatch between MIME type and codec ID \"audio/webm;codecs=\"mp4a.40.2\"\"",
+      "group": "Test invalid mismatch between MIME type and codec ID",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 21,
+      "name": "Test invalid mismatch between MIME type and codec ID \"video/mp4;codecs=\"vp8\"\"",
+      "group": "Test invalid mismatch between MIME type and codec ID",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 22,
+      "name": "Test invalid mismatch between MIME type and codec ID \"video/mp4;codecs=\"vorbis\"\"",
+      "group": "Test invalid mismatch between MIME type and codec ID",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 23,
+      "name": "Test invalid mismatch between MIME type and codec ID \"video/webm;codecs=\"mp4a.40.2\"\"",
+      "group": "Test invalid mismatch between MIME type and codec ID",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 24,
+      "name": "Test invalid inclusion of codecs parameter for mpeg audio types \"audio/mpeg;codecs=\"mp3\"\"",
+      "group": "Test invalid inclusion of codecs parameter for mpeg audio types",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 25,
+      "name": "Test invalid inclusion of codecs parameter for mpeg audio types \"audio/mpeg;codecs=\"mp4a.69\"\"",
+      "group": "Test invalid inclusion of codecs parameter for mpeg audio types",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 26,
+      "name": "Test invalid inclusion of codecs parameter for mpeg audio types \"audio/mpeg;codecs=\"mp4a.6B\"\"",
+      "group": "Test invalid inclusion of codecs parameter for mpeg audio types",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 27,
+      "name": "Test invalid inclusion of codecs parameter for mpeg audio types \"audio/aac;codecs=\"aac\"\"",
+      "group": "Test invalid inclusion of codecs parameter for mpeg audio types",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 28,
+      "name": "Test invalid inclusion of codecs parameter for mpeg audio types \"audio/aac;codecs=\"adts\"\"",
+      "group": "Test invalid inclusion of codecs parameter for mpeg audio types",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 29,
+      "name": "Test invalid inclusion of codecs parameter for mpeg audio types \"audio/aac;codecs=\"mp4a.40\"\"",
+      "group": "Test invalid inclusion of codecs parameter for mpeg audio types",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 30,
+      "name": "Test invalid codec ID \"audio/mp4;codecs=\"mp4a\"\"",
+      "group": "Test invalid codec ID",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 31,
+      "name": "Test invalid codec ID \"audio/mp4;codecs=\"mp4a.40\"\"",
+      "group": "Test invalid codec ID",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 32,
+      "name": "Test invalid codec ID \"audio/mp4;codecs=\"mp4a.40.\"\"",
+      "group": "Test invalid codec ID",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 33,
+      "name": "Test invalid codec ID \"audio/mp4;codecs=\"mp4a.67.3\"\"",
+      "group": "Test invalid codec ID",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 34,
+      "name": "Test valid WebM type \"video/webm;codecs=\"vp8\"\"",
+      "group": "Test valid WebM type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 35,
+      "name": "Test valid WebM type \"video/webm;codecs=\"vorbis\"\"",
+      "group": "Test valid WebM type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "types",
+      "index": 36,
+      "name": "Test valid WebM type \"video/webm;codecs=\"vp8,vorbis\"\"",
+      "group": "Test valid WebM type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 37,
+      "name": "Test valid WebM type \"video/webm;codecs=\"vorbis, vp8\"\"",
+      "group": "Test valid WebM type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 38,
+      "name": "Test valid WebM type \"audio/webm;codecs=\"vorbis\"\"",
+      "group": "Test valid WebM type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 39,
+      "name": "Test valid WebM type \"AUDIO/WEBM;CODECS=\"vorbis\"\"",
+      "group": "Test valid WebM type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 40,
+      "name": "Test valid WebM type \"audio/webm;codecs=vorbis;test=\"6\"\"",
+      "group": "Test valid WebM type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "types",
+      "index": 41,
+      "name": "Test valid WebM type \"audio/webm;codecs=\"opus\"\"",
+      "group": "Test valid WebM type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 42,
+      "name": "Test valid WebM type \"video/webm;codecs=\"opus\"\"",
+      "group": "Test valid WebM type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "types",
+      "index": 43,
+      "name": "Test valid MP4 type \"video/mp4;codecs=\"avc1.4d001e\"\"",
+      "group": "Test valid MP4 type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 44,
+      "name": "Test valid MP4 type \"VIDEO/MP4;codecs=\"avc1.4d001e\"\"",
+      "group": "Test valid MP4 type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 45,
+      "name": "Test valid MP4 type \"video/mp4;codecs=\"avc1.42001e\"\"",
+      "group": "Test valid MP4 type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 46,
+      "name": "Test valid MP4 type \"audio/mp4;codecs=\"mp4a.40.2\"\"",
+      "group": "Test valid MP4 type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 47,
+      "name": "Test valid MP4 type \"AUDIO/MP4;CODECS=\"mp4a.40.2\"\"",
+      "group": "Test valid MP4 type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 48,
+      "name": "Test valid MP4 type \"audio/mp4;codecs=\"mp4a.40.5\"\"",
+      "group": "Test valid MP4 type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "types",
+      "index": 49,
+      "name": "Test valid MP4 type \"audio/mp4;codecs=\"mp4a.67\"\"",
+      "group": "Test valid MP4 type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "types",
+      "index": 50,
+      "name": "Test valid MP4 type \"video/mp4;codecs=\"mp4a.40.2\"\"",
+      "group": "Test valid MP4 type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "types",
+      "index": 51,
+      "name": "Test valid MP4 type \"video/mp4;codecs=\"avc1.4d001e,mp4a.40.2\"\"",
+      "group": "Test valid MP4 type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 52,
+      "name": "Test valid MP4 type \"video/mp4;codecs=\"mp4a.40.2 , avc1.4d001e \"\"",
+      "group": "Test valid MP4 type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "types",
+      "index": 53,
+      "name": "Test valid MP4 type \"video/mp4;codecs=\"avc1.4d001e,mp4a.40.5\"\"",
+      "group": "Test valid MP4 type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "types",
+      "index": 54,
+      "name": "Test valid MP4 type \"audio/mp4;codecs=\"Opus\"\"",
+      "group": "Test valid MP4 type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "types",
+      "index": 55,
+      "name": "Test valid MP4 type \"video/mp4;codecs=\"Opus\"\"",
+      "group": "Test valid MP4 type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "types",
+      "index": 56,
+      "name": "Test valid MP4 type \"audio/mp4;codecs=\"fLaC\"\"",
+      "group": "Test valid MP4 type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "types",
+      "index": 57,
+      "name": "Test valid MP4 type \"video/mp4;codecs=\"fLaC\"\"",
+      "group": "Test valid MP4 type",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "url",
+      "index": 1,
+      "name": "URL.createObjectURL(mediaSource) should return a unique Blob URI.",
+      "group": "url",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "url-null",
+      "index": 1,
+      "name": "URL.createObjectURL(null)",
+      "group": "url-null",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "closed",
+      "index": 1,
+      "name": "Test attribute values on a closed MediaSource object.",
+      "group": "closed",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "network",
+      "index": 1,
+      "name": "audio.networkState - default state",
+      "group": "network",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "network",
+      "index": 2,
+      "name": "video.networkState - default state",
+      "group": "network",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "ready",
+      "index": 1,
+      "name": "audio.readyState - default state",
+      "group": "ready",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "ready",
+      "index": 2,
+      "name": "video.readyState - default state",
+      "group": "ready",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    }
+  ],
+  "project": {
+    "total": 48,
+    "chrome_original": 48,
+    "chrome_positive_assertions": 48,
+    "lilt_returned": 16,
+    "strict": {
+      "pass": 16,
+      "unsupported": 24,
+      "fail": 8
+    }
+  },
+  "project_tests": [
+    {
+      "file": "project-empty-ranges",
+      "index": 1,
+      "name": "v.buffered empty",
+      "group": "v.buffered",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 2,
+      "name": "v.buffered interface",
+      "group": "v.buffered",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 3,
+      "name": "v.buffered brand",
+      "group": "v.buffered",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 4,
+      "name": "v.buffered snapshot identity",
+      "group": "v.buffered",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 5,
+      "name": "v.buffered start(0)",
+      "group": "v.buffered",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 6,
+      "name": "v.buffered start missing argument",
+      "group": "v.buffered",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 7,
+      "name": "v.buffered end(0)",
+      "group": "v.buffered",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 8,
+      "name": "v.buffered end missing argument",
+      "group": "v.buffered",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 9,
+      "name": "v.seekable empty",
+      "group": "v.seekable",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 10,
+      "name": "v.seekable interface",
+      "group": "v.seekable",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 11,
+      "name": "v.seekable brand",
+      "group": "v.seekable",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 12,
+      "name": "v.seekable snapshot identity",
+      "group": "v.seekable",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 13,
+      "name": "v.seekable start(0)",
+      "group": "v.seekable",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 14,
+      "name": "v.seekable start missing argument",
+      "group": "v.seekable",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 15,
+      "name": "v.seekable end(0)",
+      "group": "v.seekable",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 16,
+      "name": "v.seekable end missing argument",
+      "group": "v.seekable",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 17,
+      "name": "v.played empty",
+      "group": "v.played",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 18,
+      "name": "v.played interface",
+      "group": "v.played",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 19,
+      "name": "v.played brand",
+      "group": "v.played",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 20,
+      "name": "v.played snapshot identity",
+      "group": "v.played",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 21,
+      "name": "v.played start(0)",
+      "group": "v.played",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 22,
+      "name": "v.played start missing argument",
+      "group": "v.played",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 23,
+      "name": "v.played end(0)",
+      "group": "v.played",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 24,
+      "name": "v.played end missing argument",
+      "group": "v.played",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 25,
+      "name": "a.buffered empty",
+      "group": "a.buffered",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 26,
+      "name": "a.buffered interface",
+      "group": "a.buffered",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 27,
+      "name": "a.buffered brand",
+      "group": "a.buffered",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 28,
+      "name": "a.buffered snapshot identity",
+      "group": "a.buffered",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 29,
+      "name": "a.buffered start(0)",
+      "group": "a.buffered",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 30,
+      "name": "a.buffered start missing argument",
+      "group": "a.buffered",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 31,
+      "name": "a.buffered end(0)",
+      "group": "a.buffered",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 32,
+      "name": "a.buffered end missing argument",
+      "group": "a.buffered",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 33,
+      "name": "a.seekable empty",
+      "group": "a.seekable",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 34,
+      "name": "a.seekable interface",
+      "group": "a.seekable",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 35,
+      "name": "a.seekable brand",
+      "group": "a.seekable",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 36,
+      "name": "a.seekable snapshot identity",
+      "group": "a.seekable",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 37,
+      "name": "a.seekable start(0)",
+      "group": "a.seekable",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 38,
+      "name": "a.seekable start missing argument",
+      "group": "a.seekable",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 39,
+      "name": "a.seekable end(0)",
+      "group": "a.seekable",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 40,
+      "name": "a.seekable end missing argument",
+      "group": "a.seekable",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 41,
+      "name": "a.played empty",
+      "group": "a.played",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 42,
+      "name": "a.played interface",
+      "group": "a.played",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 43,
+      "name": "a.played brand",
+      "group": "a.played",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 44,
+      "name": "a.played snapshot identity",
+      "group": "a.played",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 45,
+      "name": "a.played start(0)",
+      "group": "a.played",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 46,
+      "name": "a.played start missing argument",
+      "group": "a.played",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 47,
+      "name": "a.played end(0)",
+      "group": "a.played",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project-empty-ranges",
+      "index": 48,
+      "name": "a.played end missing argument",
+      "group": "a.played",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    }
+  ],
+  "project_sha256": "0aaf0abfcae206c9d999b2e746d459e3fe0b72b3ecb8340f1a73804c2bbb3e30"
+}

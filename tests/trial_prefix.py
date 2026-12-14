@@ -22,7 +22,8 @@ def pieces(data,fmt):
     return out
 
 def site(folder,fmt,paired=False,seek=False):
-    data=(folder/(('video.' if paired else 'segments.')+fmt)).read_bytes()
+    path=folder/(('video.' if paired else 'segments.')+fmt)
+    data=path.read_bytes()
     parts=pieces(data,fmt)
     mime='video/mp4; codecs="avc1.42E01E,mp4a.40.2"' if fmt=='mp4' else 'video/webm; codecs="vp9,opus"'
     audio=[]
@@ -87,6 +88,13 @@ def site(folder,fmt,paired=False,seek=False):
         };
         sound.onupdateend=()=>{""".replace('AUDIO',sound))
     if seek:
+        # The buffered range starts at coded media time, not necessarily
+        # rendered clock zero. Muxed WebM commonly starts at +7 ms.
+        first_pts=float(subprocess.check_output(
+            ['ffprobe','-v','error','-select_streams','v:0','-read_intervals','%+#1',
+             '-show_entries','packet=pts_time','-of','csv=p=0',str(path)],
+            timeout=4,text=True).strip().split(',')[0])
+        assert 0<=first_pts<=0.05
         script=script.replace("button.onclick=()=>{","""
         let jumps=0,landings=0,earlier;
         display.onseeking=()=>show('Seeking');
@@ -102,7 +110,7 @@ def site(folder,fmt,paired=False,seek=False):
         button.onclick=()=>{
           if(!canPlay&&loaded===1&&jumps===0){
             earlier=display.buffered;
-            if(earlier.length!==1||earlier.start(0)!==0||earlier.end(0)<.4||earlier.end(0)>.7)
+            if(earlier.length!==1||Math.abs(earlier.start(0)-FIRST_PTS)>.000002||earlier.end(0)<.4||earlier.end(0)>.7)
               throw Error('prefix');
             let denied=false;
             try{earlier.end(1)}catch(e){denied=e.name==='IndexSizeError'}
@@ -113,7 +121,7 @@ def site(folder,fmt,paired=False,seek=False):
             if(landings!==1||!display.paused)throw Error('missing first seek');
             display.currentTime=.25;jumps++;return
           }
-        """)
+        """).replace('FIRST_PTS',str(first_pts))
     script=script.encode()
     page="""<!doctype html><meta charset=utf-8><title>Opening</title>
     <style>body{background:#101a29;color:#e6f0ff;margin:40px;font-family:Sans}

@@ -142,6 +142,8 @@ cases=[(name,'<script>(async()=>{'+script+'})().then(x=>document.title=String(x)
 ("no hidden sources",'<script>navigator.mediaDevices.enumerateDevices().then(d=>document.title=String(d.length))</script>',"0"),
 ("no constraints",'<script>navigator.mediaDevices.getUserMedia({}).catch(e=>document.title=e.name)</script>',"TypeError"),
 ("camera off",'<video id="cam"></video><script>cam.play().catch(e=>document.title=e.name)</script>',"NotSupportedError"),
+("ranges branded","<video id=v></video><script>let t=v.buffered;document.title=[t instanceof TimeRanges,Object.prototype.toString.call(t),t!==v.buffered,TimeRanges.prototype.end.length].join(':')</script>","true:[object TimeRanges]:true:1"),
+("ranges illegal","<video id=v></video><script>let t=v.buffered,r=[];for(let f of [()=>t.end(-1),()=>t.start(),()=>new TimeRanges,()=>t.end.call({},0)]){try{f()}catch(e){r.push(e.name)}}document.title=r.join(':')</script>","IndexSizeError:TypeError:TypeError:TypeError"),
 ("empty media ranges","<video id=v></video><script>const r=v.buffered;let code='none';try{r.start(0)}catch(e){code=e.name};document.title=[r.length,v.seekable.length,code].join(':')</script>","0:0:IndexSizeError"),
 ("unstarted media seek","<video id=v></video><script>try{v.currentTime=.5}catch(e){document.title=e.name}</script>","InvalidStateError"),
 ("invalid media seek","<video id=v></video><script>try{v.currentTime=Infinity}catch(e){document.title=e.name}</script>","TypeError"),

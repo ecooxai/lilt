@@ -1,6 +1,7 @@
 #ifndef LILT_DOM_MSE_H
 #define LILT_DOM_MSE_H
 #include "../media/mse/mse.h"
+#include "../media/timeline/timeline.h"
 /* Experimental muxed or paired-track mode for the worker. A MediaSource
  * URL is a realm-local handle. It is never accepted by the network client.
  * Chunks are copied immediately, processed at a queued job boundary and
@@ -13,6 +14,9 @@ typedef struct {
     LiltMse *parser;
     GBytes *pending,*sealed;
     ScriptClip header;
+    gsize scan_length;
+    gboolean cached,known;
+    LiltRanges available;
 } MseTrack;
 typedef struct {
     JSValue object,play_promise,play_handlers[2];
@@ -22,6 +26,7 @@ typedef struct {
     char url[396];
 } MseState;
 static MseState mse;
+#include "dom_ranges.h"
 static int playback_owns_src(int id){return mse.attached==id;}
 /* Only a native click on a local page button can authorize starting a
  * validated in-document buffer. Host checks that event again before using
@@ -100,6 +105,7 @@ static JSValue mse_clip_method(JSContext *c,JSValueConst obj,int argc,JSValueCon
     if(slot==2)return JS_ThrowTypeError(c,"Expected a SourceBuffer");
     MseTrack *track=&mse.tracks[slot];
     if(key==0)return JS_NewBool(c,track->updating);
+    if(key==3)return ranges_snapshot(c,track_ranges(track));
     if(mse.state!=1||mse.failed||track->sealed)return throw_dom(c,"InvalidStateError","Source is not open");
     if(key==1){
         if(!track->updating)return JS_UNDEFINED;
@@ -235,6 +241,7 @@ static JSValue mse_new(JSContext *c,JSValueConst obj,int argc,JSValueConst *argv
 }
 static int mse_begin(JSContext *c,JSValueConst global){
     mse.attached=-1;
+    if(ranges_begin(c,global))return -1;
     if(!page.mse_allowed)return 0;
     ms_proto=JS_NewObjectProto(c,proto_target);sb_proto=JS_NewObjectProto(c,proto_target);
     JSValue ctor=JS_NewCFunctionMagic(c,mse_new,"MediaSource",0,JS_CFUNC_constructor_magic,0);
@@ -248,6 +255,7 @@ static int mse_begin(JSContext *c,JSValueConst global){
     method(c,ms_proto,"endOfStream",mse_method,0,2);
     method(c,ms_proto,"addSourceBuffer",mse_method,1,3);
     media_getset(c,sb_proto,"updating",mse_clip_method,0,0);
+    media_getset(c,sb_proto,"buffered",mse_clip_method,3,0);
     method(c,sb_proto,"abort",mse_clip_method,0,1);
     method(c,sb_proto,"appendBuffer",mse_clip_method,1,2);
     method(c,url_ctor,"createObjectURL",mse_handle,1,0);method(c,url_ctor,"revokeObjectURL",mse_handle,1,1);

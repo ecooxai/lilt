@@ -30,6 +30,11 @@ def form(n,other):
     header=POLICY
     code=GOOD
     mime="text/html"
+    if n.startswith("budget-"):
+        programs={"length":["excess.js"],"status":["missing-big.js","wrong-big.js"],
+                  "redirect":["paid.js"],"hops":["hop0.js"]*9,"stopped":[],
+                  "deadline":["begin.js","slow.js"],"parent":["begin.js","slow.js"]}
+        code=''.join(f'<script src="/{item}"></script>' for item in [*programs[n[7:]],"never.js"])
     if n=="string-policy":code='<script src="/string-policy.js"></script>'
     if n=="string-module":code='<script type="module" src="/string-policy.js"></script>'
     if n=="classics":
@@ -241,6 +246,17 @@ class Handler(BaseHTTPRequestHandler):
         elif name in code:body=code[name]
         elif name in ("redirect.js","outside.js"):
             status=302;body=b"";where="/code.js" if name=="redirect.js" else other+"/redirected.js"
+        elif name=="excess.js":body=b" "*(131072+1)
+        elif name=="missing-big.js":status=404;body=b" "*70000
+        elif name=="wrong-big.js":mime="text/plain";body=b" "*65000
+        elif name=="paid.js":status=302;body=b" "*131072;where="/never.js"
+        elif name in ("hop0.js","hop1.js","hop2.js"):
+            status=302;body=b"";where=f"/hop{int(name[3])+1}.js"
+        elif name=="hop3.js":status=404;body=START
+        elif name=="slow.js":
+            time.sleep(0.9)
+            self.close_connection=True
+            return
         elif name=="missing.js":status=404;body=START
         elif name=="wrong.js":body=START;mime="text/plain"
         elif name.endswith(".js"):body=START
@@ -253,7 +269,10 @@ class Handler(BaseHTTPRequestHandler):
         if where:self.send_header("Location",where)
         for value in allow:self.send_header("Access-Control-Allow-Origin",value)
         if name.startswith("peer/"):self.send_header("X-Unlisted","not published")
-        self.end_headers();self.wfile.write(body)
+        self.end_headers()
+        try:self.wfile.write(body)
+        except (ConnectionResetError,BrokenPipeError,ssl.SSLEOFError):
+            if name not in ("paid.js","excess.js","wrong-big.js"):raise
 
 def test_context(path):
     def openssl(*cmd):
@@ -301,7 +320,7 @@ def exercise(scheme):
             print(out.stdout,flush=True,end='')
             out.check_returncode()
             counts.append(out.stdout.count('trial '))
-            if counts[-1]==84:
+            if counts[-1]==91:
                 for fmt,tracks in TRACKS.items():
                     expect=' '.join(k+'='+hashlib.sha256(v).hexdigest() for k,v in tracks.items())+' ok'
                     assert out.stdout.count(expect)==1
@@ -310,7 +329,7 @@ def exercise(scheme):
                 for fmt,payload in SAMPLES.items():
                     assert out.stdout.count('sha256='+hashlib.sha256(payload).hexdigest()+' ok')==1
                     for i in range(4):assert primary.requests.count(f'/media-{fmt}-{i}')==1
-            else:assert counts[-1]==80
+            else:assert counts[-1]==87
             assert primary.requests.count("/dep.mjs")==1 and primary.requests.count("/main.mjs")==2
             assert "/denied.mjs" not in primary.requests and "/foreign.mjs" not in primary.requests
             allowed="exact star omit not-found follow final absent mismatch opaque duplicate list redirect-deny redirect-leave".split()
@@ -318,6 +337,10 @@ def exercise(scheme):
             assert "/other.js" not in primary.requests
             assert "/no-request" not in primary.requests
             assert primary.requests.count("/unit")==8
+            assert "/never.js" not in primary.requests
+            assert primary.requests.count("/begin.js")==2 and primary.requests.count("/slow.js")==2
+            for k in range(4):assert primary.requests.count(f"/hop{k}.js")==8
+            for one in ("missing-big.js","wrong-big.js","paid.js","excess.js"):assert primary.requests.count("/"+one)==1
             assert primary.requests.count("/string-policy.js")==2
             assert primary.requests.count("/exact.js")==1
             assert primary.requests.count("/code.js")==6,primary.requests

@@ -7,11 +7,13 @@
 #include <stdio.h>
 
 void run_fixture_scripts(Document *d,gboolean gui,GCancellable *cancel);
-static int acquire(Document *d,const Response *r,SoupSession *session){
-    if(!classic_document(d,r))return 0;
-    size_t budget=131072;
-    guint requested=0,accepted=0;
-    for(guint i=0;i<d->nodes->len&&requested<24&&budget;i++){
+static int acquire_for(Document *d,const Response *r,SoupSession *session,GCancellable *parent,gint64 duration){
+    if(!classic_document(d,r)||g_cancellable_is_cancelled(parent))return 0;
+    ResourceBudget budget;
+    budget_start(&budget,parent,duration,131072,32);
+    Node *fetched[24]={0};
+    guint requested=0,approved=0,accepted=0;
+    for(guint i=0;i<d->nodes->len&&requested<24&&budget_open(&budget);i++){
         Node *n=g_ptr_array_index(d->nodes,i);
         gboolean hint=tag(n,"link")&&!g_ascii_strcasecmp(attr(n,"rel"),"modulepreload");
         gboolean module=!g_ascii_strcasecmp(attr(n,"type"),"module");
@@ -22,17 +24,29 @@ static int acquire(Document *d,const Response *r,SoupSession *session){
         char *url=resolve_url(d->url,src);
         if(!url||!origin_allows(&d->origin,url)){g_free(url);continue;}
         requested++;
-        Response *js=request(url,d->url,budget,session,NULL,NULL);
+        gsize allowance=budget.left;
+        Response *js=request_with_origin(url,d->url,allowance,session,parent,NULL,NULL,&budget);
         if(js){
-            gsize bytes=g_bytes_get_size(js->body);
-            if(classic_source(d,n,js,budget)){
+            if(budget.left&&classic_source(d,n,js,allowance)){
+                fetched[approved++]=n;
                 if(!hint)accepted++;
-                budget-=bytes+1;
-            }else budget=bytes>=budget?0:budget-bytes;
+                budget.left--; /* the program terminator */
+            }
             free_response(js);
         }
         g_free(url);
     }
+    if(!budget_finish(&budget)){
+        /* The canceled batch must never deliver partial code to a new page. */
+        for(guint i=0;i<approved;i++){
+            g_clear_pointer(&fetched[i]->script,g_free);
+            g_clear_pointer(&fetched[i]->script_url,g_free);
+        }
+        return 0;
+    }
     return (int)accepted;
+}
+static int acquire(Document *d,const Response *r,SoupSession *session,GCancellable *parent){
+    return acquire_for(d,r,session,parent,1500*G_TIME_SPAN_MILLISECOND);
 }
 #endif

@@ -148,27 +148,10 @@ static int video_source(int id){
     if(!video->live||!(video->source&grant_bits))return 0;
     return video->enabled?video->source:SOURCE_BLACK;
 }
-/* TimeRanges snapshots describe actual decoded data, not downloaded bytes.
- * The prefix player is append-only: its one contiguous range starts at 0. */
-static JSValue range_edge(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int edge,JSValue *data){
-    (void)self;
-    if(!argc)return JS_ThrowTypeError(c,"TimeRanges needs an index");
-    uint32_t index;if(JS_ToUint32(c,&index,argv[0])<0)return JS_EXCEPTION;
-    if(index||JS_IsUndefined(data[0]))return throw_dom(c,"IndexSizeError","No range at this index");
-    return edge?JS_DupValue(c,data[0]):JS_NewInt32(c,0);
-}
-static JSValue video_ranges(JSContext *c,int64_t until){
-    JSValue result=JS_NewObject(c);if(JS_IsException(result))return result;
-    JSValue end=until>0?JS_NewFloat64(c,(double)until/1000000.):JS_UNDEFINED;
-    int bad=media_number(c,result,"length",until>0)<0;
-    for(int i=0;i<2&&!bad;i++){
-        JSValue fn=JS_NewCFunctionData(c,range_edge,1,i,1,&end);
-        bad=JS_IsException(fn)||JS_DefinePropertyValueStr(c,result,i?"end":"start",fn,JS_PROP_ENUMERABLE)<0;
-    }
-    JS_FreeValue(c,end);
-    if(bad){JS_FreeValue(c,result);return JS_EXCEPTION;}
-    return result;
-}
+/* Defined alongside the MediaSource realm. A TimeRanges snapshot never
+ * changes even when later appends, decoder updates or seeks occur. */
+static JSValue video_ranges(JSContext *c,int64_t until);
+static JSValue mse_buffered(JSContext *c,int id,int64_t fallback);
 static JSValue video_method(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int key){
     int id=node_id(self);
     if(id<0||strcmp(page.nodes[id].name,"video"))return JS_ThrowTypeError(c,"Expected a video");
@@ -231,7 +214,8 @@ static JSValue video_method(JSContext *c,JSValueConst self,int argc,JSValueConst
         case 10:return JS_NewBool(c,(p->flags&PLAY_MUTED)||!active);
         case 11:return JS_NewBool(c,p->flags&PLAY_SEEKING);
         case 12:return JS_NewInt32(c,(p->flags&PLAY_ERROR)?3:(active||video_source(id))?1:0);
-        case 13:case 14:return video_ranges(c,active?p->buffered_us:0);
+        case 13:return mse_buffered(c,id,active?p->buffered_us:0);
+        case 14:return video_ranges(c,active?p->buffered_us:0);
     }
     return JS_UNDEFINED;
 }

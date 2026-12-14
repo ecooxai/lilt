@@ -31,7 +31,9 @@ static void trial_run(Document *d,GCancellable *cancel){
     if(!strcmp(d->url,"about:blank"))return;
     Pending *p=g_private_get(&active);g_assert_nonnull(p);
     g_assert_cmpstr(d->url,==,p->response->url);
-    g_assert_cmpint(acquire(d,p->response,p->session),==,1);
+    int scripts=acquire(d,p->response,p->session,cancel);
+    if(g_cancellable_is_cancelled(cancel)){g_private_replace(&active,NULL);return;}
+    g_assert_cmpint(scripts,==,1);
     g_assert_null(g_private_get(&active_grant));
     start_network(d,p->response,p->session);
     run_fixture_scripts(d,TRUE,cancel);

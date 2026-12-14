@@ -2,6 +2,7 @@
 #include "lilt.h"
 #include "identity.h"
 #include "controls.h"
+#include "resource_budget.h"
 #include <libsoup/soup.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,11 +26,17 @@ void free_response(Response *r){
     if(!r)return;
     g_free(r->url);g_free(r->mime);g_free(r->refresh);g_free(r->csp);g_clear_pointer(&r->body,g_bytes_unref);g_free(r);
 }
-static GBytes *read_bounded(GInputStream *stream,gsize limit,GCancellable *c,GError **err){
+static GBytes *read_bounded(GInputStream *stream,gsize limit,GCancellable *c,GError **err,ResourceBudget *budget){
     GByteArray *b=g_byte_array_sized_new(8192);
     guint8 buf[16384];gssize n;
-    while((n=g_input_stream_read(stream,buf,sizeof buf,c,err))>0){
-        if(b->len+(gsize)n>limit){
+    for(;;){
+        /* Charge decoded bytes as they arrive. A failed response has still
+         * consumed capacity. At the exact limit probe one byte for EOF. */
+        gsize available=limit-b->len;
+        if(budget)available=MIN(available,budget->left);
+        n=g_input_stream_read(stream,buf,MIN(sizeof buf,available+1),c,err);
+        if(n<=0)break;
+        if(!budget_charge(budget,(gsize)n)||(gsize)n>available){
             g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_NO_SPACE,limit==LILT_MAX_BODY?"Document exceeds the 4 MiB limit":
                 limit==16u*1024u*1024u?"Clip exceeds the 16 MiB limit":"Resource exceeds its byte budget");
             g_byte_array_unref(b);return NULL;
@@ -88,7 +95,11 @@ static gboolean cors_response(SoupMessageHeaders *headers,const char *origin){
     return seen;
 }
 static Response *request_with_origin(const char *uri,const char *resource_owner,gsize limit,
-        SoupSession *session,GCancellable *c,GError **err,const char *origin){
+        SoupSession *session,GCancellable *c,GError **err,const char *origin,ResourceBudget *budget){
+    if(budget){
+        if(!budget_open(budget))return NULL;
+        c=budget->cancel;
+    }
     if(origin){
         char tuple[320];
         if(!resource_owner||!web(resource_owner)||!origin_authority(origin,tuple,sizeof tuple)||
@@ -114,7 +125,7 @@ static Response *request_with_origin(const char *uri,const char *resource_owner,
         }
         GFile *f=g_file_new_for_path(filename);GFileInputStream *is=g_file_read(f,c,err);
         g_object_unref(f);
-        if(is){r->body=read_bounded(G_INPUT_STREAM(is),limit,c,err);g_object_unref(is);}
+        if(is){r->body=read_bounded(G_INPUT_STREAM(is),limit,c,err,budget);g_object_unref(is);}
         char *kind=g_content_type_guess(filename,NULL,0,NULL);
         r->mime=g_content_type_get_mime_type(kind);g_free(kind);
         if(g_str_has_suffix(filename,".html")||g_str_has_suffix(filename,".htm")){
@@ -128,6 +139,10 @@ static Response *request_with_origin(const char *uri,const char *resource_owner,
     }
     if(!web(uri)){g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_INVALID_ARGUMENT,"Expected HTTP or HTTPS");goto fail;}
     for(int i=0;i<6;i++){
+        if(budget){
+            if(!budget_open(budget))goto fail;
+            budget->hops--;
+        }
         SoupMessage *msg=web_get(r->url);
         if(!msg){g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_INVALID_ARGUMENT,"Invalid URL");goto fail;}
         soup_message_set_flags(msg,SOUP_MESSAGE_NO_REDIRECT);
@@ -145,7 +160,11 @@ static Response *request_with_origin(const char *uri,const char *resource_owner,
         r->status=(long)soup_message_get_status(msg);
         const char *loc=soup_message_headers_get_one(headers,"Location");
         if(loc && (r->status==301||r->status==302||r->status==303||r->status==307||r->status==308)){
-            char *next=resolve_url(r->url,loc);
+            /* Never dispatch a redirect as a resource. Conservatively
+             * debit declared redirect body sizes even though we discard it. */
+            goffset advertised=soup_message_headers_get_content_length(headers);
+            gboolean allowed=advertised<=0||budget_charge(budget,(guint64)advertised);
+            char *next=allowed?resolve_url(r->url,loc):NULL;
             g_object_unref(is);g_object_unref(msg);
             if(!next || !web(next) || (resource_owner&&!safe_child(resource_owner,next)) ||
                 (g_str_has_prefix(r->url,"https:")&&!g_str_has_prefix(next,"https:"))){
@@ -159,7 +178,7 @@ static Response *request_with_origin(const char *uri,const char *resource_owner,
         if(policy)r->csp=g_strdup(strlen(policy)<=4096?policy:"unsupported");
         const char *refresh=soup_message_headers_get_one(headers,"Refresh");
         if(!resource_owner&&refresh&&strlen(refresh)<=LILT_MAX_URI)r->refresh=g_strdup(refresh);
-        r->body=read_bounded(is,limit,c,err);g_object_unref(is);g_object_unref(msg);
+        r->body=read_bounded(is,limit,c,err,budget);g_object_unref(is);g_object_unref(msg);
         if(!r->body)goto fail;
         return r;
     }
@@ -168,7 +187,7 @@ fail:
     free_response(r);return NULL;
 }
 static Response *request(const char *uri,const char *resource_owner,gsize limit,SoupSession *session,GCancellable *c,GError **err){
-    return request_with_origin(uri,resource_owner,limit,session,c,err,NULL);
+    return request_with_origin(uri,resource_owner,limit,session,c,err,NULL,NULL);
 }
 static SoupSession *new_session(void){
     return soup_session_new_with_options("timeout",12u,"user-agent",ua_current(),NULL);
@@ -213,9 +232,9 @@ static GdkPixbuf *image_decode(Response *r){
 void load_resources(Document *doc,GCancellable *c){
     local_programs(doc,c);
     SoupSession *session=new_session();soup_session_set_timeout(session,4);
-    int count=0;size_t bytes=0,pixels=0;gint64 deadline=g_get_monotonic_time()+5*G_TIME_SPAN_SECOND;
-    for(guint i=0;i<doc->nodes->len&&count<16 && bytes<8*1024*1024&&pixels<5000000;i++){
-        if(g_get_monotonic_time()>deadline||g_cancellable_is_cancelled(c))break;
+    int count=0;size_t pixels=0;ResourceBudget budget={0};
+    for(guint i=0;i<doc->nodes->len&&count<16&&pixels<5000000;i++){
+        if(g_cancellable_is_cancelled(c)||(budget.cancel&&!budget_open(&budget)))break;
         Node *n=g_ptr_array_index(doc->nodes,i);
         gboolean sheet=tag(n,"link")&&!g_ascii_strcasecmp(attr(n,"rel"),"stylesheet");
         gboolean video=tag(n,"video");
@@ -226,10 +245,12 @@ void load_resources(Document *doc,GCancellable *c){
         if(!url||!(web(doc->url)?origin_allows(&doc->origin,url):safe_child(doc->url,url))){
             g_free(url);continue;
         }
+        if(!budget.cancel)budget_start(&budget,c,5*G_TIME_SPAN_SECOND,8*1024*1024,32);
         count++;
-        Response *r=request(url,doc->url,LILT_MAX_BODY,session,c,NULL);g_free(url);
+        Response *r=request_with_origin(url,doc->url,sheet?262144:LILT_MAX_BODY,session,c,NULL,NULL,&budget);
+        g_free(url);
         if(!r)continue;
-        gsize len=g_bytes_get_size(r->body);bytes+=len;
+        gsize len=g_bytes_get_size(r->body);
         if(sheet&&r->status==200&&len&&len<=262144&&(!web(r->url)||!strcmp(r->mime,"text/css"))){
             char *css=g_utf8_make_valid(g_bytes_get_data(r->body,NULL),len);add_sheet(doc,n,css);g_free(css);
         }else if(!sheet && r->status==200){
@@ -238,6 +259,7 @@ void load_resources(Document *doc,GCancellable *c){
         }
         free_response(r);
     }
+    if(budget.cancel)budget_finish(&budget);
     g_object_unref(session);
 }
 

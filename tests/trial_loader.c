@@ -24,6 +24,13 @@ static const Expect checks[]={
     {"source-exact","initial:second",2},
     {"string-policy","six string compilers denied",1},
     {"string-module","six string compilers denied",1},
+    {"budget-length","initial",0},
+    {"budget-status","initial",0},
+    {"budget-redirect","initial",0},
+    {"budget-hops","initial",0},
+    {"budget-stopped","initial",0},
+    {"budget-deadline","initial",0},
+    {"budget-parent","initial",0},
     {"meta-restricted","initial",0},
     {"unsupported-base","initial",0},
     {"signed","accepted",1},
@@ -92,7 +99,29 @@ static const Expect checks[]={
     {"read-dual-webm","paired:webm",1},
 #endif
 };
+static gpointer cancel_batch(gpointer data){
+    g_usleep(180000);
+    g_cancellable_cancel(data);
+    return NULL;
+}
+static void check_ledger(void){
+    ResourceBudget b;budget_start(&b,NULL,G_TIME_SPAN_SECOND,9,2);
+    GInputStream *s=g_memory_input_stream_new_from_data("abcde",5,NULL);
+    GBytes *good=read_bounded(s,6,b.cancel,NULL,&b);
+    g_assert_nonnull(good);g_assert_cmpuint(b.left,==,4);
+    g_bytes_unref(good);g_object_unref(s);
+    s=g_memory_input_stream_new_from_data("abcde",5,NULL);
+    g_assert_null(read_bounded(s,6,b.cancel,NULL,&b));
+    g_assert_cmpuint(b.left,==,0);g_assert_false(budget_open(&b));
+    g_object_unref(s);g_assert_true(budget_finish(&b));
+    budget_start(&b,NULL,G_TIME_SPAN_SECOND,5,2);
+    s=g_memory_input_stream_new_from_data("abcde",5,NULL);
+    good=read_bounded(s,5,b.cancel,NULL,&b);
+    g_assert_nonnull(good);g_assert_cmpuint(b.left,==,0);
+    g_bytes_unref(good);g_object_unref(s);g_assert_true(budget_finish(&b));
+}
 int main(int argc,char **argv){
+    check_ledger();
     if(argc!=3&&argc!=4)return 2;
     for(int i=1;i<=2;i++){
         if(!*argv[i]||strlen(argv[i])>5||strspn(argv[i],"0123456789")!=strlen(argv[i]))return 2;
@@ -125,7 +154,27 @@ int main(int argc,char **argv){
         g_assert_nonnull(d);g_assert_true(origin_allows(&d->origin,base));
         g_assert_cmpuint(d->origin.document_id,>,last_id);last_id=d->origin.document_id;
         g_print("trial %s: ",t->path);fflush(stdout);
-        int count=acquire(d,r,session);g_assert_cmpint(count,==,t->scripts);
+        g_autoptr(GCancellable) parent=g_cancellable_new();
+        gboolean expiry=!strcmp(t->path,"budget-deadline");
+        gboolean manual=!strcmp(t->path,"budget-parent");
+        gboolean stopped=!strcmp(t->path,"budget-stopped");
+        if(stopped)g_cancellable_cancel(parent);
+        GThread *stop=manual?g_thread_new("test-stop",cancel_batch,parent):NULL;
+        gint64 begin=g_get_monotonic_time();
+        int count=expiry?acquire_for(d,r,session,parent,260000):acquire(d,r,session,parent);
+        gint64 spent=g_get_monotonic_time()-begin;
+        if(stop)g_thread_join(stop);
+        g_assert_cmpint(g_cancellable_is_cancelled(parent),==,manual||stopped);
+        if(manual||expiry){
+            g_assert_cmpint(spent,>=,manual?120000:210000);
+            g_assert_cmpint(spent,<,750000);
+            for(guint j=0;j<d->nodes->len;j++){
+                Node *item=g_ptr_array_index(d->nodes,j);
+                g_assert_null(item->script);g_assert_null(item->script_url);
+            }
+            g_print("canceled in %"G_GINT64_FORMAT" ms ",spent/1000);
+        }
+        g_assert_cmpint(count,==,t->scripts);
         d->viewport_w=800;d->viewport_h=600;
         start_peer(d,r,session,peer);
         run_fixture_scripts(d,FALSE,NULL);

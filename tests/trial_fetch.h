@@ -72,7 +72,7 @@ void trial_answer(const TrialLease *d,const TrialQuery *q,TrialResult *out,GCanc
     if(d->authority)soup_session_set_tls_database(session,d->authority);
     const char *owner=shared?d->peer:d->url;
     Response *reply=request_with_origin(url,owner,TRIAL_RESOURCE,session,cancel,NULL,
-                                        shared?origin_string(&d->origin):NULL);
+                                        shared?origin_string(&d->origin):NULL,NULL);
     g_object_unref(session);
     g_main_context_pop_thread_default(io);g_main_context_unref(io);
     gboolean raw=reply&&(!g_ascii_strcasecmp(reply->mime,"application/octet-stream")||

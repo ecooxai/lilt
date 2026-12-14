@@ -44,11 +44,11 @@ gui-check: build/gui-test
 scripts: build/lilt-js
 build/deps/libqjs-core.a: tools/quickjs.sh
 	sh tools/quickjs.sh
-URL_CORE = src/web_module.h src/web_tee.h src/web_abort.h src/web_request.h src/web_stream.h src/web_response.h src/web_headers.h src/web_payload.h src/data/big5.h src/dom_mse.h media/mse/mse.c media/mse/mse.h media/mse/types.h src/encoding.h src/url_api.h src/url_params.h src/url_core.h src/origin.h src/origin.c
+URL_CORE = src/web_module.h src/web_tee.h src/web_abort.h src/web_request.h src/web_stream.h src/web_response.h src/web_headers.h src/web_payload.h src/data/big5.h src/dom_mse.h src/dom_ranges.h media/timeline/timeline.h media/timeline/timeline.c media/mse/mse.c media/mse/mse.h media/mse/types.h src/encoding.h src/url_api.h src/url_params.h src/url_core.h src/origin.h src/origin.c
 JS_CFLAGS = -O2 -Wall -std=c11 -isystem build/deps $(shell pkg-config --cflags gio-2.0)
 JS_LIBS = build/deps/libqjs-core.a $(shell pkg-config --libs gio-2.0) -lm -lpthread
 build/lilt-js: src/js_worker.c $(URL_CORE) src/dom_input.h src/dom_timer.h src/dom_session.h src/dom_tree.h src/dom_selector.h src/dom_attrs.h src/dom_events.h src/dom_console.h src/dom_error.h src/dom_tokens.h src/cssom.h src/script_wire.h src/script_action.h build/deps/libqjs-core.a
-	$(CC) $(JS_CFLAGS) src/js_worker.c src/origin.c media/mse/mse.c $(JS_LIBS) -o $@
+	$(CC) $(JS_CFLAGS) src/js_worker.c src/origin.c media/mse/mse.c media/timeline/timeline.c $(JS_LIBS) -o $@
 
 build/gl-test: tests/gl.c $(APP_SUPPORT) src/lilt.h src/compositor.h
 	@mkdir -p build
@@ -99,7 +99,7 @@ build/trial-scripts.o: src/scripts.c src/script_wire.h src/lilt.h
 build/deps/qjs-policy.o: tools/quickjs_policy.sh build/deps/libqjs-core.a
 	CC="$(CC)" sh tools/quickjs_policy.sh
 build/lilt-js-trial: src/js_worker.c src/fetch_task.h src/fetch_wire.h build/lilt-js build/deps/qjs-policy.o
-	$(CC) $(JS_CFLAGS) -DLILT_TEST_NETWORK src/js_worker.c src/origin.c media/mse/mse.c build/deps/qjs-policy.o $(JS_LIBS) -o $@
+	$(CC) $(JS_CFLAGS) -DLILT_TEST_NETWORK src/js_worker.c src/origin.c media/mse/mse.c media/timeline/timeline.c build/deps/qjs-policy.o $(JS_LIBS) -o $@
 build/trial-loader: tests/trial_loader.c tests/trial_known.h tests/trial_fetch.h src/net.c src/classic_policy.h build/trial-scripts.o $(TRIAL_SUPPORT) | build/lilt-js-trial
 	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< build/trial-scripts.o $(TRIAL_SUPPORT) $(LDLIBS) -o $@
 build/trial-gtk: tests/trial_gtk.c tests/mse_gui.c tests/trial_known.h tests/trial_fetch.h src/net.c src/browser.c src/classic_policy.h build/trial-scripts.o $(TRIAL_SUPPORT) | build/lilt-js-trial
@@ -164,6 +164,7 @@ smoke: test-build
 ifneq ($(MEDIA_ISOLATION),)
 	sh media/tests/isolated.sh
 	sh media/mse/check.sh
+	sh media/timeline/check.sh
 	sh media/dual/check.sh
 	sh media/dual/timing.sh
 	sh media/incremental/check.sh
