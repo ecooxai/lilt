@@ -25,7 +25,9 @@ typedef struct {
     gboolean auto_left, auto_right, border_box, bold, italic, mono, underline, center, pre, nowrap, invisible, clip;
     enum { STATIC_BOX, RELATIVE_BOX, ABSOLUTE_BOX, FIXED_BOX } position;
     double top,left,spacing_x,spacing_y;
-    double outline;
+    double outline,letter_spacing,indent;
+    enum { TEXT_DEFAULT, TEXT_UPPER, TEXT_LOWER, TEXT_TITLE } transform_text;
+    gboolean smallcaps;
     GdkRGBA outline_color;
     gboolean inline_box, left_set, top_set, floated, clear, transform_box, perspective_box;
     double translate_x,translate_y;
@@ -38,8 +40,8 @@ typedef struct {
 typedef struct Node {
     char *name, *text, *script, *edited, *content;
     GHashTable *vars;
-    struct Node *pseudo[3];
-    gboolean own_color, own_font, own_family, first_used;
+    struct Node *pseudo[4];
+    gboolean own_color, own_font, own_family, first_used, line_used;
     int toggle;
     GHashTable *attr;
     struct Node *parent, *first, *last, *next, *prev;

@@ -14,7 +14,7 @@ static const char *names[][2]={
         {"lineHeight","line-height"},{"textAlign","text-align"},{"overflow","overflow"},{"counterReset","counter-reset"},
         {"transform","transform"},{"perspective","perspective"},{"right","right"},{"bottom","bottom"},
         {"fontFamily","font-family"},{"fontStyle","font-style"},{"opacity","opacity"},{"cssFloat","float"},
-        {"borderRadius","border-radius"},{"boxSizing","box-sizing"},{"content","content"},
+        {"borderRadius","border-radius"},{"boxSizing","box-sizing"},{"content","content"},{"textTransform","text-transform"},{"textIndent","text-indent"},{"letterSpacing","letter-spacing"},
         {"textDecoration","text-decoration"},{"verticalAlign","vertical-align"},{"whiteSpace","white-space"}
     };
 static JSValue style_proto;

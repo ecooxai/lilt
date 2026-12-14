@@ -84,6 +84,22 @@ static void css_generated(void){
     g_assert_cmpint(d->body->pseudo[0]->style.display,==,HIDDEN);
     g_assert_cmpstr(d->body->pseudo[1]->first->text,==,"fallback");free_document(d);
 }
+static void text_render(void){
+    const char *pairs[][2]={
+        {"<style>p::first-letter{color:navy;font-size:24px}</style><p>“D”ay", "<p><span style='color:navy;font-size:24px'>“D”</span>ay"},
+        {"<div style='text-transform:capitalize'>one small step.</div>","<div>One Small Step.</div>"},
+        {"<div style='text-transform:uppercase'>ß and i</div>","<div>SS AND I</div>"},
+        {"<style>p{color:red}p::first-line{color:blue}</style><p>Hello", "<p style='color:blue'>Hello"},
+        {"<style>[12bad],p{color:red}</style><p>Text", "<p>Text"}
+    };
+    for(guint i=0;i<G_N_ELEMENTS(pairs);i++){
+        Document *a=from(pairs[i][0]),*b=from(pairs[i][1]);
+        cairo_surface_t *sa=paint(a),*sb=paint(b);
+        size_t bytes=(size_t)cairo_image_surface_get_stride(sa)*cairo_image_surface_get_height(sa);
+        g_assert_cmpmem(cairo_image_surface_get_data(sa),bytes,cairo_image_surface_get_data(sb),bytes);
+        cairo_surface_destroy(sa);cairo_surface_destroy(sb);free_document(a);free_document(b);
+    }
+}
 static void links(void){
     Document *d=from("<body><a href='/page'>First <b>link</b></a><p>Next</p></body>");
     cairo_surface_t *s=paint(d);
@@ -126,6 +142,7 @@ static void many(void){
 int main(int argc,char **argv){
     g_test_init(&argc,&argv,NULL);
     g_test_add_func("/lilt/dom",dom);g_test_add_func("/lilt/url",href);g_test_add_func("/lilt/css",css);
+    g_test_add_func("/lilt/text-render",text_render);
     g_test_add_func("/lilt/generated-content",css_generated);
     g_test_add_func("/lilt/implicit-document",implicit_document);
     g_test_add_func("/lilt/layout",layout);g_test_add_func("/lilt/links",links);

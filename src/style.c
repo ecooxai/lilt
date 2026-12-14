@@ -47,11 +47,20 @@ void add_css(Document *d,const char *text){
         char *next=*e?e+1:e;*e=0;
         if(*p!='@'&&e-b<=8192){
             char **sels=g_strsplit(p,",",65);
-            for(int i=0;sels[i]&&i<64&&d->rules->len<LILT_MAX_RULES;i++){
+            gboolean valid=TRUE;
+            for(int i=0;sels[i];i++){
+                char *q=g_strstrip(sels[i]);
+                if(!*q||i>=64||strlen(q)>300){valid=FALSE;break;}
+                while((q=strchr(q,'['))){
+                    const char *name=skip(++q);
+                    if(g_ascii_isdigit(*name)){valid=FALSE;break;}
+                }
+            }
+            for(int i=0;valid&&sels[i]&&i<64&&d->rules->len<LILT_MAX_RULES;i++){
                 char *s=g_strstrip(sels[i]); if(!*s||strlen(s)>300)continue;
                 Rule *r=g_new0(Rule,1);
                 r->priority=specificity(s);r->order=d->rules->len;
-                const char *pseudo_names[]={":before",":after",":first-letter"};
+                const char *pseudo_names[]={":before",":after",":first-letter",":first-line"};
                 for(guint suffix=0;suffix<G_N_ELEMENTS(pseudo_names);suffix++){
                     if(!g_str_has_suffix(s,pseudo_names[suffix]))continue;
                     char *end=s+strlen(s)-strlen(pseudo_names[suffix]);
@@ -270,6 +279,23 @@ static gboolean gradient(Document *doc,Style *s,char *v){
 static void apply(Document *d,Node *n,char *key,char *v,double ref){
     Style *s=&n->style;
     if(!strcmp(key,"color")){color(v,&s->color);return;}
+    if(!strcmp(key,"text-transform")){
+        if(!strcmp(v,"uppercase"))s->transform_text=TEXT_UPPER;
+        else if(!strcmp(v,"lowercase"))s->transform_text=TEXT_LOWER;
+        else if(!strcmp(v,"capitalize"))s->transform_text=TEXT_TITLE;
+        else if(!strcmp(v,"none"))s->transform_text=TEXT_DEFAULT;
+        return;
+    }
+    if(!strcmp(key,"letter-spacing")){
+        s->letter_spacing=!strcmp(v,"normal")?0:CLAMP(length(v,s->font,ref,d,s->letter_spacing),-48.,256.);
+        return;
+    }
+    if(!strcmp(key,"font-variant")||!strcmp(key,"font-variant-caps")){
+        if(!strcmp(v,"small-caps"))s->smallcaps=TRUE;
+        else if(!strcmp(v,"normal"))s->smallcaps=FALSE;
+        return;
+    }
+    if(!strcmp(key,"text-indent")){s->indent=length(v,s->font,ref,d,s->indent);return;}
     if(!strcmp(key,"perspective")){
         if(!strcmp(v,"none"))s->perspective_box=FALSE;
         else if(length(v,s->font,ref,d,-1)>=0)s->perspective_box=TRUE;
@@ -503,6 +529,8 @@ static void defaults(Document *d,Node *n,double ref){
         const Style *p=&n->parent->style;
         s->color=p->color;s->font=p->font;s->line=p->line;s->bold=p->bold;s->italic=p->italic;s->underline=p->underline;
         s->center=p->center;s->pre=p->pre;s->nowrap=p->nowrap;s->invisible=p->invisible;
+        s->smallcaps=p->smallcaps;s->indent=p->indent;s->letter_spacing=p->letter_spacing;
+        s->transform_text=p->transform_text;
         memcpy(s->family,p->family,sizeof s->family);
     }
     if(n->text)return;
@@ -554,7 +582,7 @@ static Node *decoration(Document *d,Node *n,guint which,double ref){
         if(d->pseudo_count>=4096){d->truncated=TRUE;return NULL;}
         d->pseudo_count++;
         *slot=g_new0(Node,1);
-        (*slot)->name=g_strdup(which==1?"::before":which==2?"::after":"::first-letter");
+        (*slot)->name=g_strdup(which==1?"::before":which==2?"::after":which==3?"::first-letter":"::first-line");
         (*slot)->parent=n;
         defaults(d,*slot,ref);
     }
@@ -570,7 +598,7 @@ static void make_content(Document *d,Node *host,guint index,double ref){
     if(!n->own_color)s->color=p->color;
     if(!n->own_font)s->font=p->font;
     if(!n->own_family)g_strlcpy(s->family,p->family,sizeof s->family);
-    if(index==2)return;
+    if(index>=2)return;
     if(!n->content||s->display==HIDDEN){s->display=HIDDEN;return;}
     char *literal=expand_vars(d,n,n->content,0);
     if(!literal){s->display=HIDDEN;return;}
@@ -641,7 +669,7 @@ void compute_styles(Document *d,int width,int height){
         w=MAX(s->minwidth,MIN(w,s->maxwidth));
         if(s->width>=0&&s->border_box)w-=edge;
         n->w=CLAMP(w,0,50000);
-        for(guint k=0;k<3;k++)if(n->pseudo[k])make_content(d,n,k,n->w);
+        for(guint k=0;k<G_N_ELEMENTS(n->pseudo);k++)if(n->pseudo[k])make_content(d,n,k,n->w);
     }
     /* Determine preferred sizes bottom-up for shrink-to-fit boxes and tables. */
     for(guint i=d->nodes->len;i>0;i--){

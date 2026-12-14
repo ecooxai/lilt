@@ -36,6 +36,8 @@ static void style_text(Flow *f,Style *s,int a,int b,const char *href){
     pango_font_description_set_family(fd,s->family);
     pango_font_description_set_absolute_size(fd,s->font*PANGO_SCALE);
     if(s->bold)pango_font_description_set_weight(fd,PANGO_WEIGHT_BOLD);
+    if(s->smallcaps)pango_font_description_set_variant(fd,PANGO_VARIANT_SMALL_CAPS);
+    if(s->letter_spacing)insert(f->attrs,pango_attr_letter_spacing_new((int)round(s->letter_spacing*PANGO_SCALE)),a,b);
     if(s->italic)pango_font_description_set_style(fd,PANGO_STYLE_ITALIC);
     insert(f->attrs,pango_attr_font_desc_new(fd),a,b);
     pango_font_description_free(fd);
@@ -54,9 +56,33 @@ static void style_text(Flow *f,Style *s,int a,int b,const char *href){
 #endif
     if(href&&*href&&!s->invisible){Span span={a,b,href};g_array_append_val(f->spans,span);}
 }
+static gboolean around_initial(gunichar c){
+    switch(g_unichar_type(c)){
+    case G_UNICODE_OPEN_PUNCTUATION:case G_UNICODE_CLOSE_PUNCTUATION:
+    case G_UNICODE_INITIAL_PUNCTUATION:case G_UNICODE_FINAL_PUNCTUATION:
+    case G_UNICODE_OTHER_PUNCTUATION:return TRUE;
+    default:return FALSE;
+    }
+}
+static char *transformed(const char *text,Style *s,gboolean boundary){
+    if(s->transform_text==TEXT_UPPER)return g_utf8_strup(text,-1);
+    if(s->transform_text==TEXT_LOWER)return g_utf8_strdown(text,-1);
+    if(s->transform_text!=TEXT_TITLE)return NULL;
+    GString *result=g_string_new(NULL);
+    for(const char *p=text;*p;p=g_utf8_next_char(p)){
+        gunichar c=g_utf8_get_char(p);
+        if(boundary&&g_unichar_isalpha(c))c=g_unichar_totitle(c);
+        if(g_unichar_isalnum(c))boundary=FALSE;
+        else if(g_unichar_isspace(c)||c=='-')boundary=TRUE;
+        g_string_append_unichar(result,c);
+    }
+    return g_string_free(result,FALSE);
+}
 static void inline_text(Flow *f,Style *s,const char *text,const char *href){
     if(!text||!s->font)return;
     int start=f->text->len;
+    char *modified=transformed(text,s,!start||f->space);
+    if(modified)text=modified;
     if(s->pre){g_string_append(f->text,text);f->space=FALSE;}
     else while(*text){
         if(g_ascii_isspace(*text)){
@@ -67,14 +93,16 @@ static void inline_text(Flow *f,Style *s,const char *text,const char *href){
             g_string_append_len(f->text,p,text-p);
         }
     }
+    g_free(modified);
     if(f->parent->pseudo[2]&&!f->parent->first_used&&(int)f->text->len>start){
         const char *p=f->text->str+start;
         while(*p&&g_unichar_isspace(g_utf8_get_char(p)))p=g_utf8_next_char(p);
         if(*p){
             int index=(int)(p-f->text->str);
             style_text(f,s,start,index,href);
-            p=g_utf8_next_char(p);
-            while(*p&&g_unichar_combining_class(g_utf8_get_char(p)))p=g_utf8_next_char(p);
+            while(*p&&around_initial(g_utf8_get_char(p)))p=g_utf8_next_char(p);
+            if(*p&&!g_unichar_isspace(g_utf8_get_char(p)))p=g_utf8_next_char(p);
+            while(*p&&(g_unichar_combining_class(g_utf8_get_char(p))||around_initial(g_utf8_get_char(p))))p=g_utf8_next_char(p);
             start=(int)(p-f->text->str);
             style_text(f,&f->parent->pseudo[2]->style,index,start,href);
             f->parent->first_used=TRUE;
@@ -112,15 +140,32 @@ static void flush(Flow *f){
     PangoLayout *layout=pango_cairo_create_layout(f->frame->cr);
     pango_layout_set_attributes(layout,f->attrs);
     pango_layout_set_text(layout,f->text->str,(int)f->text->len);
+    double indent=f->parent->line_used?0:f->parent->style.indent;
+    double shift=MIN(0.,indent);
     if(!f->parent->style.nowrap){
-        pango_layout_set_width(layout,MAX(1,f->w)*PANGO_SCALE);
+        pango_layout_set_width(layout,MAX(1,f->w-shift)*PANGO_SCALE);
+        pango_layout_set_indent(layout,(int)round(indent*PANGO_SCALE));
         pango_layout_set_wrap(layout,PANGO_WRAP_WORD_CHAR);
     }
     if(f->parent->style.center)pango_layout_set_alignment(layout,PANGO_ALIGN_CENTER);
+    Node *line=f->parent->pseudo[3];
+    if(!f->parent->line_used&&line&&line->own_color){
+        PangoLayoutLine *first=pango_layout_get_line_readonly(layout,0);
+        if(first&&first->length>0){
+            GdkRGBA c=line->style.color;
+            PangoAttribute *attr=pango_attr_foreground_new(c.red*65535,c.green*65535,c.blue*65535);
+            attr->start_index=0;attr->end_index=first->length;
+            PangoAttrList *copy=pango_attr_list_copy(f->attrs);
+            pango_attr_list_change(copy,attr);
+            pango_layout_set_attributes(layout,copy);pango_attr_list_unref(copy);
+        }
+    }
+    f->parent->line_used=TRUE;
+    if(f->parent->style.nowrap)shift=indent;
     int width,height;pango_layout_get_pixel_size(layout,&width,&height);
-    Item *op=emit(f->frame,PAINT_TEXT,f->parent,f->x,f->y,width,height);
+    Item *op=emit(f->frame,PAINT_TEXT,f->parent,f->x+shift,f->y,width,height);
     op->layout=layout;
-    record_links(f,layout,f->x,f->y);
+    record_links(f,layout,f->x+shift,f->y);
     f->y+=height;
     g_string_truncate(f->text,0);
     g_array_set_size(f->spans,0);
@@ -176,10 +221,11 @@ static void block(Flow *outer,Node *n,const char *href){
     }
     if(n->pseudo[1])visit(&child,n->pseudo[1],href);
     flush(&child);
-    gboolean merge_bottom=s->height<0&&!s->border[B]&&!s->padding[B]&&!s->minheight&&
+    gboolean merge_bottom=s->height<0&&!s->border[B]&&!s->padding[B]&&
         !s->clip&&!s->inline_box&&s->position<ABSOLUTE_BOX&&!s->floated&&n->parent;
-    double bottom=merge_bottom?collapse(s->margin[B],child.pending):s->margin[B];
     double natural=MAX(0,child.y+(merge_bottom?0:child.pending)-top);
+    if(natural<s->minheight||natural>s->maxheight)merge_bottom=FALSE;
+    double bottom=merge_bottom?collapse(s->margin[B],child.pending):s->margin[B];
     g_string_free(child.text,TRUE);pango_attr_list_unref(child.attrs);g_array_unref(child.spans);
     double content=s->height<0?natural:MAX(0,s->height-(s->border_box?ey:0));
     content=MAX(s->minheight,MIN(content,s->maxheight));
