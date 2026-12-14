@@ -71,6 +71,7 @@ Response *fetch(const char *uri,GCancellable *cancel,GError **err);
 void free_response(Response *r);
 void load_resources(Document *doc,GCancellable *cancel);
 int browser(int argc,char **argv,const char *url);
+int browser_preview(int argc,char **argv);
 extern const char *start_page;
 extern gboolean enable_local_scripts;
 void run_scripts(Document *doc,GCancellable *cancel);

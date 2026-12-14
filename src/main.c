@@ -7,7 +7,7 @@
 
 static void help(FILE *to){
     fputs("Usage: lilt [--screenshot PATH --width N --height N] [--dump] [--cpu | --gpu] [--enable-local-scripts] [URL | FILE]\n"
-          "       lilt --version\n",to);
+          "       lilt --preview-sites | --version\n",to);
 }
 static int dimension(const char *s){
     char *e;long x=strtol(s,&e,10);
@@ -15,6 +15,9 @@ static int dimension(const char *s){
     return (int)x;
 }
 int main(int argc,char **argv){
+    if(argc==2&&!strcmp(argv[1],"--preview-sites")){
+        char *gtk_args[]={argv[0],NULL};return browser_preview(1,gtk_args);
+    }
     const char *url="about:home",*out=NULL;
     int w=1000,h=700;gboolean dump=FALSE,address=FALSE;
     for(int i=1;i<argc;i++){

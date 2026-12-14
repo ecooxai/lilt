@@ -93,3 +93,6 @@ smoke: test-build
 	sh media/tests/player.sh
 	sh media/tests/player-audio.sh
 	/usr/bin/python3 tests/controls_loopback.py
+build/preview-test: tests/preview.c src/browser.c $(APP_SUPPORT) src/lilt.h
+	@mkdir -p build
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< $(APP_SUPPORT) $(LDLIBS) -o $@

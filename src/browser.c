@@ -1,4 +1,5 @@
 #include "lilt.h"
+#include <stdio.h>
 #include "identity.h"
 #include "controls.h"
 #include "record.h"
@@ -16,6 +17,7 @@ typedef struct {
     GtkWidget *record_button;
     Recorder *recording;
     gboolean alive;
+    int opening;
 } App;
 typedef struct {
     App *app;
@@ -34,7 +36,7 @@ typedef struct {
     GCancellable *cancel,*clip;
     Recorder *record;
     gboolean closed,hot;
-    int refs;
+    int refs,opening;
 } Tab;
 typedef struct {char *url;gboolean add;Document *doc;int status;} Job;
 static Tab *current(App *a){
@@ -126,6 +128,17 @@ static void finish_job(GObject *src,GAsyncResult *res,gpointer data){
         }
         gtk_adjustment_set_value(t->scroll,0);
         sync_tab(t);
+        if(t->opening){
+            const char *expected[]={"YouTube","ChatGPT","Google"};
+            const char *label=gtk_label_get_text(GTK_LABEL(t->caption));
+            const char *kind=strstr(label,expected[t->opening-1])?expected[t->opening-1]:
+                strstr(label,"Just a moment")?"challenge":!ok?"failed":"other";
+            g_print("preview tab=%d notebook=%d index=%d http=%d title=%s scripts=%d nodes=%u\n",
+                t->opening,gtk_notebook_get_n_pages(GTK_NOTEBOOK(t->app->book)),
+                gtk_notebook_page_num(GTK_NOTEBOOK(t->app->book),t->panel)+1,j->status,kind,
+                t->doc?t->doc->script_status:0,t->doc?t->doc->nodes->len:0);
+            fflush(stdout);t->opening=0;
+        }
         gtk_widget_queue_draw(t->view);
     }
     unref_tab(t);
@@ -134,7 +147,7 @@ static void navigate(Tab *t,const char *url,gboolean add){
     if(!t||!url||!*url)return;
     Job *j=g_new0(Job,1);j->url=g_strdup(url);j->add=add;
     dismiss_field(t);t->focused=NULL;
-    cancel_tab(t);
+    cancel_tab(t);t->opening=t->app->opening;
     t->cancel=g_cancellable_new();
     g_free(t->url);t->url=g_strdup(j->url);
     g_free(t->message);t->message=g_strdup("Loading…");
@@ -723,7 +736,7 @@ static void quit_app(GtkWidget *w,gpointer data){
     (void)w;App *a=data;a->alive=FALSE;
     if(a->recording)record_stop(a->recording);else gtk_main_quit();
 }
-int browser(int argc,char **argv,const char *url){
+static int browser_tabs(int argc,char **argv,const char *const *urls,int count,gboolean report){
     g_set_application_name("Lilt");
     if(!gtk_init_check(&argc,&argv)){g_printerr("No display available. Use --screenshot PATH for offscreen rendering.\n");return 2;}
     App base={.alive=TRUE};App *a=&base;
@@ -775,8 +788,20 @@ int browser(int argc,char **argv,const char *url){
     gtk_box_pack_end(GTK_BOX(box),info,FALSE,FALSE,0);
     g_signal_connect(a->window,"destroy",G_CALLBACK(quit_app),a);
     g_signal_connect(a->window,"key-press-event",G_CALLBACK(keys),a);
-    new_tab(a,url);gtk_widget_show_all(a->window);gtk_main();
+    for(int i=0;i<count;i++){
+        a->opening=report?i+1:0;new_tab(a,urls[i]);
+    }
+    a->opening=0;gtk_notebook_set_current_page(GTK_NOTEBOOK(a->book),0);
+    gtk_widget_show_all(a->window);gtk_main();
     g_object_unref(a->theme);
     return 0;
+}
+int browser(int argc,char **argv,const char *url){
+    return browser_tabs(argc,argv,&url,1,FALSE);
+}
+int browser_preview(int argc,char **argv){
+    const char *sites[]={"https://youtube.com/","https://chatgpt.com/","https://google.com/"};
+    enable_local_scripts=FALSE;
+    return browser_tabs(argc,argv,sites,G_N_ELEMENTS(sites),TRUE);
 }
 
