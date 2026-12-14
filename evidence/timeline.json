@@ -682,6 +682,17 @@
       "pacific": "2026-12-14 05:58:09 PST",
       "elapsed_seconds": 17762,
       "elapsed": "04:56:02"
+    },
+    {
+      "commit": "c456a8ecaea63ee439e3d411bf4516ea288b363e",
+      "score": 52,
+      "title": "Document visibility and cancellation",
+      "proof": "Foreground, hidden loads, native minimize-handler, animation pause/resume and rapid tab changes exercised. Added signal composition, timed abort, listener teardown. Pinned WPT AbortSignal sample advanced from 17 to 39 positive assertions out of 40, matching Chrome; one test has no assertion. 213 bridge cases; unchanged public script policy.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 14:06:49 UTC",
+      "pacific": "2026-12-14 06:06:49 PST",
+      "elapsed_seconds": 18282,
+      "elapsed": "05:04:42"
     }
   ],
   "visuals": [

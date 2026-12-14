@@ -321,6 +321,12 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   frame during unbuffered seek, 1250 ms landing, paused rewind to 250 ms, end
   and replay, 199 script bridge cases. App-window evidence recorded, no live
   site claim.
+- c456a8e 52/100: Document visibility and cancellation.
+  Foreground, hidden loads, native minimize-handler, animation pause/resume
+  and rapid tab changes exercised. Added signal composition, timed abort,
+  listener teardown. Pinned WPT AbortSignal sample advanced from 17 to 39
+  positive assertions out of 40, matching Chrome; one test has no assertion.
+  213 bridge cases; unchanged public script policy.
 
 ## Next priorities
 

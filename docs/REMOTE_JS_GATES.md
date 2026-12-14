@@ -133,6 +133,10 @@ for these checks. Keep the ordinary :100 preview script-free during development.
   seeking into a not-yet-decoded prefix, paused rewind, and replay from
   retained buffers in synthetic MP4 and WebM with muxed and split inputs.
   This is one continuous range, no public player or general streaming claim.
+* **c456a8e:** GTK visibility lifecycle and pending-task reconciliation;
+  suspension of background timers/animation frames; listener cancellation,
+  dependent signal propagation and timeout cancellation on the same bounded
+  scheduler. Verified in controlled script realms and selected WPT tests.
 * **Next:** advance streaming, task execution and policy-enforced resource
   loaders using controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any

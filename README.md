@@ -187,7 +187,16 @@ are excluded. No complete form event/default-action semantics yet.
 The foreground GTK loop schedules at most 32 timers/animation callbacks.
 Delays are clamped to 4–60,000 ms; animation requests target 16 ms (not
 hardware vsync). Timers accept functions, not string code. Up to eight due
-callbacks run per turn. Hidden tabs suspend scheduling until selected.
+callbacks run per turn. Background tabs and minimized windows pause host
+wakeups until foregrounded, but elapsed wall time is not paused. Local pages
+observe `document.hidden`, `visibilityState` and bubbling `visibilitychange`.
+A switch during a script task is reconciled after that task. An active
+visibility listener alone is enough to keep the scripting session open.
+Request cancellation and event listeners support AbortSignal followers,
+`AbortSignal.any` over bounded iterable input, and `AbortSignal.timeout`
+on the same timer queue. Timeouts here use elapsed time, not a full browser
+active-time model. [Selected cancellation tests](tools/wpt-abort/README.md)
+report assertions separately from the single no-assertion test.
 Listener state, microtasks, class/text changes, document titles and safe dynamic nodes are committed only
 after validation. A worker receives no GTK resources, paths, network handles
 or raw keyboard events. Only the browser's private command pipe can be read;
