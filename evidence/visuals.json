@@ -222,5 +222,33 @@
     "file": "diagnostics/20261214-bootstrap/mse-blue.png",
     "checkpoint": "902bac3",
     "captured": "2026-12-14T14:57:27.192167+00:00"
+  },
+  {
+    "title": "Private 720p GTK · ready",
+    "description": "Before Play. HTTPS script, manifest and first five media ranges ready. Synthetic VP9/Opus in Lilt before commit. Dummy audio sink. Not YouTube.",
+    "file": "diagnostics/20261214-hd/hd-ready.png",
+    "checkpoint": "cac5d71",
+    "captured": "2026-12-14T16:01:05.581789+00:00"
+  },
+  {
+    "title": "Private 720p GTK · red",
+    "description": "Mapped #fd0000 at 387069 µs; last timeupdate 272 ms, 5 ranges, 9289 timed PCM samples. Synthetic VP9/Opus in Lilt before commit. Dummy audio sink. Not YouTube.",
+    "file": "diagnostics/20261214-hd/hd-red.png",
+    "checkpoint": "cac5d71",
+    "captured": "2026-12-14T16:01:06.084791+00:00"
+  },
+  {
+    "title": "Private 720p GTK · green",
+    "description": "Mapped #00fd00 at 2714820 µs; last timeupdate 2466 ms, 13 ranges, 65155 timed PCM samples. Synthetic VP9/Opus in Lilt before commit. Dummy audio sink. Not YouTube.",
+    "file": "diagnostics/20261214-hd/hd-green.png",
+    "checkpoint": "cac5d71",
+    "captured": "2026-12-14T16:01:09.153807+00:00"
+  },
+  {
+    "title": "Private 720p GTK · blue",
+    "description": "Mapped #0000fe at 4650924 µs; last timeupdate 4515 ms, 18 ranges, 111622 timed PCM samples. Synthetic VP9/Opus in Lilt before commit. Dummy audio sink. Not YouTube.",
+    "file": "diagnostics/20261214-hd/hd-blue.png",
+    "checkpoint": "cac5d71",
+    "captured": "2026-12-14T16:01:11.094817+00:00"
   }
 ]

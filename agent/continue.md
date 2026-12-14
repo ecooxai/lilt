@@ -439,6 +439,15 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   Paired ID report evidence/standards/fifo46.json: wide 119 common, 4
   Chrome-only, 5 Lilt-only, 1 neither; media 57 common, 7 Chrome-only. No
   recorded case timeout; not a whole-WPT result.
+- cac5d71 60/100: Private HTTPS VP9/Opus byte windows through a 720p GTK player.
+  18 same-origin 206 ranges, 1,146,566 bytes, 3 append batches, 6s of
+  synthetic VP9/Opus. Mapped GTK states were sampled at decoder positions
+  .387/2.715/4.651s. Pause, 1.473s starvation hold, resume, 144000 timed PCM
+  samples at the dummy sink, origin teardown. Changed ETag refused before
+  sixth append. 568 private cases. Full smoke 49.385s, 133.493 CPU-s, sampled
+  PSS 510.62 MiB, +5.257 MiB artifacts and 64.023 MiB writes, no flags.
+  Matched evidence/standards/hd48.json: no recorded timeouts; 57 common/7
+  Chrome-only media checks. Not a public site or complete WPT.
 
 ## Next priorities
 

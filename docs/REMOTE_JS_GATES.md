@@ -212,6 +212,7 @@ for these checks. Keep the ordinary :100 preview script-free during development.
   connection, then the broker dispatches script and data tasks in submission
   order; this is not a general asynchronous event loop. The six-second VP9
   fixture verified the controller, not yet browser-surface playback.
+* **cac5d71:** The private test adapter also accepts finite same-origin HTTPS byte windows (up to 128 KiB each, 32 per document) with validated 206 and byte counts, no encoding, and body/metadata delivered to the isolated interpreter. The synthetic player pins URL, MIME, length and ETag from its manifest; the server independently checks the ordered payload hash. A changed representation stops that player before appending the changed bytes. This is not an origin-authentication mechanism, and independent Fetch requests need not share one representation. Real 1280×720 GTK frames, stall, resume, and timed PCM were verified on a private origin, not on a public watch page. Keep production remote scripts off.
 * **Next:** advance streaming, task execution and policy-enforced resource
   loaders using controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any

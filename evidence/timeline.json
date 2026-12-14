@@ -847,6 +847,17 @@
       "pacific": "2026-12-14 07:53:14 PST",
       "elapsed_seconds": 24667,
       "elapsed": "06:51:07"
+    },
+    {
+      "commit": "cac5d71f5b8f78285c7896b2579f23500ff1549a",
+      "score": 60,
+      "title": "Private HTTPS VP9/Opus byte windows through a 720p GTK player",
+      "proof": "18 same-origin 206 ranges, 1,146,566 bytes, 3 append batches, 6s of synthetic VP9/Opus. Mapped GTK states were sampled at decoder positions .387/2.715/4.651s. Pause, 1.473s starvation hold, resume, 144000 timed PCM samples at the dummy sink, origin teardown. Changed ETag refused before sixth append. 568 private cases. Full smoke 49.385s, 133.493 CPU-s, sampled PSS 510.62 MiB, +5.257 MiB artifacts and 64.023 MiB writes, no flags. Matched evidence/standards/hd48.json: no recorded timeouts; 57 common/7 Chrome-only media checks. Not a public site or complete WPT.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 16:07:20 UTC",
+      "pacific": "2026-12-14 08:07:20 PST",
+      "elapsed_seconds": 25513,
+      "elapsed": "07:05:13"
     }
   ],
   "visuals": [
@@ -1233,6 +1244,54 @@
       "elapsed_seconds": 21320,
       "elapsed": "05:55:20",
       "sha256": "2f7fd1237edc235c0c38359424407786347ad10deffe4e2a8c4161eb0bd46796"
+    },
+    {
+      "title": "Private 720p GTK · ready",
+      "description": "Before Play. HTTPS script, manifest and first five media ranges ready. Synthetic VP9/Opus in Lilt before commit. Dummy audio sink. Not YouTube.",
+      "file": "diagnostics/20261214-hd/hd-ready.png",
+      "checkpoint": "cac5d71",
+      "captured": "2026-12-14T16:01:05.581789+00:00",
+      "utc": "2026-12-14 16:01:05 UTC",
+      "pacific": "2026-12-14 08:01:05 PST",
+      "elapsed_seconds": 25138,
+      "elapsed": "06:58:58",
+      "sha256": "ce295540e684106c15d8c3524f61163fe69cd5f7161544ace3cb64d6374937cd"
+    },
+    {
+      "title": "Private 720p GTK · red",
+      "description": "Mapped #fd0000 at 387069 µs; last timeupdate 272 ms, 5 ranges, 9289 timed PCM samples. Synthetic VP9/Opus in Lilt before commit. Dummy audio sink. Not YouTube.",
+      "file": "diagnostics/20261214-hd/hd-red.png",
+      "checkpoint": "cac5d71",
+      "captured": "2026-12-14T16:01:06.084791+00:00",
+      "utc": "2026-12-14 16:01:06 UTC",
+      "pacific": "2026-12-14 08:01:06 PST",
+      "elapsed_seconds": 25139,
+      "elapsed": "06:58:59",
+      "sha256": "59cdd0ce7ccbe1936bde61c83ea6eabf2d36d54b93bb1db84e778706370ad962"
+    },
+    {
+      "title": "Private 720p GTK · green",
+      "description": "Mapped #00fd00 at 2714820 µs; last timeupdate 2466 ms, 13 ranges, 65155 timed PCM samples. Synthetic VP9/Opus in Lilt before commit. Dummy audio sink. Not YouTube.",
+      "file": "diagnostics/20261214-hd/hd-green.png",
+      "checkpoint": "cac5d71",
+      "captured": "2026-12-14T16:01:09.153807+00:00",
+      "utc": "2026-12-14 16:01:09 UTC",
+      "pacific": "2026-12-14 08:01:09 PST",
+      "elapsed_seconds": 25142,
+      "elapsed": "06:59:02",
+      "sha256": "38a133bc3ba23c69fd5927dfe654696feb6cfd7f2b0d14519cd3d5709e1532e2"
+    },
+    {
+      "title": "Private 720p GTK · blue",
+      "description": "Mapped #0000fe at 4650924 µs; last timeupdate 4515 ms, 18 ranges, 111622 timed PCM samples. Synthetic VP9/Opus in Lilt before commit. Dummy audio sink. Not YouTube.",
+      "file": "diagnostics/20261214-hd/hd-blue.png",
+      "checkpoint": "cac5d71",
+      "captured": "2026-12-14T16:01:11.094817+00:00",
+      "utc": "2026-12-14 16:01:11 UTC",
+      "pacific": "2026-12-14 08:01:11 PST",
+      "elapsed_seconds": 25144,
+      "elapsed": "06:59:04",
+      "sha256": "02baadba92105a72b0bdf72146d55115eb6558f9d714767b102b16eca52ea94c"
     }
   ],
   "firsts": {
