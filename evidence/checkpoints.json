@@ -424,5 +424,11 @@
     56,
     "Stream exact-size source bundles into the bounded C helper",
     "CLI plus controlled HTTP/TLS fixtures exercised generated 47- and 39-program sets matching watch/search inline sizes, with ordered sibling loads. Overflow refused without partial execution; worker frame capacity 1,402,944 B versus previous ~1.5 MiB. 412 private HTTP/TLS trial documents. Smoke wall 45.734s CPU 97.518s sampled peak PSS 494.02 MiB writes 55.328 MiB artifacts +4.629 MiB. Synthetic byte-count projections only: no external app code or site playback."
+  ],
+  [
+    "9029fb0",
+    57,
+    "JavaScript creates the actual connected video element",
+    "No static media or button markup. Private HTTPS GTK confirmed MP4 + WebM generated players selected by frame-local identity, metadata reflection, decoy omitted, 16 media parts, five decoded-frame checks. Four generated local single/dual-track CLI cases. Smoke wall 45.885s CPU 97.967s sampled peak PSS 498.88 MiB writes 54.77 MiB artifacts +4.712 MiB. No public site claimed."
   ]
 ]

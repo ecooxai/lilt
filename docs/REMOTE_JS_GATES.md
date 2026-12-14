@@ -177,6 +177,12 @@ for these checks. Keep the ordinary :100 preview script-free during development.
   passed ordered execution and disabled-mode controls. These match measured
   inline sizes only; actual external payload sizes and compatibility remain
   unknown. No remote JavaScript is granted by this change.
+* **9029fb0:** generated videos use validated document-relative wire
+  identities on both CLI and interactive paths, with connected ancestry
+  and no crossover to a synthetic camera preview. Width, height, controls
+  and playsInline reflect between the local DOM and renderer. Two private
+  HTTPS trials and four local cases checked dynamic creation. Attaching a
+  source is not autoplay permission.
 * **Next:** advance streaming, task execution and policy-enforced resource
   loaders using controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any

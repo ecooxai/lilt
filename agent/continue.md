@@ -390,6 +390,13 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   Smoke wall 45.734s CPU 97.518s sampled peak PSS 494.02 MiB writes 55.328
   MiB artifacts +4.629 MiB. Synthetic byte-count projections only: no
   external app code or site playback.
+- 9029fb0 57/100: JavaScript creates the actual connected video element.
+  No static media or button markup. Private HTTPS GTK confirmed MP4 + WebM
+  generated players selected by frame-local identity, metadata reflection,
+  decoy omitted, 16 media parts, five decoded-frame checks. Four generated
+  local single/dual-track CLI cases. Smoke wall 45.885s CPU 97.967s sampled
+  peak PSS 498.88 MiB writes 54.77 MiB artifacts +4.712 MiB. No public site
+  claimed.
 
 ## Next priorities
 

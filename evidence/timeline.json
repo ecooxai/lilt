@@ -781,6 +781,17 @@
       "pacific": "2026-12-14 07:03:13 PST",
       "elapsed_seconds": 21666,
       "elapsed": "06:01:06"
+    },
+    {
+      "commit": "9029fb0906d1fbd749a44eb31b12fa3f55e280c8",
+      "score": 57,
+      "title": "JavaScript creates the actual connected video element",
+      "proof": "No static media or button markup. Private HTTPS GTK confirmed MP4 + WebM generated players selected by frame-local identity, metadata reflection, decoy omitted, 16 media parts, five decoded-frame checks. Four generated local single/dual-track CLI cases. Smoke wall 45.885s CPU 97.967s sampled peak PSS 498.88 MiB writes 54.77 MiB artifacts +4.712 MiB. No public site claimed.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 15:08:08 UTC",
+      "pacific": "2026-12-14 07:08:08 PST",
+      "elapsed_seconds": 21961,
+      "elapsed": "06:06:01"
     }
   ],
   "visuals": [
