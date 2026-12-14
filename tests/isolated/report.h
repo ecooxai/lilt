@@ -155,8 +155,8 @@ static void entry_report(JSContext *c,JSValueConst exception,const char *message
     }
 #ifdef LILT_LOOKUP
     if(code==25&&prototype){
-        unsigned standard=missing_standard();
-        if(standard){api=standard;frame=4;}
+        unsigned standard=missing_standard(&frame);
+        if(standard)api=standard;
     }
 #endif
     if(!slot){

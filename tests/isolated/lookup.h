@@ -8,9 +8,9 @@
 static const char *const interfaces[]={
 #include "interfaces.inc"
 };
-_Static_assert(G_N_ELEMENTS(interfaces)<=96,"Diagnostic scope");
+_Static_assert(G_N_ELEMENTS(interfaces)<=240,"Diagnostic scope");
 static struct {
-    uint32_t dispatch,tick,last,ordinal,prototype;
+    uint32_t dispatch,tick,last,ordinal,prototype,gap;
     unsigned counts[G_N_ELEMENTS(interfaces)];
 } lookups;
 void lilt_lookup_step(void){
@@ -31,10 +31,13 @@ void lilt_window_absent(const unsigned char *bytes,unsigned length){
     }
 }
 void lilt_undefined_prototype(void){
-    lookups.prototype=lookups.ordinal&&lookups.tick-lookups.last<=6?lookups.ordinal:0;
+    lookups.prototype=lookups.ordinal;
+    lookups.gap=lookups.tick-lookups.last;
 }
-static unsigned missing_standard(void){
+static unsigned missing_standard(unsigned *frame){
     unsigned key=lookups.prototype;lookups.prototype=0;
-    return lookups.dispatch==trial_metrics->attempted&&key&&lookups.counts[key-1]?key:0;
+    if(lookups.dispatch!=trial_metrics->attempted||!key||!lookups.counts[key-1])return 0;
+    *frame=lookups.gap<=6?4:5;
+    return key;
 }
 #endif

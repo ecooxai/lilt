@@ -12,7 +12,7 @@ from manifest import ROOT,SCAN,ORIGIN,SCRIPT,example,plan,validate
 from probe import checks
 BINARY=(ROOT/'lilt-lookup').resolve()
 NAMES=re.findall(r'"([A-Z][A-Za-z0-9]*)"',Path(__file__).with_name('interfaces.inc').read_text())
-require(len(NAMES)<=96 and sorted(set(NAMES))==NAMES)
+require(len(NAMES)<=240 and sorted(set(NAMES))==NAMES)
 
 def main():
     require(sys.argv[1:] in ([],['--live']))
@@ -28,12 +28,12 @@ def main():
         hints=[]
         for before,after in zip(result[15:],obs[15:]):
             if before==after:continue
-            require((before&65535)==(after&65535) and after>>24==4,'observer changed exception ordering')
+            require((before&65535)==(after&65535) and after>>24 in (4,5),'observer changed exception ordering')
             key=(after>>16)&255
             require(1<=key<=len(NAMES),'diagnostic interface outside vocabulary')
-            hints.append([after&255,NAMES[key-1]])
+            hints.append([after&255,NAMES[key-1],'recent' if after>>24==4 else 'same dispatch only'])
         reports[which]=hints
-        print(which,'paired counters and exception order agree. Recent missing interface hints:',hints,flush=True)
+        print(which,'paired counters and exception order agree. Missing interface hints:',hints,flush=True)
     controls,checks_json=bundle.tests(cmd,scmd,fixed)
     require(controls==checks(BINARY,observer,digest,version=5),'isolation controls changed')
     # The controls are constructed here, not copied from an external page.
@@ -45,7 +45,7 @@ def main():
     require(len(entries)==1)
     url=ORIGIN+validate(main,entries[0])
     for name,want,body in [
-        ('missing',[[1,'HTMLLinkElement']],b"""const key=['HTML','Link','Element'].join('');
+        ('missing',[[1,'HTMLLinkElement','recent']],b"""const key=['HTML','Link','Element'].join('');
          if(!delete window[key] || key in window || Object.getOwnPropertyDescriptor(window,key)) throw new Error();
          document.getElementById('marker').textContent='Ready';document.title='Rendered';
          const value=window[key];value.prototype;"""),
@@ -55,7 +55,9 @@ def main():
           document.getElementById('marker').textContent='Ready';document.title='Rendered';"""),
         ('accessor',[],b"""let n=0;Object.defineProperty(window,'HTMLLinkElement',{get(){n++;return undefined}});
           const value=window.HTMLLinkElement;if(n!==1)throw new Error();value.prototype;"""),
-        ('intervening',[],b"""delete window.HTMLLinkElement;
+        ('literal',[[1,'HTMLLinkElement','recent']],b"""delete window.HTMLLinkElement;
+          const node=window.HTMLLinkElement;node.prototype;"""),
+        ('intervening',[[1,'HTMLLinkElement','same dispatch only']],b"""delete window.HTMLLinkElement;
           const a=window.HTMLLinkElement;for(let i=0;i<20;i++){void window.document;}
           a.prototype;""")]:
         inline=b'<script nonce="Qmx1ZQ==">document.title="after"</script>'
@@ -66,7 +68,7 @@ def main():
                 ('fixture error',name,r[:10]))
         if name!='present':require(r[9]==25,('fixture error kind',name,r[:10]))
         compare(name,blob,r);require(reports[name]==want,name)
-    print('PASS 5 local lookup controls, 20 observer and 14 immutable delivery controls',flush=True)
+    print('PASS 6 local lookup controls, 20 observer and 14 immutable delivery controls',flush=True)
     if len(sys.argv)==1:return
     data=dict(classification='Anonymous diagnostic only; missing global hint is not proven causation or site success',
               binaries={**fixed,BINARY.name:digest},controls=controls,catalog_checks=checks_json,

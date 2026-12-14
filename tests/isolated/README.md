@@ -67,7 +67,7 @@ requires the same explicit opt-in as bundle.py.
 The probe sees a **closed vocabulary** of standard, capitalized globals. If
 such a property is absent on the global object within six property lookups
 before an undefined prototype receiver, the bounded report may suggest a
-correlation. This is not a diagnosis; earlier assignments, private objects
+recent correlation. More distant reads are labeled "same dispatch only". This is not a diagnosis; earlier assignments, private objects
 and accessors returning undefined need not trigger a hint. The ordinary
 and counter-only realms must agree on all phase totals and the reported
 issue order for the identical immutable bytes. Neither raw strings nor a

@@ -97,7 +97,7 @@ def probe(binary,cmd,digest,payload,timeout=4.5):
                 for field in answer[16:]:
                     if not field:ended=True;continue
                     step,why,api,frame=(field>>s & 255 for s in (0,8,16,24))
-                    label=(frame<=3 and api<=240) or (lookups and frame==4 and 1<=api<=96 and why==25)
+                    label=(frame<=3 and api<=240) or (lookups and frame in (4,5) and 1<=api<=240 and why==25)
                     require(not ended and last<=step<=started and 1<=why<=63 and label,'issue vocabulary')
                     if not last:require((step,why)==(idx,kind))
                     last=step
