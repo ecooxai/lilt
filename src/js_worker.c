@@ -147,6 +147,9 @@ static void mse_element(JSContext *c,JSValue obj);
 #ifdef LILT_TEST_NETWORK
 static void dynamic_element(JSContext *c,JSValue obj);
 #endif
+#ifdef LILT_LOCAL_WEBGPU
+static int lg_web_canvas(JSContext *c,JSValue o,unsigned i);
+#endif
 static int init_node(JSContext *c,unsigned i){
     JNode *n=&page.nodes[i];int kind=node_kind(n->name);
     int video=!strcmp(n->name,"video"),audio=!strcmp(n->name,"audio");
@@ -154,6 +157,9 @@ static int init_node(JSContext *c,unsigned i){
                                            video?video_proto:audio?audio_proto:ce_proto_for(n->name));
     if(JS_IsException(o))return -1;
     if(video)mse_element(c,o);
+#ifdef LILT_LOCAL_WEBGPU
+    if(!strcmp(n->name,"canvas")&&lg_web_canvas(c,o,i))return -1;
+#endif
 #ifdef LILT_TEST_NETWORK
     if(!strcmp(n->name,"script"))dynamic_element(c,o);
 #endif
@@ -333,6 +339,12 @@ static int emit_event(JSContext *c,JSRuntime *rt,JSValue global,JSValue doc,int 
 #include "dom_timer.h"
 #include "dom_session.h"
 #include "web_module.h"
+#ifdef LILT_LOCAL_WEBGPU
+#if defined(LILT_TEST_NETWORK) || defined(LILT_ENTRY_FRAME) || defined(LILT_BUNDLE_FRAME)
+#error Local GPU binding must never be linked with a network or observer realm
+#endif
+#include "../gpu/web_api.h"
+#endif
 static int execute(JSContext *c,JSRuntime *rt,int interactive){
     JSValue global=JS_GetGlobalObject(c),doc=JS_NewObject(c);
     if(JS_IsException(doc))return -1;
@@ -346,6 +358,9 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     setstr(c,doc,"title",page.title);setstr(c,doc,"readyState","loading");
     unsigned original=page.count;
     int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||mo_begin(c,global)||ce_begin(c,global)||visibility_begin(c,doc)||aborts_begin(c,global)||requests_begin(c,global,doc)||xhr_begin(c,global)||tokens_start(c,global)||tree_start(c,global,doc)||shadow_begin(c,global)||timers_begin(c,global)||input_init(c,global,navigator)||permissions_init(c,global,doc,navigator)||mse_begin(c,global);
+#ifdef LILT_LOCAL_WEBGPU
+    if(!status)status=lg_web_begin(c,global,navigator);
+#endif
     JS_FreeValue(c,navigator);
 #ifdef LILT_TEST_NETWORK
     if(!status)status=dynamic_begin(c,doc);
@@ -372,6 +387,9 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     if(!interactive&&!status)mse_prepare(&page);
 #ifdef LILT_TEST_NETWORK
     fetch_end(c);
+#endif
+#ifdef LILT_LOCAL_WEBGPU
+    lg_web_end(c);
 #endif
     xhr_end(c);mse_stop(c);shadow_end(c);ce_end(c);mo_end(c);byte_streams_end(c);blob_end(c);codecs_end(c);urls_end(c);params_end(c);permissions_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
     for(unsigned i=0;i<page.count;i++){JS_FreeValue(c,token_lists[i]);JS_FreeValue(c,elements[i]);}
@@ -412,6 +430,11 @@ int main(int argc,char **argv){
        page.local_inputs!=(!strcmp(page.address,"file:///index.html"))||
        page.log.count||page.faults||page.hidden>1||page.visibility_listener||page.progressive>1||(page.progressive&&(!interactive||!page.mse_allowed))||page.prefix_offset||page.prefix_bytes||page.audio_offset||page.audio_bytes||
        page.mse_allowed>1||page.clip.bytes||page.clip.count||page.audio.bytes||page.audio.count||page.media_action||page.media_seek_us)return 2;
+#ifdef LILT_LOCAL_WEBGPU
+    static const LgWebFrame blank;
+    if(interactive||!page.local_inputs||!page.web_generation||page.web_mode>LG_SOFTWARE||
+       memcmp(&page.web_output,&blank,sizeof blank))return 2;
+#endif
     if(page.title[TITLE-1]||page.agent[512]||page.onload[1023])return 2;
     for(unsigned i=0;i<page.count;i++){
         JNode *n=&page.nodes[i];

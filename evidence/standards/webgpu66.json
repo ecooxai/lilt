@@ -1,0 +1,184 @@
+{
+  "classification": "Private local one-shot WebGPU profile; not general GPU, public sites, FPS, or WPT",
+  "resources": {
+    "gpu66a-build": {
+      "wall_seconds": 20.048,
+      "child_cpu_s": 25.001,
+      "peak_sampled_PSS_MiB": 303.1,
+      "child_block_writes_MiB": 16.566,
+      "artifacts_delta_MiB": 3.052,
+      "flags": []
+    },
+    "gpu66a-pixels": {
+      "wall_seconds": 2.838,
+      "child_cpu_s": 0.557,
+      "peak_sampled_PSS_MiB": 79.01,
+      "child_block_writes_MiB": 0.129,
+      "artifacts_delta_MiB": 0.078,
+      "flags": []
+    }
+  },
+  "binaries": {
+    "build/lilt-webgpu": "3a1d1980c010325c3b1e6bb7d322c5d8d0a7eaecc497818c184f7deb3141befa",
+    "build/lilt-js-gpu": "666951304bad1d9a1c132c78a24a3a54084f729d02aa673ee8f85ecf141e4998",
+    "build/gpu/lilt-gpu": "87c3f24ae5b9396ce13372395bacb904684c9d7e09cf260793cb67de4ca3aa6c"
+  },
+  "cases": [
+    {
+      "mode": "none",
+      "case": 0,
+      "title": "no-adapter",
+      "paint_origin": [
+        24,
+        94
+      ],
+      "width": 320,
+      "height": 180,
+      "checked_pixels": 57600,
+      "affected_pixels": 0,
+      "unique_colors": 1,
+      "elapsed": 0.05,
+      "sha256": "96be6ec519df09b4f94e19115bb2a67d824a58cd364668ca87d5fbeef5e7d335",
+      "captured": "2026-12-14T18:27:27.058169+00:00",
+      "image": "evidence/diagnostics/20261214-webgpu/none-0.png"
+    },
+    {
+      "mode": "none",
+      "case": 1,
+      "title": "no-adapter",
+      "paint_origin": [
+        24,
+        94
+      ],
+      "width": 320,
+      "height": 180,
+      "checked_pixels": 57600,
+      "affected_pixels": 0,
+      "unique_colors": 1,
+      "elapsed": 0.04,
+      "sha256": "0c05cab9fc139922b41c34ee32617be314cd8215f955c850120416024631921c",
+      "captured": "2026-12-14T18:27:27.105169+00:00"
+    },
+    {
+      "mode": "none",
+      "case": 2,
+      "title": "no-adapter",
+      "paint_origin": [
+        24,
+        94
+      ],
+      "width": 320,
+      "height": 180,
+      "checked_pixels": 57600,
+      "affected_pixels": 0,
+      "unique_colors": 1,
+      "elapsed": 0.04,
+      "sha256": "71b5d5172908c6c2b63c348fb8d86bf00d01013a1514c89153073e7316c1d3b1",
+      "captured": "2026-12-14T18:27:27.146169+00:00"
+    },
+    {
+      "mode": "lavapipe",
+      "case": 0,
+      "title": "submitted",
+      "paint_origin": [
+        24,
+        94
+      ],
+      "width": 320,
+      "height": 180,
+      "checked_pixels": 57600,
+      "affected_pixels": 16080,
+      "unique_colors": 16081,
+      "elapsed": 0.193,
+      "sha256": "bfecccd2e375ea97a95ced657111a1e22733ea1175f5f073b8dfd229a5cd249c",
+      "captured": "2026-12-14T18:27:27.333170+00:00",
+      "image": "evidence/diagnostics/20261214-webgpu/lavapipe-0.png"
+    },
+    {
+      "mode": "lavapipe",
+      "case": 1,
+      "title": "clear",
+      "paint_origin": [
+        24,
+        94
+      ],
+      "width": 320,
+      "height": 180,
+      "checked_pixels": 57600,
+      "affected_pixels": 57600,
+      "unique_colors": 1,
+      "elapsed": 0.159,
+      "sha256": "18d501f90014cf6d9fdff967c3c72246d2c196536dd4c9fc3ddb26d139a31359",
+      "captured": "2026-12-14T18:27:27.499171+00:00"
+    },
+    {
+      "mode": "lavapipe",
+      "case": 2,
+      "title": "validated:38",
+      "paint_origin": [
+        24,
+        94
+      ],
+      "width": 320,
+      "height": 180,
+      "checked_pixels": 57600,
+      "affected_pixels": 16080,
+      "unique_colors": 2,
+      "elapsed": 0.198,
+      "sha256": "7431886c3c6a404d5f970209f0cc02b9d84202219dd79722a0a67e5bc14e2cb2",
+      "captured": "2026-12-14T18:27:27.697172+00:00"
+    },
+    {
+      "mode": "vulkan",
+      "case": 0,
+      "title": "submitted",
+      "paint_origin": [
+        24,
+        94
+      ],
+      "width": 320,
+      "height": 180,
+      "checked_pixels": 57600,
+      "affected_pixels": 16080,
+      "unique_colors": 16081,
+      "elapsed": 0.78,
+      "sha256": "7f52cb75058f892ed24f2bcbc9c51895a519fc5f7c38e9b6e4efd8721801d9bd",
+      "captured": "2026-12-14T18:27:28.473176+00:00",
+      "image": "evidence/diagnostics/20261214-webgpu/vulkan-0.png"
+    },
+    {
+      "mode": "vulkan",
+      "case": 1,
+      "title": "clear",
+      "paint_origin": [
+        24,
+        94
+      ],
+      "width": 320,
+      "height": 180,
+      "checked_pixels": 57600,
+      "affected_pixels": 57600,
+      "unique_colors": 1,
+      "elapsed": 0.621,
+      "sha256": "9df9307d4c161d89640a63d348b89fd00396bcfdef3411716dfbe42a699809e4",
+      "captured": "2026-12-14T18:27:29.098179+00:00"
+    },
+    {
+      "mode": "vulkan",
+      "case": 2,
+      "title": "validated:38",
+      "paint_origin": [
+        24,
+        94
+      ],
+      "width": 320,
+      "height": 180,
+      "checked_pixels": 57600,
+      "affected_pixels": 16080,
+      "unique_colors": 2,
+      "elapsed": 0.63,
+      "sha256": "a92b4d466d60b2df3dc326aced06af6fa81513791b59cff1e3755f2ef11e3580",
+      "captured": "2026-12-14T18:27:29.730182+00:00"
+    }
+  ]
+}

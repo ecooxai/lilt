@@ -12,12 +12,20 @@ static inline int script_data_name(const char *key){
 /* Keep presentation-only media attributes separate from URL, source and
  * permission state. This is the shared host/worker write allowlist. */
 static inline int script_presentation(const char *tag,const char *key){
+#ifdef LILT_LOCAL_WEBGPU
+    if(!strcmp(tag,"canvas")&&(!strcmp(key,"width")||!strcmp(key,"height")))return 1;
+#endif
     return script_data_name(key)||(!strcmp(tag,"video")&&
            (!strcmp(key,"width")||!strcmp(key,"height")||!strcmp(key,"controls")||!strcmp(key,"playsinline")));
 }
 #include "script_action.h"
 #include "capture_constants.h"
+#ifdef LILT_LOCAL_WEBGPU
+#include "../gpu/web_wire.h"
+#define SCRIPT_ABI 0x4c475001U
+#else
 #define SCRIPT_ABI 0x4c4c001dU
+#endif
 /* Explicit pre-document negotiation. This couples our own two executables;
  * it is a version/ordering check, not attestation of an unknown binary. */
 enum { SCRIPT_READY=0x52445931, SCRIPT_INTERACTIVE=1, SCRIPT_FIXTURE=2 };
@@ -66,6 +74,12 @@ typedef struct {
     ScriptLog log;
     uint32_t offsets[SCRIPT_LIMIT+1];
     char title[TITLE],agent[513],onload[1024];
+#ifdef LILT_LOCAL_WEBGPU
+    /* Incompatible with all production and network protocols. The caller
+     * offers a previously probed adapter; the worker may return a drawing. */
+    uint32_t web_generation,web_mode;
+    LgWebFrame web_output;
+#endif
     JNode nodes[NODES];
 } ScriptPage;
 
@@ -78,6 +92,9 @@ static inline ScriptReady ready_for(int interactive){
     unsigned mode=interactive?SCRIPT_INTERACTIVE:0;
 #ifdef LILT_TEST_NETWORK
     mode|=SCRIPT_FIXTURE;
+#endif
+#ifdef LILT_LOCAL_WEBGPU
+    mode|=4u;
 #endif
     return (ScriptReady){SCRIPT_READY,SCRIPT_ABI,mode,sizeof(ScriptPage)};
 }

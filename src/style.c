@@ -745,7 +745,7 @@ static void defaults(Document *d,Node *n,double ref){
     }
     if(tag(n,"body"))fill(s->margin,8);
     if(tag(n,"a")&&*attr(n,"href")){s->underline=TRUE;color("#0000ee",&s->color);}
-    if(tag(n,"img"))s->display=IMAGE;
+    if(tag(n,"img")||(tag(n,"canvas")&&n->pix))s->display=IMAGE;
     if(tag(n,"br"))s->display=BREAK;
     if(tag(n,"hr")){s->display=RULE;s->height=1;s->margin[T]=s->margin[B]=s->font*0.5;color("#a8a8a8",&s->bg);}
     if(tag(n,"center"))s->center=TRUE;
