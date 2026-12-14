@@ -50,6 +50,12 @@ PARTS={
     'chunk-a.js':b"""if(document.currentScript && document.currentScript.id==='entry' &&
                            document.currentScript.src.endsWith('/chunk-a.js'))trace+='A';""",
     'chunk-b.js':b"trace+='B';",
+    'chunk-fixed.js':b"if(document.currentScript?.id==='entry')trace+='F';",
+    'chunk-other.js':b"trace+='O';",
+    'chunk-chain.js':b"""if(document.currentScript?.id==='entry')trace+='C';
+        fetch('/chain.json').then(r=>r.json()).then(data=>{
+          if(!document.currentScript&&data.id===7){trace+='J';insert(data.source,2)}
+        })""",
     'chunk-nested.js':b"trace+='N';insert('/chunk-b.js',2);",
     'chunk-large.js':b"trace+='L';/*"+b'Z'*256000+b'*/',
 }
@@ -61,7 +67,7 @@ def chunk_page(case,other):
     meta=''
     if case=='policy':policy=policy.replace("script-src 'self' ","script-src ")
     if case=='meta':meta=f'<meta http-equiv="Content-Security-Policy" content="script-src {token}">'
-    if case=='after':policy+="; connect-src 'self'"
+    if case in ('after','chain','queue'):policy+="; connect-src 'self'"
     digest=sri('sha384',PARTS['chunk-a.js'])
     boot="""globalThis.trace='';
     function insert(url,n,hash){
@@ -75,6 +81,7 @@ def chunk_page(case,other):
         };
         e.addEventListener('error',ev=>{if(ev.target===e && ev.isTrusted)trace+='!';document.title=trace});
         if(n!==99)document.body.appendChild(e);
+        return e;
     }
     """
     cases={
@@ -92,6 +99,23 @@ def chunk_page(case,other):
         'nested':"insert('/chunk-nested.js',1);",
         'after':"fetch('/message').then(r=>r.text()).then(t=>{if(t==='hello')insert('/chunk-a.js',1)})",
         'detached':"insert('/chunk-never.js',99);document.title='skipped';",
+        'mutation':"""const e=insert('/chunk-fixed.js',1);e.src='/chunk-never.js';
+                      e.type='text/plain';e.integrity='late';""",
+        'immutable':f"""const e=insert('/chunk-fixed.js',1,'{digest}');e.removeAttribute('integrity');""",
+        'removed':"""const e=insert('/chunk-fixed.js',1);e.remove();""",
+        'attached':"""const e=insert('/chunk-never.js',99);e.removeAttribute('src');
+                      document.body.appendChild(e);e.setAttribute('src','/chunk-fixed.js');
+                      e.src='/chunk-never.js';""",
+        'subtree':"""const box=document.createElement('section'),inside=document.createElement('div');
+                     const second=insert('/chunk-other.js',99),first=insert('/chunk-fixed.js',99);
+                     inside.appendChild(first);box.appendChild(inside);box.appendChild(second);
+                     document.body.appendChild(box);""",
+        'clone':"""const e=insert('/chunk-fixed.js',1);
+                   document.body.appendChild(e.cloneNode(true));e.remove();document.body.appendChild(e);""",
+        'chain':"""insert('/chunk-chain.js',1);""",
+        'queue':"""fetch('/queue.json').then(r=>r.json()).then(data=>{
+                     if(!document.currentScript&&data.id===7)trace+='J';document.title=trace});
+                   insert('/chunk-fixed.js',1);""",
     }
     return meta+'<script nonce="TGlsdA==">'+boot+cases[case]+'</script>',policy
 
@@ -266,6 +290,8 @@ class Handler(BaseHTTPRequestHandler):
             document.title=same+':'+peer+':denied'
             })().catch(e=>document.title=String(e))"""
         elif name in PARTS:body=PARTS[name]
+        elif name in ("queue.json","chain.json"):
+            mime="application/json";body=b'{"id":7,"source":"/chunk-other.js"}'
         elif name=='debit.js':status=404;body=b'd'*125000
         elif name=='balance.js':body=b'/*'+b'x'*32768+b'*/'
         elif name=='chunk-mime.js':mime='text/plain';body=PARTS['chunk-b.js']
@@ -528,7 +554,15 @@ def exercise(scheme):
                 assert actual==n,(path,n,actual)
             assert primary.requests.count('/debit.js')==1
             assert primary.requests.count('/balance.js')==2
-            if counts[-1]==126:
+            assert primary.requests.count('/chunk-fixed.js')==7
+            assert primary.requests.count('/chunk-other.js')==2
+            assert primary.requests.count('/chunk-chain.js')==1
+            assert primary.requests.count('/chain.json')==primary.requests.count('/queue.json')==1
+            pos=primary.requests.index('/chunk-chain.js')
+            assert primary.requests[pos:pos+3]==['/chunk-chain.js','/chain.json','/chunk-other.js']
+            pos=primary.requests.index('/queue.json')
+            assert primary.requests[pos+1]=='/chunk-fixed.js'
+            if counts[-1]==134:
                 for fmt,tracks in TRACKS.items():
                     expect=' '.join(k+'='+hashlib.sha256(v).hexdigest() for k,v in tracks.items())+' ok'
                     assert out.stdout.count(expect)==1
@@ -537,7 +571,7 @@ def exercise(scheme):
                 for fmt,payload in SAMPLES.items():
                     assert out.stdout.count('sha256='+hashlib.sha256(payload).hexdigest()+' ok')==1
                     for i in range(4):assert primary.requests.count(f'/media-{fmt}-{i}')==1
-            else:assert counts[-1]==122
+            else:assert counts[-1]==130
             assert primary.requests.count("/dep.mjs")==1 and primary.requests.count("/main.mjs")==2
             assert "/denied.mjs" not in primary.requests and "/foreign.mjs" not in primary.requests
             allowed="exact star omit not-found follow final absent mismatch opaque duplicate list redirect-deny redirect-leave".split()

@@ -89,7 +89,7 @@ Backward seek and restart rebuild from the retained prefix, not a keyframe
 index. Complexity is linear in the replayed prefix. The old engine retires
 on one short-lived background thread before a replacement launches; no
 overlapping old and new decoders. One copied front image is retained
-during the seek, at most 640 × 360 × 4 bytes. Catch-up advances at most
+during the seek, at most 1280 × 720 × 4 bytes. Catch-up advances at most
 four 250 ms logical steps per tick. A blocked source can take arbitrarily
 long to supply new bytes. `media.samples` is a per-pass timeline cursor.
 `played_samples` is the cumulative dummy-sink count outside seek catch-up;

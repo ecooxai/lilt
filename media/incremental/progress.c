@@ -21,7 +21,8 @@ struct LiltProgress {
     gint64 video_pts,audio_pts;
     LPHeader record;
     guint have_header,have_payload;
-    guint8 pending[LP_QUEUE],payload[LP_FRAME_BYTES];
+    guint8 pending[LP_QUEUE],*payload;
+    guint capacity;
 };
 
 static void close_fd(int *fd) {
@@ -40,6 +41,7 @@ void lilt_progress_free(LiltProgress *p) {
     if (p) {
         stop(p);
         lilt_mse_free(p->source);
+        g_free(p->payload);
         g_free(p);
     }
 }
@@ -217,7 +219,17 @@ LiltProgressStatus lilt_progress_next(LiltProgress *p,LiltProgressEvent *out,
         *have+=(guint)got;
         if (*have<target) continue;
         if (header && !valid(p)) return fail(p,err,"Unexpected decoder record.");
-        if (header && h->size) continue;
+        if (header && h->size) {
+            /* Grow only after checking dimensions and size. Audio-only and
+             * small-picture sessions never reserve a whole HD frame. */
+            if (h->size>p->capacity) {
+                guint8 *larger=g_try_realloc(p->payload,h->size);
+                if (!larger) return fail(p,err,"Cannot allocate the validated media record.");
+                p->payload=larger;
+                p->capacity=h->size;
+            }
+            continue;
+        }
         p->have_payload=p->have_header=0;
         if (h->kind==LP_REQUEST) {
             p->waiting=h->a==p->sent;

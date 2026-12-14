@@ -57,8 +57,10 @@ One worker-thread owner per session (not the GTK thread):
   real starvation. No repeated decoding of growing snapshots.
 - The anonymous local input pair and output pipe have no named endpoint.
   A single batch of at most 16 KiB is outstanding. The host has a 128 KiB
-  pending ring and room for one 640 × 360 × 4 byte event, plus at most
-  4 MiB in the MSE validator until finish. The close-on-exec channels
+  pending ring and a grow-on-demand validated record (at most
+  1280 × 720 × 4 bytes). The 12 MiB presentation queue holds only three
+  full 720p pictures; decoded frame count is not a GPU/display rate. Up to
+  4 MiB is held in the MSE validator until finish. The close-on-exec channels
   permit no web or device input. The helper uses the same Linux confinement
   as the local decoder before reading its first byte. This includes a
   768 MiB virtual address ceiling, 90 CPU seconds and a 900 s watchdog.

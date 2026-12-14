@@ -53,6 +53,9 @@ static int attach_one(JSContext *c,int id,int kid){
         throw_dom(c,"HierarchyRequestError","Invalid parent node");return -1;
     }
     owner[kid]=owner_of(id);page.nodes[kid].parent=(unsigned)id;page.nodes[kid].order=++serial;
+#ifdef LILT_TEST_NETWORK
+    dynamic_attach((unsigned)kid);
+#endif
     return 0;
 }
 static int make_node(JSContext *c,const char *name,const char *data,int doc){
@@ -72,6 +75,9 @@ static int clone_branch(JSContext *c,int src,int deep,int doc,unsigned end,unsig
     if(property(c,elements[src],"textContent",text,sizeof text)<0){JS_ThrowRangeError(c,"Clone text limit");return -1;}
     int copy=make_node(c,source->name,text,doc);if(copy<0)return -1;
     attr_maps[copy]=attr_maps[src];
+#ifdef LILT_TEST_NETWORK
+    dynamic_copy((unsigned)copy,(unsigned)src);
+#endif
     if(node_kind(source->name)==7){
         JSValue target=JS_GetPropertyStr(c,elements[src],"target");
         if(JS_IsException(target)||JS_SetPropertyStr(c,elements[copy],"target",target)<0)return -1;

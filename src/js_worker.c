@@ -79,6 +79,11 @@ static void method(JSContext *c,JSValue o,const char *key,JSCFunctionMagic *fn,i
 #include "dom_console.h"
 #include "dom_events.h"
 #include "dom_input.h"
+#ifdef LILT_TEST_NETWORK
+static void dynamic_prepare(unsigned id);
+static void dynamic_attach(unsigned id);
+static void dynamic_copy(unsigned target,unsigned from);
+#endif
 #include "dom_attrs.h"
 #include "dom_selector.h"
 #include "dom_tree.h"

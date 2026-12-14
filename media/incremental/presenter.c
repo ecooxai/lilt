@@ -6,6 +6,7 @@
 enum { MAX_PICTURES=48, PICTURE_BUDGET=12*1024*1024,
        MAX_AUDIO_RECORDS=160, AUDIO_BUDGET=2*LP_HZ, FEED=16384, POLL_MS=12 };
 
+_Static_assert((int)LP_FRAME_BYTES<=(int)PICTURE_BUDGET,"frame must fit the presenter budget");
 typedef struct {
     gint64 pts;
     guint width,height,size,samples,played;

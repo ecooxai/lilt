@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Join completed, same-input browser trials by case ID. Does not execute a browser."""
+import argparse
+import collections
+import datetime
+import hashlib
+import json
+import pathlib
+import re
+
+P = pathlib.Path
+ROOT = P(__file__).resolve().parent.parent
+ORDER = ["both", "chrome_only", "lilt_only", "neither"]
+SUMMARY = {}
+SHA = {}
+FILES = {}
+EPOCH = 0
+
+
+def check(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load(path, current=True):
+    if current:
+        check(path.stat().st_mtime >= EPOCH, f"stale source: {path.name}")
+    data = json.loads(path.read_text())
+    FILES[str(path.relative_to(ROOT))] = digest(path)
+    return data
+
+
+def joined(name, count, rows, revision, method):
+    # A timed-out attempt is not a pass. Keep timeouts as separately visible
+    # subsets of the four disjoint outcome classes, not extra denominators.
+    paired = {k: [] for k in ORDER}
+    timed_out = {"lilt": [], "chrome": []}
+    uncertain = []
+    ids = set()
+    for key, lilt, chrome, lto, cto, note in rows:
+        check(key and key not in ids, f"{name}: duplicate/missing ID {key}")
+        ids.add(key)
+        check(not (lilt and lto or chrome and cto), f"{name}: passed timeout")
+        slot = ("both" if lilt else "chrome_only") if chrome else ("lilt_only" if lilt else "neither")
+        paired[slot].append(key)
+        if lto:
+            timed_out["lilt"].append(key)
+        if cto:
+            timed_out["chrome"].append(key)
+        if note:
+            uncertain.append([key, note])
+    check(len(ids) == count, f"{name}: expected {count}, got {len(ids)}")
+    counts = {k: len(v) for k,v in paired.items()}
+    counts.update(lilt_timeout=len(timed_out["lilt"]), chrome_timeout=len(timed_out["chrome"]))
+    SUMMARY[name] = dict(total=count, revision=revision, method=method, counts=counts,
+                         ids=paired, timeouts=timed_out, qualifications=uncertain)
+    print(name, *counts.values())
+
+
+def newest(suite):
+    files = (ROOT / "tools" / suite / ".work").glob("*/report.json")
+    result = load(max(files, key=lambda x:x.stat().st_mtime))
+    for k,v in result.get("sha256", {}).items():
+        if k in SHA:
+            check(v == SHA[k], f"{suite}: mismatched {k}")
+    for v in result.get("resources", {}).values():
+        check(not v.get("flags") and v.get("samples",0)>0, f"{suite}: resource flag")
+    return result
+
+
+def script(name, count, records, revision):
+    # Adapter tokens T0/F2 stand for a thrown exception / failed assertion,
+    # not a timeout. Whole-run timeouts fail the runner, preventing a report.
+    rows = []
+    ordinal = collections.Counter()
+    for row in records:
+        file = row["file"]
+        ordinal[file] += 1
+        key = f"{file}#{row.get('index',ordinal[file])}: {row['name']}"
+        lt, ct = row["lilt_adapter"], row["chrome_adapter"]
+        chrome = row.get("chrome_original",row.get("chrome_wpt")) == 0
+        lilt = bool(re.fullmatch(r"P[0-9]+", lt or ""))
+        check(chrome == bool(re.fullmatch(r"P[0-9]+", ct or "")),
+              f"{name} adapter disagreement at {key}")
+        strict = row.get("strict",row.get("lilt"))
+        details = "" if strict=="pass" else f"chrome={ct}, lilt={lt}, strict={strict}"
+        rows.append((key, lilt, chrome, lt=="TIMEOUT", ct=="TIMEOUT", details))
+    joined(name, count, rows, revision, "raw return; P0 no assertion; non-strict rows listed")
+    SUMMARY[name]["strict_shared"] = sum(r.get("strict",r.get("lilt")) == "pass" for r in records)
+
+
+def images(suite, count, folder, left, right, rows):
+    path = ROOT / "tools" / folder
+    work = path / ".work"
+    if left is None:
+        left = (work / "lilt.latest").read_text().strip() + "/results.json"
+    l = load(work / left)
+    if right is None:
+        right = ".work/" + (work / "chrome.latest").read_text().strip() + "/results.json"
+    c = load(path / right, False)
+    check(l["revision"] == c["revision"], f"{suite}: fixture revision disagreement")
+    check((l.get("version") or l.get("version_or_sha256")) == SHA["lilt"],
+          f"{suite}: binary mismatch")
+    if suite == "dynamic":
+        check(l["worker"] == SHA["lilt-js"], "dynamic worker mismatch")
+    lt = {r["test"]:r for r in l[rows]}
+    ct = {r["test"]:r for r in c[rows]}
+    check(len(lt) == len(l[rows]) and len(ct) == len(c[rows]) and lt.keys() == ct.keys(),
+          f"{suite}: different or duplicate case sets")
+    matches = []
+    for key,v in lt.items():
+        other = ct[key]
+        check(v["reference"] == other["reference"], key)
+        a,b = v["status"], other["status"]
+        q = f"chrome={b}, lilt={a}" if {a,b}-{"MATCH","FAIL"} else ""
+        matches.append((key,a=="MATCH",b=="MATCH",a=="TIMEOUT",b=="TIMEOUT",q))
+    joined(suite,count,matches,l["revision"],
+           "nonuniform own-reference pixel match; same-source Chrome 156 baseline"
+           + ("; script-on must differ from off" if suite=="dynamic" else ""))
+    SUMMARY[suite]["chrome"] = c.get("version") or c.get("version_or_sha256")
+
+
+def main():
+    global EPOCH
+    ap = argparse.ArgumentParser()
+    ap.add_argument("gate",help="Prefix of an already completed series of monitor outputs in tmp/")
+    ap.add_argument("out",type=P)
+    args = ap.parse_args()
+    check(re.fullmatch(r"[a-zA-Z0-9_-]+",args.gate), "invalid gate name")
+    stem = ROOT / "tmp" / args.gate
+    EPOCH = P(f"{stem}-smoke.json").stat().st_mtime
+    for job in "build smoke static blink dynamic wide audit flex sync".split():
+        result = load(P(f"{stem}-{job}.json"),job not in ("build","smoke"))
+        check(not result["exit_code"] and not result["flags"], f"failed or flagged: {job}")
+    SHA.update({k:digest(ROOT / "build" / k) for k in ("lilt","lilt-js")})
+    print("suite both chrome_only lilt_only neither lilt_timeout chrome_timeout")
+    images("static",42,"wpt","lilt.json","results/chrome-156.json","result")
+    images("blink",16,"wpt","blink-lilt.json","results/blink-chrome-156.json","result")
+    images("dynamic",22,"dynamic","lilt.json","results/chrome.json","rows")
+    images("wide",129,"wpt-wide",None,"results/chrome.json","results")
+    images("flex",100,"wpt-flex",None,None,"results")
+    dom = load(P(f"{stem}-dom.json"))
+    check(dom["sha256"]==SHA,"DOM binary mismatch")
+    script("dom",123,[dict(row,file=file["path"]) for file in dom["files"]
+                      for row in file["tests"]],dom["revision"])
+    for suite,n in (("query",98),("utf8",72),("body",69),("stream",66),
+                    ("request",183),("abort",40),("media",64)):
+        r = newest("wpt-"+suite)
+        script(suite,n,r["tests"],r["revision"])
+        check(SUMMARY[suite]["strict_shared"] == r["overall"]["strict"]["pass"],
+              f"{suite}: assertion accounting mismatch")
+        SUMMARY[suite]["chrome"] = r["chrome"]
+    r = newest("wpt-origin")
+    for name,sha in r["lilt_sources"].items():
+        check(sha==digest(ROOT / name),f"{name}: source mismatch")
+    for mode in ("origin","href"):
+        joined(mode,70,[(str(row["i"]),row["resolved_"+mode]==row[mode],
+                         row["chrome_"+mode]==row[mode],False,False,"")
+                        for row in r["rows"]],r["revision"],
+               "same URL vectors, C probe vs native Chrome URL")
+    report = dict(recorded_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                  gate=args.gate,sha256=SHA,source_digest=FILES,
+                  note="Selected samples only. No combined WPT rate. Not page-speed or site proof.",
+                  suites=SUMMARY)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    with args.out.open("x") as fp:
+        json.dump(report,fp,indent=2,ensure_ascii=True)
+        fp.write("\n")
+
+
+if __name__ == "__main__":
+    main()

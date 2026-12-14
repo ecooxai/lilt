@@ -45,7 +45,11 @@ static int write_attr(JSContext *c,unsigned i,DomAttr *a,const char *ns,const ch
     if(!a)a=&m->a[m->count++];
     if(name!=a->name)strcpy(a->name,name);
     if(ns!=a->ns)strcpy(a->ns,ns);
-    strcpy(a->value,value);return 0;
+    strcpy(a->value,value);
+#ifdef LILT_TEST_NETWORK
+    if(!*ns&&!strcmp(name,"src"))dynamic_prepare(i);
+#endif
+    return 0;
 }
 /* Reflection descriptors keep IDL writes, tokens, style and selectors in sync.
  * The bound numeric node index is created by C, not read from script input. */

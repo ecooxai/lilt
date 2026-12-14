@@ -114,7 +114,7 @@ static int run_programs(JSContext *c,JSRuntime *rt,JSValue global,JSValue doc){
     }
     if(emit_event(c,rt,global,doc,1))return 1;
 #ifdef LILT_TEST_NETWORK
-    if(dynamic_drain(c,rt,0))return 1;
+    if(broker_drain(c,rt,0,0))return 1;
 #endif
     return ready_change(c,rt,doc,"complete")||emit_event(c,rt,global,doc,2);
 }

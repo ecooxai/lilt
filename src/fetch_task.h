@@ -6,11 +6,12 @@
  * origin test uses this transport. No filesystem or privileged operations. */
 typedef struct {
     JSValue resolve,reject,signal;
+    unsigned order;
     TrialQuery query;
     TrialResult result;
 } FetchTask;
 static FetchTask fetch_tasks[TRIAL_OPERATIONS];
-static unsigned fetch_count,fetch_next,fetch_sent;
+static unsigned fetch_count,fetch_next,fetch_sent,broker_order;
 static void fetch_end(JSContext *c){
     for(unsigned i=0;i<fetch_count;i++){
         FetchTask *f=&fetch_tasks[i];
@@ -55,6 +56,7 @@ static JSValue fetch_get(JSContext *c,JSValueConst self,int argc,JSValueConst *a
     JSValue callbacks[2],promise=JS_NewPromiseCapability(c,callbacks);
     if(!JS_IsException(promise)){
         FetchTask *f=&fetch_tasks[fetch_count++];
+        f->order=++broker_order;
         f->resolve=callbacks[0];f->reject=callbacks[1];f->signal=JS_DupValue(c,q->signal);
         f->query=(TrialQuery){.abi=SCRIPT_ABI,.document_id=page.document_id,.kind=TRIAL_GET,.id=fetch_count,
             .cors=!strcmp(q->mode,"cors")};
@@ -88,10 +90,19 @@ fail:
     JS_FreeValue(c,obj);return JS_EXCEPTION;
 }
 #include "dynamic_script.h"
-static int fetch_drain(JSContext *c,JSRuntime *rt,unsigned step){
-    if(dynamic_drain(c,rt,step))return -1;
-    for(;fetch_next<fetch_count;fetch_next++){
-        unsigned i=fetch_next;
+/* Preserve submission order across the two broker operations. Each operation
+ * and its immediate microtasks completes before choosing the next. This is a
+ * deterministic bounded turn, not a claim of concurrent network scheduling.
+ * At DOMContentLoaded service through the last queued script; a data-only
+ * tail is not itself a load-event blocker. */
+static int broker_drain(JSContext *c,JSRuntime *rt,unsigned step,int all){
+    while(dynamic_head<dynamic_tail||(all&&fetch_next<fetch_count)){
+        if(dynamic_head<dynamic_tail&&
+           (fetch_next==fetch_count||dynamic_queue[dynamic_head].order<fetch_tasks[fetch_next].order)){
+            if(dynamic_load(c,rt,step,&dynamic_queue[dynamic_head++]))return -1;
+            continue;
+        }
+        unsigned i=fetch_next++;
         FetchTask *task=&fetch_tasks[i];TrialResult *r=&task->result;
         /* Recheck after microtasks: cancellation before dispatch must not
          * spend a host wire ID or allow a request to leave the sandbox. */
@@ -100,7 +111,7 @@ static int fetch_drain(JSContext *c,JSRuntime *rt,unsigned step){
             JSValue output=JS_Call(c,task->reject,JS_UNDEFINED,1,&signal->reason);
             if(JS_IsException(output))return -1;
             JS_FreeValue(c,output);
-            if(jobs(c,rt)||interrupt(rt,NULL)||dynamic_drain(c,rt,step))return -1;
+            if(jobs(c,rt)||interrupt(rt,NULL))return -1;
             continue;
         }
         task->query.step=step;task->query.id=++fetch_sent;
@@ -115,8 +126,12 @@ static int fetch_drain(JSContext *c,JSRuntime *rt,unsigned step){
         JS_FreeValue(c,result);
         if(JS_IsException(output))return -1;
         JS_FreeValue(c,output);
-        if(jobs(c,rt)||interrupt(rt,NULL)||dynamic_drain(c,rt,step))return -1;
+        if(jobs(c,rt)||interrupt(rt,NULL))return -1;
     }
+    return 0;
+}
+static int fetch_drain(JSContext *c,JSRuntime *rt,unsigned step){
+    if(broker_drain(c,rt,step,1))return -1;
     /* Every event batch is explicitly terminated before the DOM frame.
      * The request quota is per document, not refreshed by actions. */
     TrialQuery done={.step=step,.abi=SCRIPT_ABI,.id=fetch_sent+1,.kind=TRIAL_END,.document_id=page.document_id};

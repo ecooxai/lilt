@@ -1,6 +1,6 @@
 #ifndef LILT_READINESS_H
 #define LILT_READINESS_H
-/* Parse one document. No resource phase, worker, page scripts, cookies,
+/* Parse one document. No resource phase, script worker, page scripts, cookies,
  * title, source, nonce, URL, query or body in the report. This is a rough
  * inventory, not a security decision or evidence of site functionality. */
 #include "controls.h"

@@ -7,7 +7,48 @@
 /* A bounded end-of-task queue, not a second HTTP client. Never accept a
  * script via the ordinary response path. The parent checks the immutable
  * origin lease, CSP, status, redirect, MIME, byte/time budgets and SRI. */
-static unsigned dynamic_started[NODES],dynamic_count,dynamic_bytes;
+/* Capture preparation-time fields, not the state at the end of the turn.
+ * Mutation or removal after the first connected src cannot replace a pending
+ * request. Keep at most four full requests; failures need only a target id
+ * and an ordering ticket. A node can enqueue once in its lifetime. */
+typedef struct { unsigned node,order;const TrialQuery *request; } DynamicEntry;
+static DynamicEntry dynamic_queue[NODES];
+static TrialQuery dynamic_requests[TRIAL_PROGRAMS];
+static unsigned dynamic_started[NODES],dynamic_count,dynamic_bytes,dynamic_head,dynamic_tail;
+static void dynamic_copy(unsigned target,unsigned from){
+    dynamic_started[target]=dynamic_started[from]||page.nodes[from].index!=ORIGINAL_ROOT;
+}
+static void dynamic_prepare(unsigned id){
+    const JNode *n=&page.nodes[id];
+    if(dynamic_started[id]||n->index!=ORIGINAL_ROOT||strcmp(n->name,"script")||
+       !connected(id)||owner_of((int)id)>=0)return;
+    const char *src=attr_value(id,"src"),*type=attr_value(id,"type");
+    if(!src)return;
+    if(type&&*type&&strcasecmp(type,"text/javascript")&&strcasecmp(type,"application/javascript"))return;
+    dynamic_started[id]=1;
+    if(attr_value(id,"nomodule")||dynamic_tail>=NODES)return;
+    DynamicEntry *entry=&dynamic_queue[dynamic_tail++];
+    *entry=(DynamicEntry){.node=id,.order=++broker_order};
+    const char *integrity=attr_value(id,"integrity");
+    if(!*src||strlen(src)>=TRIAL_URL||strpbrk(src,"\\\r\n\t")||
+       attr_value(id,"crossorigin")||dynamic_count>=TRIAL_PROGRAMS||
+       page.scripts+dynamic_count>=SCRIPT_LIMIT||
+       (integrity&&strlen(integrity)>=sizeof dynamic_requests[0].integrity))return;
+    TrialQuery *q=&dynamic_requests[dynamic_count++];
+    *q=(TrialQuery){.abi=SCRIPT_ABI,.document_id=page.document_id,.kind=TRIAL_SCRIPT};
+    memcpy(q->target,src,strlen(src)+1);
+    if(integrity)memcpy(q->integrity,integrity,strlen(integrity)+1);
+    entry->request=q;
+}
+static void dynamic_attach(unsigned id){
+    if(!connected(id)||owner_of((int)id)>=0)return;
+    /* Insertion of an assembled subtree prepares its scripts in tree order. */
+    dynamic_prepare(id);
+    unsigned at=0;int child;
+    while((child=child_after(id,at,page.count,0))>=0){
+        at=page.nodes[child].order;dynamic_attach((unsigned)child);
+    }
+}
 static int dynamic_current=-1;
 static JSValue current_script(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int op){
     (void)self;(void)argc;(void)argv;(void)op;
@@ -61,20 +102,10 @@ static int dynamic_event(JSContext *c,JSRuntime *rt,unsigned id,int ok){
     JS_FreeValue(c,ev);int fail=JS_IsException(ret);JS_FreeValue(c,ret);
     return fail||jobs(c,rt)||interrupt(rt,NULL)?-1:0;
 }
-static int dynamic_load(JSContext *c,JSRuntime *rt,unsigned step,unsigned id){
-    const char *src=attr_value(id,"src"),*integrity=attr_value(id,"integrity");
-    if(!src||!*src||strlen(src)>=TRIAL_URL||strpbrk(src,"\\\r\n\t")||
-       attr_value(id,"crossorigin")||dynamic_count>=TRIAL_PROGRAMS||
-       page.scripts+dynamic_count>=SCRIPT_LIMIT)
-        return dynamic_event(c,rt,id,0);
-    TrialQuery q={.abi=SCRIPT_ABI,.document_id=page.document_id,.kind=TRIAL_SCRIPT,
-                  .step=step,.id=++fetch_sent};
-    dynamic_count++;
-    memcpy(q.target,src,strlen(src)+1);
-    if(integrity){
-        if(strlen(integrity)>=sizeof q.integrity)return -1;
-        memcpy(q.integrity,integrity,strlen(integrity)+1);
-    }
+static int dynamic_load(JSContext *c,JSRuntime *rt,unsigned step,const DynamicEntry *entry){
+    unsigned id=entry->node;
+    if(!entry->request)return dynamic_event(c,rt,id,0);
+    TrialQuery q=*entry->request;q.step=step;q.id=++fetch_sent;
     TrialResult r={0};
     if(transfer(&q,sizeof q,1)||transfer(&r,offsetof(TrialResult,data),0))return -1;
     if(r.abi!=SCRIPT_ABI||r.kind!=TRIAL_SCRIPT||r.id!=q.id||r.step!=step||
@@ -98,21 +129,5 @@ static int dynamic_load(JSContext *c,JSRuntime *rt,unsigned step,unsigned id){
     if(error&&report_pending(c,r.url)<0)return -1;
     if(jobs(c,rt)||interrupt(rt,NULL))return -1;
     return dynamic_event(c,rt,id,1);
-}
-static int dynamic_drain(JSContext *c,JSRuntime *rt,unsigned step){
-    for(;;){
-        unsigned picked=NODES,order=UINT32_MAX;
-        for(unsigned i=0;i<page.count;i++){
-            const JNode *n=&page.nodes[i];
-            if(dynamic_started[i]||n->index!=ORIGINAL_ROOT||strcmp(n->name,"script")||
-               !connected(i)||n->order>=order||!attr_value(i,"src")||attr_value(i,"nomodule"))continue;
-            const char *type=attr_value(i,"type");
-            if(type&&*type&&strcasecmp(type,"text/javascript")&&strcasecmp(type,"application/javascript"))continue;
-            picked=i;order=n->order;
-        }
-        if(picked==NODES)return 0;
-        dynamic_started[picked]=1;
-        if(dynamic_load(c,rt,step,picked))return -1;
-    }
 }
 #endif
