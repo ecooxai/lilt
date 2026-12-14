@@ -4,7 +4,7 @@
 static int phase=0,ticks=0;static gboolean passed=FALSE,dual=FALSE;
 static char *second;
 static guint64 original_id;
-static gint64 first_pts,paused_at;
+static gint64 first_pts,pause_sent,paused_at,paused_pts;
 static void activate(Tab *t,Node *n){
     g_assert_nonnull(n);g_assert_cmpfloat(n->w,>,0);g_assert_cmpfloat(n->h,>,0);
     GdkEventButton e={.type=GDK_BUTTON_PRESS,.button=1,.x=(n->x+n->w*.5)*t->zoom,
@@ -69,7 +69,22 @@ static gboolean drive(gpointer unused){
     if((phase==3||phase==11)&&(!t->stream||stream_position(t->stream)<1250000))return G_SOURCE_CONTINUE;
     if(phase==4&&t->stream&&stream_playing(t->stream))return G_SOURCE_CONTINUE;
     if(phase==5&&t->stream&&(stream_position(t->stream)>900000||stream_position(t->stream)<260000))return G_SOURCE_CONTINUE;
-    if(phase==2&&g_get_monotonic_time()-paused_at<180000)return G_SOURCE_CONTINUE;
+    /* The click crosses the asynchronous JS pipe. The decoder may deliver
+     * a frame between click dispatch and the confirmed pause. Measure from
+     * that acknowledgement, then require a truly stationary playhead. */
+    if(phase==2){
+        g_assert_nonnull(t->stream);
+        if(!paused_at){
+            if(stream_playing(t->stream))return G_SOURCE_CONTINUE;
+            paused_at=g_get_monotonic_time();paused_pts=stream_position(t->stream);
+            g_assert_cmpint(paused_pts,>=,first_pts);
+            g_assert_cmpint(paused_pts-first_pts,<,250000);
+            g_print("Pause acknowledged at %"G_GINT64_FORMAT" us, after %"G_GINT64_FORMAT" us\n",
+                paused_pts,paused_at-pause_sent);
+        }
+        g_assert_false(stream_playing(t->stream));g_assert_cmpint(stream_position(t->stream),==,paused_pts);
+        if(g_get_monotonic_time()-paused_at<180000)return G_SOURCE_CONTINUE;
+    }
     g_print("MSE state %d: %s\n",phase,d->title);
     switch(phase++){
     case 0:
@@ -83,11 +98,11 @@ static gboolean drive(gpointer unused){
         g_assert_true(g_str_has_prefix(d->title,phase==2?"playing:mp4:1:1:1:0:0:0:0:0:":"playing:webm:1:1:1:0:0:0:0:1:"));
         verify_frame(t,2);first_pts=stream_position(t->stream);
         if(phase==2){
-            capture(a,"tmp/mse-red.png");paused_at=g_get_monotonic_time();page_button(t);
+            capture(a,"tmp/mse-red.png");pause_sent=g_get_monotonic_time();page_button(t);
         }else stream_set_muted(t->stream,FALSE);
         break;
     case 2:
-        g_assert_false(stream_playing(t->stream));g_assert_cmpint(stream_position(t->stream),==,first_pts);
+        g_assert_false(stream_playing(t->stream));g_assert_cmpint(stream_position(t->stream),==,paused_pts);
         g_assert_true(g_str_has_prefix(d->title,"paused:mp4:1:1:1:1:0:0:0:0:"));
         page_button(t);break;
     case 3:case 11:

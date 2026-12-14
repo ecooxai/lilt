@@ -106,7 +106,7 @@ static JSValue mse_clip_method(JSContext *c,JSValueConst obj,int argc,JSValueCon
     if(!argc||!JS_IsObject(argv[0]))return JS_ThrowTypeError(c,"Expected bytes");
     size_t ofs=0,n=0,step=0,size=0;
     int raw=JS_GetClassID(argv[0])==ab_class;
-    JSValue backing=raw?JS_DupValue(c,argv[0]):JS_GetTypedArrayBuffer(c,argv[0],&ofs,&n,&step);
+    JSValue backing=raw?JS_DupValue(c,argv[0]):codec_view(c,argv[0],&ofs,&n,&step);
     if(JS_IsException(backing))return JS_EXCEPTION;
     uint8_t *bytes=JS_GetArrayBuffer(c,&size,backing);if(raw)n=size;
     if(!bytes||ofs>size||n>size-ofs){

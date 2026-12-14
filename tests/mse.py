@@ -95,7 +95,7 @@ def make_page(dir, name, action=False, dual=False):
             if(sink.updating)throw Error('race');
             if(index===stops.length){if(++done===tracks)src.endOfStream();return;}
             const end=stops[index++],view=chunk.subarray(offset,end);
-            sink.appendBuffer(index===1?view.slice().buffer:view);
+            sink.appendBuffer(index===1?view.slice().buffer:index===3?new DataView(view.buffer,view.byteOffset,view.byteLength):view);
             if(!sink.updating)throw Error('awaiting');
             view.fill(0);
             offset=end;pieces++;

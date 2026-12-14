@@ -1,0 +1,741 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "sha256": {
+    "lilt": "1a19b57d7be7f654b3e95fb73edc8350985f9c030b6b32e357570a847375eceb",
+    "lilt-js": "a166c98c612efb8c17c9fada745894f0087062626c9006967cba5932057e12ec"
+  },
+  "jobs": 6,
+  "chrome": "Chrome/156.0.8078.47",
+  "controls": "DOM-a223e583-P1.F1.F1.R0.P0",
+  "guard": "DOM-9a3bde0b-P1.P1.P1",
+  "overall": {
+    "total": 72,
+    "chrome_original": 69,
+    "chrome_positive_assertions": 69,
+    "lilt_returned": 72,
+    "strict": {
+      "pass": 69,
+      "inconclusive": 3
+    }
+  },
+  "by_api": {
+    "UTF-16": {
+      "total": 13,
+      "chrome_original": 11,
+      "chrome_positive_assertions": 11,
+      "lilt_returned": 13,
+      "strict": {
+        "pass": 11,
+        "inconclusive": 2
+      }
+    },
+    "UTF-8": {
+      "total": 56,
+      "chrome_original": 55,
+      "chrome_positive_assertions": 55,
+      "lilt_returned": 56,
+      "strict": {
+        "pass": 55,
+        "inconclusive": 1
+      }
+    },
+    "UTF-8 + Big5": {
+      "total": 2,
+      "chrome_original": 2,
+      "chrome_positive_assertions": 2,
+      "lilt_returned": 2,
+      "strict": {
+        "pass": 2
+      }
+    },
+    "UTF-8 + UTF-16": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    }
+  },
+  "resources": {
+    "chrome": {
+      "wall_seconds": 0.94,
+      "child_cpu_s": 1.354,
+      "max_individual_RSS_native": 205872,
+      "peak_sampled_PSS_MiB": 11.03,
+      "child_block_writes_MiB": 8.496,
+      "artifacts_delta_MiB": 3.348,
+      "flags": [],
+      "disk_MiB": [
+        1008867.07,
+        1008867.07
+      ],
+      "samples": 1
+    },
+    "lilt": {
+      "wall_seconds": 0.232,
+      "child_cpu_s": 0.344,
+      "max_individual_RSS_native": 17920,
+      "peak_sampled_PSS_MiB": 3.8,
+      "child_block_writes_MiB": 0.047,
+      "artifacts_delta_MiB": 0.002,
+      "flags": [],
+      "disk_MiB": [
+        1008867.07,
+        1008867.07
+      ],
+      "samples": 1
+    }
+  },
+  "tests": [
+    {
+      "file": "api-basics",
+      "name": "Default encodings",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "api-basics",
+      "name": "Default inputs",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "api-basics",
+      "name": "Encode/decode round trip: utf-8",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "api-basics",
+      "name": "Decode sample: utf-16le",
+      "group": "UTF-16",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "api-basics",
+      "name": "Decode sample: utf-16be",
+      "group": "UTF-16",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "api-basics",
+      "name": "Decode sample: utf-16",
+      "group": "UTF-16",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "api-surrogates-utf8",
+      "name": "Invalid surrogates encoded into UTF-8: Sanity check",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "api-surrogates-utf8",
+      "name": "Invalid surrogates encoded into UTF-8: Surrogate half (low)",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "api-surrogates-utf8",
+      "name": "Invalid surrogates encoded into UTF-8: Surrogate half (high)",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "api-surrogates-utf8",
+      "name": "Invalid surrogates encoded into UTF-8: Surrogate half (low), in a string",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "api-surrogates-utf8",
+      "name": "Invalid surrogates encoded into UTF-8: Surrogate half (high), in a string",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "api-surrogates-utf8",
+      "name": "Invalid surrogates encoded into UTF-8: Wrong order",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-byte-order-marks",
+      "name": "Byte-order marks: utf-8",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-byte-order-marks",
+      "name": "Byte-order marks: utf-16le",
+      "group": "UTF-16",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-byte-order-marks",
+      "name": "Byte-order marks: utf-16be",
+      "group": "UTF-16",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-eof",
+      "name": "TextDecoder end-of-queue handling",
+      "group": "UTF-8 + Big5",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-eof",
+      "name": "TextDecoder end-of-queue handling using stream: true",
+      "group": "UTF-8 + Big5",
+      "chrome_original": 0,
+      "chrome_adapter": "P37",
+      "lilt_adapter": "P37",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal-streaming",
+      "name": "Fatal flag, non-streaming cases",
+      "group": "UTF-8 + UTF-16",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal-streaming",
+      "name": "Fatal flag, streaming cases",
+      "group": "UTF-16",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal-streaming",
+      "name": "Fatal flag, streaming error discards the remaining input: utf-8",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal-streaming",
+      "name": "Fatal flag, streaming error resets BOM handling: utf-8",
+      "group": "UTF-8",
+      "chrome_original": 1,
+      "chrome_adapter": "F3",
+      "lilt_adapter": "P3",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "textdecoder-fatal-streaming",
+      "name": "Fatal flag, streaming error discards the remaining input: utf-16le",
+      "group": "UTF-16",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal-streaming",
+      "name": "Fatal flag, streaming error resets BOM handling: utf-16le",
+      "group": "UTF-16",
+      "chrome_original": 1,
+      "chrome_adapter": "F3",
+      "lilt_adapter": "P3",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "textdecoder-fatal-streaming",
+      "name": "Fatal flag, streaming error discards the remaining input: utf-16be",
+      "group": "UTF-16",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal-streaming",
+      "name": "Fatal flag, streaming error resets BOM handling: utf-16be",
+      "group": "UTF-16",
+      "chrome_original": 1,
+      "chrome_adapter": "F3",
+      "lilt_adapter": "P3",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - invalid code",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - ends early",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - ends early 2",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - invalid trail",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - invalid trail 2",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - invalid trail 3",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - invalid trail 4",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - invalid trail 5",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - invalid trail 6",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - > 0x10FFFF",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - obsolete lead byte",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - overlong U+0000 - 2 bytes",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - overlong U+0000 - 3 bytes",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - overlong U+0000 - 4 bytes",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - overlong U+0000 - 5 bytes",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - overlong U+0000 - 6 bytes",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - overlong U+007F - 2 bytes",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - overlong U+007F - 3 bytes",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - overlong U+007F - 4 bytes",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - overlong U+007F - 5 bytes",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - overlong U+007F - 6 bytes",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - overlong U+07FF - 3 bytes",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - overlong U+07FF - 4 bytes",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - overlong U+07FF - 5 bytes",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - overlong U+07FF - 6 bytes",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - overlong U+FFFF - 4 bytes",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - overlong U+FFFF - 5 bytes",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - overlong U+FFFF - 6 bytes",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - overlong U+10FFFF - 5 bytes",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - overlong U+10FFFF - 6 bytes",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - lead surrogate",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - trail surrogate",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-8 - surrogate pair",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Fatal flag: utf-16le - truncated code unit",
+      "group": "UTF-16",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "The fatal attribute of TextDecoder",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-fatal",
+      "name": "Error seen with fatal does not prevent future decodes",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-ignorebom",
+      "name": "BOM is ignored if ignoreBOM option is specified: utf-8",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-ignorebom",
+      "name": "BOM is ignored if ignoreBOM option is specified: utf-16le",
+      "group": "UTF-16",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-ignorebom",
+      "name": "BOM is ignored if ignoreBOM option is specified: utf-16be",
+      "group": "UTF-16",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "textdecoder-ignorebom",
+      "name": "The ignoreBOM attribute of TextDecoder",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "textencoder-utf16-surrogates",
+      "name": "USVString handling: lone surrogate lead",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textencoder-utf16-surrogates",
+      "name": "USVString handling: lone surrogate trail",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textencoder-utf16-surrogates",
+      "name": "USVString handling: unmatched surrogate lead",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textencoder-utf16-surrogates",
+      "name": "USVString handling: unmatched surrogate trail",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textencoder-utf16-surrogates",
+      "name": "USVString handling: swapped surrogate pair",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textencoder-utf16-surrogates",
+      "name": "USVString handling: properly encoded MUSICAL SYMBOL G CLEF (U+1D11E)",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "textencoder-utf16-surrogates",
+      "name": "USVString default",
+      "group": "UTF-8",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    }
+  ]
+}

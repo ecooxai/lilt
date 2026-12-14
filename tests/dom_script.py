@@ -5,6 +5,19 @@ from pathlib import Path
 from subprocess import run
 import time,re
 queries=[
+("dataview bounded","let x=new Uint8Array([65,226,153,165,66]),w=new DataView(x.buffer,1,3);Object.defineProperty(w,'byteOffset',{value:0});return new TextDecoder().decode(w)==='♥'"),
+("dataview recovery","let t=new TextDecoder('utf-8',{fatal:true}),b=new Uint8Array([226,153,165]).buffer;try{t.decode(new DataView(b,0,2))}catch(e){return e instanceof TypeError&&t.decode(new DataView(b))==='♥'}"),
+("utf16 byte streaming","let t=new TextDecoder('UTF-16'),s='';for(const q of [255,254,61,216,128,222,65,0])s+=t.decode(new Uint8Array([q]),{stream:true});return t.encoding==='utf-16le'&&s+t.decode()==='🚀A'"),
+("utf16 reversed bom","return new TextDecoder('utf-16BE').decode(new Uint8Array([255,254,0,88]))==='\\ufffeX'"),
+("utf16 recovery","let t=new TextDecoder('utf-16LE',{fatal:true});try{t.decode(new Uint8Array([65,0,0,220]),{stream:true})}catch(e){return e instanceof TypeError&&t.decode(new Uint8Array([255,254,65,0]))==='A'}"),
+("utf16 nontrail","let t=new TextDecoder('utf-16BE');return t.decode(new Uint8Array([216,0,0,97,220,1,216,0,3]))==='�a��'"),
+("legacy western","let t=new TextDecoder(' lAtin1 ');return t.encoding==='windows-1252'&&t.decode(new Uint8Array([128,145,146,224]))==='€‘’à'"),
+("legacy user defined","return new TextDecoder('x-user-defined').decode(new Uint8Array([65,128,255]))==='A\\uf780\\uf7ff'"),
+("big5 contiguous","let t=new TextDecoder('big5-hkscs');return t.encoding==='big5'&&t.decode(new Uint8Array([164,164,164,229]))==='中文'"),
+("big5 chunk","let t=new TextDecoder('big5');return t.decode(new Uint8Array([164]),{stream:true})===''&&t.decode(new Uint8Array([164,136,98]))==='中Ê\\u0304'"),
+("big5 interrupted","let t=new TextDecoder('big5');return t.decode(new Uint8Array([164,33,255,164]))==='�!��'"),
+("big5 fatal","let t=new TextDecoder('big5',{fatal:true});try{t.decode(new Uint8Array([164,33]))}catch(e){return e instanceof TypeError&&t.decode(new Uint8Array([65]))==='A'}"),
+("decoder label","try{new TextDecoder('utf8\\0fake')}catch(e){return e instanceof RangeError}"),
 ("utf8 roundtrip","let s='文字 ✨';return new TextDecoder().decode(new TextEncoder().encode(s))===s"),
 ("utf8 boundary","let r=new Uint8Array(4);let x=new TextEncoder().encodeInto('a🚀',r);return x.read===1&&x.written===1&&r[0]===97"),
 ("utf8 streaming","let t=new TextDecoder();return t.decode(new Uint8Array([239,187]),{stream:true})===''&&t.decode(new Uint8Array([191,240,159,154]),{stream:true})===''&&t.decode(new Uint8Array([128]))==='🚀'"),

@@ -1,0 +1,50 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "scripts": [
+    {
+      "name": "api-basics",
+      "file": "encoding/api-basics.any.js",
+      "sha256": "fa0a7e0dadb315e6b8b9c2572f7e620b54f37148d3319af500a477f9d14a93a6"
+    },
+    {
+      "name": "api-surrogates-utf8",
+      "file": "encoding/api-surrogates-utf8.any.js",
+      "sha256": "66c441e9f6718f6e38c8bffeb52e25de785e8c4e1bc76d57b3cf1da98730b873"
+    },
+    {
+      "name": "textdecoder-byte-order-marks",
+      "file": "encoding/textdecoder-byte-order-marks.any.js",
+      "sha256": "dd73fab542fe5d7fea58b5ca7bffc916c3535dd0069bc537ae5f41d4c3996361"
+    },
+    {
+      "name": "textdecoder-eof",
+      "file": "encoding/textdecoder-eof.any.js",
+      "sha256": "cf01fd20aa0dc4ea6f450e276aeaed7e477bd58811bb2b0c97897e7ddb204ed1"
+    },
+    {
+      "name": "textdecoder-fatal-streaming",
+      "file": "encoding/textdecoder-fatal-streaming.any.js",
+      "sha256": "48ae50b8c625e1cb3d117dbb1c1c89b4a769f3586abf82602e525395b82c0ef2"
+    },
+    {
+      "name": "textdecoder-fatal",
+      "file": "encoding/textdecoder-fatal.any.js",
+      "sha256": "083a058a10a2bdc77e1da32d0acda791b568a6701c49db10cec2bfa1f7b9eab8"
+    },
+    {
+      "name": "textdecoder-ignorebom",
+      "file": "encoding/textdecoder-ignorebom.any.js",
+      "sha256": "f0ecc2649c9d12e1ea0556d3eac82d78de15d9466301ec4997add573d39bebe1"
+    },
+    {
+      "name": "textencoder-utf16-surrogates",
+      "file": "encoding/textencoder-utf16-surrogates.any.js",
+      "sha256": "9f62d3946b7734822ce9a1be906f9204718315df50c034f779afae894ae0753f"
+    }
+  ],
+  "stress": {
+    "name": "encodeInto-tail-unmodified",
+    "file": "encoding/encodeInto-tail-unmodified.any.js",
+    "sha256": "f539ceb43b89d785fa818970c8e8e6523ed26b8f12898723d014fe5d458cf6f3"
+  }
+}

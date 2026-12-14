@@ -363,7 +363,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     if(!status)status=collect(c,doc);
     if(interactive&&!status)status=run_local_events(c,rt,doc,original);
     if(!interactive&&!status)mse_prepare(&page);
-    mse_stop(c);JS_FreeValue(c,intrinsic_u8);urls_end(c);params_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
+    mse_stop(c);codecs_end(c);urls_end(c);params_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
     for(unsigned i=0;i<page.count;i++){JS_FreeValue(c,token_lists[i]);JS_FreeValue(c,elements[i]);}
     if(!interactive&&!status)compact_output(original);
     JS_FreeValue(c,token_proto);
