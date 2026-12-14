@@ -1,3 +1,6 @@
+#if defined(__APPLE__) && !defined(_DARWIN_C_SOURCE)
+#define _DARWIN_C_SOURCE 1
+#endif
 #define _GNU_SOURCE
 #define _POSIX_C_SOURCE 200809L
 #include "inline_video.h"
@@ -8,6 +11,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "runtime.h"
 #ifdef __linux__
 #include <sys/mman.h>
 #include <sys/resource.h>
@@ -47,7 +51,7 @@ void lilt_video_cancel(LiltVideo *v) {
 
 static int clip_fd(LiltVideo *v, GError **err) {
     int fd=-1;
-#ifdef __linux__
+#if defined(__linux__) && !defined(LILT_TEST_PORTABLE_FD)
     fd=memfd_create("lilt-video",MFD_CLOEXEC);
 #endif
     if (fd < 0) {
@@ -112,7 +116,7 @@ static gboolean launch_decoder(LiltVideo *v, gboolean probe, GError **err) {
     int input=clip_fd(v,err);
     if (input<0) return FALSE;
     int p[2]={-1,-1};
-#ifdef __linux__
+#if defined(__linux__) && !defined(LILT_TEST_PORTABLE_FD)
     int rc=pipe2(p,O_CLOEXEC);
 #else
     int rc=pipe(p);
@@ -174,7 +178,7 @@ static gboolean launch_decoder(LiltVideo *v, gboolean probe, GError **err) {
         g_assert(n+G_N_ELEMENTS(tail)<=G_N_ELEMENTS(args));
         memcpy(args+n,tail,sizeof tail);
     }
-    v->child=g_subprocess_launcher_spawnv(launcher,args,err);
+    v->child=lilt_media_spawn(launcher,args,err);
     g_object_unref(launcher);
     if (!v->child) { close(p[0]); return FALSE; }
     v->fd=p[0];

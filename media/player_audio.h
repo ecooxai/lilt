@@ -44,6 +44,10 @@ static gboolean audio_driver(void) {
     const char *files[] = {
         "/opt/homebrew/opt/sdl2/lib/libSDL2-2.0.0.dylib",
         "/usr/local/opt/sdl2/lib/libSDL2-2.0.0.dylib",
+        "/opt/homebrew/opt/sdl2/lib/libSDL2.dylib",
+        "/usr/local/opt/sdl2/lib/libSDL2.dylib",
+        "/opt/homebrew/lib/libSDL2-2.0.0.dylib",
+        "/usr/local/lib/libSDL2-2.0.0.dylib",
         "libSDL2-2.0.0.dylib", NULL
     };
 #else
@@ -165,7 +169,7 @@ static void sound_on(LocalMovie *m) {
     };
     g_assert(n+G_N_ELEMENTS(tail)<=G_N_ELEMENTS(args));
     memcpy(args+n,tail,sizeof tail);
-    a->proc=g_subprocess_launcher_spawnv(launcher,args,NULL);
+    a->proc=lilt_media_spawn(launcher,args,NULL);
     g_object_unref(launcher);
     if (!a->proc) goto unavailable;
     a->cancel=g_cancellable_new();

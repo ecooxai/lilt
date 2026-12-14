@@ -1,3 +1,6 @@
+#if defined(__APPLE__) && !defined(_DARWIN_C_SOURCE)
+#define _DARWIN_C_SOURCE 1
+#endif
 #define _POSIX_C_SOURCE 200809L
 #include "player.h"
 #include <errno.h>
@@ -5,6 +8,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "runtime.h"
 
 enum { PW=640, PH=360, CHANNELS=4, FRAME_BYTES=PW*PH*CHANNELS,
        FPS=24, DURATION_CAP=300, MAX_FILE_BYTES=256*1024*1024 };
@@ -239,7 +243,7 @@ static gboolean start_movie(LocalMovie *m, guint seconds, GError **err) {
     };
     g_assert(n+G_N_ELEMENTS(tail) <= G_N_ELEMENTS(args));
     memcpy(args+n,tail,sizeof tail);
-    GSubprocess *proc = g_subprocess_launcher_spawnv(launcher,args,err);
+    GSubprocess *proc = lilt_media_spawn(launcher,args,err);
     g_object_unref(launcher);
     if (!proc) return FALSE;
     gboolean resume_audio = m->audio != NULL;
