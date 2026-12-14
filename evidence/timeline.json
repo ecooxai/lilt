@@ -902,6 +902,17 @@
       "pacific": "2026-12-14 08:46:54 PST",
       "elapsed_seconds": 27887,
       "elapsed": "07:44:47"
+    },
+    {
+      "commit": "5b805bae1dc42e00303b3415dd00ef3ca3eb1ef8",
+      "score": 62,
+      "title": "Autonomous custom elements drive a private WebM component",
+      "proof": "Selected Custom Elements 0 to 41 to 45/45 raw vs Chrome 45/45, both 44 positive assertions and 1 no-throw. Native Attr identity and namespaces plus nested reaction queue. 23 local checks, 239 bridge and 568 trial documents. Private GTK HTTPS MP4/WebM: 20 requests, 16 media parts, 13 states and five verified frames. Captured WebM ready, red (333333 us) and blue (1291666 us), dummy audio, not YouTube. Build 17.931s; smoke 45.935s, 576.39 MiB sampled peak PSS, 62.508 MiB writes, no flags. Seventeen paired comparisons: evidence/standards/custom53.json. Linux :100 PID 1212485 SHA 58632a8e3ea3 confirmed 3 requested HTTP 200 tabs, remote scripts off.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 16:58:04 UTC",
+      "pacific": "2026-12-14 08:58:04 PST",
+      "elapsed_seconds": 28557,
+      "elapsed": "07:55:57"
     }
   ],
   "visuals": [
@@ -1336,6 +1347,42 @@
       "elapsed_seconds": 25144,
       "elapsed": "06:59:04",
       "sha256": "02baadba92105a72b0bdf72146d55115eb6558f9d714767b102b16eca52ea94c"
+    },
+    {
+      "title": "Private component player · ready",
+      "description": "Mapped 1120×780 at 0 µs; WebM component in Lilt before commit. Private GTK HTTPS; synthetic video and dummy audio. Not YouTube.",
+      "file": "diagnostics/20261214-components/component-ready.png",
+      "checkpoint": "5b805ba",
+      "captured": "2026-12-14T16:54:05.029180+00:00",
+      "utc": "2026-12-14 16:54:05 UTC",
+      "pacific": "2026-12-14 08:54:05 PST",
+      "elapsed_seconds": 28318,
+      "elapsed": "07:51:58",
+      "sha256": "8aa67b920693e27e5c1feb16c320ad6dea8e271a6aabee5c7313f1a23aaa9c5c"
+    },
+    {
+      "title": "Private component player · red",
+      "description": "Mapped 1120×780 at 333333 µs; WebM component in Lilt before commit. Private GTK HTTPS; synthetic video and dummy audio. Not YouTube.",
+      "file": "diagnostics/20261214-components/component-red.png",
+      "checkpoint": "5b805ba",
+      "captured": "2026-12-14T16:54:05.515742+00:00",
+      "utc": "2026-12-14 16:54:05 UTC",
+      "pacific": "2026-12-14 08:54:05 PST",
+      "elapsed_seconds": 28318,
+      "elapsed": "07:51:58",
+      "sha256": "0685f6a8677f814617c1052bc2cb9f7b1887fe24ce550b26a6485ba147256ea2"
+    },
+    {
+      "title": "Private component player · blue",
+      "description": "Mapped 1120×780 at 1291666 µs; WebM component in Lilt before commit. Private GTK HTTPS; synthetic video and dummy audio. Not YouTube.",
+      "file": "diagnostics/20261214-components/component-blue.png",
+      "checkpoint": "5b805ba",
+      "captured": "2026-12-14T16:54:06.511362+00:00",
+      "utc": "2026-12-14 16:54:06 UTC",
+      "pacific": "2026-12-14 08:54:06 PST",
+      "elapsed_seconds": 28319,
+      "elapsed": "07:51:59",
+      "sha256": "3497defe3d81833df1129aafbeccd18a7813e3b7e8b8cfb6c47cf9a595dbbaf6"
     }
   ],
   "firsts": {

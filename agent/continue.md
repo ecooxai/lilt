@@ -482,6 +482,16 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   no flags. Sixteen paired comparisons: evidence/standards/mutation52.json.
   Linux :100 PID 1171723 SHA a8a8b27453f2 confirmed 3 requested HTTP 200
   tabs, no remote scripts.
+- 5b805ba 62/100: Autonomous custom elements drive a private WebM component.
+  Selected Custom Elements 0 to 41 to 45/45 raw vs Chrome 45/45, both 44
+  positive assertions and 1 no-throw. Native Attr identity and namespaces
+  plus nested reaction queue. 23 local checks, 239 bridge and 568 trial
+  documents. Private GTK HTTPS MP4/WebM: 20 requests, 16 media parts, 13
+  states and five verified frames. Captured WebM ready, red (333333 us) and
+  blue (1291666 us), dummy audio, not YouTube. Build 17.931s; smoke 45.935s,
+  576.39 MiB sampled peak PSS, 62.508 MiB writes, no flags. Seventeen paired
+  comparisons: evidence/standards/custom53.json. Linux :100 PID 1212485 SHA
+  58632a8e3ea3 confirmed 3 requested HTTP 200 tabs, remote scripts off.
 
 ## Next priorities
 

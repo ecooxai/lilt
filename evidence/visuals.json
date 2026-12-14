@@ -250,5 +250,26 @@
     "file": "diagnostics/20261214-hd/hd-blue.png",
     "checkpoint": "cac5d71",
     "captured": "2026-12-14T16:01:11.094817+00:00"
+  },
+  {
+    "title": "Private component player · ready",
+    "description": "Mapped 1120×780 at 0 µs; WebM component in Lilt before commit. Private GTK HTTPS; synthetic video and dummy audio. Not YouTube.",
+    "file": "diagnostics/20261214-components/component-ready.png",
+    "checkpoint": "5b805ba",
+    "captured": "2026-12-14T16:54:05.029180+00:00"
+  },
+  {
+    "title": "Private component player · red",
+    "description": "Mapped 1120×780 at 333333 µs; WebM component in Lilt before commit. Private GTK HTTPS; synthetic video and dummy audio. Not YouTube.",
+    "file": "diagnostics/20261214-components/component-red.png",
+    "checkpoint": "5b805ba",
+    "captured": "2026-12-14T16:54:05.515742+00:00"
+  },
+  {
+    "title": "Private component player · blue",
+    "description": "Mapped 1120×780 at 1291666 µs; WebM component in Lilt before commit. Private GTK HTTPS; synthetic video and dummy audio. Not YouTube.",
+    "file": "diagnostics/20261214-components/component-blue.png",
+    "checkpoint": "5b805ba",
+    "captured": "2026-12-14T16:54:06.511362+00:00"
   }
 ]
