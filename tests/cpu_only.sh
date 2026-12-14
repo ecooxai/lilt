@@ -5,13 +5,23 @@ set -eu
 cd "$(dirname "$0")/.."
 root=$PWD
 test -x build/lilt && test -x build/gui-test
+case "${1:-}" in
+    "") set -- ;;
+    --dual-vm)
+        test "$#" -eq 1
+        set -- --ro-bind "$root/build/lilt-js" /app/build/lilt-js \
+               --ro-bind "$root/build/lilt-js-v8" /app/build/lilt-js-v8 \
+               --setenv LILT_CPU_TEST_VM both
+        ;;
+    *) echo "Usage: sh tests/cpu_only.sh [--dual-vm]" >&2; exit 2;;
+esac
 exec /usr/bin/bwrap --unshare-all --clearenv --new-session --die-with-parent \
     --cap-drop ALL --ro-bind /usr /usr --ro-bind /lib /lib --ro-bind /lib64 /lib64 \
     --ro-bind /bin /bin --ro-bind /etc/fonts /etc/fonts \
     --ro-bind /etc/ld.so.cache /etc/ld.so.cache \
     --symlink /usr/share/X11/xkb /etc/X11/xkb --dir /var/lib/xkb \
     --proc /proc --dev /dev --tmpfs /tmp --dir /tmp/home \
-    --ro-bind "$root/build/lilt" /app/build/lilt \
+    "$@" --ro-bind "$root/build/lilt" /app/build/lilt \
     --ro-bind "$root/build/gui-test" /app/build/gui-test \
     --ro-bind "$root/examples" /app/examples \
     --ro-bind "$root/tests/cpu_only.py" /app/tests/cpu_only.py \

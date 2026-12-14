@@ -1230,6 +1230,7 @@ static void settings(GtkWidget *button,gpointer data){
     gtk_box_pack_start(GTK_BOX(box),row,FALSE,FALSE,0);
     GtkWidget *hint=gtk_label_new(before==SCRIPT_INVALID?
         "Invalid engine preference. Choose an installed engine to restore scripts.":
+        engine_overridden()?"Command-line selection is active. Saved choice applies on the next normal launch.":
         "Applies on reload. Site permissions do not change.");
     gtk_label_set_xalign(GTK_LABEL(hint),0);gtk_label_set_line_wrap(GTK_LABEL(hint),TRUE);
     gtk_box_pack_start(GTK_BOX(box),hint,FALSE,FALSE,0);

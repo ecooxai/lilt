@@ -1,6 +1,7 @@
 #!/bin/sh
-# Deno's browserless static V8 build + C ABI; no Rust toolchain, Deno
-# runtime, Node.js or browser. Pin release digests, never follow "latest".
+# Deno's browserless static V8 build + C ABI; no Deno
+# runtime, Node.js or browser. Its separate Temporal dependency needs Cargo.
+# Pin release digests; never follow "latest".
 # https://github.com/denoland/rusty_v8/releases/expanded_assets/v158.1.0
 set -eu
 version=v158.1.0
@@ -35,6 +36,13 @@ else
   mv "$tmp/archive" "$file"
 fi
 if [ "$#" -gt 1 ] && [ "$2" = "--archive-only" ]; then exit 0; fi
+# A script update must reverify the pinned input; it need not rewrite a
+# multi-hundred-MiB archive that already matches the exact decoded bytes.
+if [ -f v8.a ] && [ ! -L v8.a ] && gzip -dc "$file" | cmp -s - v8.a; then
+  touch v8.a
+  printf 'V8 %s %s %s (verified existing archive)\n' "$version" "$target" "$sha"
+  exit 0
+fi
 gzip -dc "$file" > "$tmp/v8.a"
 mv "$tmp/v8.a" v8.a
 printf 'V8 %s %s %s\n' "$version" "$target" "$sha"

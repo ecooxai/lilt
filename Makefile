@@ -270,7 +270,10 @@ V8_LIBS := $(V8_DIST) $(V8_TEMPORAL) $(V8_ICU)
 V8_HEADERS := $(wildcard src/*.h) $(wildcard src/v8/*.h) $(URL_CORE)
 .PHONY: browser v8 v8-archives
 browser: all scripts v8
-v8: build/lilt-js-v8
+v8: build/lilt-js-v8.required
+build/lilt-js-v8.required: build/lilt-js-v8
+	@printf 'v8\n' > $@.new
+	@mv -f $@.new $@
 v8-archives:
 	@for t in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-apple-darwin aarch64-apple-darwin; do \
 		sh tools/v8.sh "$$t" --archive-only || exit 1; done

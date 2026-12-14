@@ -40,11 +40,18 @@ def host_check():
     require('1280x900' in info and 'GLX' not in info and 'DRI3' not in info,'Xvfb graphics extensions')
     print('No /dev/dri or NVIDIA devices; private Xvfb without GLX/DRI3; no Vulkan ICD',flush=True)
 
-def launch(mode):
+def launch(mode,vm=None):
     page=Path('/tmp/cpu-only.html')
     page.write_text('<!doctype html><title>CPU test image</title><body style="margin:0">'
                     '<div style="height:96px;background:#1267dc"></div>'
                     '<div style="height:80px;background:#ec735a"></div></body>')
+    if vm:
+        # The window title appears only after the selected engine runs the
+        # local program, never on the static fallback or the wrong worker.
+        mode=[*mode,"--enable-local-scripts","--js-engine",vm]
+        kind="object" if vm=="v8" else "undefined"
+        program=f'<script>if(typeof Intl==="{kind}")document.title="CPU test image"</script>'
+        page.write_text(page.read_text().replace("CPU test image","Waiting").replace("</body>",program+"</body>"))
     with open('/tmp/run.log','w+') as log:
         child=Popen(['/app/build/lilt',*mode,str(page)],stdin=DEVNULL,stdout=log,stderr=log)
         try:
@@ -85,7 +92,10 @@ def launch(mode):
 if __name__=='__main__':
     host_check()
     require(launch([])==launch(['--gpu'])==launch(['--cpu']),'pixel mismatch')
-    p=run(['/app/build/gui-test'],env={**os.environ,'LILT_REQUIRE_CAIRO':'1'},timeout=20,
+    if os.environ.get("LILT_CPU_TEST_VM")=="both":
+        for vm in ("quickjs","v8"):
+            require(launch([],vm)==launch(["--cpu"],vm),"scripted CPU pixel mismatch")
+    p=run(['/app/build/gui-test' ],env={**os.environ,'LILT_REQUIRE_CAIRO':'1'},timeout=20,
           stdout=PIPE,stderr=PIPE,text=True)
     require(p.returncode==0 and 'CPU fallback:' in p.stdout and 'step=14 ' in p.stdout,
             (p.returncode,p.stdout[-360:],p.stderr[-360:]))

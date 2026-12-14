@@ -11,6 +11,7 @@ const char *engine_worker(ScriptEngine e);
 gboolean engine_override(const char *name);
 gboolean engine_save(ScriptEngine engine,GError **error);
 gboolean engine_available(ScriptEngine engine);
+gboolean engine_overridden(void);
 void engine_begin(void);
 void engine_end(void);
 #endif

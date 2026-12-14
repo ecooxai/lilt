@@ -40,8 +40,8 @@ def verify_worker(path,interactive):
             return dict(rss_kib=int(status["VmRSS"].split()[0]),threads=1,no_new_privs=True,seccomp=2,mode=mode)
         finally:
             if p.poll() is None:p.kill();p.wait()
-def run(*args,expected=0):
-    r=sp.run([str(LILT),*map(str,args)],env=env,capture_output=True,text=True,timeout=5)
+def run(*args,expected=0,program=LILT):
+    r=sp.run([str(program),*map(str,args)],env=env,capture_output=True,text=True,timeout=5)
     assert r.returncode==expected,(r.returncode,r.stderr,r.stdout);return r.stdout
 def check(body,title,engine,*,override=True,enabled=True,count=1):
     file.write_text('<!DOCTYPE html><html><head><title>start</title></head><body>'+body+'</body></html>')
@@ -60,7 +60,23 @@ with tempfile.TemporaryDirectory(dir="tmp") as root:
     env=dict(os.environ,XDG_CONFIG_HOME=str(profile),NO_AT_BRIDGE="1",LANG="C.UTF-8")
     file=root/"index.html"
     default=run("--js-worker").strip()
-    assert default in {"lilt-js","lilt-js-v8"}
+    assert default=="lilt-js-v8"
+    code='<script>document.title=typeof Intl==="object"?"V8":"QuickJS"</script>'
+    check(code,"V8","v8",override=False)
+    # A minimal package and an incomplete dual package are distinct.
+    stage=root/"bin";stage.mkdir()
+    for f in ("lilt","lilt-js","lilt-markup","lilt-raster"):os.link(BUILD/f,stage/f)
+    mini=stage/"lilt"
+    assert run("--js-worker",program=mini).strip()=="lilt-js"
+    result=run("--dump","--enable-local-scripts",file,program=mini)
+    assert 'title="QuickJS"' in result and "scripts=1 " in result,result
+    wanted="lilt-js-v8.required"
+    os.link(BUILD/wanted,stage/wanted)
+    for broken in ("absent","symlink"):
+        if broken=="symlink":(stage/"lilt-js-v8").symlink_to(BUILD/"lilt-js")
+        assert run("--js-worker",program=mini).strip()=="lilt-js-v8"
+        result=run("--dump","--enable-local-scripts",file,program=mini)
+        assert 'title="start"' in result and "scripts=-1 " in result and "js_engine=v8 " in result,result
     report["default"]=default
     for name,path in workers.items():
         report[name]={"sha256":hashlib.sha256(path.read_bytes()).hexdigest(),
@@ -69,7 +85,6 @@ with tempfile.TemporaryDirectory(dir="tmp") as root:
     assert cfg.read_text()=="v8" and not (cfg.stat().st_mode&0o077)
     assert run("--js-worker").strip()=="lilt-js-v8"
     run("--js-engine","not-a-worker",expected=2)
-    code='<script>document.title=typeof Intl==="object"?"V8":"QuickJS"</script>'
     check(code,"V8","v8",override=False)
     check(code,"QuickJS","quickjs")
     check(code,"V8","v8",override=False)
@@ -87,6 +102,11 @@ with tempfile.TemporaryDirectory(dir="tmp") as root:
         tests["identity"]=check(code,"V8" if name=="v8" else "QuickJS",name,override=False)
         tests["globals"]=check(denied,",".join(["undefined"]*7),name)
         tests["dom"]=check('<div id="d">start</div><script>Promise.resolve(42).then(n=>{d.textContent=String(n);document.title=d.textContent+new URL("https://a.invalid/?b=ok").searchParams.get("b")})</script>',"42ok",name)
+        tests["utf16"]=check(r'<script>const x="\ud83d\ude09";document.title=[x.length,x.charCodeAt(0),x.charCodeAt(1)].join("/")</script>',"2/55357/56841",name)
+        tests["round_trip"]=check(r'<div id="d"></div><script>const x="a\ud83d\ude09z";d.textContent=x;document.title=[x===d.textContent,d.textContent.length].join("/")</script>',"true/4",name)
+        tests["encoder"]=check(r'<script>const x=new TextEncoder().encode("\ud83d\ude09");document.title=Array.from(x).join("/")</script>',"240/159/152/137",name)
+        tests["json"]=check('<script>JSON.stringify=()=>42;try{Response.json(Symbol())}catch(e){document.title=e.name}</script>',"TypeError",name)
+        tests["borrowed"]=check('<div id="a"></div><div id="b"></div><script>const first=a,second=b;const id=Object.getOwnPropertyDescriptor(first,"id");id.set.call(second,"c");let e;try{id.set.call({},"x")}catch(err){e=err.name}document.title=[first.id,second.id,e].join("/")</script>',"a/c/TypeError",name)
         tests["module"]=check(modules,"module-42",name)
         tests["async_import"]=check('<link rel="modulepreload" href="dep.mjs"><script>import("./dep.mjs").then(m=>document.title=String(m.meaning))</script>',"42",name)
         tests["many_nodes"]=check('<i>i</i>'*60+'<script>document.title=String(document.querySelectorAll("i").length)</script>',"60",name)

@@ -28,8 +28,17 @@ gboolean engine_available(ScriptEngine e){
     return file&&g_file_test(file,G_FILE_TEST_IS_EXECUTABLE);
 }
 ScriptEngine engine_default(void){
-    /* Development builds remain on the historical runtime until the gates
-     * for the complete dual-worker package have passed. */
+#ifdef __linux__
+    /* Full installations default to V8 even if a damaged or missing worker
+     * is discovered. Never retry the same script using a different engine.
+     * Only a deliberate minimal, QuickJS-only package lacks both siblings. */
+    g_autofree char *worker=local_worker_sibling("lilt-js-v8");
+    g_autofree char *required=local_worker_sibling("lilt-js-v8.required");
+    struct stat st;
+    if(!worker||!required)return SCRIPT_INVALID;
+    if(!lstat(worker,&st)||errno!=ENOENT||!lstat(required,&st)||errno!=ENOENT)
+        return SCRIPT_V8;
+#endif
     return SCRIPT_QUICKJS;
 }
 static char *option_path(void){
@@ -66,6 +75,7 @@ gboolean engine_save(ScriptEngine e,GError **err){
 gboolean engine_override(const char *name){
     launch=engine_parse(name);return launch!=SCRIPT_INVALID;
 }
+gboolean engine_overridden(void){return launch!=SCRIPT_INVALID;}
 void engine_begin(void){
     ScriptEngine selected=launch?launch:engine_read();
     g_private_set(&pinned,GINT_TO_POINTER((int)selected+1));
