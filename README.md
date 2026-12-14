@@ -60,6 +60,17 @@ throughout. Offscreen screenshots use the same page engine with a CPU surface.
   preload. The video opens in a player window, not an in-page media pipeline.
   Only use trusted fixtures. No remote video playback is implied.
 
+### Record a visible page
+
+Choose **Record**, then a **new .webm** file. The button changes to **Stop**.
+Lilt paints only the active tab's engine surface to a bounded queue and a
+separate FFmpeg VP9 encoder (10 fps, up to 1280×720 and five minutes).
+It never opens an OS screen API or captures a desktop, camera, microphone,
+browser toolbar, native overlays or player windows. A slow encoder repeats
+frames rather than growing the queue. Navigation, tab switch and app close
+finish the recording. No old file is replaced. Linux synthetic checks decode
+the saved files and inspect viewport colors and video-only stream metadata.
+
 ## What works and what does not
 
 HTTP(S) navigation uses default TLS verification. The current loader reads up
@@ -103,9 +114,20 @@ Node and shell files are external testing, fixture and build tools.
     sh media/tests/run.sh
     sh media/tests/player.sh
     sh media/tests/player-audio.sh
-    make -j30 controls-check
+    make -j30 controls-check record-check
     LILT_JOBS=30 /usr/bin/python3 tools/wpt/run.py lilt --file
     LILT_TEST_SUITE=blink LILT_JOBS=30 /usr/bin/python3 tools/wpt/run.py lilt --file
+
+For a monitored build and local regression pass, install Python psutil for
+the **test runner only**, then run these commands from the project root:
+
+    /usr/bin/python3 tests/monitor.py build make -s -j30 test-build
+    /usr/bin/python3 tests/monitor.py smoke make -s smoke
+
+This records process-tree CPU and proportional-set-size samples each second
+in tmp/. Short-lived processes and peaks can be missed. The [static
+microbenchmark](tools/perf/README.md) covers a single geometry-only PNG;
+do not interpret fresh CLI times as browser speed.
 
 Choose a smaller worker count on smaller machines. These are **correctness**
 runs, not speed benchmarks. The optional reference probe uses Node 20+ and an

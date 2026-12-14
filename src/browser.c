@@ -1,6 +1,7 @@
 #include "lilt.h"
 #include "identity.h"
 #include "controls.h"
+#include "record.h"
 #include "compositor.h"
 #include <math.h>
 #include <string.h>
@@ -12,6 +13,8 @@
 typedef struct {
     GtkWidget *window,*address,*back,*next,*book,*status,*spinner,*zoomlabel,*device;
     GtkCssProvider *theme;
+    GtkWidget *record_button;
+    Recorder *recording;
     gboolean alive;
 } App;
 typedef struct {
@@ -29,6 +32,7 @@ typedef struct {
     Document *doc;
     cairo_surface_t *cache;
     GCancellable *cancel,*clip;
+    Recorder *record;
     gboolean closed,hot;
     int refs;
 } Tab;
@@ -53,6 +57,7 @@ static void cancel_clip(Tab *t){
     g_clear_object(&t->clip);
 }
 static void cancel_tab(Tab *t){
+    if(t->record)record_stop(t->record);
     cancel_clip(t);
     if(t->cancel)g_cancellable_cancel(t->cancel);
     g_clear_object(&t->cancel);
@@ -174,6 +179,71 @@ static void page_draw(Tab *t,cairo_t *cr,int width,int height){
         cairo_stroke(cr);
     }
     cairo_restore(cr);
+}
+static gboolean draw_recording(gpointer ptr,cairo_t *cr,int width,int height){
+    Tab *t=ptr;
+    if(t->closed||!t->app->alive||current(t->app)!=t||!t->doc||t->cancel)return FALSE;
+    int w=gtk_widget_get_allocated_width(t->view),h=gtk_widget_get_allocated_height(t->view);
+    if(w<2||h<2)return FALSE;
+    double scale=MIN(width/(double)w,height/(double)h);
+    cairo_set_source_rgb(cr,0,0,0);cairo_paint(cr);
+    cairo_translate(cr,(width-w*scale)/2,(height-h*scale)/2);cairo_scale(cr,scale,scale);
+    cairo_rectangle(cr,0,0,w,h);cairo_clip(cr);
+    page_draw(t,cr,w,h);return TRUE;
+}
+static void saved_recording(gpointer ptr,guint frames,guint skipped,const char *error){
+    Tab *t=ptr;App *a=t->app;
+    t->record=NULL;a->recording=NULL;
+    if(a->alive){
+        gtk_widget_set_sensitive(a->record_button,TRUE);
+        gtk_button_set_label(GTK_BUTTON(a->record_button),"Record");
+        gtk_widget_set_tooltip_text(a->record_button,"Record only this page · no microphone or desktop");
+        gtk_widget_set_name(a->record_button,"record");
+        Tab *visible=current(a);
+        if(visible){
+            char *msg=error?g_strdup_printf("Recording failed: %s",error):
+                g_strdup_printf("WebM saved · %.1f s · %u repeated frames",frames/10.,skipped);
+            status(visible,msg);g_free(msg);
+        }
+    }
+    unref_tab(t);
+    if(!a->alive)gtk_main_quit();
+}
+static gboolean begin_recording(Tab *t,const char *filename,GError **err){
+    if(!t||!t->doc||t->closed||t->app->recording||t->cancel)return FALSE;
+    dismiss_field(t);t->focused=NULL;
+    int w=gtk_widget_get_allocated_width(t->view),h=gtk_widget_get_allocated_height(t->view);
+    t->record=record_start(filename,w,h,draw_recording,saved_recording,t,err);
+    if(!t->record)return FALSE;
+    t->refs++;t->app->recording=t->record;
+    gtk_widget_set_name(t->app->record_button,"stop-recording");
+    gtk_button_set_label(GTK_BUTTON(t->app->record_button),"● Stop");
+    gtk_widget_set_tooltip_text(t->app->record_button,"Finish and save this page recording");
+    status(t,"Recording this page only · no audio, camera or desktop · 5 min maximum");
+    return TRUE;
+}
+static void toggle_record(GtkWidget *button,gpointer data){
+    App *a=data;Tab *t=current(a);
+    if(a->recording){
+        record_stop(a->recording);gtk_widget_set_sensitive(button,FALSE);
+        gtk_button_set_label(GTK_BUTTON(button),"Saving…");return;
+    }
+    if(!t||!t->doc||t->cancel){if(t)status(t,"Wait until the page loads before recording.");return;}
+    t->refs++;Document *page=t->doc;
+    GtkFileChooserNative *dialog=gtk_file_chooser_native_new("Record the visible page only · no desktop or audio",
+        GTK_WINDOW(a->window),GTK_FILE_CHOOSER_ACTION_SAVE,"Start recording","Cancel");
+    gtk_file_chooser_set_local_only(GTK_FILE_CHOOSER(dialog),TRUE);
+    GDateTime *now=g_date_time_new_now_local();
+    char *name=g_date_time_format(now,"Lilt-Page-%Y%m%d-%H%M%S.webm");
+    gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(dialog),name);g_date_time_unref(now);g_free(name);
+    int response=gtk_native_dialog_run(GTK_NATIVE_DIALOG(dialog));
+    if(response==GTK_RESPONSE_ACCEPT&&a->alive&&!t->closed&&page==t->doc&&t==current(a)){
+        char *path=gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(dialog));
+        GError *err=NULL;
+        if(!begin_recording(t,path,&err))status(t,err?err->message:"Cannot record the current page.");
+        g_clear_error(&err);g_free(path);
+    }
+    g_object_unref(dialog);unref_tab(t);
 }
 static gboolean draw(GtkWidget *view,cairo_t *cr,gpointer ptr){
     Tab *t=ptr;page_draw(t,cr,gtk_widget_get_allocated_width(view),gtk_widget_get_allocated_height(view));
@@ -501,6 +571,7 @@ static void new_tab(App *a,const char *url){
 static void switched(GtkNotebook *book,GtkWidget *panel,guint pos,gpointer data){
     (void)book;(void)pos;App *a=data;
     Tab *t=g_object_get_data(G_OBJECT(panel),"tab");
+    if(a->recording&&(!t||t->record!=a->recording))record_stop(a->recording);
     if(t&&a->alive)sync_tab(t);
 }
 static void open_input(Tab *t,const char *url){
@@ -649,7 +720,8 @@ static gboolean keys(GtkWidget *widget,GdkEventKey *e,gpointer data){
     return FALSE;
 }
 static void quit_app(GtkWidget *w,gpointer data){
-    (void)w;App *a=data;a->alive=FALSE;gtk_main_quit();
+    (void)w;App *a=data;a->alive=FALSE;
+    if(a->recording)record_stop(a->recording);else gtk_main_quit();
 }
 int browser(int argc,char **argv,const char *url){
     g_set_application_name("Lilt");
@@ -663,6 +735,7 @@ int browser(int argc,char **argv,const char *url){
     gtk_css_provider_load_from_data(a->theme,
         "#bar {background:#eef1ed;padding:8px 10px;} #bar button {border:0;box-shadow:none;background:none;border-radius:10px;color:#24443d;min-height:28px;min-width:25px;}"
         "#bar button:disabled {color:#a3afa8;} #bar button:hover {background:#dae3dc;}"
+        "#bar #stop-recording {background:#a52027;color:white;font-weight:bold;padding:0 10px;} #bar #record {font-weight:500;padding:0 8px;}"
         "#brand {color:#0c5647;font-size:18px;font-weight:bold;padding:0 12px 0 6px;}"
         "#url {color:#1c3933;background:white;border:1px solid #d7e0d9;border-radius:18px;padding:2px 14px;box-shadow:none;font-size:14px;}"
         "#url:focus {border-color:#337c6c;} #info {padding:4px 14px;background:#eef1ed;color:#506762;font-size:12px;}"
@@ -682,6 +755,12 @@ int browser(int argc,char **argv,const char *url){
     gtk_box_pack_start(GTK_BOX(bar),a->address,TRUE,TRUE,6);
     g_signal_connect(a->address,"activate",G_CALLBACK(address_go),a);
     button(bar,"list-add-symbolic","New tab (Ctrl + T)",G_CALLBACK(more),a);
+    a->record_button=gtk_button_new_with_label("Record");
+    gtk_widget_set_name(a->record_button,"record");
+    gtk_widget_set_can_focus(a->record_button,FALSE);
+    gtk_widget_set_tooltip_text(a->record_button,"Record only this page · no microphone or desktop");
+    gtk_box_pack_start(GTK_BOX(bar),a->record_button,FALSE,FALSE,0);
+    g_signal_connect(a->record_button,"clicked",G_CALLBACK(toggle_record),a);
     button(bar,"preferences-system-symbolic","Settings · User-Agent and media",G_CALLBACK(settings),a);
     a->book=gtk_notebook_new();gtk_notebook_set_scrollable(GTK_NOTEBOOK(a->book),TRUE);
     gtk_box_pack_start(GTK_BOX(box),a->book,TRUE,TRUE,0);

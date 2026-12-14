@@ -51,6 +51,19 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   network stack; remote media and adaptive streaming; physical capture,
   cross-platform builds, and daily website functionality.
 
+## 09:50 UTC checkpoint · 12/100
+
+- Record this tab saves the engine's own page to a private video-only WebM.
+  Three synthetic recordings decoded correctly: red-to-blue scroll, automatic
+  tab-switch stop and clean app-close finalization. No OS desktop capture,
+  microphone or real camera. Initial record tests 3.273 s.
+- Incremental make -j30 test-build: 1.692 s; local make smoke: 30.052 s and
+  160.8 MiB sampled peak process-tree PSS at 1 s cadence. This covers the
+  test harness and subprocesses; it is not browser idle use.
+- tools/perf/linux-static.json: 26 identical 800×600 geometry-only images.
+  Cold command exit studies are not daily browsing measurements. Chrome
+  creates a fresh complete profile for each command, unlike Lilt's CLI.
+
 ## Next priorities
 
 1. Continue browser interaction and HTML media from controlled fixtures.

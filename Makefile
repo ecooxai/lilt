@@ -1,15 +1,18 @@
 CC ?= cc
 PKGS = gtk+-3.0 libsoup-3.0 epoxy
-CPPFLAGS += -I. $(shell pkg-config --cflags $(PKGS))
+SYS_CFLAGS := $(shell pkg-config --cflags $(PKGS))
+SYS_LIBS := $(shell pkg-config --libs $(PKGS))
+CPPFLAGS += -I. $(SYS_CFLAGS)
 CFLAGS ?= -std=c11 -O2 -g -Wall -Wextra -Wpedantic
-LDLIBS += $(shell pkg-config --libs $(PKGS)) -lm
-ENGINE = src/controls.c src/identity.c src/compositor.c src/scripts.c src/dom.c src/net.c src/style.c src/render.c src/home.c
+LDLIBS += $(SYS_LIBS) -lm -pthread
+ENGINE = src/record.c src/controls.c src/identity.c src/compositor.c src/scripts.c src/dom.c src/net.c src/style.c src/render.c src/home.c
 MEDIA = $(wildcard media/*.c)
 ifneq ($(MEDIA),)
 CPPFLAGS += -DLILT_MEDIA
 endif
 SOURCES = $(ENGINE) src/main.c src/browser.c $(MEDIA)
 OBJECTS = $(patsubst %.c,build/%.o,$(SOURCES))
+APP_SUPPORT := $(filter-out build/src/main.o build/src/browser.o,$(OBJECTS))
 .PHONY: all check
 all: build/lilt
 build/lilt: $(OBJECTS)
@@ -18,15 +21,15 @@ build/%.o: %.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
 -include $(OBJECTS:.o=.d)
-build/check: tests/check.c $(ENGINE) src/lilt.h
+build/check: tests/check.c $(APP_SUPPORT) src/lilt.h
 	@mkdir -p build
-	$(CC) $(CFLAGS) $(CPPFLAGS) $< $(ENGINE) $(LDLIBS) -o $@
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< $(APP_SUPPORT) $(LDLIBS) -o $@
 check: build/check
 	./build/check
 
-build/gui-test: tests/gui.c src/browser.c $(ENGINE) $(MEDIA) src/lilt.h
+build/gui-test: tests/gui.c src/browser.c $(APP_SUPPORT) src/lilt.h
 	@mkdir -p build
-	$(CC) $(CFLAGS) $(CPPFLAGS) $< $(ENGINE) $(MEDIA) $(LDLIBS) -o $@
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< $(APP_SUPPORT) $(LDLIBS) -o $@
 .PHONY: gui-check
 gui-check: build/gui-test
 	./build/gui-test
@@ -40,29 +43,53 @@ build/deps/libqjs-core.a: tools/quickjs.sh
 build/lilt-js: src/js_worker.c src/script_wire.h build/deps/libqjs-core.a
 	$(CC) -O2 -Wall -std=c11 -isystem build/deps src/js_worker.c build/deps/libqjs-core.a -lm -lpthread -o $@
 
-build/gl-test: tests/gl.c $(ENGINE) src/lilt.h src/compositor.h
+build/gl-test: tests/gl.c $(APP_SUPPORT) src/lilt.h src/compositor.h
 	@mkdir -p build
-	$(CC) $(CFLAGS) $(CPPFLAGS) $< $(ENGINE) $(LDLIBS) -o $@
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< $(APP_SUPPORT) $(LDLIBS) -o $@
 .PHONY: gl-check
 gl-check: build/gl-test
 	./build/gl-test
 
-build/ua-test: tests/ua.c src/browser.c $(ENGINE) $(MEDIA) src/lilt.h src/identity.h
+build/ua-test: tests/ua.c src/browser.c $(APP_SUPPORT) src/lilt.h src/identity.h
 	@mkdir -p build
-	$(CC) $(CFLAGS) $(CPPFLAGS) $< $(ENGINE) $(MEDIA) $(LDLIBS) -o $@
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< $(APP_SUPPORT) $(LDLIBS) -o $@
 .PHONY: ua-check
 ua-check: build/ua-test all scripts
 	@mkdir -p tmp
 	/usr/bin/python3 tests/check_ua.py
 
-APP_SUPPORT = $(filter-out build/src/main.o build/src/browser.o,$(OBJECTS))
 build/controls: tests/controls.c $(APP_SUPPORT) src/lilt.h src/controls.h
 	@mkdir -p build
-	$(CC) $(CFLAGS) $(CPPFLAGS) $< $(APP_SUPPORT) $(LDLIBS) -o $@
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< $(APP_SUPPORT) $(LDLIBS) -o $@
 build/controls-gui: tests/controls_gui.c src/browser.c $(APP_SUPPORT) src/lilt.h src/controls.h
 	@mkdir -p build
-	$(CC) $(CFLAGS) $(CPPFLAGS) $< $(APP_SUPPORT) $(LDLIBS) -o $@
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< $(APP_SUPPORT) $(LDLIBS) -o $@
 .PHONY: controls-check
 controls-check: build/controls build/controls-gui
 	./build/controls
+	/usr/bin/python3 tests/controls_loopback.py
+build/record-gui: tests/record_gui.c src/browser.c $(APP_SUPPORT) src/record.h
+	@mkdir -p build
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< $(APP_SUPPORT) $(LDLIBS) -o $@
+.PHONY: record-check
+record-check: build/record-gui
+	@mkdir -p tmp
+	/usr/bin/python3 tests/record_page.py
+
+TEST_BINS := build/check build/gui-test build/gl-test build/ua-test build/controls build/controls-gui build/record-gui
+-include $(TEST_BINS:=.d)
+.PHONY: test-build smoke
+test-build: all scripts $(TEST_BINS)
+smoke: test-build
+	@mkdir -p tmp
+	./build/check
+	./build/gui-test
+	./build/gl-test
+	/usr/bin/python3 tests/check_ua.py
+	sh tests/script.sh
+	./build/controls
+	/usr/bin/python3 tests/record_page.py
+	sh media/tests/run.sh
+	sh media/tests/player.sh
+	sh media/tests/player-audio.sh
 	/usr/bin/python3 tests/controls_loopback.py
