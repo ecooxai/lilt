@@ -1,0 +1,65 @@
+{
+  "commit_base": "03a3922eebffe64d9b250bd52eb90b823243a654",
+  "binary": "187684420e2ee3611e73038db86c6ecaef72003fbea2fe9f74edf911f4d0426b",
+  "environment": "Public YouTube, isolated Xvfb, no saved session, no remote scripts, CPU Cairo",
+  "urls": {
+    "watch": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+    "search": "https://www.youtube.com/results?search_query=Big+Buck+Bunny"
+  },
+  "query": "Big Buck Bunny",
+  "verified": false,
+  "classification": "diagnostic only",
+  "frames": [
+    {
+      "file": "watch3.png",
+      "phase": "Check player and playhead",
+      "utc": "2026-12-14T12:21:10.234+00:00",
+      "pacific": "2026-12-14T04:21:10.234-08:00",
+      "elapsed_sec": 11943.234,
+      "sha256": "4f67fb303286610955f475e0abb204b8eb15b02030592bab94511f421b055a59"
+    },
+    {
+      "file": "search2.png",
+      "phase": "YouTube search shortcut",
+      "utc": "2026-12-14T12:21:16.181+00:00",
+      "pacific": "2026-12-14T04:21:16.181-08:00",
+      "elapsed_sec": 11949.182,
+      "sha256": "dd22cf0e50dd0db02354a33e76768be60c9722e7776d4e2c387bf8e15b7895ac"
+    }
+  ],
+  "base_note": "Work-in-progress decoder event bridge, before commit; binary digest, not the base commit alone, identifies the tested build.",
+  "summary": "Watch and search returned HTTP 200 only. No functional playback or search results. Native center click unhandled, no decoder stream, 0 us on all samples. No visible controls or links on either page. Search input hidden (height zero).",
+  "observations": [
+    "Search control 1106.0x0.0 nesting: input(2) div(1) ytd-masthead(1) ytd-app(0) body(1) html(1) #document(1)",
+    "watch scripts=0 controls=0 videos=0 play-buttons=0 search-fields=1 visible-watch-links=0 document-links=0",
+    "No linked target. Empty viewport center click handled=0",
+    "phase=0 stream=0 clock_us=0 playing=0",
+    "phase=1 stream=0 clock_us=0 playing=0",
+    "phase=2 stream=0 clock_us=0 playing=0",
+    "phase=3 stream=0 clock_us=0 playing=0",
+    "Search control 1106.0x0.0 nesting: input(2) div(1) ytd-masthead(1) ytd-app(0) body(1) html(1) #document(1)",
+    "search scripts=0 controls=0 videos=0 play-buttons=0 search-fields=1 visible-watch-links=0 document-links=0",
+    "phase=4 stream=0 clock_us=0 playing=0",
+    "phase=5 stream=0 clock_us=0 playing=0"
+  ],
+  "monitor": {
+    "yt14b-preview": {
+      "exit_code": 0,
+      "wall_seconds": 12.636,
+      "child_cpu_s": 1.885,
+      "peak_sampled_PSS_MiB": 86.65,
+      "child_block_writes_MiB": 0.203,
+      "artifacts_delta_MiB": 0.106,
+      "flags": []
+    },
+    "yt14c-controls": {
+      "exit_code": 0,
+      "wall_seconds": 3.739,
+      "child_cpu_s": 0.398,
+      "peak_sampled_PSS_MiB": 84.05,
+      "child_block_writes_MiB": 0.012,
+      "artifacts_delta_MiB": 0.001,
+      "flags": []
+    }
+  }
+}

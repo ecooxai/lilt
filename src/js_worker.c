@@ -385,7 +385,7 @@ int main(int argc,char **argv){
     for(unsigned i=0;i<page.scripts;i++)if(page.offsets[i+1]<=page.offsets[i]||page.offsets[i+1]>PROGRAM||
         page.code[page.offsets[i+1]-1]!=0)return 2;
     if(!page.document_id||!memchr(page.origin,0,sizeof page.origin))return 2;
-    if(page.mse_allowed>1||page.clip.bytes||page.clip.count)return 2;
+    if(page.mse_allowed>1||page.clip.bytes||page.clip.count||page.media_action)return 2;
     if(page.title[TITLE-1]||page.agent[512]||page.onload[1023])return 2;
     for(unsigned i=0;i<page.count;i++){
         JNode *n=&page.nodes[i];

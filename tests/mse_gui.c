@@ -4,12 +4,17 @@
 static int phase=0,ticks=0;static gboolean passed=FALSE;
 static char *second;
 static guint64 original_id;
-static gint64 first_pts;
+static gint64 first_pts,paused_at;
 static void activate(Tab *t,Node *n){
     g_assert_nonnull(n);g_assert_cmpfloat(n->w,>,0);g_assert_cmpfloat(n->h,>,0);
     GdkEventButton e={.type=GDK_BUTTON_PRESS,.button=1,.x=(n->x+n->w*.5)*t->zoom,
         .y=(n->y+n->h*.5-gtk_adjustment_get_value(t->scroll))*t->zoom};
     g_assert_true(click(t->view,&e,t));
+}
+static void page_button(Tab *t){
+    g_assert_cmpuint(t->doc->controls->len,==,2);
+    Node *b=g_ptr_array_index(t->doc->controls,1);g_assert_true(tag(b,"button"));
+    activate(t,b);
 }
 static void verify_frame(Tab *t,int channel){
     g_assert_nonnull(t->stream);g_assert_nonnull(t->movie);
@@ -60,8 +65,11 @@ static gboolean drive(gpointer unused){
     if(!a)return G_SOURCE_CONTINUE;
     Tab *t=current(a);if(!t||t->cancel||!t->cache||!t->doc||t->script_io)return G_SOURCE_CONTINUE;
     Document *d=t->doc;
-    if((phase==1||phase==5)&&(!t->stream||stream_position(t->stream)<180000))return G_SOURCE_CONTINUE;
-    if((phase==2||phase==6)&&(!t->stream||stream_position(t->stream)<1250000))return G_SOURCE_CONTINUE;
+    if((phase==1||phase==8)&&(!t->stream||stream_position(t->stream)<260000))return G_SOURCE_CONTINUE;
+    if((phase==3||phase==11)&&(!t->stream||stream_position(t->stream)<1250000))return G_SOURCE_CONTINUE;
+    if(phase==4&&t->stream&&stream_playing(t->stream))return G_SOURCE_CONTINUE;
+    if(phase==5&&t->stream&&(stream_position(t->stream)>900000||stream_position(t->stream)<260000))return G_SOURCE_CONTINUE;
+    if(phase==2&&g_get_monotonic_time()-paused_at<180000)return G_SOURCE_CONTINUE;
     g_print("MSE state %d: %s\n",phase,d->title);
     switch(phase++){
     case 0:
@@ -70,18 +78,35 @@ static gboolean drive(gpointer unused){
         g_assert_nonnull(d->buffered_clip);g_assert_cmpstr(d->buffered_type,==,"video/mp4");
         g_assert_null(t->stream);g_assert_null(t->clip);
         capture(a,"tmp/mse-ready.png");activate(t,d->buffered_video);break;
-    case 1:case 5:
+    case 1:case 8:
         g_assert_true(stream_playing(t->stream));g_assert_true(stream_muted(t->stream));
+        g_assert_true(g_str_has_prefix(d->title,phase==2?"playing:mp4:1:1:1:0:0:0:0:0:":"playing:webm:1:1:1:0:0:0:0:1:"));
         verify_frame(t,2);first_pts=stream_position(t->stream);
-        if(phase==2)capture(a,"tmp/mse-red.png");
+        if(phase==2){
+            capture(a,"tmp/mse-red.png");paused_at=g_get_monotonic_time();page_button(t);
+        }else stream_set_muted(t->stream,FALSE);
         break;
-    case 2:case 6:
+    case 2:
+        g_assert_false(stream_playing(t->stream));g_assert_cmpint(stream_position(t->stream),==,first_pts);
+        g_assert_true(g_str_has_prefix(d->title,"paused:mp4:1:1:1:1:0:0:0:0:"));
+        page_button(t);break;
+    case 3:case 11:
         g_assert_true(stream_playing(t->stream));g_assert_true(stream_muted(t->stream));
         g_assert_cmpint(stream_position(t->stream)-first_pts,>,750000);
+        g_assert_true(g_str_has_prefix(d->title,phase==4?"playing:mp4:1:2:2:1:0:0:0:1:":"playing:webm:1:1:1:0:0:0:2:1:"));
+        g_assert_cmpint(g_ascii_strtoll(strrchr(d->title,':')+1,NULL,10),>,950);
         verify_frame(t,0);
-        if(phase==3)capture(a,"tmp/mse-blue.png");
-        navigate(t,phase==3?second:"about:blank",TRUE);break;
-    case 3:{
+        if(phase==4)capture(a,"tmp/mse-blue.png");else navigate(t,"about:blank",TRUE);
+        break;
+    case 4:
+        g_assert_nonnull(t->stream);g_assert_false(stream_playing(t->stream));
+        g_assert_true(g_str_has_prefix(d->title,"ended:mp4:1:2:2:2:0:0:0:"));
+        activate(t,d->buffered_video);break;
+    case 5:
+        g_assert_true(g_str_has_prefix(d->title,"playing:mp4:1:3:3:2:1:1:0:"));
+        g_assert_true(stream_playing(t->stream));verify_frame(t,2);
+        navigate(t,second,TRUE);break;
+    case 6:{
         g_assert_cmpuint(d->origin.document_id,!=,original_id);
         g_assert_null(t->stream);g_assert_null(t->clip);g_assert_null(d->buffered_clip);
         g_assert_cmpstr(d->title,==,"Segment lab");
@@ -89,11 +114,18 @@ static gboolean drive(gpointer unused){
         Node *button=g_ptr_array_index(d->controls,1);g_assert_true(tag(button,"button"));
         activate(t,button);break;
     }
-    case 4:
+    case 7:
         g_assert_true(g_str_has_prefix(d->title,"ready:webm:"));g_assert_nonnull(d->buffered_clip);
         g_assert_cmpstr(d->buffered_type,==,"video/webm");g_assert_null(t->stream);g_assert_null(t->clip);
-        activate(t,d->buffered_video);break;
-    case 7:
+        page_button(t);break;
+    case 9:
+        g_assert_false(stream_muted(t->stream));
+        g_assert_true(g_str_has_prefix(d->title,"playing:webm:1:1:1:0:0:0:1:"));
+        stream_set_muted(t->stream,TRUE);break;
+    case 10:
+        g_assert_true(stream_muted(t->stream));
+        g_assert_true(g_str_has_prefix(d->title,"playing:webm:1:1:1:0:0:0:2:"));break;
+    case 12:
         g_assert_cmpstr(d->url,==,"about:blank");g_assert_null(t->stream);
         g_assert_null(t->clip);g_assert_null(d->buffered_clip);g_assert_null(d->session);
         passed=TRUE;gtk_widget_destroy(a->window);return G_SOURCE_REMOVE;

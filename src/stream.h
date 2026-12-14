@@ -3,6 +3,7 @@
 #include <gio/gio.h>
 #include <cairo.h>
 #include "media/inline_video.h"
+#include "script_action.h"
 /* Owner calls on GTK main. Decoder is adopted by stream_new and lives on the
  * worker pool. Destruction detaches the owner's callbacks synchronously. */
 typedef struct Stream Stream;
@@ -17,6 +18,7 @@ gboolean stream_muted(const Stream *s);
 void stream_pause(Stream *s);
 void stream_seek(Stream *s,gint64 target_us);
 gboolean stream_playing(const Stream *s);
+ScriptPlayback stream_snapshot(const Stream *s);
 gint64 stream_position(const Stream *s);
 gint64 stream_duration(const Stream *s);
 void stream_paint(Stream *s,cairo_t *cr,double x,double y,double w,double h);

@@ -150,6 +150,11 @@ else
 	sh media/tests/stream-audio.sh
 endif
 	/usr/bin/python3 tests/controls_loopback.py
+# Explicit opt-in diagnostic only. Never part of the local smoke gate.
+build/youtube-controls: tests/youtube_controls.c src/browser.c $(APP_SUPPORT) src/lilt.h
+	@mkdir -p build
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< $(APP_SUPPORT) $(LDLIBS) -o $@
+-include build/youtube-controls.d
 build/preview-test: tests/preview.c src/browser.c $(APP_SUPPORT) src/lilt.h
 	@mkdir -p build
 	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< $(APP_SUPPORT) $(LDLIBS) -o $@

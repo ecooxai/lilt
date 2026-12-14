@@ -2,6 +2,7 @@
 #define LILT_H
 #include <gtk/gtk.h>
 #include "origin.h"
+#include "script_action.h"
 
 #define LILT_VERSION "0.1.0"
 #define LILT_MAX_BODY (4u * 1024u * 1024u)
@@ -84,6 +85,7 @@ struct Document {
     ScriptSession *session;
     gboolean action_limit;
     guint synthetic_sources;
+    guint media_action;
     Node *buffered_video;
     GBytes *buffered_clip;
     char *buffered_type;
@@ -134,6 +136,8 @@ void scripts_close(Document *doc);
 guint scripts_wait_ms(const Document *doc);
 gboolean scripts_control(Document *d,Node *which,unsigned event,const char *value,
                          GCancellable *cancel,GAsyncReadyCallback cb,gpointer data);
+gboolean scripts_playback(Document *d,Node *video,const ScriptPlayback *state,
+                          GCancellable *cancel,GAsyncReadyCallback cb,gpointer data);
 gboolean scripts_finish(Document *d,GAsyncResult *res);
 #endif
 

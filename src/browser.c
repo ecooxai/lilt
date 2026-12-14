@@ -25,7 +25,10 @@ typedef struct {
     gboolean alive;
     int opening;
 } App;
-typedef struct {Node *node;unsigned event;char *value;} PendingAction;
+typedef struct {
+    Node *node;unsigned event;char *value;
+    ScriptPlayback media;
+} PendingAction;
 typedef struct {
     App *app;
     GtkWidget *panel,*view,*caption,*stack,*cpu,*gl,*editor,*overlay;
@@ -54,6 +57,7 @@ typedef struct {
     guint64 doc_id;
     gulong input_watch;
     Node *movie;
+    ScriptPlayback last_playback;
 #endif
     gboolean closed,hot;
     int refs,opening;
@@ -82,7 +86,7 @@ static void dismiss_field(Tab *t);
 static void cancel_clip(Tab *t){
 #ifdef LILT_MEDIA
     if(t->stream){
-        stream_close(t->stream);t->stream=NULL;t->movie=NULL;
+        stream_close(t->stream);t->stream=NULL;t->movie=NULL;t->last_playback=(ScriptPlayback){0};
         if(!t->closed){t->redraw=TRUE;gtk_widget_queue_draw(t->view);}
     }
 #endif
@@ -437,6 +441,7 @@ static gboolean wheel(GtkWidget *view,GdkEventScroll *e,gpointer ptr){
     return TRUE;
 }
 static void send_action(Tab *t,Node *n,unsigned event,const char *value);
+static void send_payload(Tab *t,Node *n,unsigned event,const char *value,const ScriptPlayback *media);
 static void dismiss_field(Tab *t){
     if(!t||!t->editor)return;
     if(t->changed&&t->editing&&t->editing->scriptable&&!t->closed)
@@ -527,12 +532,25 @@ static void start_edit(Tab *t,Node *n){
 }
 #ifdef LILT_MEDIA
 typedef struct {char *owner,*url,*type;GBytes *bytes;Node *node;gboolean popup;LiltVideo *opened;} Clip;
+/* Report the clock only at ~4 Hz. State transitions bypass the clock
+ * throttle, so a quick pause, seek or end is not swallowed by coalescing. */
+static void publish_playback(Tab *t,Node *n,ScriptPlayback state){
+    if(!n||!n->scriptable||!t->doc||!t->doc->session||t->cancel)return;
+    const ScriptPlayback *prev=&t->last_playback;
+    if(state.flags==prev->flags&&state.width==prev->width&&state.height==prev->height&&
+       state.duration_us==prev->duration_us&&state.pts_us>=prev->pts_us&&state.pts_us-prev->pts_us<240000)return;
+    t->last_playback=state;send_payload(t,n,SCRIPT_PLAYBACK,NULL,&state);
+}
+static void clear_playback(Tab *t){
+    if(t->movie&&t->stream)publish_playback(t,t->movie,stream_snapshot(NULL));
+}
 static void stream_changed(gpointer data,const char *message){
     Tab *t=data;
     if(t->closed||!t->app->alive)return;
     if(message)status(t,message);
     t->redraw=TRUE;
     Node *n=t->movie;
+    if(t->stream)publish_playback(t,n,stream_snapshot(t->stream));
     if(!n||t->view!=t->cpu)gtk_widget_queue_draw(t->view);
     else gtk_widget_queue_draw_area(t->view,(int)floor(n->x*t->zoom)-3,
         (int)floor((n->y-gtk_adjustment_get_value(t->scroll))*t->zoom)-3,
@@ -574,7 +592,13 @@ static void clip_ready(GObject *source,GAsyncResult *result,gpointer ptr){
             status(t,"Starting inline playback…");
         }else if(r&&current(t->app)==t&&clip->popup&&lilt_player_open_bytes(GTK_WINDOW(t->app->window),r->body,r->mime,&error))
             status(t,"Local video opened");
-        else status(t,error?error->message:"Playback cancelled");
+        else{
+            if(!clip->popup&&error&&current(t->app)==t){
+                ScriptPlayback failed=stream_snapshot(NULL);failed.flags|=PLAY_ERROR;
+                publish_playback(t,clip->node,failed);
+            }
+            status(t,error?error->message:"Playback cancelled");
+        }
         g_clear_error(&error);free_response(r);
     }
     unref_tab(t);
@@ -584,7 +608,7 @@ static void play_clip(Tab *t,Node *n,gboolean popup){
     gboolean buffered=t->doc->buffered_video==n&&t->doc->buffered_clip;
     GError *error=NULL;char *url=buffered?NULL:video_target(t->doc,n,&error);
     if(!url&&!buffered){status(t,error?error->message:"No source.");g_clear_error(&error);return;}
-    cancel_clip(t);
+    clear_playback(t);cancel_clip(t);
     Clip *clip=g_new0(Clip,1);clip->owner=g_strdup(t->doc->url);clip->url=url;clip->node=n;clip->popup=popup;
     if(buffered){clip->bytes=g_bytes_ref(t->doc->buffered_clip);clip->type=g_strdup(t->doc->buffered_type);}
     t->refs++;t->clip=g_cancellable_new();
@@ -638,12 +662,33 @@ static void action_done(GObject *src,GAsyncResult *result,gpointer data){
         if(t->action_count){
             PendingAction next=t->actions[0];t->action_count--;
             memmove(t->actions,t->actions+1,t->action_count*sizeof t->actions[0]);
-            send_action(t,next.node,next.event,next.value);g_free(next.value);
+            send_payload(t,next.node,next.event,next.value,next.event==SCRIPT_PLAYBACK?&next.media:NULL);
+            g_free(next.value);
         }else schedule_script(t);
+#ifdef LILT_MEDIA
+        if(ok&&t->doc&&t->doc->session&&t->doc->media_action){
+            unsigned request=t->doc->media_action;t->doc->media_action=MEDIA_NONE;
+            Node *n=t->doc->buffered_video;
+            if(n&&t->movie==n&&t->stream&&request==MEDIA_PAUSE)stream_pause(t->stream);
+            if(n&&request==MEDIA_START){
+                if(current(t->app)!=t||!n->parent||n->virtual_frame||t->cancel||t->clip){
+                    ScriptPlayback denied=stream_snapshot(NULL);denied.flags|=PLAY_ERROR;
+                    publish_playback(t,n,denied);
+                }else if(t->movie==n&&t->stream&&stream_playing(t->stream)){
+                    ScriptPlayback state=stream_snapshot(t->stream);
+                    send_payload(t,n,SCRIPT_PLAYBACK,NULL,&state);
+                }else play_clip(t,n,FALSE);
+            }
+        }
+#endif
     }
     unref_tab(t);
 }
 static void send_action(Tab *t,Node *n,unsigned event,const char *value){
+    send_payload(t,n,event,value,NULL);
+}
+static void send_payload(Tab *t,Node *n,unsigned event,const char *value,const ScriptPlayback *media){
+    if((event==SCRIPT_PLAYBACK)!=!!media)return;
     if(!t->doc||!t->doc->session||t->closed||t->cancel)return;
     if(event==SCRIPT_TIMER||event==SCRIPT_SOURCES){
         if(n||value||t->script_io||(event==SCRIPT_TIMER&&!scripts_wait_ms(t->doc)))return;
@@ -658,8 +703,12 @@ static void send_action(Tab *t,Node *n,unsigned event,const char *value){
         if(event==SCRIPT_INPUT&&tail&&tail->event==SCRIPT_INPUT&&tail->node==n){
             g_free(tail->value);tail->value=g_strdup(value);return;
         }
+        if(media&&tail&&tail->event==event&&tail->node==n&&tail->media.flags==media->flags&&
+           tail->media.duration_us==media->duration_us&&tail->media.width==media->width&&tail->media.height==media->height){
+            tail->media=*media;return;
+        }
         if(t->action_count<G_N_ELEMENTS(t->actions))
-            t->actions[t->action_count++]=(PendingAction){n,event,g_strdup(value)};
+            t->actions[t->action_count++]=(PendingAction){n,event,g_strdup(value),media?*media:(ScriptPlayback){0}};
         else status(t,"Waiting for the previous page updates…");
         return;
     }
@@ -668,7 +717,9 @@ static void send_action(Tab *t,Node *n,unsigned event,const char *value){
     t->doc->synthetic_sources=checked_sources(t);
 #endif
     t->script_io=g_cancellable_new();t->refs++;
-    if(!scripts_control(t->doc,n,event,value,t->script_io,action_done,t)){
+    gboolean ok=media?scripts_playback(t->doc,n,media,t->script_io,action_done,t):
+        scripts_control(t->doc,n,event,value,t->script_io,action_done,t);
+    if(!ok){
         clear_actions(t);g_clear_object(&t->script_io);
         status(t,"No active script for this control.");unref_tab(t);
     }
@@ -1080,7 +1131,7 @@ static gboolean keys(GtkWidget *widget,GdkEventKey *e,gpointer data){
         }
         if(t->editor||t->focused){dismiss_field(t);t->focused=NULL;t->redraw=TRUE;gtk_widget_queue_draw(t->view);gtk_widget_grab_focus(t->view);status(t,t->message);return TRUE;}
 #ifdef LILT_MEDIA
-        if(t->stream){cancel_clip(t);status(t,"Stopped video");return TRUE;}
+        if(t->stream){clear_playback(t);cancel_clip(t);status(t,"Stopped video");return TRUE;}
 #endif
         if(t->clip){cancel_clip(t);status(t,"Stopped");return TRUE;}
         if(t->cancel){cancel_tab(t);g_free(t->message);t->message=g_strdup("Stopped");}

@@ -18,6 +18,12 @@ static InputStream streams[INPUT_STREAMS];
 static int stream_count,grant_bits;
 static JSValue media_devices;
 static int video_attached[NODES],video_paused[NODES];
+/* Independent of the virtual input tracks. Only the browser can publish
+ * a decoded clock or start an output device. */
+static ScriptPlayback playback[NODES];
+static int playback_owns_src(int id);
+static int activation_available;
+static JSValue request_playback(JSContext *c,int id,int pause);
 
 static JSValue media_promise(JSContext *c,JSValue value,int rejected){
     if(JS_IsException(value))return JS_EXCEPTION;
@@ -146,11 +152,28 @@ static JSValue video_method(JSContext *c,JSValueConst self,int argc,JSValueConst
     int id=node_id(self);
     if(id<0||strcmp(page.nodes[id].name,"video"))return JS_ThrowTypeError(c,"Expected a video");
     int k=video_attached[id]-1;
+    ScriptPlayback *p=&playback[id];
+    int active=(p->flags&PLAY_FRAME)&&k<0;
+    if(k<0)switch(key){
+        case 1:return JS_NewBool(c,!active||(p->flags&PLAY_PAUSED));
+        case 2:
+            if(active&&!(p->flags&PLAY_PAUSED))return media_promise(c,JS_UNDEFINED,0);
+            if(playback_owns_src(id))return request_playback(c,id,0);
+            if(active)return media_reject(c,"NotAllowedError","Use the visible video controls");
+            break;
+        case 3:
+            if(playback_owns_src(id))return request_playback(c,id,1);
+            return JS_UNDEFINED;
+        case 4:return JS_NewUint32(c,p->width);
+        case 5:return JS_NewUint32(c,p->height);
+    }
     switch(key){
         case 0:return k<0?JS_NULL:JS_DupValue(c,streams[k].object);
         case 100:{
             if(!argc||JS_IsNull(argv[0])||JS_IsUndefined(argv[0]))video_attached[id]=0;
             else {
+                if(playback_owns_src(id)||active)
+                    return throw_dom(c,"InvalidStateError","The video already has a media source");
                 int at=stream_idx(argv[0]);
                 if(at<0)return JS_ThrowTypeError(c,"Expected a virtual stream");
                 video_attached[id]=at+1;
@@ -165,6 +188,13 @@ static JSValue video_method(JSContext *c,JSValueConst self,int argc,JSValueConst
             return media_promise(c,JS_UNDEFINED,0);
         case 3:video_paused[id]=1;return JS_UNDEFINED;
         case 4:case 5:return JS_NewInt32(c,k<0||!streams[k].tracks[0].live?0:key==4?BOX_W:BOX_H);
+        case 6:return JS_NewFloat64(c,active?p->pts_us/1000000.0:0);
+        case 7:return JS_NewFloat64(c,active&&p->duration_us>0?p->duration_us/1000000.0:NAN);
+        case 8:return JS_NewBool(c,active&&(p->flags&PLAY_ENDED));
+        case 9:return JS_NewInt32(c,(active||video_source(id))?4:0);
+        case 10:return JS_NewBool(c,(p->flags&PLAY_MUTED)||!active);
+        case 11:return JS_NewBool(c,p->flags&PLAY_SEEKING);
+        case 12:return JS_NewInt32(c,(p->flags&PLAY_ERROR)?3:(active||video_source(id))?1:0);
     }
     return JS_UNDEFINED;
 }
@@ -173,6 +203,8 @@ static void media_video(JSContext *c,JSValue obj){
     media_getset(c,obj,"paused",video_method,1,0);
     media_getset(c,obj,"videoWidth",video_method,4,0);
     media_getset(c,obj,"videoHeight",video_method,5,0);
+    const char *props[]={"currentTime","duration","ended","readyState","muted","seeking","networkState"};
+    for(int i=0;i<7;i++)media_getset(c,obj,props[i],video_method,i+6,0);
     method(c,obj,"play",video_method,0,2);
     method(c,obj,"pause",video_method,0,3);
 }

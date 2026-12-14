@@ -27,6 +27,41 @@ static int notify_control(JSContext *c,JSValueConst target,const char *name){
     JS_FreeValue(c,event);int fail=JS_IsException(result);JS_FreeValue(c,result);
     return fail?-1:0;
 }
+/* Native media controls remain authoritative. These unidirectional snapshots
+ * are emitted by the tab on actual decoded frames and clock transitions. */
+static int playback_action(JSContext *c,unsigned i,const ScriptPlayback *state){
+    if(!page.mse_allowed||strcmp(page.nodes[i].name,"video")||state->flags>PLAY_ALL||
+       state->width>1280||state->height>720||state->pts_us<0||state->duration_us < -1||
+       !!(state->flags&PLAY_FRAME)!=!!(state->width&&state->height))return -1;
+    if(video_attached[i])return 0;
+    ScriptPlayback old=playback[i];
+    playback[i]=*state;
+    JSValueConst target=elements[i];
+    int first=!(old.flags&PLAY_FRAME),has=!!(state->flags&PLAY_FRAME);
+    int prev_paused=first||(old.flags&PLAY_PAUSED),paused=!!(state->flags&PLAY_PAUSED);
+    int seeking=!!(state->flags&PLAY_SEEKING),was_seeking=!!(old.flags&PLAY_SEEKING);
+    int ended=!!(state->flags&PLAY_ENDED);
+    if(playback_owns_src((int)i)){
+        if((state->flags&PLAY_ERROR)||(!has&&!first)||ended){
+            if(finish_play(c,1))return -1;
+        }else if(has&&!seeking&&!paused&&finish_play(c,0))return -1;
+    }
+    if(state->flags&PLAY_ERROR)return mse_fire(c,target,"error");
+    if(!has)return first?0:mse_fire(c,target,"emptied");
+    if((first||old.duration_us!=state->duration_us)&&mse_fire(c,target,"durationchange"))return -1;
+    if((first||old.width!=state->width||old.height!=state->height)&&mse_fire(c,target,"resize"))return -1;
+    if(first&&(mse_fire(c,target,"loadedmetadata")||mse_fire(c,target,"loadeddata")||
+               mse_fire(c,target,"canplay")||mse_fire(c,target,"canplaythrough")))return -1;
+    if(seeking&&!was_seeking&&mse_fire(c,target,"seeking"))return -1;
+    if(!first&&((old.flags^state->flags)&PLAY_MUTED)&&mse_fire(c,target,"volumechange"))return -1;
+    if(!paused&&prev_paused&&mse_fire(c,target,"play"))return -1;
+    if(!paused&&!seeking&&(prev_paused||was_seeking)&&mse_fire(c,target,"playing"))return -1;
+    if(!seeking&&(was_seeking||old.pts_us!=state->pts_us||ended)&&mse_fire(c,target,"timeupdate"))return -1;
+    if(!seeking&&was_seeking&&mse_fire(c,target,"seeked"))return -1;
+    if(paused&&!prev_paused&&mse_fire(c,target,"pause"))return -1;
+    if(ended&&!(old.flags&PLAY_ENDED)&&mse_fire(c,target,"ended"))return -1;
+    return 0;
+}
 static int control_action(JSContext *c,unsigned i,const ScriptAction *act){
     JSValue target=elements[i];int field=page.nodes[i].field;
     if(field==SCRIPT_CLICK||field==SCRIPT_CHECK){
@@ -35,7 +70,9 @@ static int control_action(JSContext *c,unsigned i,const ScriptAction *act){
             if(act->event!=SCRIPT_CHECK&&act->event!=SCRIPT_UNCHECK)return -1;
             if(JS_SetPropertyStr(c,target,"checked",JS_NewBool(c,act->event==SCRIPT_CHECK))<0)return -1;
         }
+        activation_available=field==SCRIPT_CLICK;
         JSValue result=dispatch_js(c,target,0,NULL,1);
+        activation_available=0;
         if(JS_IsException(result))return -1;
         JS_FreeValue(c,result);
         if(field==SCRIPT_CLICK)return 0;
@@ -60,6 +97,7 @@ static int run_local_events(JSContext *c,JSRuntime *rt,JSValue doc,unsigned orig
         if(transfer(&act,sizeof act,0))return 0;
         if(act.document_id!=page.document_id||act.abi!=SCRIPT_ABI||act.sequence!=step||!memchr(act.value,0,sizeof act.value))return -1;
         if(clock_gettime(CLOCK_MONOTONIC,&start))return -1;
+        page.media_action=MEDIA_NONE;
         if(act.sources>SOURCE_ALL||media_set_flags(c,(int)act.sources))return -1;
         if(act.event==SCRIPT_SOURCES){
             if(act.target!=UINT32_MAX||*act.value)return -1;
@@ -68,7 +106,9 @@ static int run_local_events(JSContext *c,JSRuntime *rt,JSValue doc,unsigned orig
         }else{
             if(act.target>=sent_count)return -1;
             unsigned i=source_ids[act.target];
-            if(!page.nodes[i].field||(connected(i)&&control_action(c,i,&act)))return -1;
+            if(act.event==SCRIPT_PLAYBACK){
+                if(*act.value||(connected(i)&&playback_action(c,i,&act.playback)))return -1;
+            }else if(!page.nodes[i].field||(connected(i)&&control_action(c,i,&act)))return -1;
         }
         if(jobs(c,rt)||collect(c,doc)||interrupt(rt,NULL))return -1;
         if(send_frame())return -1;

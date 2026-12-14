@@ -12,7 +12,7 @@ struct Stream {
     gpointer user;
     cairo_surface_t *front,*back;
     gint64 pos,duration,next_pts,base,seek_to,worker_seek;
-    gboolean busy,stopped,paused,ended,queued;
+    gboolean busy,stopped,paused,ended,queued,seeking,failed;
     guint timer;
     guint32 device;
     gint64 audio_wait;
@@ -99,7 +99,7 @@ static void delivered(GObject *object,GAsyncResult *result,gpointer ptr){
     if(s->seek_to>=0){g_clear_error(&error);pump(s);return;}
     if(state<=0){
         silence(s);
-        s->ended=TRUE;
+        s->ended=TRUE;s->failed=error!=NULL;s->seeking=FALSE;
         s->duration=lilt_video_duration_us(s->decoder);
         s->changed(s->user,error?error->message:"Video ended · click to replay");
         g_clear_error(&error);return;
@@ -146,7 +146,7 @@ static void pump(Stream *s){
         s->queued=FALSE;
         gboolean started=s->front==NULL||s->worker_seek>=0;
         cairo_surface_t *old=s->front;s->front=s->back;s->back=old;
-        s->pos=s->next_pts;
+        s->pos=s->next_pts;s->seeking=FALSE;
         s->changed(s->user,started?
             (stream_muted(s)?"Playing inline · muted · click to pause · Shift+click to open player"
                             :"Playing inline · sound on · click to pause · Shift+click to open player"):NULL);
@@ -169,6 +169,21 @@ Stream *stream_new(LiltVideo *decoder,StreamChange notify,gpointer user){
 gboolean stream_playing(const Stream *s){return s&&!s->paused&&!s->ended&&!s->stopped;}
 gint64 stream_position(const Stream *s){return s?s->pos:0;}
 gint64 stream_duration(const Stream *s){return s?s->duration:-1;}
+ScriptPlayback stream_snapshot(const Stream *s){
+    if(!s)return (ScriptPlayback){.duration_us=-1,.flags=PLAY_MUTED|PLAY_PAUSED};
+    ScriptPlayback p={.pts_us=MAX((gint64)0,s->pos),.duration_us=s->duration>0?s->duration:-1};
+    if(stream_muted(s))p.flags|=PLAY_MUTED;
+    if(!stream_playing(s))p.flags|=PLAY_PAUSED;
+    if(s->failed)p.flags|=PLAY_ERROR;
+    else if(s->ended){p.flags|=PLAY_ENDED;if(p.duration_us>0)p.pts_us=p.duration_us;}
+    if(s->seeking)p.flags|=PLAY_SEEKING;
+    if(s->front){
+        p.width=(uint32_t)cairo_image_surface_get_width(s->front);
+        p.height=(uint32_t)cairo_image_surface_get_height(s->front);
+        p.flags|=PLAY_FRAME;
+    }
+    return p;
+}
 void stream_pause(Stream *s){
     if(!stream_playing(s))return;
     s->paused=TRUE;stop_timer(s);
@@ -186,7 +201,7 @@ void stream_seek(Stream *s,gint64 t){
     }
     s->seek_to=MAX((gint64)0,t);
     if(s->duration>0)s->seek_to=MIN(s->seek_to,MAX((gint64)0,s->duration-50000));
-    s->queued=s->ended=s->paused=FALSE;s->base=0;
+    s->queued=s->ended=s->paused=s->failed=FALSE;s->seeking=TRUE;s->base=0;
     s->changed(s->user,"Seeking…");pump(s);
 }
 void stream_toggle(Stream *s){

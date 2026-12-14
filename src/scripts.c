@@ -58,6 +58,9 @@ static void save_geometry(Document *doc,ScriptPage *p){
     }
 }
 static unsigned native_control(const Node *n){
+#ifdef LILT_MEDIA_ISOLATED
+    if(tag(n,"video"))return SCRIPT_PLAYBACK;
+#endif
     if((tag(n,"button")||tag(n,"input"))&&!g_ascii_strcasecmp(attr(n,"type"),"button"))return SCRIPT_CLICK;
     if(field_disabled(n)||field_readonly(n)||!g_ascii_strcasecmp(attr(n,"autocomplete"),"off"))return 0;
     Field kind=field_kind(n);
@@ -106,7 +109,7 @@ static gboolean collect_page(Document *doc,ScriptPage *p){
         if(p->count>=NODES)return FALSE;
         JNode *o=&p->nodes[p->count++];o->index=i;save_attributes(n,o);
         o->parent=ORIGINAL_ROOT;o->order=p->count;
-        o->field=native_control(n);
+        o->field=tag(n,"video")?0:native_control(n);
         if(o->field){
             const char *initial=field_value(n);
             if(initial&&strlen(initial)<sizeof o->initial)store_string(o->initial,sizeof o->initial,initial);
@@ -395,9 +398,10 @@ void scripts_close(Document *d){
 guint scripts_wait_ms(const Document *d){
     return d&&d->session?d->session->before->timer_ms:0;
 }
-gboolean scripts_control(Document *d,Node *which,unsigned event,const char *value,
-                         GCancellable *cancel,GAsyncReadyCallback cb,gpointer data){
+static gboolean scripts_send(Document *d,Node *which,unsigned event,const char *value,
+                             const ScriptPlayback *playback,GCancellable *cancel,GAsyncReadyCallback cb,gpointer data){
     ScriptSession *s=d?d->session:NULL;
+    if((event==SCRIPT_PLAYBACK)!=!!playback||(playback&&(value||!s||!s->before->mse_allowed)))return FALSE;
     if(!s||s->sequence>=SCRIPT_ACTIONS)return FALSE;
     guint at=UINT32_MAX;unsigned native=0;
     if(event==SCRIPT_TIMER||event==SCRIPT_SOURCES){
@@ -415,19 +419,32 @@ gboolean scripts_control(Document *d,Node *which,unsigned event,const char *valu
     ClickState *click=g_new0(ClickState,1);
     click->action=(ScriptAction){.document_id=d->origin.document_id,.abi=SCRIPT_ABI,.sequence=++s->sequence,.target=at,.event=event,
         .sources=d->synthetic_sources};
+    if(playback)click->action.playback=*playback;
     if(value&&native!=SCRIPT_CLICK)store_string(click->action.value,SCRIPT_VALUE,value);
     click->frame=g_new0(ScriptPage,1);
     g_task_set_task_data(task,click,click_free);g_task_run_in_thread(task,send_click);g_object_unref(task);
     return TRUE;
 }
+gboolean scripts_control(Document *d,Node *which,unsigned event,const char *value,
+                         GCancellable *cancel,GAsyncReadyCallback cb,gpointer data){
+    return scripts_send(d,which,event,value,NULL,cancel,cb,data);
+}
+gboolean scripts_playback(Document *d,Node *video,const ScriptPlayback *state,
+                          GCancellable *cancel,GAsyncReadyCallback cb,gpointer data){
+    return scripts_send(d,video,SCRIPT_PLAYBACK,NULL,state,cancel,cb,data);
+}
 gboolean scripts_finish(Document *d,GAsyncResult *res){
     ScriptSession *s=d?d->session:NULL;
     if(!s||!g_task_is_valid(res,s->proc))return FALSE;
     ClickState *click=g_task_get_task_data(G_TASK(res));
-    if(s->sequence!=click->action.sequence||!g_task_propagate_boolean(G_TASK(res),NULL)||
+    unsigned request=click->frame->media_action;
+    if(request>MEDIA_PAUSE||(request&&(!s->before->mse_allowed||!d->buffered_clip||!d->buffered_video))||
+       (request==MEDIA_START&&click->action.event!=SCRIPT_CLICK)||
+       s->sequence!=click->action.sequence||!g_task_propagate_boolean(G_TASK(res),NULL)||
        !apply_page(d,s->before,click->frame,s->published,click->video)){
         scripts_close(d);return FALSE;
     }
+    d->media_action=request;
     g_free(s->before);s->before=g_steal_pointer(&click->frame);
     d->action_limit=s->sequence>=SCRIPT_ACTIONS;
     if(d->action_limit||(!s->has_controls&&!s->before->timer_ms))scripts_close(d);
@@ -472,7 +489,7 @@ static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
     deadline_stop(timer);
     if(!ok)g_subprocess_force_exit(proc);
     if(!interactive)ok=g_subprocess_wait_check(proc,NULL,NULL)&&ok;
-    if(ok&&apply_page(doc,p,result,published,video)){
+    if(ok&&!result->media_action&&apply_page(doc,p,result,published,video)){
         doc->script_status=(int)p->scripts+!!*p->onload;
         if(interactive&&(has_controls||result->timer_ms)){
             ScriptSession *s=doc->session=g_new0(ScriptSession,1);

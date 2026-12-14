@@ -6,7 +6,7 @@
  * Chunks are copied immediately, processed at a queued job boundary and
  * exported only after endOfStream. Native playback always awaits a click. */
 typedef struct {
-    JSValue object,buffer;
+    JSValue object,buffer,play_promise,play_handlers[2];
     int state,attached,issued,issued_ever,updating,failed,sent;
     unsigned generation;
     char url[396];
@@ -15,6 +15,36 @@ typedef struct {
     ScriptClip header;
 } MseState;
 static MseState mse;
+static int playback_owns_src(int id){return mse.attached==id;}
+/* Only a native click on a local page button can authorize starting a
+ * completed in-document buffer. Host checks that event again before using
+ * the request. play() settles on decoded playback, not message enqueue. */
+static int finish_play(JSContext *c,int failed){
+    if(!JS_IsObject(mse.play_promise))return 0;
+    JSValue reason=failed?exception_value(c,"AbortError","Playback was interrupted"):JS_UNDEFINED;
+    JSValue result=JS_Call(c,mse.play_handlers[!!failed],JS_UNDEFINED,1,&reason);
+    JS_FreeValue(c,reason);JS_FreeValue(c,mse.play_promise);mse.play_promise=JS_UNDEFINED;
+    for(int i=0;i<2;i++){JS_FreeValue(c,mse.play_handlers[i]);mse.play_handlers[i]=JS_UNDEFINED;}
+    if(JS_IsException(result))return -1;
+    JS_FreeValue(c,result);return 0;
+}
+static JSValue request_playback(JSContext *c,int id,int pause){
+    if(pause){
+        if(page.media_action==MEDIA_START){
+            page.media_action=MEDIA_NONE;
+            return finish_play(c,1)<0?JS_EXCEPTION:JS_UNDEFINED;
+        }
+        if((playback[id].flags&PLAY_FRAME)&&!(playback[id].flags&PLAY_PAUSED))page.media_action=MEDIA_PAUSE;
+        return JS_UNDEFINED;
+    }
+    if(JS_IsObject(mse.play_promise))return JS_DupValue(c,mse.play_promise);
+    if(!activation_available||mse.state!=2||!mse.sent)
+        return media_reject(c,"NotAllowedError","Use a visible playback control");
+    mse.play_promise=JS_NewPromiseCapability(c,mse.play_handlers);
+    if(JS_IsException(mse.play_promise))return JS_EXCEPTION;
+    activation_available=0;page.media_action=MEDIA_START;
+    return JS_DupValue(c,mse.play_promise);
+}
 static JSValue ms_proto,sb_proto;
 static int mse_fire(JSContext *c,JSValue target,const char *name){
     JSValue event=new_event(c,name,0,0,0,0);if(JS_IsException(event))return -1;
@@ -181,6 +211,8 @@ static int mse_begin(JSContext *c,JSValueConst global){
     return 0;
 }
 static void mse_stop(JSContext *c){
+    JS_FreeValue(c,mse.play_promise);
+    for(int i=0;i<2;i++)JS_FreeValue(c,mse.play_handlers[i]);
     lilt_mse_free(mse.parser);g_clear_pointer(&mse.pending,g_bytes_unref);
     JS_FreeValue(c,mse.object);JS_FreeValue(c,mse.buffer);JS_FreeValue(c,ms_proto);JS_FreeValue(c,sb_proto);
 }
