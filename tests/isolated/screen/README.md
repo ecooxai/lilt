@@ -39,3 +39,45 @@ checks EOF and samples three for GTK, with timing from Lilt's normalized
 window-only captures verify the actual rendered bytes. Do not infer
 continuous 24 fps playback, audio support, browser speed or live video
 site support from this discrete check.
+
+### Private HTTPS role split
+
+The new dry-run script role is built separately from the network-free
+public observers; neither those targets nor the production browser gain
+a display mode or network option. There are three linked roles:
+
+* A C broker owns a private TLS database, no cookie jar or proxy, exactly
+  two loopback authorities, and a fixed method/path/query plan. It checks
+  the HTML byte segments around the chosen numeric peer, the CSP and the
+  complete controller bytes before handing them off. Each slot has one
+  hop, exact MIME and 650 ms maximum under the same outer byte and time
+  budget. Scope: 12 KiB markup, 4 KiB script and one 64-byte data slot.
+* An independently verified worker in private namespaces receives the
+  checked reply. It independently validates the markup pins, controller
+  integrity digest (SRI), policy, and origin. It runs Lilt's own DOM,
+  CSS, hit tester, QuickJS and software renderer under the same pre-input
+  syscall filter, two pipes, 256 MiB AS, 2 s CPU / 3 s wall. Only this
+  synthetic VM adapter includes the existing fixture Fetch queue. Its
+  internal transfers are in-memory calls, not sockets or open-ended
+  writes. No script strings, URLs or data from the page select the
+  broker's destination. Network operations are never linked into this
+  worker. No general page or CLI entry point.
+* The GTK receiver above accepts a complete RGB frame, checks its own
+  native readback and returns one event for each prompt. The test
+  controller pairs events and issued slots, independently captures selected
+  window-only PNGs, verifies pixels, and reaps all temporary processes.
+
+A and B are two HTTPS ports on the same loopback host with one temporary
+test CA, not independent DNS names. The positive sessions reverse their
+roles. Two different approved JSON replies select different palettes in
+the same script. The controller checks credentials are absent, Origin is
+exact, and blocked, redirected, pending, untrusted or stale replies cannot
+generate a visible success. The tests remain intentionally finite,
+synchronous per event, and synthetic. No user session, public pages,
+audio/video, production GPU or production profile are accessed here.
+The small sailboat and its progress decoration are static CSS artwork.
+
+```sh
+watch_run screen-build make -s -j1 -f Makefile -f tests/observer/build.mk -f tests/isolated/build.mk -f tests/isolated/paint.mk -f tests/isolated/screen/screen.mk screen-https
+watch_run screen-check /usr/bin/python3 -B -O tests/isolated/screen/https.py
+```

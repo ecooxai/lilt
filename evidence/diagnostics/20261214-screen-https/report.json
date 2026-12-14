@@ -1,0 +1,607 @@
+{
+  "utc": "2026-12-14T21:49:03.280967+00:00",
+  "cases": [
+    {
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T21:48:59.633261+00:00",
+          "rgb": "d6103fd5942b50d215f168aae899aaa4d92e593c2dae050f211a02571e87ea99",
+          "captured": "2026-12-14T21:48:59.644008+00:00",
+          "file": "mint-before.png",
+          "png": "922b40c65c7689a332fe74c0aad9c84e308f9eaa88aeaa36c9103532a20742ef",
+          "state": "idle"
+        },
+        {
+          "phase": 1,
+          "acknowledged": "2026-12-14T21:48:59.777298+00:00",
+          "rgb": "d6103fd5942b50d215f168aae899aaa4d92e593c2dae050f211a02571e87ea99",
+          "state": "idle"
+        },
+        {
+          "phase": 2,
+          "acknowledged": "2026-12-14T21:48:59.829709+00:00",
+          "rgb": "e71c47cb38a2f8c6d5c2d8de342c8d8b52f7a3fead21dc7cb244bf6e9abdeb73",
+          "captured": "2026-12-14T21:48:59.840350+00:00",
+          "file": "mint-after.png",
+          "png": "7b0578ef72542a8c534cd7ff6d7094986bb9367a6f79a213e59793e7349a6507",
+          "state": "mint"
+        },
+        {
+          "phase": 3,
+          "acknowledged": "2026-12-14T21:48:59.947898+00:00",
+          "rgb": "c37ca5677936c9d6aa2cb0a11dec7c0fbd661a7f7c57a4664d3784362f09879a",
+          "state": "sleep"
+        },
+        {
+          "phase": 4,
+          "acknowledged": "2026-12-14T21:49:00.005541+00:00",
+          "rgb": "e71c47cb38a2f8c6d5c2d8de342c8d8b52f7a3fead21dc7cb244bf6e9abdeb73",
+          "state": "mint"
+        },
+        {
+          "phase": 5,
+          "acknowledged": "2026-12-14T21:49:00.029389+00:00",
+          "rgb": "b7e4b1577ab4605739360d828f8ac4e41f40e02a408b057d24c821dd0663caf3",
+          "captured": "2026-12-14T21:49:00.039800+00:00",
+          "file": "mint-reset.png",
+          "png": "4e3079a111ee55f27d326504908c62524653be77fa22770092d70eca8ffdda3e",
+          "state": "reset"
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 406,
+          "y": 228
+        },
+        {
+          "step": 2,
+          "kind": 1,
+          "x": 559,
+          "y": 509
+        },
+        {
+          "step": 3,
+          "kind": 2,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "step": 4,
+          "kind": 3,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "step": 5,
+          "kind": 1,
+          "x": 640,
+          "y": 509
+        }
+      ],
+      "reaped": true,
+      "case": "mint",
+      "requests": [
+        2,
+        1
+      ],
+      "presented": 6,
+      "direction": "A->B"
+    },
+    {
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T21:49:00.300499+00:00",
+          "rgb": "d6103fd5942b50d215f168aae899aaa4d92e593c2dae050f211a02571e87ea99",
+          "captured": "2026-12-14T21:49:00.311990+00:00",
+          "file": "gold-before.png",
+          "png": "922b40c65c7689a332fe74c0aad9c84e308f9eaa88aeaa36c9103532a20742ef",
+          "state": "idle"
+        },
+        {
+          "phase": 1,
+          "acknowledged": "2026-12-14T21:49:00.412275+00:00",
+          "rgb": "d6103fd5942b50d215f168aae899aaa4d92e593c2dae050f211a02571e87ea99",
+          "state": "idle"
+        },
+        {
+          "phase": 2,
+          "acknowledged": "2026-12-14T21:49:00.465154+00:00",
+          "rgb": "3b80cdedd217ec7e5a6b039eb3d608dd536ce6645a41ab30f72faba144fb7800",
+          "captured": "2026-12-14T21:49:00.476175+00:00",
+          "file": "gold-after.png",
+          "png": "76c2d232a9728aead4cf9a8183664be7120da58ef55c6128276989344a6bd905",
+          "state": "gold"
+        },
+        {
+          "phase": 3,
+          "acknowledged": "2026-12-14T21:49:00.622619+00:00",
+          "rgb": "c37ca5677936c9d6aa2cb0a11dec7c0fbd661a7f7c57a4664d3784362f09879a",
+          "state": "sleep"
+        },
+        {
+          "phase": 4,
+          "acknowledged": "2026-12-14T21:49:00.680447+00:00",
+          "rgb": "3b80cdedd217ec7e5a6b039eb3d608dd536ce6645a41ab30f72faba144fb7800",
+          "state": "gold"
+        },
+        {
+          "phase": 5,
+          "acknowledged": "2026-12-14T21:49:00.701877+00:00",
+          "rgb": "b7e4b1577ab4605739360d828f8ac4e41f40e02a408b057d24c821dd0663caf3",
+          "captured": "2026-12-14T21:49:00.712268+00:00",
+          "file": "gold-reset.png",
+          "png": "4e3079a111ee55f27d326504908c62524653be77fa22770092d70eca8ffdda3e",
+          "state": "reset"
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 406,
+          "y": 228
+        },
+        {
+          "step": 2,
+          "kind": 1,
+          "x": 559,
+          "y": 509
+        },
+        {
+          "step": 3,
+          "kind": 2,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "step": 4,
+          "kind": 3,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "step": 5,
+          "kind": 1,
+          "x": 640,
+          "y": 509
+        }
+      ],
+      "reaped": true,
+      "case": "gold",
+      "requests": [
+        2,
+        1
+      ],
+      "presented": 6,
+      "direction": "B->A"
+    },
+    {
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T21:49:00.971740+00:00",
+          "rgb": "d6103fd5942b50d215f168aae899aaa4d92e593c2dae050f211a02571e87ea99",
+          "state": "idle"
+        },
+        {
+          "phase": 1,
+          "acknowledged": "2026-12-14T21:49:01.011399+00:00",
+          "rgb": "12acf051565c539cf1214deaabf1c88de99f29991f67a36a872e6e2fc5619ffa",
+          "captured": "2026-12-14T21:49:01.021627+00:00",
+          "file": "policy-after.png",
+          "png": "0e0bd4c222dbb60697dc87b47ff345f92746b7e41545d104f97e3809f5631a3b",
+          "state": "blocked"
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 559,
+          "y": 509
+        }
+      ],
+      "reaped": true,
+      "case": "policy",
+      "requests": [
+        2,
+        0
+      ],
+      "presented": 2,
+      "direction": "A->B"
+    },
+    {
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T21:49:01.278635+00:00",
+          "rgb": "d6103fd5942b50d215f168aae899aaa4d92e593c2dae050f211a02571e87ea99",
+          "state": "idle"
+        },
+        {
+          "phase": 1,
+          "acknowledged": "2026-12-14T21:49:01.330420+00:00",
+          "rgb": "12acf051565c539cf1214deaabf1c88de99f29991f67a36a872e6e2fc5619ffa",
+          "state": "blocked"
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 559,
+          "y": 509
+        }
+      ],
+      "reaped": true,
+      "case": "no-cors",
+      "requests": [
+        2,
+        1
+      ],
+      "presented": 2,
+      "direction": "B->A"
+    },
+    {
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T21:49:01.507349+00:00",
+          "rgb": "d6103fd5942b50d215f168aae899aaa4d92e593c2dae050f211a02571e87ea99",
+          "state": "idle"
+        },
+        {
+          "phase": 1,
+          "acknowledged": "2026-12-14T21:49:01.559377+00:00",
+          "rgb": "12acf051565c539cf1214deaabf1c88de99f29991f67a36a872e6e2fc5619ffa",
+          "state": "blocked"
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 559,
+          "y": 509
+        }
+      ],
+      "reaped": true,
+      "case": "wrong-origin",
+      "requests": [
+        2,
+        1
+      ],
+      "presented": 2,
+      "direction": "A->B"
+    },
+    {
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T21:49:01.741557+00:00",
+          "rgb": "d6103fd5942b50d215f168aae899aaa4d92e593c2dae050f211a02571e87ea99",
+          "state": "idle"
+        },
+        {
+          "phase": 1,
+          "acknowledged": "2026-12-14T21:49:01.795768+00:00",
+          "rgb": "12acf051565c539cf1214deaabf1c88de99f29991f67a36a872e6e2fc5619ffa",
+          "state": "blocked"
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 559,
+          "y": 509
+        }
+      ],
+      "reaped": true,
+      "case": "wrong-mime",
+      "requests": [
+        2,
+        1
+      ],
+      "presented": 2,
+      "direction": "B->A"
+    },
+    {
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T21:49:01.976163+00:00",
+          "rgb": "d6103fd5942b50d215f168aae899aaa4d92e593c2dae050f211a02571e87ea99",
+          "state": "idle"
+        },
+        {
+          "phase": 1,
+          "acknowledged": "2026-12-14T21:49:02.027367+00:00",
+          "rgb": "12acf051565c539cf1214deaabf1c88de99f29991f67a36a872e6e2fc5619ffa",
+          "state": "blocked"
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 559,
+          "y": 509
+        }
+      ],
+      "reaped": true,
+      "case": "redirect",
+      "requests": [
+        2,
+        1
+      ],
+      "presented": 2,
+      "direction": "A->B"
+    },
+    {
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T21:49:02.206828+00:00",
+          "rgb": "d6103fd5942b50d215f168aae899aaa4d92e593c2dae050f211a02571e87ea99",
+          "state": "idle"
+        },
+        {
+          "phase": 1,
+          "acknowledged": "2026-12-14T21:49:02.260818+00:00",
+          "rgb": "12acf051565c539cf1214deaabf1c88de99f29991f67a36a872e6e2fc5619ffa",
+          "state": "blocked"
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 559,
+          "y": 509
+        }
+      ],
+      "reaped": true,
+      "case": "changed",
+      "requests": [
+        2,
+        1
+      ],
+      "presented": 2,
+      "direction": "B->A"
+    },
+    {
+      "case": "bad-document",
+      "requests": [
+        1,
+        0
+      ],
+      "presented": 0,
+      "reaped": true,
+      "direction": "A->B"
+    },
+    {
+      "case": "bad-controller",
+      "requests": [
+        2,
+        0
+      ],
+      "presented": 0,
+      "reaped": true,
+      "direction": "B->A"
+    },
+    {
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T21:49:02.671753+00:00",
+          "rgb": "d6103fd5942b50d215f168aae899aaa4d92e593c2dae050f211a02571e87ea99",
+          "state": "idle"
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 559,
+          "y": 509
+        }
+      ],
+      "reaped": true,
+      "case": "cancel",
+      "requests": [
+        2,
+        1
+      ],
+      "presented": 1,
+      "direction": "A->B"
+    },
+    {
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T21:49:02.884739+00:00",
+          "rgb": "d6103fd5942b50d215f168aae899aaa4d92e593c2dae050f211a02571e87ea99",
+          "state": "idle"
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 559,
+          "y": 509
+        }
+      ],
+      "reaped": true,
+      "case": "stale-response",
+      "requests": [
+        2,
+        1
+      ],
+      "presented": 1,
+      "direction": "B->A"
+    },
+    {
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T21:49:03.096867+00:00",
+          "rgb": "d6103fd5942b50d215f168aae899aaa4d92e593c2dae050f211a02571e87ea99",
+          "state": "idle"
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 559,
+          "y": 509
+        }
+      ],
+      "reaped": true,
+      "case": "stale-query",
+      "requests": [
+        2,
+        0
+      ],
+      "presented": 1,
+      "direction": "A->B"
+    },
+    {
+      "case": "untrusted",
+      "requests": [
+        0,
+        0
+      ],
+      "presented": 0,
+      "reaped": true,
+      "direction": "B->A"
+    }
+  ],
+  "images": {
+    "lilt-guest": "f2cb357cc5011bf4e654dc41064e45d2dfb5345395c1337be10568d0f2a20614",
+    "lilt-bridge": "f6162d9f65ffb9baf2170915c7c1da9fc5a701cf2ccd95f89404c86290e000d9",
+    "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915",
+    "lilt-screen-viewer": "210e0bac95bf80f8b1789cf603944b62c65e399786ccda015c65f3f2d6fdb0b7"
+  },
+  "scope": "One synthetic app. A/B are distinct TLS loopback ports under an ephemeral CA. One linked script, one GET slot, no public ingress, audio or media. Neither guest nor pixel viewer has network access.",
+  "monitor": [
+    {
+      "name": "origin85-bridge",
+      "wall_seconds": 0.679,
+      "cpu_s": 0.645,
+      "mean_percent": 95,
+      "sampled_pss_MiB": 0.53,
+      "peak_single_rss_KiB": 79312,
+      "write_MiB": 0.105,
+      "artifacts_MiB": 0.062,
+      "samples": 1,
+      "min_ram_free_MiB": 119443.8,
+      "min_disk_free_MiB": 998423.06,
+      "flags": [],
+      "exit": 2
+    },
+    {
+      "name": "origin85b-bridge",
+      "wall_seconds": 1.33,
+      "cpu_s": 1.305,
+      "mean_percent": 98.1,
+      "sampled_pss_MiB": 98.14,
+      "peak_single_rss_KiB": 102016,
+      "write_MiB": 1.438,
+      "artifacts_MiB": 0.272,
+      "samples": 2,
+      "min_ram_free_MiB": 119476.2,
+      "min_disk_free_MiB": 998423.02,
+      "flags": [],
+      "exit": 2
+    },
+    {
+      "name": "origin85c-build",
+      "wall_seconds": 14.278,
+      "cpu_s": 14.242,
+      "mean_percent": 99.7,
+      "sampled_pss_MiB": 244.76,
+      "peak_single_rss_KiB": 264764,
+      "write_MiB": 10.031,
+      "artifacts_MiB": 4.267,
+      "samples": 15,
+      "min_ram_free_MiB": 119277.4,
+      "min_disk_free_MiB": 998422.84,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "origin85c-test",
+      "wall_seconds": 4.384,
+      "cpu_s": 2.977,
+      "mean_percent": 67.9,
+      "sampled_pss_MiB": 101.75,
+      "peak_single_rss_KiB": 37348,
+      "write_MiB": 0.262,
+      "artifacts_MiB": 0.087,
+      "samples": 5,
+      "min_ram_free_MiB": 119349.8,
+      "min_disk_free_MiB": 998421.15,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "origin85d-build",
+      "wall_seconds": 3.682,
+      "cpu_s": 3.629,
+      "mean_percent": 98.6,
+      "sampled_pss_MiB": 123.01,
+      "peak_single_rss_KiB": 131916,
+      "write_MiB": 6.543,
+      "artifacts_MiB": 0.007,
+      "samples": 4,
+      "min_ram_free_MiB": 119419.9,
+      "min_disk_free_MiB": 998421,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "origin85d-test",
+      "wall_seconds": 4.79,
+      "cpu_s": 3.14,
+      "mean_percent": 65.6,
+      "sampled_pss_MiB": 93.94,
+      "peak_single_rss_KiB": 37356,
+      "write_MiB": 0.273,
+      "artifacts_MiB": 0.001,
+      "samples": 5,
+      "min_ram_free_MiB": 119318.8,
+      "min_disk_free_MiB": 998421,
+      "flags": [],
+      "exit": 0
+    }
+  ]
+}
