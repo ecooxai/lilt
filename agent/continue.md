@@ -8,6 +8,20 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 
 ## Verified
 
+- 21:22 UTC · 5be30e3 **68/100**, diagnostic only. First site milestones
+  still pending. [79](../evidence/diagnostics/20261214-isolated-entry/lineage79-quickjs.json):
+  watch and search first receiver both opaque at dispatch 7. No safe claim
+  about a particular missing browser API, script order or live-site cause.
+  No further rechecks authorized. Do not run site diagnostics, including
+  with either V8 or QuickJS, without a new explicit go-ahead.
+- [81](../evidence/diagnostics/20261214-isolated-entry/operand81-quickjs.json)
+  28 generated minified controls; 27 coarse Chrome 156 outcome matches;
+  the exception is an absent HTMLAreaElement interface in Lilt. An opaque
+  lexical result can mask several distinct runtime families even in these
+  fixtures. The observer is not shipped. Next: keep a disconnected page
+  alive across actual DOM control events and verified re-paint, entirely
+  synthetic; no new network, media, permission or UI channels.
+
 - 21:08 UTC · Linux desktop f11ab68 **68/100**. Compact GTK
   header/menu and Settings with version. Actual page allocation before
   first script. A first merged run caught a stale viewport; the revised
@@ -17,7 +31,7 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   Watch and search both had their first undefined prototype receiver
   at dispatch seven. No media or verified results. Do not widen script
   authority or rerun a live case without separate explicit approval.
-- [Previous handoff](archive/continue-20261214-2108-shell.md).
+- [Previous handoff](archive/continue-20261214-2122-operands.md).
 
 - de55308 68/100: Locate the first failing syntax category without exporting source.
 - 3bc3c40 68/100: Check an allowlisted browser vocabulary without executing site code.

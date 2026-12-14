@@ -778,5 +778,23 @@
     68,
     "Refresh the dedicated preview after the full shell gate",
     "56 monitored stages, 24 paired samples in 328s. No lost shared case or resource flags. Peak sampled job PSS 516.39 MiB. Signed-out preview pages remain static. See standards/shell80s.json."
+  ],
+  [
+    "b27b7de",
+    68,
+    "Compare simple expression bindings without exporting any program text",
+    "Two disconnected workers agree on 32 synthetic cases. The lexical hint is not a data-flow proof; unsupported syntax remains opaque."
+  ],
+  [
+    "26ecea3",
+    68,
+    "Keep the watch and search diagnostics separate from player success",
+    "At 21:10:19 and 21:10:20 UTC the anonymous QuickJS experiment reached 47 and 38 script dispatches. Both receivers were opaque at the first issue (script 7). Neither yielded a video node or advancing media. No verified search result. See diagnostics/20261214-isolated-entry/lineage79-quickjs.json."
+  ],
+  [
+    "5be30e3",
+    68,
+    "Distinguish receiver-operation families in controlled minified scripts",
+    "28 synthetic controls; 27 coarse outcome matches with Chrome 156, one confirmed HTMLAreaElement gap. Regex and template controls show the lexical hint can miss a local binding. No inference about the actual site. See diagnostics/20261214-isolated-entry/operand81-quickjs.json."
   ]
 ]

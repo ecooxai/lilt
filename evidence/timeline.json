@@ -1430,6 +1430,39 @@
       "pacific": "2026-12-14 13:08:24 PST",
       "elapsed_seconds": 43577,
       "elapsed": "12:06:17"
+    },
+    {
+      "commit": "b27b7deee71d57c51aa9e45ebb452b23c25c0014",
+      "score": 68,
+      "title": "Compare simple expression bindings without exporting any program text",
+      "proof": "Two disconnected workers agree on 32 synthetic cases. The lexical hint is not a data-flow proof; unsupported syntax remains opaque.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 21:10:05 UTC",
+      "pacific": "2026-12-14 13:10:05 PST",
+      "elapsed_seconds": 43678,
+      "elapsed": "12:07:58"
+    },
+    {
+      "commit": "26ecea3a660138b5c569bd49f986c2c62bb35f6f",
+      "score": 68,
+      "title": "Keep the watch and search diagnostics separate from player success",
+      "proof": "At 21:10:19 and 21:10:20 UTC the anonymous QuickJS experiment reached 47 and 38 script dispatches. Both receivers were opaque at the first issue (script 7). Neither yielded a video node or advancing media. No verified search result. See diagnostics/20261214-isolated-entry/lineage79-quickjs.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 21:11:17 UTC",
+      "pacific": "2026-12-14 13:11:17 PST",
+      "elapsed_seconds": 43750,
+      "elapsed": "12:09:10"
+    },
+    {
+      "commit": "5be30e3ec2dd154bbfff50a17628b9cb3d1fe516",
+      "score": 68,
+      "title": "Distinguish receiver-operation families in controlled minified scripts",
+      "proof": "28 synthetic controls; 27 coarse outcome matches with Chrome 156, one confirmed HTMLAreaElement gap. Regex and template controls show the lexical hint can miss a local binding. No inference about the actual site. See diagnostics/20261214-isolated-entry/operand81-quickjs.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 21:22:17 UTC",
+      "pacific": "2026-12-14 13:22:17 PST",
+      "elapsed_seconds": 44410,
+      "elapsed": "12:20:10"
     }
   ],
   "visuals": [
