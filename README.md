@@ -148,7 +148,12 @@ Big5 uses a pinned, read-only WHATWG lookup table generated once by
 [tools/big5.py](tools/big5.py), not a run-time network or file lookup; see
 [license](src/data/WHATWG-LICENSE). Other bounded C types include Headers,
 Blob, Response (including clones), text-only FormData, and finite byte-stream
-readers. The payload limit is 128 KiB. See the [query](tools/wpt-query/README.md),
+readers. Default ReadableStream sources can start, pull, queue chunks,
+report desired size, close, cancel or return an error. New Response(stream)
+consumes byte chunks asynchronously; cloning open sources and BYOB readers
+are not supported. The local realm caps bodies at 128 KiB, consumer chunks
+at 256 and outstanding read requests per reader at 32. See the
+[stream tests](tools/wpt-stream/README.md). See the [query](tools/wpt-query/README.md),
 [encoding](tools/wpt-utf8/README.md) and [Response/Body](tools/wpt-body/README.md)
 WPT samples. None is full WPT or a network Fetch conformance result.
 There is no public-page script execution, general fetch, complete browser
@@ -224,8 +229,13 @@ script can attach one MediaSource to an existing video via an object URL.
 One combined SourceBuffer, or separate video and audio SourceBuffers, accept
 up to 64 nonempty pieces and 4 MiB total per document. The supported pairs
 are fragmented MP4 with H.264 and AAC, or WebM with VP9 and Opus. Calls
-copy their input; update and abort events run as queued jobs. At endOfStream
-the host validates and reparses each piece. After a deliberate click,
+copy their input; update and abort events run as queued jobs. In the
+Linux isolated build, a user gesture can start a **muted** muxed clip
+with just its initial bytes available. Complete segments are reparsed in
+the host and queued to an isolated decoder. When the input queue empties,
+the presentation clock holds until more decoded data is available. At
+endOfStream the final seal must match previously accepted prefixes. The
+separate-track path still waits for the full clip. After a deliberate click,
 the [restricted packet worker](media/dual/README.md) joins separate tracks
 without transcoding. Play promises resolve on decoded playback, not on
 enqueue. Synthetic UI checks observe metadata, the media clock, pause,
@@ -234,8 +244,16 @@ resume, end, replay, seek, volume changes and navigation cleanup.
 Initial audio/video offsets of up to five seconds have been tested in the
 isolated decoder, including seeks, synthetic silence and delayed first frames.
 This is bounded, in-memory playback. No autoplay, adaptive
-bitrate switching, DRM or decoding before the final segment. The clocks
+bitrate switching, DRM or pre-seal seeking/audio output. The clocks
 are partial HTMLMediaElement semantics. See [parser scope](media/mse/README.md).
+
+To try the normal binary with the two **local**, generated MP4/WebM
+examples: run the command below at the repository root and open one of the
+two commands listed in `tmp/generate-demo.out`. Click Play, wait for the first segment to run out,
+then request more pieces. The second color appears before the fourth
+piece is made available to the decoder. Nothing needs to go online.
+
+    /usr/bin/python3 tests/monitor.py generate-demo /usr/bin/python3 tests/local_prefix.py --write-demo
 
 Reproduce the two-color synthetic playback checks after `make test-build`:
 
@@ -255,7 +273,10 @@ loopback origins. An additional private GTK test checks the complete path
 from two generated HTTPS pages through signed scripts, same-origin GETs,
 separate track assembly, replay, frame colors and a dummy audio sink.
 The MP4 page loads its pieces immediately; the WebM page requests them
-after a button click. Both buffer fully before playback. Two additional
+after a button click. These two buffer fully before playback. Separate
+`tests/trial_prefix.py` fixtures exercise pre-EOF playback, starvation and
+recovery with multiplexed streams. `tests/local_prefix.py` repeats the color
+and time checks using real clicks on the ordinary desktop binary. Two additional
 pages verify that switching tabs preserves the correct identity and that a
 late reply cannot update a replacement document. This does not show public
 streaming. The worker never controls network sockets, and these fixtures

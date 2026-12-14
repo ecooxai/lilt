@@ -594,6 +594,39 @@
       "pacific": "2026-12-14 04:59:46 PST",
       "elapsed_seconds": 14259,
       "elapsed": "03:57:39"
+    },
+    {
+      "commit": "60714c71f5d6335d5cdb02c582a1917a8101777e",
+      "score": 45,
+      "title": "Incremental confined decoder stage",
+      "proof": "Linux muxed MP4 and WebM emitted painted frames and dummy PCM before the last append. Six normal groups (2.224 s) and six host ASan+UBSan groups (3.013 s); instrumented sampled PSS 53.4 MiB, writes 3.27 MiB, files +0.83 MiB; no alerts. Independent stage, not a browser playback success.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 13:02:27 UTC",
+      "pacific": "2026-12-14 05:02:27 PST",
+      "elapsed_seconds": 14420,
+      "elapsed": "04:00:20"
+    },
+    {
+      "commit": "4fa4fe72929d96a2df371592eac929ad24f87a6f",
+      "score": 46,
+      "title": "Default stream controllers and response consumption",
+      "proof": "Reader requests, queued JS objects, pull backpressure, cancel, error identity and byte assembly. 157 bridge cases. Selected upstream streams 7→57/66 strict; Lilt 66 non-throwing, Chrome 65, omit eight tests with no assertions and one Chrome failure. See tools/wpt-stream/results/93d02ab6.json. Build 9.476 s; full smoke 88.427 s, 46.97 CPU s, sampled PSS 247.5 MiB, 35.92 MiB writes, +2.62 MiB artifacts, no alerts.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 13:06:14 UTC",
+      "pacific": "2026-12-14 05:06:14 PST",
+      "elapsed_seconds": 14647,
+      "elapsed": "04:04:07"
+    },
+    {
+      "commit": "adc7176cfe87c848101ee7918639ab9da54d6f53",
+      "score": 47,
+      "title": "First pre-EOF frames on private HTTPS and normal desktop files",
+      "proof": "Single multiplexed SourceBuffer: visible red after one piece, blue after three of four. Stalled presentation clocks held at 521/506 ms for MP4/WebM. Native clicks on local generated HTML with the ordinary Lilt binary checked window pixels, title timestamps, and endings at 2021/2006 ms. No adaptive playback, pre-seal audio, or public script. Fixed light native button contrast without changing display:contents text inheritance. Build 4.076 s; smoke 109.178 s, 54.93 CPU s, peak sampled PSS 247.46 MiB, 40.12 MiB writes, +3.18 MiB artifacts, no flags. Wide 124/129 and joint 119 restored.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 13:21:19 UTC",
+      "pacific": "2026-12-14 05:21:19 PST",
+      "elapsed_seconds": 15552,
+      "elapsed": "04:19:12"
     }
   ],
   "visuals": [
@@ -824,6 +857,42 @@
       "elapsed_seconds": 12993,
       "elapsed": "03:36:33",
       "sha256": "4de731524963dd86ac52e6428fc3c2ac9dceea7c8acbc6c2e3be3ede366722b7"
+    },
+    {
+      "title": "Pre-end playback · First piece",
+      "description": "Pre-commit 7d66823a, private GTK on loopback HTTPS. Synthetic MP4 playing before final bytes arrived. No public site.",
+      "file": "visuals/prefix-lab-1.png",
+      "checkpoint": "adc7176",
+      "captured": "2026-12-14T13:14:38.969675+00:00",
+      "utc": "2026-12-14 13:14:38 UTC",
+      "pacific": "2026-12-14 05:14:38 PST",
+      "elapsed_seconds": 15151,
+      "elapsed": "04:12:31",
+      "sha256": "976efd6b9023ba106bc2db1e7cd76b9c94c32aa2b17ceae3ae6672be9ad26de9"
+    },
+    {
+      "title": "Pre-end playback · Waiting for input",
+      "description": "Pre-commit 7d66823a, private GTK on loopback HTTPS. Synthetic MP4 playing before final bytes arrived. No public site.",
+      "file": "visuals/prefix-lab-2.png",
+      "checkpoint": "adc7176",
+      "captured": "2026-12-14T13:14:39.716679+00:00",
+      "utc": "2026-12-14 13:14:39 UTC",
+      "pacific": "2026-12-14 05:14:39 PST",
+      "elapsed_seconds": 15152,
+      "elapsed": "04:12:32",
+      "sha256": "70f74231efc23d1c9559f1adeb9c07d7d26e5828d8f6cf311b5380bb6d08bd72"
+    },
+    {
+      "title": "Pre-end playback · Three pieces",
+      "description": "Pre-commit 7d66823a, private GTK on loopback HTTPS. Synthetic MP4 playing before final bytes arrived. No public site.",
+      "file": "visuals/prefix-lab-3.png",
+      "checkpoint": "adc7176",
+      "captured": "2026-12-14T13:14:40.580683+00:00",
+      "utc": "2026-12-14 13:14:40 UTC",
+      "pacific": "2026-12-14 05:14:40 PST",
+      "elapsed_seconds": 15153,
+      "elapsed": "04:12:33",
+      "sha256": "2bd0570369bcaf33a040b034d64c1d2648d6a031ab9368a4045ee434c56bd73d"
     }
   ],
   "firsts": {

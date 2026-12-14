@@ -266,6 +266,28 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   navigation. Build 10.927 s with 2.174 s test rebuild. Smoke 85.830 s, 45.50
   CPU s, sampled peak PSS 244.7 MiB, 36.75 MiB writes, +2.84 MiB files, no
   alerts. Remains a loopback-only, synthetic, fully buffered fixture.
+- 60714c7 45/100: Incremental confined decoder stage.
+  Linux muxed MP4 and WebM emitted painted frames and dummy PCM before the
+  last append. Six normal groups (2.224 s) and six host ASan+UBSan groups
+  (3.013 s); instrumented sampled PSS 53.4 MiB, writes 3.27 MiB, files +0.83
+  MiB; no alerts. Independent stage, not a browser playback success.
+- 4fa4fe7 46/100: Default stream controllers and response consumption.
+  Reader requests, queued JS objects, pull backpressure, cancel, error
+  identity and byte assembly. 157 bridge cases. Selected upstream streams
+  7→57/66 strict; Lilt 66 non-throwing, Chrome 65, omit eight tests with no
+  assertions and one Chrome failure. See
+  tools/wpt-stream/results/93d02ab6.json. Build 9.476 s; full smoke 88.427 s,
+  46.97 CPU s, sampled PSS 247.5 MiB, 35.92 MiB writes, +2.62 MiB artifacts,
+  no alerts.
+- adc7176 47/100: First pre-EOF frames on private HTTPS and normal desktop files.
+  Single multiplexed SourceBuffer: visible red after one piece, blue after
+  three of four. Stalled presentation clocks held at 521/506 ms for MP4/WebM.
+  Native clicks on local generated HTML with the ordinary Lilt binary checked
+  window pixels, title timestamps, and endings at 2021/2006 ms. No adaptive
+  playback, pre-seal audio, or public script. Fixed light native button
+  contrast without changing display:contents text inheritance. Build 4.076 s;
+  smoke 109.178 s, 54.93 CPU s, peak sampled PSS 247.46 MiB, 40.12 MiB
+  writes, +3.18 MiB artifacts, no flags. Wide 124/129 and joint 119 restored.
 
 ## Next priorities
 

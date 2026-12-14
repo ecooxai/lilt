@@ -131,5 +131,26 @@
     "file": "visuals/https-lab-3.png",
     "checkpoint": "411042d",
     "captured": "2026-12-14T12:38:40.898584+00:00"
+  },
+  {
+    "title": "Pre-end playback · First piece",
+    "description": "Pre-commit 7d66823a, private GTK on loopback HTTPS. Synthetic MP4 playing before final bytes arrived. No public site.",
+    "file": "visuals/prefix-lab-1.png",
+    "checkpoint": "adc7176",
+    "captured": "2026-12-14T13:14:38.969675+00:00"
+  },
+  {
+    "title": "Pre-end playback · Waiting for input",
+    "description": "Pre-commit 7d66823a, private GTK on loopback HTTPS. Synthetic MP4 playing before final bytes arrived. No public site.",
+    "file": "visuals/prefix-lab-2.png",
+    "checkpoint": "adc7176",
+    "captured": "2026-12-14T13:14:39.716679+00:00"
+  },
+  {
+    "title": "Pre-end playback · Three pieces",
+    "description": "Pre-commit 7d66823a, private GTK on loopback HTTPS. Synthetic MP4 playing before final bytes arrived. No public site.",
+    "file": "visuals/prefix-lab-3.png",
+    "checkpoint": "adc7176",
+    "captured": "2026-12-14T13:14:40.580683+00:00"
   }
 ]

@@ -99,6 +99,17 @@ for these checks. Keep the ordinary :100 preview script-free during development.
   counters and private test trust, never a raw DOM pointer. One click
   fetched eight WebM parts. Two isolated tabs verified independent limits,
   cancellation during a slow reply and no late updates after navigation.
+* **60714c7:** process-isolated local incremental decoder. Synthetic
+  fragments reached frames and dummy sound before all input was available.
+* **4fa4fe7:** in-realm control for default ReadableStream, backpressure,
+  reader handoff, cancellation, and binary Response aggregation. The pinned
+  stream subset had 57/66 strict shared passes (eight zero-assertion
+  cases, one Chrome failure). Not a live response transport or BYOB.
+* **adc7176:** Isolated progressive decode and paced presentation now connect
+  to single-buffer synthetic HTTPS pages and ordinary opt-in local files.
+  Real user clicks drove playback of MP4 and WebM before end-of-stream.
+  The clock stops when input runs dry. Separate tracks still wait for all
+  data, and pre-seal playback is muted. No general remote script or media.
 * **Next:** advance streaming, task execution and policy-enforced resource
   loaders using controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any
