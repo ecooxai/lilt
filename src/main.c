@@ -1,5 +1,6 @@
 #include "lilt.h"
 #include "identity.h"
+#include "js_choice.h"
 #include "compositor.h"
 #include <stdlib.h>
 #include <string.h>
@@ -7,8 +8,8 @@
 #include "readiness.h"
 
 static void help(FILE *to){
-    fputs("Usage: lilt [--screenshot PATH --width N --height N] [--dump] [--cpu | --gpu] [--enable-local-scripts] [URL | FILE]\n"
-          "       lilt --readiness HTTP_URL | --preview-sites | --version\n",to);
+    fputs("Usage: lilt [--screenshot PATH --width N --height N] [--dump] [--cpu | --gpu] [--enable-local-scripts] [--js-engine v8|quickjs] [URL | FILE]\n"
+          "       lilt --readiness HTTP_URL | --preview-sites | --version | --js-worker\n",to);
 }
 static int dimension(const char *s){
     char *e;long x=strtol(s,&e,10);
@@ -16,6 +17,11 @@ static int dimension(const char *s){
     return (int)x;
 }
 int main(int argc,char **argv){
+    if(argc==2&&!strcmp(argv[1],"--js-worker")){
+        const char *name=engine_worker(engine_current());
+        if(!name)return 2;
+        puts(name);return 0;
+    }
     if(argc==2&&!strcmp(argv[1],"--preview-sites")){
         char *gtk_args[]={argv[0],NULL};return browser_preview(1,gtk_args);
     }
@@ -32,6 +38,9 @@ int main(int argc,char **argv){
         else if(!strcmp(argv[i],"--cpu"))lilt_backend=FORCE_CPU;
         else if(!strcmp(argv[i],"--gpu"))lilt_backend=REQUEST_GL;
         else if(!strcmp(argv[i],"--enable-local-scripts"))enable_local_scripts=TRUE;
+        else if(!strcmp(argv[i],"--js-engine")&&i+1<argc){
+            if(!engine_override(argv[++i])){fputs("Expected --js-engine v8 or quickjs\n",stderr);return 2;}
+        }
         else if(argv[i][0]!='-'&&!address){url=argv[i];address=TRUE;}
         else {help(stderr);return 2;}
     }
@@ -51,8 +60,8 @@ int main(int argc,char **argv){
         if(out && !snapshot(d,out,w,h,&err))result=1;
         if(dump){
             char *t=g_strescape(d->title,NULL);
-            printf("status=%ld mime=%s title=\"%s\" nodes=%u css_rules=%u images=%d links=%u truncated=%d scripts=%d errors=%u log_entries=%u elapsed_ms=%.2f\n",
-                r->status,r->mime,t,d->nodes->len,d->rules->len,d->image_count,d->links->len,d->truncated,d->script_status,d->script_errors,d->log.count,
+            printf("status=%ld mime=%s title=\"%s\" nodes=%u css_rules=%u images=%d links=%u truncated=%d scripts=%d errors=%u log_entries=%u js_engine=%s elapsed_ms=%.2f\n",
+                r->status,r->mime,t,d->nodes->len,d->rules->len,d->image_count,d->links->len,d->truncated,d->script_status,d->script_errors,d->log.count,engine_name(engine_current()),
                 (g_get_monotonic_time()-before)/1000.0);g_free(t);
         }
         if(r->status>=400)result=3;

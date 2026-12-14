@@ -94,7 +94,7 @@ static int event_count,observer_count,dispatch_depth;
 static unsigned char activating[NODES];
 
 static int identical(JSValueConst a,JSValueConst b){
-    return JS_IsObject(a)&&JS_IsObject(b)&&JS_VALUE_GET_PTR(a)==JS_VALUE_GET_PTR(b);
+    return vm_same_object(a,b);
 }
 static EventState *event_state(JSValueConst self){
     for(int i=0;i<event_count;i++)if(identical(self,event_pool[i].object))return &event_pool[i];

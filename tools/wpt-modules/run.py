@@ -3,6 +3,9 @@
 import argparse, concurrent.futures, hashlib, http.server, json, re, subprocess, sys, tempfile, threading
 from collections import Counter
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import worker_identity
 from fixtures import CASES
 
 HERE=Path(__file__).resolve().parent
@@ -102,7 +105,7 @@ def main():
     out=Path(tempfile.mkdtemp(dir=WORK));print(out,flush=True)
     binary=a.binary.resolve()
     def identity():
-        return {b.name:digest(b) for b in (binary,binary.with_name('lilt-js'),HERE/'fixtures.py')}
+        return worker_identity.checksums(binary,HERE/'fixtures.py')
     before=identity()
     files=prepare(out)
     stats={'lilt':monitor(out,'lilt',sys.executable,__file__,'--lilt',str(out),str(binary),str(a.jobs)),
@@ -122,7 +125,7 @@ def main():
     controls=[x for x in results if x['group']=='control']
     tests=[x for x in results if x['group']!='control']
     if any(r['status']!='match' for r in controls):raise ValueError(('bad controls',controls))
-    report=dict(kind='project-owned examples, NOT WPT',sha256=before,chrome=(out/'version.txt').read_text(),
+    report=dict(kind='project-owned examples, NOT WPT',js_worker=worker_identity.selected(binary).name,sha256=before,chrome=(out/'version.txt').read_text(),
                 resources=stats,jobs=a.jobs,disabled=l['disabled'],controls=controls,total=len(tests),
                 chrome_matched=sum(t['chrome']==t['expected'] for t in tests),
                 counts=dict(Counter(t['status'] for t in tests)),tests=tests)

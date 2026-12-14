@@ -1,8 +1,15 @@
-/* Separate QuickJS process. Never links the QuickJS OS or std modules.
+/* Isolated JS process. Never expose OS or host-runtime modules.
  * The parent only submits explicitly enabled local-script pages. */
 #define _GNU_SOURCE
 #include "script_wire.h"
+#ifdef LILT_V8
+#include "v8/runtime.h"
+#else
 #include "quickjs.h"
+static inline int vm_same_object(JSValueConst a,JSValueConst b){
+    return JS_IsObject(a)&&JS_IsObject(b)&&JS_VALUE_GET_PTR(a)==JS_VALUE_GET_PTR(b);
+}
+#endif
 #include <errno.h>
 #include <ctype.h>
 #include <math.h>
@@ -43,7 +50,7 @@ static int has_class(const char *s,const char *name){
 static int node_id(JSValueConst obj){
     if(!JS_IsObject(obj))return -1;
     for(unsigned i=0;i<page.count;i++)
-        if(JS_IsObject(elements[i])&&JS_VALUE_GET_PTR(obj)==JS_VALUE_GET_PTR(elements[i]))return (int)i;
+        if(vm_same_object(obj,elements[i]))return (int)i;
     return -1;
 }
 #include "shadow.h"
@@ -381,8 +388,12 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
 int main(int argc,char **argv){
     int interactive=argc==2&&!strcmp(argv[1],"--local-events");
     if(argc!=1&&!interactive)return 2;
+#ifdef LILT_V8
+    if(v8_before_input())return 9;
+#else
     const struct rlimit cpu={1,1},mem={96u*1024*1024,96u*1024*1024},core={0,0};
     if(setrlimit(RLIMIT_CPU,&cpu)||setrlimit(RLIMIT_AS,&mem)||setrlimit(RLIMIT_CORE,&core))return 9;
+#endif
 #ifdef LILT_TEST_NETWORK
     alarm(12);
 #else
@@ -419,8 +430,10 @@ int main(int argc,char **argv){
         if(n->present>15||n->name[63]||n->id[127]||n->media[127]||n->classes[255]||n->style[INLINE_CSS-1]||n->text[TEXT-1])return 2;
     }
     JSRuntime *rt=JS_NewRuntime();if(!rt)return 3;
+#ifndef LILT_V8
     JS_SetCanBlock(rt,0);
     JS_SetMemoryLimit(rt,16u*1024*1024);JS_SetMaxStackSize(rt,384u*1024);
+#endif
     JSContext *c=JS_NewContext(rt);if(!c)return 3;
     if(clock_gettime(CLOCK_MONOTONIC,&start))return 9;
     JS_SetInterruptHandler(rt,interrupt,NULL);

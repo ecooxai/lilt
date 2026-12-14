@@ -231,6 +231,9 @@ static JSValue tree_normalize(JSContext *c,JSValueConst self,int argc,JSValueCon
 }
 /* CharacterData counts UTF-16 units, not UTF-8 bytes. Use QuickJS's CESU-8
  * export for slicing and return through its normal UTF-8 encoder. */
+#ifndef LILT_V8
+#define vm_from_units JS_NewStringLen
+#endif
 static size_t char_offset(const char *s,uint32_t n){
     const unsigned char *p=(const unsigned char *)s;
     while(*p&&n){
@@ -265,7 +268,7 @@ static JSValue edit_data(JSContext *c,JSValueConst self,int argc,JSValueConst *a
     if(begin==SIZE_MAX){ret=throw_dom(c,"IndexSizeError","Character offset out of range");goto end;}
     size_t removed=char_offset(s+begin,count);
     if(removed==SIZE_MAX)removed=size-begin;
-    if(mode==4){ret=JS_NewStringLen(c,s+begin,removed);goto end;}
+    if(mode==4){ret=vm_from_units(c,s+begin,removed);goto end;}
     char result[TEXT*2],utf8[TEXT];
     if(len>=sizeof result||size-removed+len>=sizeof result){
         ret=JS_ThrowRangeError(c,"Character data budget exceeded");goto end;
@@ -273,7 +276,7 @@ static JSValue edit_data(JSContext *c,JSValueConst self,int argc,JSValueConst *a
     memcpy(result,s,begin);
     if(len)memcpy(result+begin,added,len);
     memcpy(result+begin+len,s+begin+removed,size-begin-removed);
-    JSValue str=JS_NewStringLen(c,result,size-removed+len);
+    JSValue str=vm_from_units(c,result,size-removed+len);
     if(!JS_IsException(str)&&attr_copy(c,utf8,sizeof utf8,str)&&!text_change(c,i,utf8))ret=JS_UNDEFINED;
     JS_FreeValue(c,str);
 end:

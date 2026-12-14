@@ -1,4 +1,5 @@
 #include "identity.h"
+#include "js_choice.h"
 #include <errno.h>
 #include <string.h>
 #include <glib/gstdio.h>
@@ -52,7 +53,7 @@ gboolean ua_save(const char *value,GError **err){
 }
 /* Snapshot the UA once per navigation, including all redirects, resources
  * and the isolated local script realm, even while Settings is being edited. */
-void ua_begin(void){g_private_replace(&snapshot,ua_read());}
-void ua_end(void){g_private_replace(&snapshot,NULL);}
+void ua_begin(void){engine_begin();g_private_replace(&snapshot,ua_read());}
+void ua_end(void){engine_end();g_private_replace(&snapshot,NULL);}
 const char *ua_current(void){const char *s=g_private_get(&snapshot);return s?s:ua_default();}
 

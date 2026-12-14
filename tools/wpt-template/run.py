@@ -3,6 +3,9 @@
 import argparse, concurrent.futures, importlib.util, json, re, subprocess, sys, tempfile
 from collections import Counter
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import worker_identity
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -169,7 +172,7 @@ def main():
     out=Path(tempfile.mkdtemp(dir=WORK)); print(out,flush=True)
     binary=a.binary.resolve()
     def hashes():
-        return {b.name:dom.digest(b) for b in (binary,binary.with_name('lilt-js'))}
+        return worker_identity.checksums(binary)
     identity=hashes()
     prepare(out)
     # Await our title promise just as we await Chrome's testharness collector.
@@ -184,7 +187,7 @@ def main():
     rows=[r for i,t in enumerate(titles) for r in grade(out,i,t)]
     official=[r for r in rows if r["group"]!="project"]
     grouped={g:counts([r for r in rows if r['group']==g]) for g in sorted(set(r['group'] for r in rows))}
-    report=dict(revision=MANIFEST['revision'],sha256=identity,jobs=a.jobs,chrome=(out/'version.txt').read_text(),
+    report=dict(revision=MANIFEST['revision'],js_worker=worker_identity.selected(binary).name,sha256=identity,jobs=a.jobs,chrome=(out/'version.txt').read_text(),
                 controls=json.loads((out/'pair-control.json').read_text()),guard=json.loads((out/'guard.json').read_text()),overall=counts(official),core=counts([r for r in official if r["group"] not in ("clone","cloneOwner")]),local_sha256=dom.digest(HERE/"local.html"),
                 by_api=grouped,resources=stats,tests=rows)
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n')

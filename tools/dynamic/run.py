@@ -5,6 +5,9 @@ import concurrent.futures
 from hashlib import sha256
 import json
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import worker_identity
 import re
 import subprocess
 import tempfile
@@ -69,7 +72,7 @@ def main():
             (disabled/(key+'.png')).rename(out/(key+'-off.png'))
         version=(out/'version.txt').read_text()
     else:
-        worker=a.binary.resolve().with_name('lilt-js')
+        worker=worker_identity.selected(a.binary.resolve())
         worker_id=sha256(worker.read_bytes()).hexdigest()
         version=sha256(a.binary.read_bytes()).hexdigest()
         def capture(item):
@@ -88,7 +91,7 @@ def main():
                 return (path,enabled),('timeout',None)
         with concurrent.futures.ThreadPoolExecutor(a.jobs) as pool:
             records=dict(pool.map(capture,[(x,True) for x in FILES]+[(x,False) for x in testpaths]))
-        if worker_id!=sha256(worker.read_bytes()).hexdigest() or version!=sha256(a.binary.read_bytes()).hexdigest():raise RuntimeError('binary changed')
+        if worker!=worker_identity.selected(a.binary.resolve()) or worker_id!=sha256(worker.read_bytes()).hexdigest() or version!=sha256(a.binary.read_bytes()).hexdigest():raise RuntimeError('binary changed')
     elapsed=time.monotonic()-start
     def image(path,enabled=True):
         with Image.open(out/(keys[path]+('.png' if enabled else '-off.png'))) as im:
@@ -111,7 +114,7 @@ def main():
         row['nonblank_pair_match']=row['status']=='MATCH'
         if records and (not n or n<0 or row['off_scripts']!=0):row['status']='SCRIPT_ERROR'
         elif row['status']=='MATCH' and not row['changed_vs_scripts_off']:row['status']='INCONCLUSIVE'
-    result=dict(revision=CONFIG['revision'],engine=a.engine,version=version,worker=worker_id if records else None,jobs=a.jobs if records else 1,
+    result=dict(revision=CONFIG['revision'],engine=a.engine,version=version,js_worker=worker.name if records else None,worker=worker_id if records else None,jobs=a.jobs if records else 1,
                 elapsed_s=round(elapsed,3),rows=rows)
     print(version[:22],len(rows),sum(x['status']=='MATCH' for x in rows),result['elapsed_s'])
     for x in rows:print(Path(x['test']).stem,x['status'],x.get('scripts'),x.get('changed_vs_scripts_off'))

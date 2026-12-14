@@ -3,6 +3,9 @@
 import argparse, concurrent.futures, hashlib, json, re, subprocess, tempfile, threading, time
 import psutil
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import worker_identity
 from collections import Counter
 
 ROOT = Path(__file__).resolve().parent
@@ -148,7 +151,7 @@ def main():
     out=Path(tempfile.mkdtemp(dir=WORK))
     print('Run:',out.name,flush=True)
     binary=a.binary.resolve()
-    hashes={p.name:digest(p) for p in (binary,binary.with_name('lilt-js'))}
+    hashes=worker_identity.checksums(binary)
     prepare(out)
     usage=[]; stop=threading.Event()
     monitor=threading.Thread(target=sample,args=(stop,usage),daemon=True)
@@ -165,13 +168,13 @@ def main():
     wall=time.monotonic()-mid
     stop.set(); monitor.join()
     (out/'titles.json').write_text(json.dumps(titles,indent=1))
-    assert hashes=={p.name:digest(p) for p in (binary,binary.with_name('lilt-js'))}
+    assert hashes==worker_identity.checksums(binary)
     files=[grade(out,i,v) for i,v in enumerate(titles)]
     stats={}
     for group in ('overall','events','tokens','attributes','selectors'):
         rows=[t for f in files if group in ('overall',f['group']) for t in f['tests']]
         stats[group]=dict(total=len(rows),chrome_pass=sum(t['chrome_wpt']==0 for t in rows),lilt=dict(Counter(t['lilt'] for t in rows)))
-    report=dict(revision=FULL['revision'],sha256=hashes,chrome=(out/'version.txt').read_text(),jobs=a.jobs,controls=check,
+    report=dict(revision=FULL['revision'],js_worker=worker_identity.selected(binary).name,sha256=hashes,chrome=(out/'version.txt').read_text(),jobs=a.jobs,controls=check,
                 chrome_two_pass_seconds=round(mid-t,3),lilt_seconds=round(wall,3),samples=usage,counts=stats,files=files)
     path=a.report or out/'results.json'
     path.write_text(json.dumps(report,indent=2)+'\n')

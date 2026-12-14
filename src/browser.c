@@ -3,6 +3,7 @@
 #include "page_source.h"
 #include <stdio.h>
 #include "identity.h"
+#include "js_choice.h"
 #include "controls.h"
 #include "script_action.h"
 #include "record.h"
@@ -1211,6 +1212,27 @@ static void settings(GtkWidget *button,gpointer data){
     g_signal_connect(reset,"clicked",G_CALLBACK(restore_ua),entry);
     gtk_box_pack_start(GTK_BOX(box),reset,FALSE,FALSE,0);
     gtk_box_pack_start(GTK_BOX(box),warning,FALSE,FALSE,0);
+    gtk_box_pack_start(GTK_BOX(box),gtk_separator_new(GTK_ORIENTATION_HORIZONTAL),FALSE,FALSE,0);
+    GtkWidget *row=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,12);
+    GtkWidget *label=gtk_label_new_with_mnemonic("_JavaScript engine");
+    GtkWidget *choice=gtk_combo_box_text_new();
+    ScriptEngine before=engine_read();
+    gtk_widget_set_name(choice,"lilt-js-engine");
+    gtk_label_set_mnemonic_widget(GTK_LABEL(label),choice);
+    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(choice),"v8",
+        engine_available(SCRIPT_V8)?"V8":"V8 · not installed");
+    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(choice),"quickjs",
+        engine_available(SCRIPT_QUICKJS)?"Lilt · QuickJS":"Lilt · QuickJS · not installed");
+    gtk_combo_box_set_active_id(GTK_COMBO_BOX(choice),engine_name(before));
+    g_object_set_data(G_OBJECT(dialog),"js-engine",choice);
+    gtk_box_pack_start(GTK_BOX(row),label,FALSE,FALSE,0);
+    gtk_box_pack_end(GTK_BOX(row),choice,FALSE,FALSE,0);
+    gtk_box_pack_start(GTK_BOX(box),row,FALSE,FALSE,0);
+    GtkWidget *hint=gtk_label_new(before==SCRIPT_INVALID?
+        "Invalid engine preference. Choose an installed engine to restore scripts.":
+        "Applies on reload. Site permissions do not change.");
+    gtk_label_set_xalign(GTK_LABEL(hint),0);gtk_label_set_line_wrap(GTK_LABEL(hint),TRUE);
+    gtk_box_pack_start(GTK_BOX(box),hint,FALSE,FALSE,0);
 #ifdef LILT_MEDIA
     gtk_box_pack_start(GTK_BOX(box),gtk_separator_new(GTK_ORIENTATION_HORIZONTAL),FALSE,FALSE,0);
     GtkWidget *media=gtk_button_new_with_label("Virtual camera and microphone…");
@@ -1230,9 +1252,17 @@ static void settings(GtkWidget *button,gpointer data){
     gtk_widget_show_all(dialog);
     while(gtk_dialog_run(GTK_DIALOG(dialog))==GTK_RESPONSE_ACCEPT){
         GError *err=NULL;
+        ScriptEngine selected=engine_parse(gtk_combo_box_get_active_id(GTK_COMBO_BOX(choice)));
+        g_autofree char *old_agent=ua_read();
+        if(selected==SCRIPT_INVALID){
+            gtk_label_set_text(GTK_LABEL(warning),"Choose a JavaScript engine.");continue;
+        }
         if(ua_save(gtk_entry_get_text(GTK_ENTRY(entry)),&err)){
-            if(current(a))status(current(a),"User-Agent saved. Reload this page to apply.");
-            break;
+            if(selected==before||engine_save(selected,&err)){
+                if(current(a))status(current(a),"Settings saved. Reload this page to apply.");
+                break;
+            }
+            ua_save(old_agent,NULL);
         }
         gtk_label_set_text(GTK_LABEL(warning),err?err->message:"Could not save.");g_clear_error(&err);
     }
@@ -1388,7 +1418,7 @@ static int browser_tabs(int argc,char **argv,const char *const *urls,int count,g
     gtk_box_pack_start(GTK_BOX(bar),a->virtual_badge,FALSE,FALSE,0);
     g_signal_connect(a->virtual_badge,"clicked",G_CALLBACK(badge_click),a);
 #endif
-    button(bar,"preferences-system-symbolic","Settings · User-Agent and media",G_CALLBACK(settings),a);
+    button(bar,"preferences-system-symbolic","Settings · JavaScript, User-Agent and media",G_CALLBACK(settings),a);
     a->book=gtk_notebook_new();gtk_notebook_set_scrollable(GTK_NOTEBOOK(a->book),TRUE);
     gtk_box_pack_start(GTK_BOX(box),a->book,TRUE,TRUE,0);
     g_signal_connect_after(a->book,"switch-page",G_CALLBACK(switched),a);
