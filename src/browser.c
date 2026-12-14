@@ -1,4 +1,5 @@
 #include "lilt.h"
+#include "document_loader.h"
 #include <stdio.h>
 #include "identity.h"
 #include "controls.h"
@@ -305,7 +306,7 @@ static void run_job(GTask *task,gpointer origin,gpointer data,GCancellable *canc
     g_main_context_push_thread_default(io);
     ua_begin();GError *err=NULL;Response *r=fetch(j->url,cancel,&err);
     if(r){
-        j->status=(int)r->status;j->doc=document_from_response(r,&err);
+        j->status=(int)r->status;j->doc=document_load(r,cancel,&err);
         if(j->doc){
             if(r->status==200)j->automatic_target=document_refresh(j->doc,r->refresh,&j->delay);
             if(!j->automatic_target||j->delay>0)load_resources(j->doc,cancel);

@@ -12,8 +12,21 @@ request, but Lilt does not yet run its web application or play its streams.
 ## Run on Linux
 
 Use a C11 compiler and pkg-config with GTK 3, GLib 2.66+, libsoup 3, epoxy,
-Pango and Cairo. On Ubuntu the main development packages are libgtk-3-dev,
-libsoup-3.0-dev and libepoxy-dev. The GPU backend needs desktop OpenGL 3.2.
+Pango, Cairo, libpng and libjpeg. On Ubuntu the main development packages
+are libgtk-3-dev, libsoup-3.0-dev, libepoxy-dev, libpng-dev and libjpeg-dev. The GPU backend needs desktop OpenGL 3.2.
+Keep the Linux binaries together. Network HTML/XHTML tokenization and
+structure recovery run in the sibling `lilt-markup`; image bodies go to
+`lilt-raster` (PNG via libpng; JPEG via libjpeg, including libjpeg-turbo).
+The host owns the origin and response policy, validates monotonic source
+spans and prior parent links, and constructs DOM objects and styles. The
+parser does not receive URLs, paths, cookies or device privileges. Raster
+output is limited to checked RGBA rectangles up to 4 MP apiece and 5 MP
+per document. No in-process fallback for missing helpers. Internal pages
+and trusted local files use the same parser routines directly. Temporary
+resource limits, Linux-only confinement and a limited HTML/CSS grammar are
+not a guarantee of safe public scripting. See licenses of the installed
+system libpng and libjpeg distributions; no library sources are vendored.
+
 Local video requires an FFmpeg executable. On the project’s verified Linux
 x86-64 build, HTML video bytes go through a separate restricted C decoder
 linked against matching FFmpeg shared libraries. The offline build probe is

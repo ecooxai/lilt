@@ -1,10 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include "lilt.h"
-#ifdef __linux__
-#include <signal.h>
-#include <errno.h>
-#include <pthread.h>
-#endif
+#include "worker_io.h"
 #include "identity.h"
 #include "controls.h"
 #include "script_wire.h"
@@ -363,26 +359,6 @@ static gboolean worker_ready(GSubprocess *proc,gboolean interactive,GCancellable
     return g_input_stream_read_all(g_subprocess_get_stdout_pipe(proc),&hello,sizeof hello,&n,cancel,NULL)
         &&n==sizeof hello&&ready_match(&hello,interactive);
 }
-static gboolean write_pipe(GSubprocess *proc,const void *src,gsize bytes,GCancellable *cancel){
-    GOutputStream *out=g_subprocess_get_stdin_pipe(proc);
-#ifdef __linux__
-    /* Do not let a helper that hit its time/memory limit terminate the UI.
-     * Scope signal handling to this task thread and preserve a pending signal. */
-    sigset_t mask,old,pending;
-    sigemptyset(&mask);sigaddset(&mask,SIGPIPE);
-    if(pthread_sigmask(SIG_BLOCK,&mask,&old))return FALSE;
-    sigpending(&pending);int previous=sigismember(&pending,SIGPIPE);
-#endif
-    gboolean ok=g_output_stream_write_all(out,src,bytes,NULL,cancel,NULL);
-#ifdef __linux__
-    if(!ok&&!previous){
-        struct timespec now={0,0};
-        while(sigtimedwait(&mask,NULL,&now)<0&&errno==EINTR){}
-    }
-    pthread_sigmask(SIG_SETMASK,&old,NULL);
-#endif
-    return ok;
-}
 #ifdef LILT_TEST_NETWORK
 #include "tests/trial_lease.h"
 static gboolean pump_fixture(guint64 document_id,guint step,GSubprocess *proc,GCancellable *cancel){
@@ -610,21 +586,12 @@ static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
         published[i]=g_ptr_array_index(doc->nodes,p->nodes[i].index);
         if(gui&&native_control(published[i]))has_controls=TRUE;
     }
-    char *exe=g_file_read_link("/proc/self/exe",NULL);
-    if(!exe){g_free(p);return;}
 #ifdef LILT_TEST_NETWORK
     const char *worker_name="lilt-js-trial";
 #else
     const char *worker_name="lilt-js";
 #endif
-    char *dir=g_path_get_dirname(exe),*worker=g_build_filename(dir,worker_name,NULL);g_free(exe);g_free(dir);
-    GSubprocessLauncher *launcher=g_subprocess_launcher_new(G_SUBPROCESS_FLAGS_STDIN_PIPE|G_SUBPROCESS_FLAGS_STDOUT_PIPE|
-                                                           G_SUBPROCESS_FLAGS_STDERR_SILENCE);
-    char *environment[]={"LANG=C","TZ=UTC",NULL};
-    g_subprocess_launcher_set_environ(launcher,environment);
-    g_subprocess_launcher_set_cwd(launcher,"/");
-    GSubprocess *proc=g_subprocess_launcher_spawn(launcher,NULL,worker,interactive?"--local-events":NULL,NULL);
-    g_free(worker);g_object_unref(launcher);
+    GSubprocess *proc=local_worker(worker_name,interactive?"--local-events":NULL);
     if(!proc){g_free(p);return;}
     ScriptPage *result=g_new0(ScriptPage,1);
     ScriptTurn turn;cancel=turn_begin(&turn,proc,cancel,2500);

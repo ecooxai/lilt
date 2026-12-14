@@ -361,18 +361,34 @@ static void visit(Flow *f,Node *n,const char *href){
     if(kind!=FIELD_NONE&&!s->contents){field_box(f,n,kind);return;}
     if(tag(n,"a")&&*attr(n,"href"))href=attr(n,"href");
     if(s->display==BREAK){g_string_append_c(f->text,'\n');f->space=FALSE;return;}
-    if(s->display==IMAGE){
+    /* display changes the outer flow, not whether an img is replaced. */
+    if(tag(n,"img")){
         if(!n->pix){inline_text(f,s,attr(n,"alt"),href);return;}
-        flush(f);f->y+=f->pending;f->pending=0;
+        gboolean block_image=s->display==BLOCK&&!s->inline_box;
+        if(f->text->len||block_image)flush(f);
         double ow=gdk_pixbuf_get_width(n->pix),oh=gdk_pixbuf_get_height(n->pix);
         double w=s->width>=0?s->width:(s->height>=0?s->height*ow/oh:ow);
-        w=MIN(s->maxwidth,w);
+        w=CLAMP(w,s->minwidth,s->maxwidth);
         double h=s->height>=0?s->height:w*oh/ow;
+        h=CLAMP(h,s->minheight,s->maxheight);
+        if(s->width<0)w=CLAMP(h*ow/oh,s->minwidth,s->maxwidth);
         if(w<=0||h<=0)return;
-        double x=f->x+(f->parent->style.center?(f->w-w)/2:0);
-        emit(f->frame,PAINT_IMAGE,n,x,f->y,w,h);
-        if(href&&!s->invisible){Link hit={x,f->y,w,h,href};g_array_append_val(f->frame->doc->links,hit);}
-        f->y+=h;return;
+        double space=f->space&&f->line_x>0?s->font*.25:0;
+        double extent=w+s->margin[L]+s->margin[R];
+        if(f->line_x>0&&f->line_x+space+extent>f->w){flush(f);space=0;}
+        f->y+=f->pending;f->pending=0;f->space=FALSE;
+        n->x=f->x+f->line_x+space+s->margin[L];n->y=f->y+s->margin[T];
+        if(s->auto_left&&block_image)n->x+=MAX(0,f->w-extent)/(s->auto_right?2:1);
+        else if(f->parent->style.center&&!f->line_x)n->x+=MAX(0,f->w-extent)/2;
+        n->w=w;n->h=h;
+        if(!s->invisible){
+            emit(f->frame,PAINT_IMAGE,n,n->x,n->y,w,h);
+            if(href){Link hit={n->x,n->y,w,h,href};g_array_append_val(f->frame->doc->links,hit);}
+        }
+        f->line_x+=space+extent;
+        f->line_h=MAX(f->line_h,MAX(0.,h+s->margin[T]+s->margin[B]));
+        if(block_image)flush(f);
+        return;
     }
     if(s->clear&&f->float_bottom>f->y){
         flush(f);

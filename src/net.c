@@ -3,6 +3,8 @@
 #include "identity.h"
 #include "controls.h"
 #include "resource_budget.h"
+#include "worker_io.h"
+#include "raster_wire.h"
 #include <libsoup/soup.h>
 #include <stdlib.h>
 #include <string.h>
@@ -210,24 +212,32 @@ Response *fetch_clip(const char *owner,const char *url,GCancellable *cancel,GErr
     }
     return r;
 }
-static void limit_pix(GdkPixbufLoader *loader,int w,int h,gboolean *deny){
-    if(w<=0||h<=0||w>4096||h>4096||(guint64)w*(guint64)h>4000000){
-        *deny=TRUE;gdk_pixbuf_loader_set_size(loader,1,1);
+/* The parent only recognizes signatures and validates immutable RGBA bytes.
+ * No image loader is ever called with compressed resource data in the GUI.
+ * A missing, canceled or incompatible decoder omits the image. */
+static GdkPixbuf *image_decode(Response *r,GCancellable *cancel,size_t left){
+    gsize n=0;const guint8 *buf=g_bytes_get_data(r->body,&n);
+    guint format=raster_format(buf,n);
+    if(!format||!left||n>RASTER_INPUT||g_cancellable_is_cancelled(cancel))return NULL;
+    g_autoptr(GSubprocess) proc=local_worker("lilt-raster",NULL);
+    if(!proc)return NULL;
+    RasterHello hello={0};
+    RasterRequest req={RASTER_ABI,format,(uint32_t)n,(uint32_t)MIN(left,RASTER_PIXELS)};
+    RasterReply reply={0};
+    gboolean ok=read_worker(proc,&hello,sizeof hello,cancel)&&hello.abi==RASTER_ABI&&
+        hello.limit==RASTER_INPUT&&hello.side==RASTER_SIDE&&hello.pixels==RASTER_PIXELS&&
+        write_pipe(proc,&req,sizeof req,cancel)&&write_pipe(proc,buf,n,cancel);
+    g_output_stream_close(g_subprocess_get_stdin_pipe(proc),NULL,NULL);
+    if(ok)ok=read_worker(proc,&reply,sizeof reply,cancel)&&raster_reply_ok(&reply,&req);
+    g_autofree guint8 *data=ok?g_try_malloc(reply.bytes):NULL;
+    guint8 tail;
+    if(!data||!read_worker(proc,data,reply.bytes,cancel)||
+       g_input_stream_read(g_subprocess_get_stdout_pipe(proc),&tail,1,cancel,NULL)!=0||
+       !g_subprocess_wait_check(proc,cancel,NULL)||g_cancellable_is_cancelled(cancel)){
+        g_subprocess_force_exit(proc);return NULL;
     }
-}
-static GdkPixbuf *image_decode(Response *r){
-    const char *type=NULL;gsize n;const guint8 *buf=g_bytes_get_data(r->body,&n);
-    if(n>=8&&!memcmp(buf,"\x89PNG\r\n\x1a\n",8))type="png";
-    else if(n>=3&&buf[0]==255&&buf[1]==216&&buf[2]==255)type="jpeg";
-    if(!type)return NULL;
-    GdkPixbufLoader *loader=gdk_pixbuf_loader_new_with_type(type,NULL);
-    if(!loader)return NULL;
-    gboolean deny=FALSE;g_signal_connect(loader,"size-prepared",G_CALLBACK(limit_pix),&deny);
-    gboolean ok=gdk_pixbuf_loader_write(loader,buf,n,NULL);
-    ok=gdk_pixbuf_loader_close(loader,NULL)&&ok;
-    GdkPixbuf *p=ok&&!deny?gdk_pixbuf_loader_get_pixbuf(loader):NULL;
-    if(p)g_object_ref(p);
-    g_object_unref(loader);return p;
+    g_autoptr(GBytes) bytes=g_bytes_new_take(g_steal_pointer(&data),reply.bytes);
+    return gdk_pixbuf_new_from_bytes(bytes,GDK_COLORSPACE_RGB,TRUE,8,reply.width,reply.height,4*reply.width);
 }
 #include "local_script.h"
 static void resources_with_session(Document *doc,GCancellable *c,SoupSession *session){
@@ -255,7 +265,7 @@ static void resources_with_session(Document *doc,GCancellable *c,SoupSession *se
         if(sheet&&r->status==200&&len&&len<=262144&&(!web(r->url)||!strcmp(r->mime,"text/css"))){
             char *css=g_utf8_make_valid(g_bytes_get_data(r->body,NULL),len);add_sheet(doc,n,css);g_free(css);
         }else if(!sheet && r->status==200){
-            n->pix=image_decode(r);
+            n->pix=image_decode(r,budget.cancel,5000000u-pixels);
             if(n->pix){doc->image_count++;pixels+=(size_t)gdk_pixbuf_get_width(n->pix)*gdk_pixbuf_get_height(n->pix);}
         }
         free_response(r);

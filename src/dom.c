@@ -1,4 +1,7 @@
+#define _POSIX_C_SOURCE 200809L
 #include "lilt.h"
+#include "markup_input.h"
+#include "document_loader.h"
 #include "script_wire.h"
 #include "media_feed.h"
 #include <string.h>
@@ -94,17 +97,6 @@ static gboolean among(const char *name,const char *set){
     }
     return FALSE;
 }
-static const char *spaces(const char *s){while(*s && g_ascii_isspace(*s))s++;return s;}
-static gboolean name_char(char c){return g_ascii_isalnum(c)||c=='-'||c=='_'||c==':';}
-static const char *raw_end(const char *s,const char *name){
-    size_t k=strlen(name);
-    while((s=strchr(s,'<'))!=NULL){
-        if(s[1]=='/' && !g_ascii_strncasecmp(s+2,name,k) &&
-            (s[2+k]=='>'||g_ascii_isspace(s[2+k])))return s;
-        s++;
-    }
-    return NULL;
-}
 static void text_node(Document *d,Node *parent,const char *s,size_t count){
     if(!count)return;
     if(d->text_bytes+count>LILT_MAX_TEXT){ d->truncated=TRUE;return; }
@@ -130,7 +122,8 @@ static char *raw_text(const char *start,const char *end,gboolean xml){
     }
     return g_string_free(out,FALSE);
 }
-static Document *parse_mode(const char *url,const char *source,size_t size,gboolean xml,const char *csp){
+static Document *parse_mode(const char *url,const char *source,size_t size,gboolean xml,const char *csp,
+                            gboolean network,GCancellable *cancel,GError **err){
     Document *d=g_new0(Document,1);
     origin_init(&d->origin,url);policy_add(d,csp);
     d->nodes=g_ptr_array_new_with_free_func(drop_node);
@@ -142,86 +135,48 @@ static Document *parse_mode(const char *url,const char *source,size_t size,gbool
     /* Continue rendering imperfect input, but do not treat a recovery-only
      * parse as a complete policy decision for the isolated script trial. */
     d->policy_incomplete=size>LILT_MAX_BODY||!g_utf8_validate(source,(gssize)size,NULL);
-    char *buf=g_utf8_make_valid(source,(gssize)MIN(size,LILT_MAX_BODY));
-    const char *p=buf;
-    /* The structural elements always exist even when their tags are omitted.
-     * Initially route metadata into head. The first flow token starts body;
-     * later html/body tags can supply missing attributes, not nested bodies. */
+    g_autofree char *buf=g_utf8_make_valid(source,(gssize)MIN(size,LILT_MAX_BODY));
+    size_t length=strlen(buf);
+    if(length>MARKUP_LIMIT){
+        length=MARKUP_LIMIT;
+        while(length&&!mark_aligned(buf,(unsigned)length))length--;
+        buf[length]=0;d->policy_incomplete=TRUE;
+    }
+    Markup markup={0};
+    gboolean parsed=network?markup_remote(&markup,buf,(uint32_t)length,cancel):
+                            mark_parse(buf,(uint32_t)length,&markup);
+    if(!parsed||!validate_markup(&markup,buf,(unsigned)length)){
+        if(!cancel||!g_cancellable_set_error_if_cancelled(cancel,err))
+            g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_FAILED,"HTML parser unavailable or document failed validation");
+        markup_free(&markup);free_document(d);return NULL;
+    }
+    d->policy_incomplete|=!!markup.h.flags;
     d->html=child(d,d->root,"html");
     Node *head=child(d,d->html,"head");
     d->body=child(d,d->html,"body");
-    Node *parent=head;
-    gboolean in_body=FALSE;
-    unsigned depth=2;
-    while(*p){
-        if(d->nodes->len>=LILT_MAX_NODES || depth>=LILT_MAX_DEPTH || d->truncated){ d->truncated=TRUE;break; }
-        if(*p!='<' || (!g_ascii_isalpha(p[1]) && p[1]!='!'&&p[1]!='?'&&p[1]!='/')){
-            const char *e=strchr(p+1,'<'); if(!e)e=p+strlen(p);
-            if(parent==head||parent==d->html||parent==d->root){
-                const char *visible=p;
-                while(visible<e&&g_ascii_isspace(*visible))visible++;
-                if(visible==e){p=e;continue;}
-                parent=d->body;depth=2;in_body=TRUE;
-            }
-            text_node(d,parent,p,(size_t)(e-p));p=e;continue;
+    g_autofree Node **resolved=g_new0(Node *,markup.h.parts+4);
+    resolved[0]=d->root;resolved[1]=d->html;resolved[2]=head;resolved[3]=d->body;
+    for(unsigned i=0;i<markup.h.parts;i++){
+        if(d->nodes->len>=LILT_MAX_NODES||d->truncated){d->truncated=TRUE;break;}
+        const MarkPart *part=&markup.parts[i];
+        if(part->type==M_TEXT){
+            if(part->parent!=UINT32_MAX)
+                text_node(d,resolved[part->parent],buf+part->start,part->stop-part->start);
+            continue;
         }
-        if(g_str_has_prefix(p,"<!--")){const char *e=strstr(p+4,"-->");if(!e){d->policy_incomplete=TRUE;break;}p=e+3;continue;}
-        if(p[1]=='!'||p[1]=='?'){const char *e=strchr(p,'>');if(!e){d->policy_incomplete=TRUE;break;}p=e+1;continue;}
-        p++;
-        gboolean close=*p=='/'; if(close)p++;
-        const char *name=p;while(name_char(*p))p++;
-        if(p==name||p-name>100){d->policy_incomplete=TRUE;const char *e=strchr(p,'>');if(!e){d->policy_incomplete=TRUE;break;}p=e+1;continue;}
-        char *lower=g_ascii_strdown(name,(gssize)(p-name));
-        if(close){
-            Node *n=parent;unsigned k=depth;
-            while(n!=d->root && !tag(n,lower)){n=n->parent;k--;}
-            if(n!=d->root){parent=n->parent;depth=k-1;}
-            g_free(lower);const char *e=strchr(p,'>');if(!e){d->policy_incomplete=TRUE;break;}p=e+1;continue;
-        }
-        if((tag(parent,"p") && among(lower,"p div h1 h2 h3 h4 h5 h6 section table ul ol pre hr article header footer")) ||
-           (tag(parent,"li") && !strcmp(lower,"li")) || (tag(parent,"option")&&!strcmp(lower,"option")) || (tag(parent,"head") && !strcmp(lower,"body"))){
-            parent=parent->parent;depth--;
-        }
-        Node *n=NULL;
-        gboolean structural=TRUE;
-        if(!strcmp(lower,"html"))n=d->html;
-        else if(!strcmp(lower,"head"))n=head;
-        else if(!strcmp(lower,"body")){
-            n=d->body;
-            if(!in_body){parent=d->body;depth=2;in_body=TRUE;}
-        }else{
-            structural=FALSE;
-            if(parent==d->root||parent==d->html||parent==head){
-                if(!in_body&&among(lower,"base basefont bgsound link meta noframes noscript script style template title"))
-                    parent=head;
-                else{parent=d->body;in_body=TRUE;}
-                depth=2;
-            }
-            n=child(d,parent,lower);
-        }
-        g_free(lower);
-        unsigned attrs=0;gboolean self=FALSE,closed=FALSE;
-        while(*p){
-            p=spaces(p);if(!*p)break;
-            if(*p=='>'){p++;closed=TRUE;break;}
-            if(*p=='/'&&p[1]=='>'){p+=2;self=TRUE;closed=TRUE;break;}
-            if(!name_char(*p)){d->policy_incomplete=TRUE;p++;continue;}
-            const char *a=p;while(name_char(*p))p++;
-            size_t l=(size_t)(p-a);p=spaces(p);
-            const char *value="";size_t vlen=0;
-            if(*p=='='){
-                p=spaces(p+1);char quote=(*p=='\''||*p=='"')?*p++:0;
-                value=p;
-                while(*p && (quote?*p!=quote:!g_ascii_isspace(*p)&&*p!='>'))p++;
-                vlen=(size_t)(p-value);if(*p && quote)p++;
-            }
-            if(attrs++>=64 || l>128 || vlen>262144){d->policy_incomplete=TRUE;continue;}
+        if(part->type!=M_START)continue;
+        g_autofree char *lower=g_ascii_strdown(buf+part->start+1,part->name_len);
+        gboolean structural=part->parent==UINT32_MAX;
+        Node *n=structural?(!strcmp(lower,"html")?d->html:!strcmp(lower,"head")?head:d->body):
+                           child(d,resolved[part->parent],lower);
+        resolved[4+i]=n;
+        for(unsigned j=0;j<part->count;j++){
+            const MarkAttr *a=&markup.fields[part->first+j];
             if(!n->attr)n->attr=g_hash_table_new_full(g_str_hash,g_str_equal,g_free,g_free);
-            char *k=g_ascii_strdown(a,(gssize)l);
-            if(g_hash_table_contains(n->attr,k))g_free(k);
-            else g_hash_table_insert(n->attr,k,unescape(value,vlen));
+            char *key=g_ascii_strdown(buf+a->start,a->key);
+            if(g_hash_table_contains(n->attr,key))g_free(key);
+            else g_hash_table_insert(n->attr,key,unescape(buf+a->offset,a->length));
         }
-        if(!closed)d->policy_incomplete=TRUE;
         if(structural)continue;
         /* Never reconstruct document permissions from mutable DOM after a
          * script runs. Meta policies narrow, never replace, the response. */
@@ -233,8 +188,7 @@ static Document *parse_mode(const char *url,const char *source,size_t size,gbool
             else g_free(base);
         }
         if(among(n->name,"script style title textarea")){
-            const char *e=raw_end(p,n->name);
-            if(!e){d->policy_incomplete=TRUE;e=p+strlen(p);}
+            const char *p=buf+part->after,*e=buf+part->stop;
             /* Keep offsets, never a copy of remote script bodies. Only a
              * valid complete HTML document maps back to the response bytes. */
             if(tag(n,"script")&&!xml&&(gsize)(e-buf)<=size){
@@ -254,22 +208,24 @@ static Document *parse_mode(const char *url,const char *source,size_t size,gbool
             }
             if(tag(n,"title") && !*d->title && e-p<=4096){g_free(d->title);d->title=g_strstrip(unescape(p,e-p));}
             if(tag(n,"textarea"))text_node(d,n,p,(size_t)(e-p));
-            p=e;continue;
-        }
-        if(!self && !among(n->name,"area base br col embed hr img input link meta param source track wbr")){
-            parent=n;depth++;
         }
     }
-    g_free(buf);return d;
+    d->truncated|=!!(markup.h.flags&M_TRUNCATED);
+    markup_free(&markup);return d;
 }
 Document *parse_document(const char *url,const char *source,size_t size){
-    return parse_mode(url,source,size,FALSE,NULL);
+    return parse_mode(url,source,size,FALSE,NULL,FALSE,NULL,NULL);
 }
 Document *document_from_response(Response *r,GError **err){
+    return document_load(r,NULL,err);
+}
+Document *document_load(Response *r,GCancellable *cancel,GError **err){
     gsize n=0;const char *p=g_bytes_get_data(r->body,&n);
     if(!p)p="";
     if(!g_ascii_strcasecmp(r->mime,"text/html") || !g_ascii_strcasecmp(r->mime,"application/xhtml+xml"))
-        return parse_mode(r->url,p,n,!g_ascii_strcasecmp(r->mime,"application/xhtml+xml"),r->csp);
+        return parse_mode(r->url,p,n,!g_ascii_strcasecmp(r->mime,"application/xhtml+xml"),r->csp,
+                          !g_ascii_strncasecmp(r->url,"http://",7)||!g_ascii_strncasecmp(r->url,"https://",8),
+                          cancel,err);
     if(g_str_has_prefix(r->mime,"text/") || !strcmp(r->mime,"application/json")){
         char *valid=g_utf8_make_valid(p,MIN(n,LILT_MAX_TEXT/6));
         char *escaped=g_markup_escape_text(valid,-1);char *body=g_strdup_printf("<body><pre>%s</pre></body>",escaped);
