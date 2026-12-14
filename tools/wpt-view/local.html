@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset=utf-8>
+<title>Lilt local viewport controls</title>
+<script src="/resources/testharness.js"></script>
+<script src="/resources/testharnessreport.js"></script>
+<script>
+test(()=>{assert_equals(innerWidth,800);assert_equals(innerHeight,600)},'viewport in CSS pixels');
+test(()=>assert_equals(devicePixelRatio,1),'DPR');
+test(()=>{assert_true(matchMedia('screen').matches);assert_false(matchMedia('print').matches)},'screen vs print');
+test(()=>{assert_true(matchMedia('(width:800px)').matches);assert_false(matchMedia('(width:801px)').matches)},'width equality');
+test(()=>{assert_true(matchMedia('(height:600px)').matches);assert_false(matchMedia('(height:599px)').matches)},'height equality');
+test(()=>{assert_true(matchMedia('(max-width:800px)').matches);assert_false(matchMedia('(max-width:799px)').matches)},'inclusive max-width');
+test(()=>{assert_true(matchMedia('(min-height:600px)').matches);assert_false(matchMedia('(min-height:601px)').matches)},'inclusive min-height');
+test(()=>{assert_true(matchMedia('(orientation: landscape)').matches);assert_false(matchMedia('(orientation: portrait)').matches)},'orientation');
+test(()=>{assert_true(matchMedia('(resolution:1dppx)').matches);assert_false(matchMedia('(min-resolution:2dppx)').matches)},'resolution');
+test(()=>{assert_true(matchMedia('(aspect-ratio: 4/3)').matches);assert_false(matchMedia('(aspect-ratio: 3/4)').matches)},'aspect ratio');
+test(()=>{assert_true(matchMedia('(600px < width <= 800px)').matches);assert_false(matchMedia('(600px < width < 800px)').matches)},'range syntax');
+test(()=>{assert_true(matchMedia('print, screen and (min-width:1px)').matches);assert_false(matchMedia('not screen and (min-width:1px)').matches)},'alternatives vs negation');
+</script>
+
