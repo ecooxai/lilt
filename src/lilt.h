@@ -14,6 +14,7 @@
 
 typedef struct Document Document;
 typedef struct ScriptSession ScriptSession;
+typedef enum { FLEX_AUTO,FLEX_START,FLEX_END,FLEX_CENTER,FLEX_STRETCH,FLEX_BETWEEN,FLEX_AROUND,FLEX_EVEN } FlexAlign;
 typedef struct {
     char *url, *mime, *refresh;
     GBytes *body;
@@ -26,6 +27,10 @@ typedef struct {
     enum { INLINE, BLOCK, HIDDEN, BREAK, IMAGE, RULE, LIST } display;
     enum { TABLE_NONE, TABLE_BOX, TABLE_COLUMNS, TABLE_COLUMN, TABLE_GROUP, TABLE_ROW, TABLE_CELL, TABLE_CAPTION } table_part;
     gboolean contents,border_collapse,vertical,vertical_ltr,kerning_off,inline_ink,anonymous_row,suppress_marker,measure_text,zero_line;
+    gboolean flex,column,reverse,wrap,wrap_reverse;
+    int order;
+    double grow,shrink,basis,row_gap,col_gap;
+    FlexAlign justify,align,self,lines;
     gboolean auto_left, auto_right, border_box, bold, italic, mono, underline, center, pre, nowrap, invisible, clip;
     enum { STATIC_BOX, RELATIVE_BOX, ABSOLUTE_BOX, FIXED_BOX } position;
     double top,left,spacing_x,spacing_y;
@@ -100,6 +105,7 @@ gboolean css_color(const char *text,const GdkRGBA *current,GdkRGBA *out);
 void add_css(Document *doc,const char *text);
 void add_sheet(Document *doc,Node *owner,const char *text);
 void compute_styles(Document *doc,int width,int height);
+void fit_contents(Node *parent,double available);
 void render(Document *doc,cairo_t *cr,int width,int height);
 const char *link_at(Document *doc,double x,double y);
 gboolean snapshot(Document *doc,const char *path,int width,int height,GError **err);

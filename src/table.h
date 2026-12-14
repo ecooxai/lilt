@@ -18,7 +18,7 @@ static int span_value(const Node *n,const char *key){
     char *end=NULL;gint64 value=g_ascii_strtoll(s,&end,10);
     return end==s||*end?1:(int)CLAMP(value,1,MAX_GRID_COLUMNS);
 }
-static void fit_contents(Node *parent,double available){
+void fit_contents(Node *parent,double available){
     /* Width auto follows the actual containing block, not the initial
      * viewport. Avoid touching detached, floating or shrink-to-fit boxes. */
     for(Node *k=parent->first;k;k=k->next){

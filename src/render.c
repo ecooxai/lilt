@@ -194,6 +194,7 @@ static double adjoining_top(Node *n,double pending){
     }
     return hi+lo;
 }
+#include "flex.h"
 static void block(Flow *outer,Node *n,const char *href){
     Frame *fr=outer->frame;Style *s=&n->style;
     flush(outer);
@@ -230,7 +231,8 @@ static void block(Flow *outer,Node *n,const char *href){
         child.pending=MAX(0,s->margin[T]);child.y-=child.pending;
     }
     if(n->pseudo[0])visit(&child,n->pseudo[0],href);
-    if(s->table_part==TABLE_ROW||s->anonymous_row){
+    if(s->flex)flex_layout(&child,href);
+    else if(s->table_part==TABLE_ROW||s->anonymous_row){
         double bottom=top,gap=s->spacing_x;
         guint begin=fr->ops->len;
         for(Node *k=s->anonymous_row?box_child(n,NULL):n->first;k;k=s->anonymous_row?box_child(n,k):k->next){
@@ -279,7 +281,7 @@ static void block(Flow *outer,Node *n,const char *href){
     if(n->pseudo[1])visit(&child,n->pseudo[1],href);
     flush(&child);
     gboolean merge_bottom=s->height<0&&!s->border[B]&&!s->padding[B]&&
-        !s->clip&&!s->inline_box&&s->position<ABSOLUTE_BOX&&!s->floated&&n->parent;
+        !s->flow_root&&!s->clip&&!s->inline_box&&s->position<ABSOLUTE_BOX&&!s->floated&&n->parent;
     double natural=MAX(0,child.y+(merge_bottom?0:child.pending)-top);
     if(natural<s->minheight||natural>s->maxheight)merge_bottom=FALSE;
     double bottom=merge_bottom?collapse(s->margin[B],child.pending):s->margin[B];
@@ -386,7 +388,7 @@ static void visit(Flow *f,Node *n,const char *href){
         f->float_bottom=MAX(f->float_bottom,f->y);f->y=y;f->pending=pending;return;
     }
     if(s->inline_box&&s->position<ABSOLUTE_BOX){
-        gboolean plain=s->table_part==TABLE_NONE&&s->width<0&&!s->clip&&!s->bg.alpha&&!s->padding[L]&&!s->padding[R]&&!s->border[L]&&!s->border[R];
+        gboolean plain=!s->flex&&s->table_part==TABLE_NONE&&s->width<0&&!s->clip&&!s->bg.alpha&&!s->padding[L]&&!s->padding[R]&&!s->border[L]&&!s->border[R];
         for(Node *k=n->first;k&&plain;k=k->next)if(!k->text&&!k->style.floated&&k->style.display!=INLINE)plain=FALSE;
         if(plain){for(Node *k=n->first;k;k=k->next)visit(f,k,href);return;}
         if(f->text->len)flush(f);

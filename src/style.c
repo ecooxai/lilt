@@ -347,7 +347,7 @@ static void display_mode(Node *n,const char *v){
     if(!strcmp(v,"inherit")&&n->parent){
         Style *p=&n->parent->style;
         s->display=p->display;s->contents=p->contents;s->inline_box=p->inline_box;
-        s->table_part=p->table_part;s->flow_root=p->flow_root;return;
+        s->table_part=p->table_part;s->flow_root=p->flow_root;s->flex=p->flex;return;
     }
     int role=TABLE_NONE;
     if(!strcmp(v,"table")||!strcmp(v,"inline-table"))role=TABLE_BOX;
@@ -362,11 +362,12 @@ static void display_mode(Node *n,const char *v){
     else if(word(v,"list-item"))s->display=LIST;
     else if(role||word("block flow-root flex grid inline-flex inline-grid inline-block",v))s->display=BLOCK;
     else return;
-    s->table_part=role;s->contents=!strcmp(v,"contents");
+    s->table_part=role;s->contents=!strcmp(v,"contents");s->flex=word("flex inline-flex",v);
     s->inline_box=word("inline-block inline-table inline-flex inline-grid",v);
     s->flow_root=role!=TABLE_NONE||word(v,"flow-root")||s->inline_box||word("flex grid",v);
 }
 #include "font.h"
+#include "flex_style.h"
 static void apply(Document *d,Node *n,char *key,char *v,double ref){
     Style *s=&n->style;
     if(!strcmp(key,"color")){
@@ -395,6 +396,8 @@ static void apply(Document *d,Node *n,char *key,char *v,double ref){
         s->letter_spacing=!strcmp(v,"normal")?0:CLAMP(length(v,s->font,ref,d,s->letter_spacing),-48.,256.);
         return;
     }
+    if((g_str_has_prefix(key,"flex")||g_str_has_prefix(key,"align-")||
+        word("order gap row-gap column-gap place-content justify-content",key))&&flex_property(d,n,key,v,ref))return;
     if(!strcmp(key,"font")){font_shorthand(d,n,v);return;}
     if(!strcmp(key,"font-kerning")){s->kerning_off=!strcmp(v,"none");return;}
     if(!strcmp(key,"font-feature-settings")&&strstr(v,"kern")){
@@ -645,7 +648,7 @@ static void declarations(Document *d,Node *n,const char *css,double ref,gboolean
 }
 static void defaults(Document *d,Node *n,double ref){
     Style *s=&n->style;
-    *s=(Style){.width=-1,.height=-1,.maxwidth=50000,.maxheight=LILT_MAX_HEIGHT,.font=16,.opacity=1,.color={0,0,0,1}};
+    *s=(Style){.shrink=1,.basis=-1,.align=FLEX_STRETCH,.lines=FLEX_STRETCH,.width=-1,.height=-1,.maxwidth=50000,.maxheight=LILT_MAX_HEIGHT,.font=16,.opacity=1,.color={0,0,0,1}};
     g_strlcpy(s->family,"Liberation Serif",sizeof s->family);
     if(n->parent){
         const Style *p=&n->parent->style;
@@ -813,7 +816,13 @@ void compute_styles(Document *d,int width,int height){
             }
         }
         if(d->work>=3000000)d->truncated=TRUE;
-        s->measure_text=(n->parent&&n->parent->style.measure_text)||s->table_part==TABLE_BOX||s->inline_box||s->floated;
+        Node *parent=n->parent;
+        while(parent&&parent->style.contents)parent=parent->parent;
+        if(parent&&parent->style.flex&&!n->text&&!s->contents&&s->position<ABSOLUTE_BOX){
+            if(s->display==INLINE)s->display=BLOCK;
+            s->floated=s->inline_box=FALSE;s->flow_root=TRUE;
+        }
+        s->measure_text=(n->parent&&n->parent->style.measure_text)||s->table_part==TABLE_BOX||s->inline_box||s->floated||s->flex;
         s->inline_ink=s->display==INLINE&&(n->own_color||(n->parent&&n->parent->style.inline_ink));
         if(s->contents){
             s->position=STATIC_BOX;s->floated=s->clip=s->clear=FALSE;s->bg.alpha=0;s->background_kind=0;
@@ -876,7 +885,12 @@ void compute_styles(Document *d,int width,int height){
         for(Node *k=n->first;k;k=k->next){
             if(k->style.position>=ABSOLUTE_BOX)continue;
             if(k->style.display==HIDDEN)continue;
-            if(s->vertical&&k->style.inline_box){
+            if(s->flex&&!s->column){
+                if(!k->text||*skip(k->text)){
+                    if(cells++)inner+=s->col_gap;
+                    inner+=k->intrinsic;
+                }
+            }else if(s->vertical&&k->style.inline_box){
                 double h=MAX(0,k->style.height)+k->style.margin[T]+k->style.margin[B];
                 if(cross>0&&line>0&&line+h>cross){extent+=band;line=band=0;}
                 band=MAX(band,k->intrinsic);line+=h;inner=MAX(inner,extent+band);
