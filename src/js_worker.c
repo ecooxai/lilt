@@ -85,6 +85,9 @@ static int property(JSContext *c,JSValue v,const char *key,char *out,size_t cap)
 }
 /* A bounded browser-owned DOM for the isolated single-frame runtime. */
 static uint32_t serial;
+static unsigned parser_script_count;
+static uint8_t script_force_async[NODES];
+static int script_index(JSContext *);
 static JSValue create_element(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode);
 static void method(JSContext *c,JSValue o,const char *key,JSCFunctionMagic *fn,int nargs,int mode){
     JS_SetPropertyStr(c,o,key,JS_NewCFunctionMagic(c,fn,key,nargs,JS_CFUNC_generic_magic,mode));
@@ -170,9 +173,6 @@ static JSValue bounding_rect(JSContext *c,JSValueConst self,int argc,JSValueCons
 #include "cssom.h"
 #include "dom_tokens.h"
 static void mse_element(JSContext *c,JSValue obj);
-#ifdef LILT_TEST_NETWORK
-static void dynamic_element(JSContext *c,JSValue obj);
-#endif
 #ifdef LILT_LOCAL_WEBGPU
 static int lg_web_canvas(JSContext *c,JSValue o,unsigned i);
 #endif
@@ -205,9 +205,7 @@ static int init_node(JSContext *c,unsigned i){
 #ifdef LILT_LOCAL_WEBGPU
     if(!strcmp(n->name,"canvas")&&lg_web_canvas(c,o,i))return -1;
 #endif
-#ifdef LILT_TEST_NETWORK
-    if(!strcmp(n->name,"script"))dynamic_element(c,o);
-#endif
+    if(!strcmp(n->name,"script")&&script_index(c))return -1;
     if(n->field){
         setstr(c,o,"value",n->initial);
         if(n->field==SCRIPT_CHECK)JS_SetPropertyStr(c,o,"checked",JS_NewBool(c,n->checked));
@@ -235,7 +233,7 @@ static int init_node(JSContext *c,unsigned i){
 static JSValue create_element(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
     (void)self;
     if(!argc)return JS_ThrowTypeError(c,"Expected a node description");
-    if(page.count>=NODES)return JS_ThrowRangeError(c,"DOM capacity reached");
+    if(page.count>=WIRE_NODES+parser_script_count)return JS_ThrowRangeError(c,"DOM capacity reached");
     size_t len=0;const char *s=JS_ToCStringLen(c,&len,argv[0]);
     if(!s)return JS_EXCEPTION;
     if(len>=(mode?TEXT:64)||memchr(s,0,len)||(!mode&&(!len||s[0]=='#'))){
@@ -253,6 +251,7 @@ static JSValue create_element(JSContext *c,JSValueConst self,int argc,JSValueCon
     else for(size_t k=0;k<len;k++)n->name[k]=s[k]>='A'&&s[k]<='Z'?s[k]+32:s[k];
     JS_FreeCString(c,s);
     owner[i]=node_id(self);
+    if(!strcmp(n->name,"script"))script_force_async[i]=1;
     if(init_node(c,i)<0)return JS_EXCEPTION;
     int node=mode?(int)i:ce_create(c,(int)i);
     return node<0?JS_EXCEPTION:JS_DupValue(c,elements[node]);
@@ -362,6 +361,7 @@ static int emit_event(JSContext *c,JSRuntime *rt,JSValue global,JSValue doc,int 
 #include "web_abort.h"
 #include "web_request.h"
 #include "web_xhr.h"
+#include "script_element.h"
 #ifdef LILT_TEST_NETWORK
 #include "fetch_task.h"
 #endif
@@ -397,13 +397,19 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     if(!status&&JS_SetPrototype(c,navigator,ce_navigator)<0)status=1;
     JS_FreeValue(c,navigator);
 #ifdef LILT_TEST_NETWORK
-    if(!status)status=dynamic_begin(c,doc);
+    dynamic_bytes=page.offsets[page.scripts];
     if(!status)method(c,global,"fetch",fetch_get,1,0);
 #endif
+    if(!status)status=script_dom_begin(c,global,doc);
     serial=page.count;
-    for(unsigned i=0;i<original&&!status;i++)if(init_node(c,i)<0)status=1;
-    if(!status&&(template_parse_hosts(c,original)<0||shadow_parse(c,original)<0))status=1;
     for(unsigned i=0;i<original&&!status;i++){
+        if(serial<page.nodes[i].order)serial=page.nodes[i].order;
+        if(init_node(c,i)<0)status=1;
+    }
+    if(!status)status=script_parser_nodes(c,original);
+    unsigned parsed=original+parser_script_count;
+    if(!status&&(template_parse_hosts(c,parsed)<0||shadow_parse(c,parsed)<0))status=1;
+    for(unsigned i=0;i<parsed&&!status;i++){
         JNode *n=&page.nodes[i];JSValue o=elements[i];
         if(*n->id&&shadow_tree_root((int)i)==-1){
             JSAtom id=JS_NewAtom(c,n->id);
@@ -425,6 +431,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
 #ifdef LILT_LOCAL_WEBGPU
     lg_web_end(c);
 #endif
+    JS_FreeValue(c,script_list);
     xhr_end(c);mse_stop(c);shadow_end(c);ce_end(c);mo_end(c);byte_streams_end(c);blob_end(c);codecs_end(c);urls_end(c);params_end(c);permissions_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
     for(unsigned i=0;i<page.count;i++){JS_FreeValue(c,token_lists[i]);JS_FreeValue(c,elements[i]);}
     attr_finish(c); /* Release detached styles before the wire count shrinks. */
@@ -460,8 +467,7 @@ int main(int argc,char **argv){
         for(unsigned i=0;i<page.scripts;i++){
             size_t start_at=page.offsets[i],end=page.offsets[i+1];
             if(source_bytes[end-1]||memchr(source_bytes+start_at,0,end-start_at-1)||
-               program_info[i].kind>MODULE_PRELOAD||program_info[i].url[sizeof program_info[i].url-1]||
-               (program_info[i].kind==MODULE_PRELOAD&&!*program_info[i].url))return 2;
+               !program_valid(program_info+i,page.count,i?program_info[i-1].order:0))return 2;
         }
     }
     if(!page.document_id||!memchr(page.origin,0,sizeof page.origin)||!memchr(page.address,0,sizeof page.address))return 2;

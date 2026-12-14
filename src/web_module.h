@@ -70,8 +70,10 @@ static int program_eval(JSContext *c,JSRuntime *rt,unsigned i){
 #endif
     ProgramInfo *s=&program_info[i];JSValue value;
     if(s->kind<MODULE_ENTRY){
+        dynamic_current=script_node[i];
         value=JS_Eval(c,source_bytes+page.offsets[i],page.offsets[i+1]-page.offsets[i]-1,
                       *s->url?s->url:page.address,JS_EVAL_TYPE_GLOBAL);
+        dynamic_current=-1; /* before error listeners and the microtask checkpoint */
     }else if(*s->url){
         value=JS_LoadModule(c,page.address,s->url);
     }else{

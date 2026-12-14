@@ -9,6 +9,7 @@ static int send_frame(unsigned sequence){
     for(unsigned i=0;i<page.count;i++){
         if(wire_ids[i]!=DETACHED)continue;
         if(!display_node(i))continue;
+        if(sent_count>=WIRE_NODES)return -1;
         wire_ids[i]=sent_count;source_ids[sent_count++]=i;
     }
     memcpy(&frame,&page,offsetof(ScriptPage,nodes));frame.count=sent_count;frame.timer_ms=timers_delay();

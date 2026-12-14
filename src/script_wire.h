@@ -22,9 +22,9 @@ static inline int script_presentation(const char *tag,const char *key){
 #include "capture_constants.h"
 #ifdef LILT_LOCAL_WEBGPU
 #include "../gpu/web_wire.h"
-#define SCRIPT_ABI 0x4c475001U
+#define SCRIPT_ABI 0x4c475002U
 #else
-#define SCRIPT_ABI 0x4c4c001dU
+#define SCRIPT_ABI 0x4c4c001eU
 #endif
 /* Explicit pre-document negotiation. This couples our own two executables;
  * it is a version/ordering check, not attestation of an unknown binary. */
@@ -47,10 +47,31 @@ enum { PROGRAM=12*1024*1024 };
 #else
 enum { PROGRAM=4*1024*1024 };
 #endif
-enum { NODES=256, SCRIPT_LIMIT=96, TITLE=1024, TEXT=2048, INLINE_CSS=1024 };
+/* Preserve the resource limit of 256 drawable/runtime nodes. Only the
+ * worker uses the additional space for non-rendering authorized scripts.
+ * These records cannot increase the number of nodes on the wire. */
+enum { WIRE_NODES=256, SCRIPT_LIMIT=96, NODES=WIRE_NODES+SCRIPT_LIMIT,
+       TITLE=1024, TEXT=2048, INLINE_CSS=1024 };
 enum { EXTRA_ATTRS=6, SCRIPT_MAX_WAIT=60000, SCRIPT_ERRORS=16 };
 enum { CLASSIC_SYNC, CLASSIC_ASYNC, CLASSIC_DEFER, MODULE_ENTRY, MODULE_ASYNC, MODULE_PRELOAD };
-typedef struct {uint8_t kind;char url[1024];} ProgramInfo;
+/* Do not copy a nonce, executable text or arbitrary attributes as metadata.
+ * The source catalog is immutable. The worker projects a distinct mutable
+ * script element; changing its properties cannot change a program's bytes. */
+enum { PS_SRC=1, PS_TYPE=2, PS_INTEGRITY=4, PS_CROSSORIGIN=8,
+       PS_ASYNC=16, PS_DEFER=32, PS_ID=64, PS_CLASS=128 };
+typedef struct {
+    uint8_t kind,bits;
+    uint32_t order,parent;
+    char url[1024],id[128],classes[256],source[1024],type[96],integrity[192],crossorigin[32];
+} ProgramInfo;
+static inline int program_valid(const ProgramInfo *s,unsigned n,unsigned previous){
+    return s->kind<=MODULE_PRELOAD && s->order>previous && s->order<100000 &&
+        (s->parent==ORIGINAL_ROOT || s->parent<n) &&
+        !s->url[sizeof s->url-1] && !s->id[sizeof s->id-1] && !s->classes[sizeof s->classes-1] &&
+        !s->source[sizeof s->source-1] && !s->type[sizeof s->type-1] &&
+        !s->integrity[sizeof s->integrity-1] && !s->crossorigin[sizeof s->crossorigin-1] &&
+        (s->kind!=MODULE_PRELOAD||*s->url);
+}
 typedef struct {char name[48],value[192];uint8_t present;} JAttr;
 typedef struct {
     uint32_t index,parent,order,present;
@@ -103,7 +124,7 @@ static inline int ready_match(const ScriptReady *r,int interactive){
     return r->magic==wanted.magic&&r->abi==wanted.abi&&r->mode==wanted.mode&&r->capacity==wanted.capacity;
 }
 static inline size_t wire_size(const ScriptPage *p,uint32_t kind){
-    if(p->count>NODES||p->scripts>SCRIPT_LIMIT||p->offsets[0]!=0)return 0;
+    if(p->count>WIRE_NODES||p->scripts>SCRIPT_LIMIT||p->offsets[0]!=0)return 0;
     for(uint32_t i=0;i<p->scripts;i++)
         if(p->offsets[i+1]<=p->offsets[i]||p->offsets[i+1]>PROGRAM)return 0;
     size_t n=SCRIPT_HEADER+(size_t)p->count*sizeof(JNode);

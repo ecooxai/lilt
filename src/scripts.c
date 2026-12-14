@@ -114,6 +114,22 @@ static gboolean collect_page(Document *doc,ScriptPage *p,ProgramSet *set){
         if(p->scripts>=SCRIPT_LIMIT)return FALSE;
         g_array_set_size(set->info,p->scripts+1);
         ProgramInfo *info=&g_array_index(set->info,ProgramInfo,p->scripts);
+        info->order=i+1;info->parent=ORIGINAL_ROOT;
+        if(!hint){
+            info->bits=(field_has(n,"async")?PS_ASYNC:0)|(field_has(n,"defer")?PS_DEFER:0);
+            struct {const char *key;unsigned mask;char *out;size_t cap;} fields[]={
+                {"src",PS_SRC,info->source,sizeof info->source},
+                {"type",PS_TYPE,info->type,sizeof info->type},
+                {"crossorigin",PS_CROSSORIGIN,info->crossorigin,sizeof info->crossorigin},
+                {"integrity",PS_INTEGRITY,info->integrity,sizeof info->integrity},
+                {"id",PS_ID,info->id,sizeof info->id},
+                {"class",PS_CLASS,info->classes,sizeof info->classes}
+            };
+            for(size_t k=0;k<G_N_ELEMENTS(fields);k++)if(field_has(n,fields[k].key)){
+                if(!store_string(fields[k].out,fields[k].cap,attr(n,fields[k].key)))return FALSE;
+                info->bits|=fields[k].mask;
+            }
+        }
         gboolean async=field_has(n,"async")&&(n->script_url||module);
         if(hint)info->kind=MODULE_PRELOAD;
         else if(module)info->kind=async?MODULE_ASYNC:MODULE_ENTRY;
@@ -131,9 +147,9 @@ static gboolean collect_page(Document *doc,ScriptPage *p,ProgramSet *set){
         Node *n=g_ptr_array_index(doc->nodes,i);
         gboolean inert=template_content(n);
         if((n->text&&!inert&&!mixed_light(n->parent))||!n->parent||tag(n,"script")||tag(n,"meta"))continue;
-        if(p->count>=NODES)return FALSE;
+        if(p->count>=WIRE_NODES)return FALSE;
         JNode *o=&p->nodes[p->count++];o->index=i;save_attributes(n,o);
-        o->parent=ORIGINAL_ROOT;o->order=p->count;
+        o->parent=ORIGINAL_ROOT;o->order=i+1;
         o->field=tag(n,"video")?0:native_control(n);
         if(o->field){
             const char *initial=field_value(n);
@@ -159,6 +175,15 @@ static gboolean collect_page(Document *doc,ScriptPage *p,ProgramSet *set){
         for(Node *k=n->first;k;k=k->next)if(tag(k,"#text")){
             if(!store_string(o->text+len,TEXT-len,k->text))return FALSE;
             len+=strlen(k->text);
+        }
+    }
+    for(unsigned i=0;i<p->scripts;i++){
+        ProgramInfo *info=&g_array_index(set->info,ProgramInfo,i);
+        Node *parent=((Node *)g_ptr_array_index(doc->nodes,info->order-1))->parent;
+        for(unsigned j=0;j<p->count;j++){
+            const JNode *node=p->nodes+j;
+            if(node->order>=info->order)break;
+            if(g_ptr_array_index(doc->nodes,node->index)==parent){info->parent=j;break;}
         }
     }
     return TRUE;
@@ -201,7 +226,7 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
        !valid(result->origin,sizeof result->origin)||strcmp(result->origin,origin_string(&doc->origin)))return FALSE;
     if(result->hidden>1||result->visibility_listener>1||result->faults>SCRIPT_ERRORS||
        result->faults<page->faults)return FALSE;
-    if(result->abi!=SCRIPT_ABI||result->timer_ms>SCRIPT_MAX_WAIT||result->count<page->count||result->count>NODES||!valid(result->title,TITLE))return FALSE;
+    if(result->abi!=SCRIPT_ABI||result->timer_ms>SCRIPT_MAX_WAIT||result->count<page->count||result->count>WIRE_NODES||!valid(result->title,TITLE))return FALSE;
 #ifdef LILT_ENTRY_FRAME
     trial_metrics->commit_stage=2;
 #endif

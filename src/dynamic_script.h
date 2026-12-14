@@ -50,50 +50,6 @@ static void dynamic_attach(unsigned id){
         at=page.nodes[child].order;dynamic_attach((unsigned)child);
     }
 }
-static int dynamic_current=-1;
-static JSValue current_script(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int op){
-    (void)self;(void)argc;(void)argv;(void)op;
-    return dynamic_current<0?JS_NULL:JS_DupValue(c,elements[dynamic_current]);
-}
-static int dynamic_begin(JSContext *c,JSValue doc){
-    JSAtom key=JS_NewAtom(c,"currentScript");
-    JSValue get=JS_NewCFunctionMagic(c,current_script,"currentScript",0,JS_CFUNC_generic_magic,0);
-    int rc=JS_DefinePropertyGetSet(c,doc,key,get,JS_UNDEFINED,JS_PROP_ENUMERABLE);
-    JS_FreeAtom(c,key);dynamic_bytes=page.offsets[page.scripts];
-    return rc<0;
-}
-static JSValue dynamic_property(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int op){
-    static const char *fields[]={"src","type","integrity","crossorigin","nomodule"};
-    int id=node_id(self),key=op%100;
-    if(id<0||strcmp(page.nodes[id].name,"script")||key<0||key>4)
-        return JS_ThrowTypeError(c,"Expected a script");
-    const char *name=fields[key];
-    if(op<100){
-        const char *value=attr_value((unsigned)id,name);
-        if(key==4)return JS_NewBool(c,value!=NULL);
-        if(key==3&&!value)return JS_NULL;
-        if(!key&&value){
-            g_autofree char *url=resolve_url(page.address,value);
-            if(url)return JS_NewString(c,url);
-        }
-        return JS_NewString(c,value?value:"");
-    }
-    if(!argc)return JS_ThrowTypeError(c,"Missing script attribute");
-    size_t len=0;const char *text=NULL;
-    if(key!=4&&!(key==3&&JS_IsNull(argv[0]))){
-        text=JS_ToCStringLen(c,&len,argv[0]);if(!text)return JS_EXCEPTION;
-        if(memchr(text,0,len)){
-            JS_FreeCString(c,text);return JS_ThrowTypeError(c,"Invalid script attribute");
-        }
-    }
-    const char *value=key==4?(JS_ToBool(c,argv[0])?"":NULL):text;
-    int result=write_attr(c,(unsigned)id,attr_lookup((unsigned)id,"",name),"",name,value);
-    JS_FreeCString(c,text);return result?JS_EXCEPTION:JS_UNDEFINED;
-}
-static void dynamic_element(JSContext *c,JSValue obj){
-    const char *props[]={"src","type","integrity","crossOrigin","noModule"};
-    for(int k=0;k<5;k++)media_getset(c,obj,props[k],dynamic_property,k,1);
-}
 static int dynamic_event(JSContext *c,JSRuntime *rt,unsigned id,int ok){
     JSValue ev=new_event(c,ok?"load":"error",0,0,0,0);
     if(JS_IsException(ev))return -1;

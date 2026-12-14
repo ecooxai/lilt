@@ -59,7 +59,7 @@ static int owner_of(int i){
 }
 #include "dom_edit.h"
 static int make_node(JSContext *c,const char *name,const char *data,int doc){
-    if(page.count>=NODES||strlen(name)>=64||strlen(data)>=TEXT){
+    if(page.count>=WIRE_NODES+parser_script_count||strlen(name)>=64||strlen(data)>=TEXT){
         JS_ThrowRangeError(c,"Node limit reached");return -1;
     }
     unsigned i=page.count++;JNode *n=page.nodes+i;
@@ -78,6 +78,7 @@ static int clone_branch(JSContext *c,int src,int deep,int doc,unsigned end,unsig
         if(copy_doctype(c,src,copy)<0)return -1;
     }
     attr_maps[copy]=attr_maps[src];
+    script_force_async[copy]=script_force_async[src];
 #ifdef LILT_TEST_NETWORK
     dynamic_copy((unsigned)copy,(unsigned)src);
 #endif

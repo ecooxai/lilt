@@ -252,12 +252,27 @@ class Handler(BaseHTTPRequestHandler):
         host=f"{self.server.scheme}://127.0.0.1:{self.server.server_port}"
         other=f"{self.server.scheme}://127.0.0.1:{self.server.other}"
         code={"after-inline.js":b'if(globalThis.ready===42)document.title+=" + external";',
-              "string-policy.js":STRINGS,"exact.js":EXACT,"first.js":b'document.title="first";',
+              "string-policy.js":STRINGS,"exact.js":EXACT,"first.js":b"""{
+                  const self=document.currentScript, position=document.readyState==='loading'?0:1;
+                  const list=document.scripts;
+                  if(self instanceof HTMLScriptElement && self.getAttribute('src')==='/first.js' &&
+                     self.src===origin+'/first.js' && self.text==='' &&
+                     self.async===!!position && !self.defer && list.length>=2 &&
+                     self.ownerDocument===document && self.isConnected){
+                      self.src='/no-request';self.remove();document.body.appendChild(self);
+                      if(document.currentScript===self && list[list.length-1]===self)
+                          Promise.resolve().then(()=>{if(document.currentScript===null)document.title='first'});
+                  }
+               }""",
               "main.mjs":b'import {x} from "./dep.mjs";document.title=[document.readyState,x,import.meta.url===origin+"/main.mjs"].join(":")',
               "dep.mjs":b'export const x=await Promise.resolve(42);',
               "probe.mjs":b'import("./wrong.js").catch(e=>document.title=e.name);',
               "second.js":b'document.title+=":second";',
-              "last.js":b'document.title+=":last";',
+              "last.js":b"""{
+                   const c=document.currentScript;
+                   if(c && c.src===origin+'/last.js' && c.defer && !c.async && c.text==='' &&
+                      document.readyState==='interactive')document.title+=':last';
+               }""",
               "fresh-a.js":b'globalThis.privateFixture=42;document.title="sets global";',
               "fresh-b.js":b'document.title=typeof globalThis.privateFixture;',
               "same.js":('if(window.origin==="'+host+'")document.title="correct origin";').encode(),
