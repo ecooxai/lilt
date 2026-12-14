@@ -360,6 +360,12 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   CPU s, 489.64 MiB peak sampled PSS, 53.027 MiB writes, +4.626 MiB
   artifacts; no alerts. Not a browsing speed comparison or a public playback
   result.
+- fdcfa66 55/100: Document resource policy across navigation, style and media.
+  40 synthetic origin-policy cases and 364 HTTP/TLS script documents, 239
+  bridge. WPT selected media 57/64; 48/48 separate empty ranges. Monitored
+  full smoke 45.048 s wall, CPU 95.597 s, peak PSS 503.8 MiB, 51.574 MiB
+  writes and +4.627 MiB artifacts. No alerts. Production remains static-only
+  for public JS.
 
 ## Next priorities
 

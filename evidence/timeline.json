@@ -737,6 +737,17 @@
       "pacific": "2026-12-14 06:46:38 PST",
       "elapsed_seconds": 20671,
       "elapsed": "05:44:31"
+    },
+    {
+      "commit": "fdcfa668cdb7dd56353a3cf0d24613b62dc8432d",
+      "score": 55,
+      "title": "Document resource policy across navigation, style and media",
+      "proof": "40 synthetic origin-policy cases and 364 HTTP/TLS script documents, 239 bridge. WPT selected media 57/64; 48/48 separate empty ranges. Monitored full smoke 45.048 s wall, CPU 95.597 s, peak PSS 503.8 MiB, 51.574 MiB writes and +4.627 MiB artifacts. No alerts. Production remains static-only for public JS.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 14:50:37 UTC",
+      "pacific": "2026-12-14 06:50:37 PST",
+      "elapsed_seconds": 20910,
+      "elapsed": "05:48:30"
     }
   ],
   "visuals": [

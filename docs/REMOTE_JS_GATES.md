@@ -151,6 +151,14 @@ for these checks. Keep the ordinary :100 preview script-free during development.
   redirect bodies and per-hop capacity. Expired script batches never publish
   partially acquired programs. Tested in controlled HTTP and TLS fixtures.
   Coded timeline range snapshots are not playback or site-level proof.
+* **fdcfa66:** One bounded document policy for default, image, style element
+  and attribute, script element, media, connection, base and form decisions.
+  Headers and meta restrictions intersect. Exact origin/scheme sources,
+  inline style nonces and SHA-256/384/512 digests are supported. Unsupported
+  paths and wildcard subdomains cannot grant access. Earlier meta timing,
+  dynamic policy insertion, reports, frames, non-HTTP origins and the full
+  CSP vocabulary remain incomplete. The separate private script gate still
+  requires a supported response policy and its own credentials-free origins.
 * **Next:** advance streaming, task execution and policy-enforced resource
   loaders using controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any

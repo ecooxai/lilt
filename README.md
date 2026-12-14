@@ -139,6 +139,10 @@ For faster local correctness testing, make -s LILT_TEST_JOBS=6 parallel-smoke
 runs the same recipes as smoke on isolated temporary X servers. Do not use
 these parallel test durations as a measure of browser performance.
 
+A bounded CSP subset narrows style, image, media, base and form permissions;
+it cannot add new origins or device access. See docs/REMOTE_JS_GATES.md for
+limitations. This is not a complete containment or CSP implementation.
+
 HTTP(S) navigation uses default TLS verification. The current loader reads up
 to 4 MiB per body, limits redirects and only loads bounded same-origin PNG/JPEG
 and CSS resources. Local HTML subresources must stay beneath the document's
