@@ -231,6 +231,8 @@ smoke-stages:
 smoke-trial-start:
 	/usr/bin/python3 tests/trial_prefix.py
 	/usr/bin/python3 tests/trial_prefix.py --split
+	/usr/bin/python3 tests/trial_hd.py
+	/usr/bin/python3 tests/trial_hd.py --changed
 smoke-trial-seek:
 	/usr/bin/python3 tests/trial_prefix.py --seek --vorbis
 	/usr/bin/python3 tests/trial_prefix.py --seek

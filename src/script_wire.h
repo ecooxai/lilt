@@ -17,7 +17,7 @@ static inline int script_presentation(const char *tag,const char *key){
 }
 #include "script_action.h"
 #include "capture_constants.h"
-#define SCRIPT_ABI 0x4c4c001bU
+#define SCRIPT_ABI 0x4c4c001dU
 /* Explicit pre-document negotiation. This couples our own two executables;
  * it is a version/ordering check, not attestation of an unknown binary. */
 enum { SCRIPT_READY=0x52445931, SCRIPT_INTERACTIVE=1, SCRIPT_FIXTURE=2 };

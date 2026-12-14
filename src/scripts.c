@@ -374,6 +374,7 @@ static gboolean pump_fixture(guint64 document_id,guint step,GSubprocess *proc,GC
         if(!g_input_stream_read_all(in,&q,sizeof q,&got,cancel,NULL)||got!=sizeof q||
             q.abi!=SCRIPT_ABI||q.id!=id||q.step!=step||q.document_id!=document_id||
             !memchr(q.target,0,sizeof q.target)||!memchr(q.integrity,0,sizeof q.integrity))return FALSE;
+        if(q.kind!=TRIAL_RANGE&&(q.first||q.last))return FALSE;
         if(q.kind==TRIAL_END){
             if(step&&before!=lease->requests)g_print("Event broker: action %u, %u replies\n",step,lease->requests-before);
             lease->next_step++;return TRUE;
@@ -387,9 +388,12 @@ static gboolean pump_fixture(guint64 document_id,guint step,GSubprocess *proc,GC
             if(!write_pipe(proc,&response,offsetof(TrialResult,data),cancel))return FALSE;
             if(program&&!write_pipe(proc,g_bytes_get_data(program,NULL),g_bytes_get_size(program),cancel))return FALSE;
         }else{
-            if(q.kind!=TRIAL_GET||q.cors>1||*q.integrity||++lease->gets>TRIAL_OPERATIONS)return FALSE;
+            if(q.cors>1||*q.integrity)return FALSE;
+            if(q.kind==TRIAL_RANGE){
+                if(!trial_range_ok(q.first,q.last)||++lease->ranges>TRIAL_RANGES)return FALSE;
+            }else if(q.kind!=TRIAL_GET||++lease->gets>TRIAL_OPERATIONS)return FALSE;
             trial_answer(lease,&q,&response,cancel);
-            if(!write_pipe(proc,&response,sizeof response,cancel))return FALSE;
+            if(!write_pipe(proc,&response,offsetof(TrialResult,data)+response.bytes,cancel))return FALSE;
         }
     }
     return FALSE;

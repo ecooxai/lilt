@@ -109,7 +109,7 @@ static int dynamic_load(JSContext *c,JSRuntime *rt,unsigned step,const DynamicEn
     TrialResult r={0};
     if(transfer(&q,sizeof q,1)||transfer(&r,offsetof(TrialResult,data),0))return -1;
     if(r.abi!=SCRIPT_ABI||r.kind!=TRIAL_SCRIPT||r.id!=q.id||r.step!=step||
-       r.document_id!=page.document_id||r.bytes>TRIAL_SCRIPT_MAX||r.cors||r.redirected>1||
+       r.document_id!=page.document_id||r.bytes>TRIAL_SCRIPT_MAX||r.total||r.cors||r.redirected>1||
        !memchr(r.url,0,sizeof r.url)||!memchr(r.mime,0,sizeof r.mime))return -1;
     if(!r.status){
         if(r.bytes||clock_gettime(CLOCK_MONOTONIC,&start))return -1;

@@ -399,6 +399,32 @@ class Handler(BaseHTTPRequestHandler):
                     first.then(()=>a.abort('wait'));
                     document.title=((await second.catch(e=>e))==='wait')+':'+await (await first).text();""",
                 "read-headers.js":"await fetch('/no-request',{headers:{'X-Custom':'unsupported'}});",
+                "read-window.js":"""const source=await fetch('/interval/full',{headers:{Range:'bytes=0-131071'}});
+                    const data=new Uint8Array(await source.arrayBuffer());
+                    if(source.status===206&&source.ok&&source.headers.get('content-length')==='131072'&&
+                       source.headers.get('content-range')==='bytes 0-131071/150000'&&
+                       data.length===131072&&data[0]===0&&data[70001]===113&&data[131071]===255)
+                       document.title='full range'""",
+                "read-window-end.js":"""const rq=new Request('/interval/tail',{headers:[['Range','bytes=149999-150010']]});
+                    const r=await fetch(rq);
+                    if(r.headers.get('content-range')==='bytes 149999-149999/150000'&&
+                       new Uint8Array(await r.arrayBuffer())[0]===239)document.title='final byte'""",
+                "read-window-seq.js":"""const [r1,r2]=await Promise.all([fetch('/interval/a',{headers:{range:'bytes=17-55'}}),
+                        fetch('/interval/b',{headers:{range:'bytes=257-299'}})]);
+                    const r1c=r1.clone(),x2=new Uint8Array(await r2.arrayBuffer());
+                    const x1=new Uint8Array(await r1.arrayBuffer()),y=new Uint8Array(await r1c.arrayBuffer());
+                    if(x1.length===39&&y[0]===17&&x1[38]===55&&x2.length===43&&x2[0]===1&&x2[42]===43)
+                        document.title='stable windows'""",
+                "read-window-no.js":"""await fetch('/interval/whole',{headers:{range:'bytes=0-5'}})""",
+                "read-window-short.js":"""await fetch('/interval/short',{headers:{range:'bytes=0-5'}})""",
+                "read-window-peer.js":"await fetch('"+other+"/no-request',{headers:{range:'bytes=1-7'}})",
+                "read-window-abort.js":"""const a=new AbortController();
+                   const r=fetch('/no-request',{signal:a.signal,headers:{range:'bytes=0-10'}});a.abort();await r""",
+                "read-window-options.js":"""let count=0;
+                    for(const value of ['bytes=7-5','bytes=0-131072','bytes=1-2,4-5','bytes=4194304-4194308']){
+                      try{await fetch('/no-request',{headers:{Range:value}})}catch(e){if(e.name==='TypeError')count++}
+                    }
+                    document.title=count+' unsupported options'""",
                 "read-cookies.js":"await fetch(new Request('/no-request',{credentials:'include'}));",
                 "read-options.js":"await fetch('/no-request',{redirect:'manual'});",
                 "read-stream.js":"""const r=await fetch('/message'),c=r.clone();
@@ -440,6 +466,14 @@ class Handler(BaseHTTPRequestHandler):
             body=("(async()=>{"+js[name]+"})().catch(e=>{document.title=e.name})").encode()
         elif name=="data?check=A%20B&k=%2B":mime="application/json";body=b'{"test":7}'
         elif name.startswith("echo/"):mime="text/plain";body=self.path.encode()
+        elif name.startswith('interval/'):
+            mime='application/octet-stream'
+            unit,limits=self.headers['Range'].split('=')
+            first,last=map(int,limits.split('-'));last=min(last,149999)
+            assert unit=='bytes' and 0<=first<=last<150000
+            status=200 if name=='interval/whole' else 206
+            body=(bytes(range(256))*586)[first:last+1]
+            if name=='interval/short':body=body[:-1]
         elif name=="message":mime="text/plain";body=b"hello"
         elif name=="short-wait":
             time.sleep(0.675)
@@ -470,6 +504,8 @@ class Handler(BaseHTTPRequestHandler):
         else:body,mime,header=form(name,other)
         self.send_response(status)
         self.send_header("Content-Length",str(len(body)))
+        if name.startswith("interval/") and status==206:
+            self.send_header("Content-Range",f"bytes {first}-{last}/150000")
         self.send_header("Content-Type",mime+"; charset=utf-8")
         self.send_header("X-Content-Type-Options","nosniff")
         if header:self.send_header("Content-Security-Policy",header)
@@ -562,7 +598,8 @@ def exercise(scheme):
             assert primary.requests[pos:pos+3]==['/chunk-chain.js','/chain.json','/chunk-other.js']
             pos=primary.requests.index('/queue.json')
             assert primary.requests[pos+1]=='/chunk-fixed.js'
-            if counts[-1]==134:
+            assert [x[10:] for x in primary.requests if x.startswith('/interval/')]==['full','tail','a','b','whole','short']
+            if counts[-1]==142:
                 for fmt,tracks in TRACKS.items():
                     expect=' '.join(k+'='+hashlib.sha256(v).hexdigest() for k,v in tracks.items())+' ok'
                     assert out.stdout.count(expect)==1
@@ -571,7 +608,7 @@ def exercise(scheme):
                 for fmt,payload in SAMPLES.items():
                     assert out.stdout.count('sha256='+hashlib.sha256(payload).hexdigest()+' ok')==1
                     for i in range(4):assert primary.requests.count(f'/media-{fmt}-{i}')==1
-            else:assert counts[-1]==130
+            else:assert counts[-1]==138
             assert primary.requests.count("/dep.mjs")==1 and primary.requests.count("/main.mjs")==2
             assert "/denied.mjs" not in primary.requests and "/foreign.mjs" not in primary.requests
             allowed="exact star omit not-found follow final absent mismatch opaque duplicate list redirect-deny redirect-leave".split()

@@ -11,7 +11,8 @@ typedef struct {
     gboolean allow_connect,allow_script;
     unsigned requests,next_step,gets,programs,script_hops;
     gsize script_bytes,get_bytes;
-    unsigned script_slots,get_hops;
+    unsigned script_slots,get_hops,ranges,range_hops;
+    gsize range_bytes;
 } TrialLease;
 #define TRIAL_LEASE "lilt-private-lease"
 gboolean trial_bind(const Document *doc,GSubprocess *proc);

@@ -42,6 +42,7 @@ static void start_peer(Document *d,const Response *r,SoupSession *s,const char *
     d->source_bytes_left=d->source_hops_left=d->source_slots_left=0;
     lease->get_bytes=TRIAL_RESOURCE*TRIAL_OPERATIONS;
     lease->get_hops=2*TRIAL_OPERATIONS;
+    lease->range_hops=2*TRIAL_RANGES;lease->range_bytes=TRIAL_TOTAL;
     if(g_str_has_prefix(d->url,"https://"))lease->authority=g_object_ref(soup_session_get_tls_database(s));
     lease->allow_connect=connect_allowed(r->csp,NULL)&&policy_url(d,CSP_CONNECT,d->url);
     if(peer&&connect_allowed(r->csp,peer)&&policy_url(d,CSP_CONNECT,peer))lease->peer=g_strdup(peer);
@@ -98,13 +99,15 @@ GBytes *trial_classic(TrialLease *d,const TrialQuery *q,TrialResult *out,GCancel
     free_response(r);return bytes;
 }
 void trial_answer(TrialLease *d,const TrialQuery *q,TrialResult *out,GCancellable *cancel){
-    if(!d||!d->get_bytes||!d->get_hops||(!d->allow_connect&&!d->peer)||!d->origin.document_id||q->document_id!=d->origin.document_id||
+    gboolean window=q->kind==TRIAL_RANGE;
+    if(!d||(window?(!d->range_bytes||!d->range_hops||!trial_range_ok(q->first,q->last)):
+        (!d->get_bytes||!d->get_hops))||(!d->allow_connect&&!d->peer)||!d->origin.document_id||q->document_id!=d->origin.document_id||
        g_cancellable_is_cancelled(cancel)||
        !*q->target||!g_utf8_validate(q->target,-1,NULL)||strpbrk(q->target,"\\\r\n\t"))return;
     char *url=resolve_url(d->url,q->target);
     if(!url||strlen(url)>=TRIAL_URL){g_free(url);return;}
     gboolean shared=!origin_allows(&d->origin,url);
-    if(shared?(!q->cors||!d->peer||!same_origin(d->peer,url)):!d->allow_connect){g_free(url);return;}
+    if(shared?(window||!q->cors||!d->peer||!same_origin(d->peer,url)):!d->allow_connect){g_free(url);return;}
     /* No fragments, user information, non-HTTP protocols or credentials. */
     char *fragment=strchr(url,'#');if(fragment)*fragment=0;
     /* Create the session on its actual I/O thread. A private TLS root can
@@ -115,10 +118,14 @@ void trial_answer(TrialLease *d,const TrialQuery *q,TrialResult *out,GCancellabl
     if(d->authority)soup_session_set_tls_database(session,d->authority);
     const char *owner=shared?d->peer:d->url;
     ResourceBudget b;
-    budget_start(&b,cancel,850*G_TIME_SPAN_MILLISECOND,d->get_bytes,d->get_hops);
-    Response *reply=request_with_origin(url,owner,TRIAL_RESOURCE,session,cancel,NULL,
-                                        shared?origin_string(&d->origin):NULL,&b);
-    gboolean timely=budget_finish(&b);d->get_bytes=b.left;d->get_hops=b.hops;
+    ByteInterval interval={.first=q->first,.last=q->last,.ceiling=TRIAL_TOTAL};
+    gsize limit=window?TRIAL_WINDOW:TRIAL_RESOURCE;
+    gsize *remaining=window?&d->range_bytes:&d->get_bytes;
+    unsigned *hops=window?&d->range_hops:&d->get_hops;
+    budget_start(&b,cancel,850*G_TIME_SPAN_MILLISECOND,*remaining,*hops);
+    Response *reply=request_interval(url,owner,limit,session,cancel,NULL,
+                                     shared?origin_string(&d->origin):NULL,&b,window?&interval:NULL);
+    gboolean timely=budget_finish(&b);*remaining=b.left;*hops=b.hops;
     if(!timely)g_clear_pointer(&reply,free_response);
     g_object_unref(session);
     g_main_context_pop_thread_default(io);g_main_context_unref(io);
@@ -129,7 +136,9 @@ void trial_answer(TrialLease *d,const TrialQuery *q,TrialResult *out,GCancellabl
        (raw||!g_ascii_strcasecmp(reply->mime,"text/plain")||!g_ascii_strcasecmp(reply->mime,"application/json"))&&
        strlen(reply->url)<sizeof out->url&&strlen(reply->mime)<sizeof out->mime){
         gsize len=0;const char *body=g_bytes_get_data(reply->body,&len);
-        if(len<=TRIAL_RESOURCE&&(raw||!len||g_utf8_validate(body,(gssize)len,NULL))){
+        if(len<=limit&&(raw||(!window&&(!len||g_utf8_validate(body,(gssize)len,NULL))))){
+            out->total=interval.total;
+            if(window)g_strlcpy(out->etag,interval.etag,sizeof out->etag);
             out->cors=shared;
             out->status=(guint)reply->status;out->bytes=(guint)len;
             out->redirected=strcmp(url,reply->url)!=0;

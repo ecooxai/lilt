@@ -31,7 +31,7 @@ static gboolean drive_prefix(App *app,Tab *t){
     gint64 now=g_get_monotonic_time(),pos=stream_position(t->stream);
     if(step<7){g_assert_false(feed->finished);g_assert_null(d->buffered_clip);}
     guint samples=stream_timed_samples(t->stream);
-    if(!paired)g_assert_cmpuint(samples,==,0);
+    if(!step)g_assert_cmpuint(samples,==,0);
     switch(step){
     case 0:
         g_assert_true(g_str_has_prefix(d->title,"Ready:1:0:"));
@@ -42,7 +42,7 @@ static gboolean drive_prefix(App *app,Tab *t){
     case 1:
         if(pos<165000||!g_str_has_prefix(d->title,"Playing:1:1:"))break;
         verify_frame(t,2);
-        if(paired){
+        {
             g_assert_cmpuint(samples,>,3400);g_assert_cmpuint(samples,<,16000);
             g_print("Timed PCM before EOF: %u samples, red\n",samples);
         }
@@ -78,7 +78,7 @@ static gboolean drive_prefix(App *app,Tab *t){
         if(pos<(seek?1250000:1190000)||!g_str_has_prefix(d->title,"Playing:3:1:"))break;
         g_assert_false(!!(stream_snapshot(t->stream).flags&PLAY_SEEKING));
         verify_frame(t,0);
-        if(paired){
+        {
             g_assert_cmpuint(samples,>,27000);g_assert_cmpuint(samples,<,44000);
             g_print("Timed PCM before EOF: %u samples, blue\n",samples);
         }
@@ -110,7 +110,7 @@ static gboolean drive_prefix(App *app,Tab *t){
         if(stream_playing(t->stream))break;
         g_assert_true(g_str_has_prefix(d->title,"Ended:4:1:"));
         g_assert_cmpint(pos,>,1700000);
-        if(paired){
+        {
             g_assert_cmpuint(samples,==,vorbis?48480:page?48000:48640);
             g_print("Timed PCM ended: %u samples\n",samples);
         }

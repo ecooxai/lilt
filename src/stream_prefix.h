@@ -3,6 +3,7 @@
  * New chunks arrive on the same GTK context; a heartbeat never blocks
  * on decoder IO. No speaker or device is opened on this path. */
 #ifdef LILT_MEDIA_ISOLATED
+#include "media/incremental/wire.h"
 static gboolean prefix_fail(Stream *s,const char *msg){
     s->timer=0;s->failed=s->ended=TRUE;s->seeking=FALSE;
     s->changed(s->user,msg);return G_SOURCE_REMOVE;
@@ -44,7 +45,7 @@ static gboolean prefix_tick(gpointer data){
     gboolean advanced=p.pixels&&(landed||p.frames!=s->live_frames);
     const char *message=NULL;
     if(advanced){
-        if(!p.width||!p.height||p.stride!=4*p.width||p.width>640||p.height>360)
+        if(!p.width||!p.height||p.stride!=4*p.width||p.width>LP_WIDTH||p.height>LP_HEIGHT)
             return prefix_fail(s,"Unexpected frame dimensions");
         if(!s->front){
             s->front=cairo_image_surface_create(CAIRO_FORMAT_RGB24,(int)p.width,(int)p.height);
@@ -106,8 +107,13 @@ Stream *stream_progressive(LiltFeed *q,StreamChange notify,gpointer user,GError 
 #ifdef LILT_MEDIA_ISOLATED
     if(!q||q->failed||q->finished||!q->size||!notify)return NULL;
     if(q->audio&&(q->audio->failed||!q->audio->size))return NULL;
+    /* A single SourceBuffer can carry its own audio track. Preserve the
+     * verified codec list and count those PCM samples on the same muted
+     * timeline as split tracks. This never opens a system sound device. */
+    int muxed=0;
+    if(lilt_mse_track_kind(q->mime,&muxed)!=(int)q->family)return NULL;
     LiltReplay *p=q->audio?lilt_replay_new_split(q->mime,q->audio->mime,0,err):
-        lilt_replay_new(lilt_mse_container(q->family),FALSE,err);
+        lilt_replay_new(q->mime,muxed!=0,err);
     if(!p)return NULL;
     Stream *s=g_new0(Stream,1);
     s->feed=feed_ref(q);s->replay=p;s->changed=notify;s->user=user;

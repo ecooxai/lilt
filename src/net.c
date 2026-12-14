@@ -97,8 +97,39 @@ static gboolean cors_response(SoupMessageHeaders *headers,const char *origin){
     }
     return seen;
 }
-static Response *request_with_origin(const char *uri,const char *resource_owner,gsize limit,
-        SoupSession *session,GCancellable *c,GError **err,const char *origin,ResourceBudget *budget){
+/* The calling document still owns policy, cancellation and aggregate limits.
+ * This transport primitive accepts one closed byte interval. A server that
+ * ignores it is not a source of a validated segment, even if the bytes fit. */
+typedef struct {guint32 first,last,total,ceiling;char etag[96];} ByteInterval;
+static gboolean validate_interval(SoupMessageHeaders *h,ByteInterval *range){
+    goffset first=0,last=0,total=0;
+    const char *raw=soup_message_headers_get_list(h,"Content-Range");
+    if(!raw||strchr(raw,',')||soup_message_headers_get_one(h,"Content-Encoding")||
+       !soup_message_headers_get_content_range(h,&first,&last,&total)||total<1||
+       total>range->ceiling||first!=range->first||last!=MIN((goffset)range->last,total-1)||
+       first>last)return FALSE;
+    goffset reported=soup_message_headers_get_content_length(h);
+    if(reported>=0&&reported!=last-first+1)return FALSE;
+    /* Preserve a validated, strong ASCII representation tag when available.
+     * A missing/weak tag is not a reason to reject an independent fetch.
+     * The player decides whether two responses belong to the same object. */
+    const char *tag=soup_message_headers_get_list(h,"ETag");
+    if(tag&&*tag=='"'){
+        gsize n=strlen(tag);
+        gboolean strong=n>=2&&n<sizeof range->etag&&tag[n-1]=='"';
+        for(gsize i=1;strong&&i+1<n;i++)
+            if(tag[i]<=0x20||tag[i]=='"'||tag[i]>=0x7f)strong=FALSE;
+        if(strong)memcpy(range->etag,tag,n+1);
+    }
+    range->total=(guint32)total;
+    return TRUE;
+}
+static Response *request_interval(const char *uri,const char *resource_owner,gsize limit,
+        SoupSession *session,GCancellable *c,GError **err,const char *origin,ResourceBudget *budget,
+        ByteInterval *range){
+    if(range&&(!resource_owner||!budget||origin||!web(uri)||!web(resource_owner)||
+       range->last<range->first||range->last>=range->ceiling||
+       range->last-range->first>=limit))return NULL;
     if(budget){
         if(!budget_open(budget))return NULL;
         c=budget->cancel;
@@ -150,6 +181,10 @@ static Response *request_with_origin(const char *uri,const char *resource_owner,
         if(!msg){g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_INVALID_ARGUMENT,"Invalid URL");goto fail;}
         soup_message_set_flags(msg,SOUP_MESSAGE_NO_REDIRECT);
         SoupMessageHeaders *req=soup_message_get_request_headers(msg);
+        if(range){
+            soup_message_headers_replace(req,"Accept-Encoding","identity");
+            soup_message_headers_set_range(req,range->first,range->last);
+        }
         if(origin)soup_message_headers_replace(req,"Origin",origin);
         soup_message_headers_replace(req,"Accept",resource_owner?"*/*":"text/html, application/xhtml+xml, text/plain;q=0.9");
         GInputStream *is=soup_session_send(session,msg,c,err);
@@ -175,6 +210,14 @@ static Response *request_with_origin(const char *uri,const char *resource_owner,
             }
             g_free(r->url);r->url=next;continue;
         }
+        if(range){
+            if(r->status!=206||!validate_interval(headers,range)){
+                g_object_unref(is);g_object_unref(msg);
+                g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_INVALID_DATA,"Unconfirmed content range");
+                goto fail;
+            }
+            limit=MIN(range->last,range->total-1)-range->first+1;
+        }
         const char *mime=soup_message_headers_get_content_type(headers,NULL);
         r->mime=g_strdup(mime?mime:"text/plain");
         const char *policy=soup_message_headers_get_list(headers,"Content-Security-Policy");
@@ -185,12 +228,16 @@ static Response *request_with_origin(const char *uri,const char *resource_owner,
         const char *refresh=soup_message_headers_get_one(headers,"Refresh");
         if(!resource_owner&&refresh&&strlen(refresh)<=LILT_MAX_URI)r->refresh=g_strdup(refresh);
         r->body=read_bounded(is,limit,c,err,budget);g_object_unref(is);g_object_unref(msg);
-        if(!r->body)goto fail;
+        if(!r->body||(range&&g_bytes_get_size(r->body)!=limit))goto fail;
         return r;
     }
     g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_TOO_MANY_LINKS,"Too many redirects");
 fail:
     free_response(r);return NULL;
+}
+static Response *request_with_origin(const char *uri,const char *resource_owner,gsize limit,
+        SoupSession *session,GCancellable *c,GError **err,const char *origin,ResourceBudget *budget){
+    return request_interval(uri,resource_owner,limit,session,c,err,origin,budget,NULL);
 }
 static Response *request(const char *uri,const char *resource_owner,gsize limit,SoupSession *session,GCancellable *c,GError **err){
     return request_with_origin(uri,resource_owner,limit,session,c,err,NULL,NULL);

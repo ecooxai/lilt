@@ -368,6 +368,35 @@ install neither a system certificate nor a public listener.
     /usr/bin/python3 tests/monitor.py private-video \
       xvfb-run -a -n 110 /usr/bin/python3 tests/trial_gtk.py
 
+The isolated HD test is a separate private HTTPS experiment. It exercises
+a signed script → JSON metadata → second signed script → range-requested
+WebM, ending in the mapped GTK surface of the test app. It does not fetch
+or play a public site. The test only opens synthetic loopback data inside
+an isolated X server, with a dummy timed audio sink, no speaker.
+
+    /usr/bin/python3 tests/monitor.py private-hd \
+      xvfb-run -a -n 110 -s "-screen 0 1280x900x24 +extension GLX" \
+      /usr/bin/python3 tests/trial_hd.py
+
+The player pins the declared final URL, media type, length and strong ETag
+from its controller manifest before appending any piece. Run with --changed
+to have the server advertise a different representation at the sixth request;
+that response must not enter the existing buffer. The harness separately checks
+a SHA-256 digest of delivered bytes. An ETag alone is not authentication.
+
+This proof supports finite, same-origin, explicit first/last byte intervals
+for raw media or binary data only. The broker checks exact status and
+Content-Range, body length, retained byte budget and deadline. An ignored
+Range request is deliberately unavailable to the partial-media path.
+Only numeric offsets can cross the worker boundary. Each document gets
+up to 32 requests of 128 KiB and 4 MiB total, separately from ordinary
+GETs. A single transfer buffer is reused; each Response owns its copied
+payload. These are not support claims for HTTP multipart ranges, a general
+streaming downloader, adaptive bitrate selection, or unrestricted JS.
+
+[Paired evidence](evidence/standards/README.md) lists both/Chrome-only/
+Lilt-only/neither results by case rather than pooling unrelated samples.
+
 ## Verification
 
     mkdir -p tmp
