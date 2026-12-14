@@ -191,6 +191,10 @@ for these checks. Keep the ordinary :100 preview script-free during development.
   This is batch semantics: connected script elements are scanned in order,
   not captured at insertion, and script tasks precede queued fetches. No
   general HTML task loop, remote execution or autoplay permission.
+* **bcd84b6:** Synthetic Vorbis two-mode timing with a separate video track
+  crossed the private HTTPS/GUI playback path: visible red then blue before
+  final input, held playback, seek and replay. Dummy sink only; bounded fixture
+  profiles do not establish streaming-site compatibility.
 * **Next:** advance streaming, task execution and policy-enforced resource
   loaders using controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any

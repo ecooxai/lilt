@@ -404,6 +404,14 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   production script permission remains unchanged. Smoke wall 45.785s CPU
   99.024s sampled PSS peak 465.09 MiB writes 55.965 MiB artifacts +4.631 MiB.
   This remains bounded batch execution, not public site support.
+- bcd84b6 58/100: Progressive Vorbis playback and seeking.
+  A synthetic two-mode Vorbis stream paired with native WebM video passed
+  private HTTPS and GTK verification: 20 requests, 16 pieces, four visible
+  pre-EOF frames, two holds and two endings. The timed dummy speaker ended on
+  48,480 samples. The 9.005s GTK probe was part of a monitored 48.435s smoke
+  pass (114.773 CPU s, sampled peak PSS 495.3 MiB, writes 58.629 MiB,
+  artifacts +5.24 MiB). Not real YouTube, hardware audio or whole-browser
+  performance.
 
 ## Next priorities
 

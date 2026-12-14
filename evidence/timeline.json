@@ -803,6 +803,17 @@
       "pacific": "2026-12-14 07:14:08 PST",
       "elapsed_seconds": 22321,
       "elapsed": "06:12:01"
+    },
+    {
+      "commit": "bcd84b665836572c537d35936b0fbe063dce8b93",
+      "score": 58,
+      "title": "Progressive Vorbis playback and seeking",
+      "proof": "A synthetic two-mode Vorbis stream paired with native WebM video passed private HTTPS and GTK verification: 20 requests, 16 pieces, four visible pre-EOF frames, two holds and two endings. The timed dummy speaker ended on 48,480 samples. The 9.005s GTK probe was part of a monitored 48.435s smoke pass (114.773 CPU s, sampled peak PSS 495.3 MiB, writes 58.629 MiB, artifacts +5.24 MiB). Not real YouTube, hardware audio or whole-browser performance.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 15:20:04 UTC",
+      "pacific": "2026-12-14 07:20:04 PST",
+      "elapsed_seconds": 22677,
+      "elapsed": "06:17:57"
     }
   ],
   "visuals": [
