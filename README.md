@@ -128,6 +128,17 @@ reported. video.seekable still describes actual decoder availability. See
 media/timeline/README.md for bounds and tools/wpt-media for the separate
 offline API comparison. A media type match does not prove codec playback.
 
+HTML audio/video interface constants and fresh range snapshots are available.
+The played history tracks actual forward movement, excluding explicit seeks.
+There is no general standalone HTML audio player yet. SourceBuffer needs
+explicit codecs; a video container may carry a standalone audio track.
+See media/codec_probe/ for current decoder evidence. media/codec_progress/
+is a private test build only; progressive Vorbis remains unsupported.
+
+For faster local correctness testing, make -s LILT_TEST_JOBS=6 parallel-smoke
+runs the same recipes as smoke on isolated temporary X servers. Do not use
+these parallel test durations as a measure of browser performance.
+
 HTTP(S) navigation uses default TLS verification. The current loader reads up
 to 4 MiB per body, limits redirects and only loads bounded same-origin PNG/JPEG
 and CSS resources. Local HTML subresources must stay beneath the document's

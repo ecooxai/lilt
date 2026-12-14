@@ -351,6 +351,15 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   vs Chrome 64; custom empty ranges 16/48. Monitored smoke 182.885 s wall,
   88.535 CPU s, 250.42 MiB peak sampled PSS, 49.801 MiB writes and +5.51 MiB
   artifacts. No alerts. No public-site result.
+- 79b4d68 54/100: Played ranges, HTML media interfaces and bounded parallel gates.
+  57/64 strict WPT media vs Chrome 64, separate 48/48 empty ranges; played
+  history skips seeks and stalls. AAC-LC/MP4 and Opus/WebM fixture proofs
+  both sealed and progressive. Vorbis incremental decode proof private only.
+  Required explicit codecs, then corrected two private fixture declarations.
+  239 bridge and 364 private documents. Parallel smoke 44.835 s wall, 95.126
+  CPU s, 489.64 MiB peak sampled PSS, 53.027 MiB writes, +4.626 MiB
+  artifacts; no alerts. Not a browsing speed comparison or a public playback
+  result.
 
 ## Next priorities
 
