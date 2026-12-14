@@ -1,0 +1,83 @@
+{
+  "endpoint": "search",
+  "utc": "2026-12-14T20:50:13.089406+00:00",
+  "pacific": "2026-12-14T12:50:13.089406-08:00",
+  "elapsed_seconds": 42486.089,
+  "http": 200,
+  "layers": 3,
+  "seconds": 1.216,
+  "labels": {
+    "candidates": 39,
+    "accepted": 38,
+    "excluded": 1,
+    "inspected": 1,
+    "current_external": true,
+    "bare": true,
+    "labels": {},
+    "executed": 0
+  },
+  "revision": "3bc3c40cb7f2c6d8663b294f1ffe5aa94e16782f",
+  "binaries": {
+    "lilt-inventory": "8e23a245f3f1bb15ce54fc1b79ceebacf02a0ded2ad2b4140da8262a2965f611",
+    "lilt-scan": "02198048db1d9f662d68f265c21bb5aa39d4f19bbec468ae71be35f341a1d39d",
+    "loader": "46a11112d9eb6edf26dbf74b337ecc1d92c98cec29faa4aa8026e4842d858d01",
+    "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915"
+  },
+  "scope": "Anonymous source-only. No JS runtime. Fresh response may differ from previous trial. Lexical matches are not execution evidence.",
+  "offline": {
+    "direct member": "matched",
+    "one alias": "matched",
+    "computed key": "matched",
+    "function parameter": "matched",
+    "plain": "matched",
+    "arbitrary page names": "matched",
+    "comments and non-key strings": "matched",
+    "skip after step": "matched",
+    "early classic": "matched",
+    "earlier and current": "matched",
+    "not executed": "matched",
+    "policy intersection": "refused",
+    "mismatched path": "refused",
+    "missing source": "refused",
+    "insufficient dispatches": "refused"
+  },
+  "labels_in_local_probe": {},
+  "jobs": {
+    "sources78-survey": {
+      "wall_seconds": 0.228,
+      "child_cpu_s": 0.191,
+      "peak_sampled_PSS_MiB": 4.0,
+      "child_block_writes_MiB": 0.148,
+      "artifacts_delta_MiB": 0.013,
+      "flags": [],
+      "samples": 1
+    },
+    "source78b-build": {
+      "wall_seconds": 2.882,
+      "child_cpu_s": 2.864,
+      "peak_sampled_PSS_MiB": 119.1,
+      "child_block_writes_MiB": 3.672,
+      "artifacts_delta_MiB": 0.729,
+      "flags": [],
+      "samples": 3
+    },
+    "source78c-controls": {
+      "wall_seconds": 1.778,
+      "child_cpu_s": 0.817,
+      "peak_sampled_PSS_MiB": 13.9,
+      "child_block_writes_MiB": 0.023,
+      "artifacts_delta_MiB": 0.001,
+      "flags": [],
+      "samples": 2
+    },
+    "source78-inspect": {
+      "wall_seconds": 1.58,
+      "child_cpu_s": 0.723,
+      "peak_sampled_PSS_MiB": 25.29,
+      "child_block_writes_MiB": 0.039,
+      "artifacts_delta_MiB": 0.001,
+      "flags": [],
+      "samples": 2
+    }
+  }
+}
