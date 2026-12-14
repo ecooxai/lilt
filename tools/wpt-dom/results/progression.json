@@ -1,0 +1,292 @@
+[
+  {
+    "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+    "sha256": {
+      "lilt": "e217218c914f1cc2c5e979c331c35e12633748257b2fd432f958bffe45167726",
+      "lilt-js": "06397da2641fd41971c10919c7ccb9b59169eebbbccdbf7d4c6fbdcbd9bec332"
+    },
+    "chrome": "Chrome/156.0.8078.47",
+    "jobs": 8,
+    "chrome_two_pass_seconds": 2.633,
+    "lilt_seconds": 0.137,
+    "counts": {
+      "overall": {
+        "total": 123,
+        "chrome_pass": 120,
+        "lilt": {
+          "unsupported": 87,
+          "fail": 33,
+          "pass": 3
+        }
+      },
+      "events": {
+        "total": 40,
+        "chrome_pass": 37,
+        "lilt": {
+          "unsupported": 40
+        }
+      },
+      "tokens": {
+        "total": 14,
+        "chrome_pass": 14,
+        "lilt": {
+          "fail": 8,
+          "unsupported": 6
+        }
+      },
+      "attributes": {
+        "total": 8,
+        "chrome_pass": 8,
+        "lilt": {
+          "unsupported": 6,
+          "pass": 1,
+          "fail": 1
+        }
+      },
+      "selectors": {
+        "total": 61,
+        "chrome_pass": 61,
+        "lilt": {
+          "unsupported": 35,
+          "fail": 24,
+          "pass": 2
+        }
+      }
+    },
+    "stage": "pre-event"
+  },
+  {
+    "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+    "sha256": {
+      "lilt": "e217218c914f1cc2c5e979c331c35e12633748257b2fd432f958bffe45167726",
+      "lilt-js": "a3ad90c835da705a0324a278a35b27f9f20ea5b6a0bf4dc0fcc1bc304dde30b0"
+    },
+    "chrome": "Chrome/156.0.8078.47",
+    "jobs": 8,
+    "chrome_two_pass_seconds": 2.425,
+    "lilt_seconds": 0.208,
+    "counts": {
+      "overall": {
+        "total": 123,
+        "chrome_pass": 120,
+        "lilt": {
+          "unsupported": 82,
+          "pass": 6,
+          "inconclusive": 2,
+          "fail": 33
+        }
+      },
+      "events": {
+        "total": 40,
+        "chrome_pass": 37,
+        "lilt": {
+          "unsupported": 35,
+          "pass": 3,
+          "inconclusive": 2
+        }
+      },
+      "tokens": {
+        "total": 14,
+        "chrome_pass": 14,
+        "lilt": {
+          "fail": 8,
+          "unsupported": 6
+        }
+      },
+      "attributes": {
+        "total": 8,
+        "chrome_pass": 8,
+        "lilt": {
+          "unsupported": 6,
+          "pass": 1,
+          "fail": 1
+        }
+      },
+      "selectors": {
+        "total": 61,
+        "chrome_pass": 61,
+        "lilt": {
+          "unsupported": 35,
+          "fail": 24,
+          "pass": 2
+        }
+      }
+    },
+    "stage": "events"
+  },
+  {
+    "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+    "sha256": {
+      "lilt": "e217218c914f1cc2c5e979c331c35e12633748257b2fd432f958bffe45167726",
+      "lilt-js": "ad87fc52d0c7bb24cc3a71dfac36b26c7ecdbf5b7024f00f73e1438af4e7e21a"
+    },
+    "chrome": "Chrome/156.0.8078.47",
+    "jobs": 8,
+    "chrome_two_pass_seconds": 2.622,
+    "lilt_seconds": 0.144,
+    "counts": {
+      "overall": {
+        "total": 123,
+        "chrome_pass": 120,
+        "lilt": {
+          "pass": 42,
+          "unsupported": 54,
+          "inconclusive": 2,
+          "fail": 25
+        }
+      },
+      "events": {
+        "total": 40,
+        "chrome_pass": 37,
+        "lilt": {
+          "pass": 25,
+          "unsupported": 13,
+          "inconclusive": 2
+        }
+      },
+      "tokens": {
+        "total": 14,
+        "chrome_pass": 14,
+        "lilt": {
+          "pass": 14
+        }
+      },
+      "attributes": {
+        "total": 8,
+        "chrome_pass": 8,
+        "lilt": {
+          "unsupported": 6,
+          "pass": 1,
+          "fail": 1
+        }
+      },
+      "selectors": {
+        "total": 61,
+        "chrome_pass": 61,
+        "lilt": {
+          "unsupported": 35,
+          "fail": 24,
+          "pass": 2
+        }
+      }
+    },
+    "stage": "token"
+  },
+  {
+    "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+    "sha256": {
+      "lilt": "f153c115e68b201d576cc1eb57085d4fc4d384d43f37c9f5124c16cbea08a315",
+      "lilt-js": "ad87fc52d0c7bb24cc3a71dfac36b26c7ecdbf5b7024f00f73e1438af4e7e21a"
+    },
+    "chrome": "Chrome/156.0.8078.47",
+    "jobs": 8,
+    "chrome_two_pass_seconds": 5.815,
+    "lilt_seconds": 0.243,
+    "counts": {
+      "overall": {
+        "total": 123,
+        "chrome_pass": 120,
+        "lilt": {
+          "pass": 42,
+          "unsupported": 54,
+          "inconclusive": 2,
+          "fail": 25
+        }
+      },
+      "events": {
+        "total": 40,
+        "chrome_pass": 37,
+        "lilt": {
+          "pass": 25,
+          "unsupported": 13,
+          "inconclusive": 2
+        }
+      },
+      "tokens": {
+        "total": 14,
+        "chrome_pass": 14,
+        "lilt": {
+          "pass": 14
+        }
+      },
+      "attributes": {
+        "total": 8,
+        "chrome_pass": 8,
+        "lilt": {
+          "unsupported": 6,
+          "pass": 1,
+          "fail": 1
+        }
+      },
+      "selectors": {
+        "total": 61,
+        "chrome_pass": 61,
+        "lilt": {
+          "unsupported": 35,
+          "fail": 24,
+          "pass": 2
+        }
+      }
+    },
+    "stage": "paired"
+  },
+  {
+    "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+    "sha256": {
+      "lilt": "f153c115e68b201d576cc1eb57085d4fc4d384d43f37c9f5124c16cbea08a315",
+      "lilt-js": "ad87fc52d0c7bb24cc3a71dfac36b26c7ecdbf5b7024f00f73e1438af4e7e21a"
+    },
+    "chrome": "Chrome/156.0.8078.47",
+    "jobs": 8,
+    "controls": "DOM-2c8e885d-P1.F1.F1.F1.R0.P0",
+    "chrome_two_pass_seconds": 3.645,
+    "lilt_seconds": 0.273,
+    "counts": {
+      "overall": {
+        "total": 123,
+        "chrome_pass": 120,
+        "lilt": {
+          "pass": 42,
+          "unsupported": 54,
+          "inconclusive": 2,
+          "fail": 25
+        }
+      },
+      "events": {
+        "total": 40,
+        "chrome_pass": 37,
+        "lilt": {
+          "pass": 25,
+          "unsupported": 13,
+          "inconclusive": 2
+        }
+      },
+      "tokens": {
+        "total": 14,
+        "chrome_pass": 14,
+        "lilt": {
+          "pass": 14
+        }
+      },
+      "attributes": {
+        "total": 8,
+        "chrome_pass": 8,
+        "lilt": {
+          "unsupported": 6,
+          "pass": 1,
+          "fail": 1
+        }
+      },
+      "selectors": {
+        "total": 61,
+        "chrome_pass": 61,
+        "lilt": {
+          "unsupported": 35,
+          "fail": 24,
+          "pass": 2
+        }
+      }
+    },
+    "stage": "current"
+  }
+]

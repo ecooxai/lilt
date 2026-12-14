@@ -606,6 +606,10 @@ static gboolean click(GtkWidget *view,GdkEventButton *e,gpointer ptr){
             if(t->stream&&t->movie==control&&control->w>230&&control->h>=55&&stream_duration(t->stream)>0){
                 double dx=e->x/t->zoom-control->x;
                 double dy=e->y/t->zoom+gtk_adjustment_get_value(t->scroll)-control->y;
+                if(dx>control->w-65&&dy>=control->h-32){
+                    stream_set_muted(t->stream,!stream_muted(t->stream));
+                    return TRUE;
+                }
                 if(dx>=130&&dx<=control->w-65&&dy>=control->h-28){
                     double fraction=(dx-130)/(control->w-195);
                     stream_seek(t->stream,(gint64)(stream_duration(t->stream)*fraction));return TRUE;
@@ -935,6 +939,9 @@ static gboolean keys(GtkWidget *widget,GdkEventKey *e,gpointer data){
         return FALSE;
     }
 #ifdef LILT_MEDIA
+    if(t->stream&&t->focused==t->movie&&k==GDK_KEY_m&&!(e->state&(GDK_CONTROL_MASK|GDK_META_MASK|GDK_MOD1_MASK))){
+        stream_set_muted(t->stream,!stream_muted(t->stream));return TRUE;
+    }
     if(t->stream&&t->focused==t->movie&&(k==GDK_KEY_Left||k==GDK_KEY_Right)){
         stream_seek(t->stream,stream_position(t->stream)+(k==GDK_KEY_Left?-5000000:5000000));return TRUE;
     }

@@ -24,4 +24,11 @@ gint64 lilt_video_duration_us(const LiltVideo *v);
 void lilt_video_cancel(LiltVideo *v);
 void lilt_video_free(LiltVideo *v);
 
+/* Optional companion track. Worker-only; call only after explicit unmute.
+ * Use the exact presentation timestamp from next(). 24 kHz signed mono S16LE,
+ * one block per displayed frame. Failure never invalidates the video stream. */
+#define LILT_PCM_BYTES 2000
+gboolean lilt_video_read_pcm(LiltVideo *v,gint64 pts_us,guint8 pcm[LILT_PCM_BYTES]);
+void lilt_video_reset_pcm(LiltVideo *v);
+
 #endif

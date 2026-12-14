@@ -1,0 +1,161 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "harness_sha256": "7a108d7cfa98ac413ddb38f82fd509fb2037dfcc25ccf466567520cbb6bdf1fa",
+  "tests": [
+    {
+      "group": "events",
+      "path": "dom/events/CustomEvent.html",
+      "sha256": "4aaf8d6fdedafb2522239727d463734e0053546f858dd346c643ef83936d7bf5"
+    },
+    {
+      "group": "events",
+      "path": "dom/events/Event-type.html",
+      "sha256": "bf6d1fd2dbbed77e8b75008dfb5d17a83cd6ac1fbae6c9fc6fba9db56bf60635"
+    },
+    {
+      "group": "events",
+      "path": "dom/events/Event-defaultPrevented.html",
+      "sha256": "49f29907bddebfe35070e8fff23adcceba8c98b689948a0cdf77dd3947af8ac4"
+    },
+    {
+      "group": "events",
+      "path": "dom/events/Event-defaultPrevented-after-dispatch.html",
+      "sha256": "e0b40af0ba403151d2d3cb3f254a4254764229066bbe1f3e02f705b8470e755b"
+    },
+    {
+      "group": "events",
+      "path": "dom/events/Event-dispatch-bubbles-false.html",
+      "sha256": "f4a5214354110d1618aa10935c0f8449439ee5f22dd5bb840b9e2c9dba207682"
+    },
+    {
+      "group": "events",
+      "path": "dom/events/Event-dispatch-bubbles-true.html",
+      "sha256": "5b5dd38907cb8edda62a2c4ec909009c9648e6fd586a5ebc4e5fadc24ca400eb"
+    },
+    {
+      "group": "events",
+      "path": "dom/events/Event-dispatch-order-at-target.html",
+      "sha256": "bd71385b4ba37db435e2abd4dfb2a1f63824e63ccba3e08d010abc812eb47e68"
+    },
+    {
+      "group": "events",
+      "path": "dom/events/Event-dispatch-omitted-capture.html",
+      "sha256": "b19131d2ddd6ec92e2f6407fb9d37579727b6b88d6f4ed82a6fcef54c1dcaf80"
+    },
+    {
+      "group": "events",
+      "path": "dom/events/EventTarget-dispatchEvent-returnvalue.html",
+      "sha256": "a1892b3d3f67f32c7c623768ac3d080e92fa3138b42fa52e8a4f0f4a2ece29e6"
+    },
+    {
+      "group": "events",
+      "path": "dom/events/EventTarget-this-of-listener.html",
+      "sha256": "e972d5d702242bb7219dd91476bdd9fe6aecb21c372ce88317d314b2364da086"
+    },
+    {
+      "group": "tokens",
+      "path": "dom/lists/DOMTokenList-Iterable.html",
+      "sha256": "0528f6970bd774b2af875c91adc7124be90e00d24652b8e6ee8efb457617eaa5"
+    },
+    {
+      "group": "tokens",
+      "path": "dom/lists/DOMTokenList-iteration.html",
+      "sha256": "4364ea98b20bfd3e3689c7f958aa2cc11f01d6af90046ab9e9b76a6dbbd45f8f"
+    },
+    {
+      "group": "tokens",
+      "path": "dom/lists/DOMTokenList-stringifier.html",
+      "sha256": "979dceeaf1b5ca1b2495d555ae3318a031a10e2674fcb8b84a5ac63bdb983531"
+    },
+    {
+      "group": "tokens",
+      "path": "dom/lists/DOMTokenList-value.html",
+      "sha256": "96c59987dec23cda26c2f850b19a138dedbbd097fdb094aaed96c90f29663564"
+    },
+    {
+      "group": "attributes",
+      "path": "dom/nodes/Element-hasAttribute.html",
+      "sha256": "37257bd0824166da90068b2974601eb9885468a050973c11761d839a8a97a58b"
+    },
+    {
+      "group": "attributes",
+      "path": "dom/nodes/Element-hasAttributes.html",
+      "sha256": "a2c36f3eb5f0f30bfa57ed95952346dae497de8f38f45861a21946bd9f6a4b07"
+    },
+    {
+      "group": "attributes",
+      "path": "dom/nodes/Element-removeAttribute.html",
+      "sha256": "d18a4bb4b146b05f6b298648635c2472529eddf4dd5cd521b5c8d04076aa5678"
+    },
+    {
+      "group": "attributes",
+      "path": "dom/nodes/Element-setAttribute.html",
+      "sha256": "f9dedd74d75dabc75b46fa828d1a240586b64d6e9316a1efd7926aeb69696b0b"
+    },
+    {
+      "group": "selectors",
+      "path": "dom/nodes/Element-closest-null-selectors.html",
+      "sha256": "94ce4923fd9378ecdac776d7aa146cc1918815c6ef42cbee97e8b79d01fdcf82"
+    },
+    {
+      "group": "selectors",
+      "path": "dom/nodes/Element-closest.html",
+      "sha256": "d6b61bbe677484c2beeed58b11b7327f9404498c83b1871cb0ae6e417f7ed91f"
+    },
+    {
+      "group": "selectors",
+      "path": "dom/nodes/Element-querySelectorAll-context-element.html",
+      "sha256": "dfad68e18f20a546fbff4a3e1d8ba08729b3fe19a0949bd4e9525ffe33a4a463"
+    },
+    {
+      "group": "selectors",
+      "path": "dom/nodes/ParentNode-querySelector-attribute-change.html",
+      "sha256": "edd6d5f92bce8c1fc6f4b86914f02515ecd01cbc2eea0f8659908a6c181c384f"
+    },
+    {
+      "group": "selectors",
+      "path": "dom/nodes/ParentNode-querySelector-All-comma-selector.html",
+      "sha256": "875364af9c92b1f89505f8a1b9ddda22a8eee3259cb3cceb6a6fb0c672e97bf9"
+    },
+    {
+      "group": "selectors",
+      "path": "dom/nodes/ParentNode-querySelector-basic-has.html",
+      "sha256": "ff7be99a283664c53b447feeef7e08412b79cf38320803883ed8026b2ce31f0b"
+    },
+    {
+      "group": "selectors",
+      "path": "dom/nodes/ParentNode-querySelector-case-insensitive.html",
+      "sha256": "30da8c08861f4a7210d04393c56bf3199f1d43a4f8655e64a99311c80be09fd5"
+    },
+    {
+      "group": "selectors",
+      "path": "dom/nodes/ParentNode-querySelector-empty-attribute-value.html",
+      "sha256": "59010a7987adbecae6ea358cb8f0d643805aa6c35b418e709821e9ced5b904c8"
+    },
+    {
+      "group": "selectors",
+      "path": "dom/nodes/ParentNode-querySelector-matches.html",
+      "sha256": "9410347faa0299090e31f874aeafdaed0606d140e9e04d01d5887a866490b351"
+    },
+    {
+      "group": "selectors",
+      "path": "dom/nodes/ParentNode-querySelector-nested.html",
+      "sha256": "c1a33707755c1a8fa437783e2243aef724a1528ae3579b8a4d14f69e844fac11"
+    },
+    {
+      "group": "selectors",
+      "path": "dom/nodes/ParentNode-querySelector-scope.html",
+      "sha256": "c4e9845879103662af728a7165ee303c1cb53ffbef9ec32d04a28084ce7773bc"
+    },
+    {
+      "group": "selectors",
+      "path": "dom/nodes/ParentNode-querySelectorAll-case-insensitive-attribute-flag.html",
+      "sha256": "0fe6d00e1325d87d71f9c551ffaa19cea92429bca45228c213420c77b6f5299a"
+    },
+    {
+      "group": "selectors",
+      "path": "dom/nodes/ParentNode-querySelectors-space-and-dash-attribute-value.html",
+      "sha256": "673cfb0411f3817af5ec96ed0e4ff8518600131ab21c2b61beafa394b8a88582"
+    }
+  ]
+}

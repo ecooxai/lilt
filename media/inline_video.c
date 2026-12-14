@@ -27,6 +27,9 @@ enum {
 };
 struct LiltVideo {
     GBytes *bytes;
+    /* Optional audio decoder. Only the worker owns it; cancellation reads
+     * the parent's atomic stop flag rather than racing a sidecar pointer. */
+    LiltVideo *pcm, *owner;
     GSubprocess *child;
     int fd;
     gboolean mov, eof, failed;
@@ -43,6 +46,7 @@ static gboolean fail_video(GError **err, const char *message) {
 }
 
 static gboolean cancelled(const LiltVideo *v) {
+    if (v->owner) v=v->owner;
     return g_atomic_int_get(&v->cancelled) != 0;
 }
 void lilt_video_cancel(LiltVideo *v) {
@@ -87,8 +91,16 @@ static void terminate_video(LiltVideo *v) {
     if (v->fd>=0) { close(v->fd); v->fd=-1; }
 }
 
+void lilt_video_reset_pcm(LiltVideo *v) {
+    if (v && v->pcm) {
+        lilt_video_free(v->pcm);
+        v->pcm=NULL;
+    }
+}
+
 void lilt_video_free(LiltVideo *v) {
     if (!v) return;
+    lilt_video_reset_pcm(v);
     terminate_video(v);
     g_clear_pointer(&v->bytes,g_bytes_unref);
     g_free(v->pixels);
@@ -156,6 +168,20 @@ static gboolean launch_decoder(LiltVideo *v, gboolean probe, GError **err) {
         };
         g_assert(n+G_N_ELEMENTS(tail)<=G_N_ELEMENTS(args));
         memcpy(args+n,tail,sizeof tail);
+    } else if (v->owner) {
+        /* The same cadence as normalized video: 1,000 mono samples per
+         * presentation slot. Trim after resampling for sample-accurate seeks. */
+        g_snprintf(filters,sizeof filters,
+            "aresample=24000:async=1:first_pts=0,atrim=start_sample=%u,asetpts=PTS-STARTPTS",
+            v->index*1000u);
+        const char *tail[]={
+            "-nostdin","-xerror","-timelimit","90","-i","pipe:0",
+            "-map","0:a:0","-vn","-sn","-dn","-filter_threads","1",
+            "-af",filters,"-ac","1","-ar","24000","-t","300",
+            "-c:a","pcm_s16le","-threads","1","-f","s16le","pipe:1",NULL
+        };
+        g_assert(n+G_N_ELEMENTS(tail)<=G_N_ELEMENTS(args));
+        memcpy(args+n,tail,sizeof tail);
     } else {
         /* A normalized 24fps timeline makes PTS and frame-exact seeks consistent
          * for both formats. Trim after fps conversion, before expensive scaling. */
@@ -187,7 +213,7 @@ static gboolean launch_decoder(LiltVideo *v, gboolean probe, GError **err) {
 
 static gssize read_output(LiltVideo *v, guint8 *out, gsize capacity, GError **err) {
     gsize got=0;
-    gint64 deadline=g_get_monotonic_time()+8*G_USEC_PER_SEC;
+    gint64 deadline=g_get_monotonic_time()+(v->owner?2:8)*G_USEC_PER_SEC;
     while (got<capacity) {
         if (cancelled(v)) {
             g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_CANCELLED,"Playback cancelled.");
@@ -305,6 +331,7 @@ gint64 lilt_video_duration_us(const LiltVideo *v) {
 
 gboolean lilt_video_seek(LiltVideo *v,gint64 target_us,GError **err) {
     if (!v || target_us<0) return fail_video(err,"Invalid seek target.");
+    lilt_video_reset_pcm(v);
     terminate_video(v);
     if (cancelled(v)) {
         g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_CANCELLED,"Playback cancelled.");
@@ -357,4 +384,35 @@ bad:
     terminate_video(v);
     v->failed=TRUE;
     return -1;
+}
+
+gboolean lilt_video_read_pcm(LiltVideo *v,gint64 pts_us,guint8 pcm[LILT_PCM_BYTES]) {
+    if (!pcm) return FALSE;
+    memset(pcm,0,LILT_PCM_BYTES);
+    if (!v || cancelled(v) || pts_us<0 || pts_us>=(gint64)MAX_SECONDS*G_USEC_PER_SEC)
+        return FALSE;
+    guint index=(guint)((pts_us*RATE+G_USEC_PER_SEC/2)/G_USEC_PER_SEC);
+    if (index>=MAX_FRAME_COUNT) return FALSE;
+    if (v->pcm && v->pcm->index!=index) lilt_video_reset_pcm(v);
+    if (!v->pcm) {
+        LiltVideo *sidecar=g_new0(LiltVideo,1);
+        sidecar->owner=v;
+        sidecar->bytes=g_bytes_ref(v->bytes);
+        sidecar->mov=v->mov;
+        sidecar->index=index;
+        sidecar->fd=-1;
+        if (!launch_decoder(sidecar,FALSE,NULL)) {
+            lilt_video_free(sidecar);
+            return FALSE;
+        }
+        v->pcm=sidecar;
+    }
+    gssize n=read_output(v->pcm,pcm,LILT_PCM_BYTES,NULL);
+    if (n<=0 || n%2) {
+        lilt_video_reset_pcm(v);
+        memset(pcm,0,LILT_PCM_BYTES);
+        return FALSE;
+    }
+    v->pcm->index++;
+    return TRUE;
 }

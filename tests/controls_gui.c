@@ -93,6 +93,15 @@ static gboolean drive(gpointer unused){
     case 8:
         g_assert_true(stream_playing(t->stream));
         verify_frame(t,2,"tmp/video-red.png");
+        g_assert_true(stream_muted(t->stream));
+        {
+            Node *n=t->movie;
+            GdkEventButton e={.button=1,.x=(n->x+n->w-23)*t->zoom,
+               .y=(n->y+n->h-14-gtk_adjustment_get_value(t->scroll))*t->zoom};
+            g_assert_true(click(t->view,&e,t));
+            g_assert_false(stream_muted(t->stream));g_assert_true(stream_playing(t->stream));
+            shortcut(a,GDK_KEY_m,0);g_assert_true(stream_muted(t->stream));
+        }
         shortcut(a,GDK_KEY_space,0);paused_at=stream_position(t->stream);
         g_assert_false(stream_playing(t->stream));break;
     case 9:g_assert_cmpint(stream_position(t->stream),==,paused_at);
@@ -140,6 +149,7 @@ static gboolean drive(gpointer unused){
     return G_SOURCE_CONTINUE;
 }
 int main(int argc,char **argv){
+    g_assert_cmpstr(g_getenv("SDL_AUDIODRIVER"),==,"dummy");
     g_assert_cmpint(argc,==,2);g_assert_true(g_str_has_prefix(argv[1],"http://127.0.0.1:"));
     char *url=g_strdup(argv[1]);
     lilt_backend=FORCE_CPU;

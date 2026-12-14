@@ -1,78 +1,13 @@
-/* Private player implementation; included after movie_fd and advance prototypes.
- * SDL2 is optional and resolved only on an explicit Unmute action. The ABI
- * below follows the public SDL2 SDL_AudioSpec layout, not SDL3. */
-#include <dlfcn.h>
-
-enum { SAMPLE_RATE=24000, AUDIO_BLOCK=SAMPLE_RATE / FPS * 2,
-       SDL_AUDIO_SUBSYSTEM=0x10, SDL_SIGNED_16LE=0x8010 };
-typedef struct {
-    int freq;
-    guint16 format;
-    guint8 channels, silence;
-    guint16 samples, padding;
-    guint32 size;
-    void (*callback)(void *, guint8 *, int);
-    void *userdata;
-} OutputSpec;
-
-typedef struct {
-    int (*InitSubSystem)(guint32);
-    void (*QuitSubSystem)(guint32);
-    const char *(*GetCurrentAudioDriver)(void);
-    guint32 (*OpenAudioDevice)(const char *,int,const OutputSpec *,OutputSpec *,int);
-    void (*CloseAudioDevice)(guint32);
-    void (*PauseAudioDevice)(guint32,int);
-    int (*QueueAudio)(guint32,const void *,guint32);
-    guint32 (*GetQueuedAudioSize)(guint32);
-    void (*ClearQueuedAudio)(guint32);
-} Speaker;
-
+#include "speaker.h"
 struct SoundFeed {
     LocalMovie *owner;
     GSubprocess *proc;
     GCancellable *cancel;
     guint32 device;
-    gboolean ready, busy, initialized;
+    gboolean ready, busy;
     guint8 pcm[AUDIO_BLOCK];
     guint blocks;
 };
-static Speaker output;
-static gboolean audio_driver(void) {
-    static void *library;
-    if (library) return TRUE;
-#ifdef __APPLE__
-    const char *files[] = {
-        "/opt/homebrew/opt/sdl2/lib/libSDL2-2.0.0.dylib",
-        "/usr/local/opt/sdl2/lib/libSDL2-2.0.0.dylib",
-        "/opt/homebrew/opt/sdl2/lib/libSDL2.dylib",
-        "/usr/local/opt/sdl2/lib/libSDL2.dylib",
-        "/opt/homebrew/lib/libSDL2-2.0.0.dylib",
-        "/usr/local/lib/libSDL2-2.0.0.dylib",
-        "libSDL2-2.0.0.dylib", NULL
-    };
-#else
-    const char *files[] = {"libSDL2-2.0.so.0", NULL};
-#endif
-    for (int i=0; !library && files[i]; ++i) library=dlopen(files[i],RTLD_LOCAL|RTLD_NOW);
-    if (!library) return FALSE;
-#define LOAD_PLAYER_SYMBOL(symbol) do {                                      \
-        void *addr=dlsym(library,"SDL_" #symbol);                            \
-        if (!addr) { dlclose(library); library=NULL; return FALSE; }         \
-        G_STATIC_ASSERT(sizeof output.symbol == sizeof addr);                 \
-        memcpy(&output.symbol,&addr,sizeof addr);                             \
-    } while (0)
-    LOAD_PLAYER_SYMBOL(InitSubSystem);
-    LOAD_PLAYER_SYMBOL(QuitSubSystem);
-    LOAD_PLAYER_SYMBOL(GetCurrentAudioDriver);
-    LOAD_PLAYER_SYMBOL(OpenAudioDevice);
-    LOAD_PLAYER_SYMBOL(CloseAudioDevice);
-    LOAD_PLAYER_SYMBOL(PauseAudioDevice);
-    LOAD_PLAYER_SYMBOL(QueueAudio);
-    LOAD_PLAYER_SYMBOL(GetQueuedAudioSize);
-    LOAD_PLAYER_SYMBOL(ClearQueuedAudio);
-#undef LOAD_PLAYER_SYMBOL
-    return TRUE;
-}
 static void free_sound(SoundFeed *a) {
     g_clear_object(&a->proc);
     g_clear_object(&a->cancel);
@@ -85,12 +20,7 @@ static void detach_sound(LocalMovie *m) {
     a->owner=NULL;
     if (a->cancel) g_cancellable_cancel(a->cancel);
     if (a->proc) g_subprocess_force_exit(a->proc);
-    if (a->device) {
-        output.PauseAudioDevice(a->device,1);
-        output.ClearQueuedAudio(a->device);
-        output.CloseAudioDevice(a->device);
-    }
-    if (a->initialized) output.QuitSubSystem(SDL_AUDIO_SUBSYSTEM);
+    lilt_speaker_close(a->device);
     if (!a->busy) free_sound(a);
 }
 static void sound_off(LocalMovie *m, const char *message) {
@@ -121,23 +51,10 @@ static void sound_next(SoundFeed *a) {
 }
 static void sound_on(LocalMovie *m) {
     if (m->audio || !m->feed) return;
-    if (!audio_driver()) { sound_off(m,"Install SDL2"); return; }
-#ifdef LILT_REQUIRE_DUMMY
-    if (g_strcmp0(g_getenv("SDL_AUDIODRIVER"),"dummy") != 0) {
-        sound_off(m,"Dummy only"); return;
-    }
-#endif
     SoundFeed *a=g_new0(SoundFeed,1);
     a->owner=m;
     m->audio=a;
-    if (output.InitSubSystem(SDL_AUDIO_SUBSYSTEM)) goto unavailable;
-    a->initialized=TRUE;
-#ifdef LILT_REQUIRE_DUMMY
-    if (g_strcmp0(output.GetCurrentAudioDriver(),"dummy") != 0) goto unavailable;
-#endif
-    OutputSpec spec={.freq=SAMPLE_RATE,.format=SDL_SIGNED_16LE,.channels=1,.samples=512};
-    /* SDL2's iscapture argument is always zero: this is output only. */
-    a->device=output.OpenAudioDevice(NULL,0,&spec,NULL,0);
+    a->device=lilt_speaker_open();
     if (!a->device) goto unavailable;
     int fd=movie_fd(m,NULL);
     if (fd < 0) goto unavailable;

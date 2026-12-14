@@ -130,6 +130,7 @@ static JSValue create_element(JSContext *c,JSValueConst self,int argc,JSValueCon
 static void method(JSContext *c,JSValue o,const char *key,JSCFunctionMagic *fn,int nargs,int mode){
     JS_SetPropertyStr(c,o,key,JS_NewCFunctionMagic(c,fn,key,nargs,JS_CFUNC_generic_magic,mode));
 }
+#include "dom_events.h"
 static void selectors(JSContext *c,JSValue o,int document){
     static const char *keys[]={"getElementById","querySelector","querySelectorAll","getElementsByTagName","getElementsByClassName"};
     for(int i=document?0:1;i<5;i++)method(c,o,keys[i],find_node,1,i);
@@ -246,39 +247,9 @@ static JSValue attr_op(JSContext *c,JSValueConst self,int argc,JSValueConst *arg
     JS_FreeValue(c,target);return result;
 }
 #include "cssom.h"
-static JSValue token_op(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode,JSValue *bound){
-    (void)self;
-    char current[256]={0};
-    if(property(c,bound[0],"className",current,sizeof current)<0)return JS_EXCEPTION;
-    int found=0;
-    for(int i=0;i<argc;i++){
-        const char *token=JS_ToCString(c,argv[i]);
-        if(!token)return JS_EXCEPTION;
-        if(!*token||strpbrk(token," \t\n\f\r")){JS_FreeCString(c,token);return JS_ThrowTypeError(c,"Invalid class token");}
-        found=has_class(current,token);
-        if(mode==2){JS_FreeCString(c,token);return JS_NewBool(c,found);}
-        int add=mode==0||(mode==3&&(argc>1?JS_ToBool(c,argv[1]):!found));
-        if(add&&!found){
-            size_t len=strlen(current),n=strlen(token);
-            if(len+n+1>=sizeof current){JS_FreeCString(c,token);return JS_ThrowRangeError(c,"Too many classes");}
-            if(len)current[len++]=' ';
-            memcpy(current+len,token,n+1);
-        }else if(!add&&found){
-            char buf[256]={0},*save=NULL;
-            for(char *it=strtok_r(current," \t\n\f\r",&save);it;it=strtok_r(NULL," \t\n\f\r",&save)){
-                if(!strcmp(it,token))continue;
-                if(*buf)strcat(buf," ");
-                strcat(buf,it);
-            }
-            memcpy(current,buf,sizeof buf);
-        }
-        JS_FreeCString(c,token);found=add;if(mode==3)break;
-    }
-    setstr(c,bound[0],"className",current);
-    return mode==3?JS_NewBool(c,found):JS_UNDEFINED;
-}
+#include "dom_tokens.h"
 static int init_node(JSContext *c,unsigned i){
-    JNode *n=&page.nodes[i];JSValue o=elements[i]=JS_NewObject(c);
+    JNode *n=&page.nodes[i];JSValue o=elements[i]=JS_NewObjectProto(c,proto_target);
     if(JS_IsException(o))return -1;
     if(!strcmp(n->name,"style"))setstr(c,o,"media",n->media);
     setstr(c,o,"id",n->id);setstr(c,o,"className",n->classes);setstr(c,o,"textContent",n->text);
@@ -287,10 +258,8 @@ static int init_node(JSContext *c,unsigned i){
     JS_SetPropertyStr(c,o,"nodeType",JS_NewInt32(c,n->name[0]=='#'?3:1));
     JSValue style=JS_NewObjectProto(c,style_proto);setstr(c,style,"cssText",n->style);
     JS_SetPropertyStr(c,o,"style",style);
-    JSValue list=JS_NewObject(c);
-    static const char *tokens[]={"add","remove","contains","toggle"};
-    for(int k=0;k<4;k++)JS_SetPropertyStr(c,list,tokens[k],JS_NewCFunctionData(c,token_op,1,k,1,&o));
-    JS_SetPropertyStr(c,o,"classList",list);
+    token_lists[i]=JS_NewObjectProto(c,token_proto);
+    JS_DefinePropertyValueStr(c,o,"classList",JS_DupValue(c,token_lists[i]),JS_PROP_ENUMERABLE|JS_PROP_CONFIGURABLE);
     JSValue leaf=n->name[0]=='#'?JS_DupValue(c,o):JS_NewObject(c);
     JSAtom key=JS_NewAtom(c,"data");
     JS_DefinePropertyGetSet(c,leaf,key,JS_NewCFunctionData(c,proxy_text,0,0,1,&o),
@@ -303,6 +272,7 @@ static int init_node(JSContext *c,unsigned i){
         JS_FreeAtom(c,attr);
     }
     selectors(c,o,0);
+    method(c,o,"click",dispatch_js,0,1);
     method(c,o,"appendChild",append_or_remove,1,0);method(c,o,"removeChild",append_or_remove,1,1);
     method(c,o,"remove",append_or_remove,0,2);method(c,o,"append",append_or_remove,1,3);
     method(c,o,"getBoundingClientRect",bounding_rect,0,0);
@@ -349,32 +319,6 @@ static int collect(JSContext *c,JSValue doc){
     return 0;
 }
 /* One deterministic load lifecycle. No background timers or external fetch. */
-typedef struct {JSValue target,fn;int type;} Listener;
-static Listener listeners[64];
-static int listener_count;
-static int event_code(const char *s){
-    if(!strcmp(s,"DOMContentLoaded"))return 1;
-    if(!strcmp(s,"load"))return 2;
-    return 0;
-}
-static JSValue on_event(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
-    if(argc<2||!JS_IsFunction(c,argv[1]))return JS_UNDEFINED;
-    const char *s=JS_ToCString(c,argv[0]);if(!s)return JS_EXCEPTION;
-    int type=event_code(s);JS_FreeCString(c,s);
-    if(!type)return JS_UNDEFINED;
-    for(int i=0;i<listener_count;i++){
-        Listener *l=&listeners[i];
-        if(l->type==type&&JS_VALUE_GET_PTR(l->fn)==JS_VALUE_GET_PTR(argv[1])&&
-           JS_IsObject(self)&&JS_VALUE_GET_PTR(l->target)==JS_VALUE_GET_PTR(self)){
-            if(mode)l->type=0;
-            return JS_UNDEFINED;
-        }
-    }
-    if(mode)return JS_UNDEFINED;
-    if(listener_count>=64)return JS_ThrowRangeError(c,"Too many listeners");
-    listeners[listener_count++]=(Listener){JS_IsObject(self)?JS_DupValue(c,self):JS_GetGlobalObject(c),JS_DupValue(c,argv[1]),type};
-    return JS_UNDEFINED;
-}
 static int jobs(JSContext *c,JSRuntime *rt){
     (void)c;
     for(int steps=0;JS_IsJobPending(rt);steps++){
@@ -384,29 +328,16 @@ static int jobs(JSContext *c,JSRuntime *rt){
     return 0;
 }
 static int emit_event(JSContext *c,JSRuntime *rt,JSValue global,JSValue doc,int type){
-    int count=listener_count,failed=0;
-    JSValue event=JS_NewObject(c);
-    setstr(c,event,"type",type==1?"DOMContentLoaded":"load");
-    JS_SetPropertyStr(c,event,"target",JS_DupValue(c,doc));
-    for(int i=0;i<count&&!failed;i++){
-        Listener *l=&listeners[i];if(l->type!=type)continue;
-        JSValue result=JS_Call(c,l->fn,l->target,1,&event);
-        failed=JS_IsException(result)||jobs(c,rt);
-        JS_FreeValue(c,result);
+    JSValue ev=new_event(c,type==1?"DOMContentLoaded":"load",0,type==1,0,0);
+    if(JS_IsException(ev))return -1;
+    JSValue value=dispatch(c,type==1?doc:global,ev);
+    int failed=JS_IsException(value)||jobs(c,rt);
+    JS_FreeValue(c,value);JS_FreeValue(c,ev);
+    if(!failed&&type==2&&*page.onload){
+        JSValue handler=JS_Eval(c,page.onload,strlen(page.onload),"body-onload.js",JS_EVAL_TYPE_GLOBAL);
+        failed=JS_IsException(handler)||jobs(c,rt);JS_FreeValue(c,handler);
     }
-    if(type==2&&!failed){
-        JSValue onload=JS_GetPropertyStr(c,global,"onload");
-        if(JS_IsFunction(c,onload)){
-            JSValue result=JS_Call(c,onload,global,1,&event);
-            failed=JS_IsException(result)||jobs(c,rt);JS_FreeValue(c,result);
-        }
-        JS_FreeValue(c,onload);
-        if(!failed&&*page.onload){
-            JSValue handler=JS_Eval(c,page.onload,strlen(page.onload),"body-onload.js",JS_EVAL_TYPE_GLOBAL);
-            failed=JS_IsException(handler)||jobs(c,rt);JS_FreeValue(c,handler);
-        }
-    }
-    JS_FreeValue(c,event);return failed;
+    return failed;
 }
 static int execute(JSContext *c,JSRuntime *rt){
     JSValue global=JS_GetGlobalObject(c),doc=JS_NewObject(c);
@@ -419,10 +350,8 @@ static int execute(JSContext *c,JSRuntime *rt){
     JS_SetPropertyStr(c,global,"navigator",navigator);
     setstr(c,doc,"title",page.title);setstr(c,doc,"readyState","loading");
     selectors(c,doc,1);method(c,doc,"createElement",create_element,1,0);method(c,doc,"createTextNode",create_element,1,1);
-    method(c,doc,"addEventListener",on_event,2,0);method(c,doc,"removeEventListener",on_event,2,1);
-    method(c,global,"addEventListener",on_event,2,0);method(c,global,"removeEventListener",on_event,2,1);
-    int status=style_prototype(c);serial=page.count;
-    for(unsigned i=0;i<page.count;i++){
+    int status=style_prototype(c)||events_start(c,global,doc)||tokens_start(c,global);serial=page.count;
+    for(unsigned i=0;i<page.count&&!status;i++){
         if(init_node(c,i)<0){status=1;break;}
         JNode *n=&page.nodes[i];JSValue o=elements[i];
         if(!strcmp(n->name,"body"))JS_SetPropertyStr(c,doc,"body",JS_DupValue(c,o));
@@ -443,8 +372,9 @@ static int execute(JSContext *c,JSRuntime *rt){
     if(!status){setstr(c,doc,"readyState","interactive");status=emit_event(c,rt,global,doc,1);}
     if(!status){setstr(c,doc,"readyState","complete");status=emit_event(c,rt,global,doc,2);}
     if(!status)status=collect(c,doc);
-    for(int i=0;i<listener_count;i++){JS_FreeValue(c,listeners[i].target);JS_FreeValue(c,listeners[i].fn);}
-    for(unsigned i=0;i<page.count;i++)JS_FreeValue(c,elements[i]);
+    events_finish(c);
+    for(unsigned i=0;i<page.count;i++){JS_FreeValue(c,token_lists[i]);JS_FreeValue(c,elements[i]);}
+    JS_FreeValue(c,token_proto);
     JS_FreeValue(c,style_proto);JS_FreeValue(c,doc);JS_FreeValue(c,global);return status;
 }
 int main(void){

@@ -10,6 +10,10 @@ typedef void (*StreamChange)(gpointer user,const char *message);
 Stream *stream_new(LiltVideo *decoder,StreamChange notify,gpointer user);
 void stream_close(Stream *s);
 void stream_toggle(Stream *s);
+/* Muted by default; only call with FALSE on explicit native user action.
+ * Missing output or an unavailable track returns to muted playback. */
+void stream_set_muted(Stream *s,gboolean muted);
+gboolean stream_muted(const Stream *s);
 void stream_pause(Stream *s);
 void stream_seek(Stream *s,gint64 target_us);
 gboolean stream_playing(const Stream *s);

@@ -40,7 +40,7 @@ gui-check: build/gui-test
 scripts: build/lilt-js
 build/deps/libqjs-core.a: tools/quickjs.sh
 	sh tools/quickjs.sh
-build/lilt-js: src/js_worker.c src/cssom.h src/script_wire.h build/deps/libqjs-core.a
+build/lilt-js: src/js_worker.c src/dom_events.h src/dom_tokens.h src/cssom.h src/script_wire.h build/deps/libqjs-core.a
 	$(CC) -O2 -Wall -std=c11 -isystem build/deps src/js_worker.c build/deps/libqjs-core.a -lm -lpthread -o $@
 
 build/gl-test: tests/gl.c $(APP_SUPPORT) src/lilt.h src/compositor.h
@@ -95,6 +95,7 @@ smoke: test-build
 	sh media/tests/player.sh
 	sh media/tests/player-audio.sh
 	sh media/tests/inline-video.sh
+	sh media/tests/stream-audio.sh
 	/usr/bin/python3 tests/controls_loopback.py
 build/preview-test: tests/preview.c src/browser.c $(APP_SUPPORT) src/lilt.h
 	@mkdir -p build

@@ -1,4 +1,5 @@
 #include "stream.h"
+#include "media/speaker.h"
 #include <math.h>
 #include <string.h>
 
@@ -13,7 +14,34 @@ struct Stream {
     gint64 pos,duration,next_pts,base,seek_to,worker_seek;
     gboolean busy,stopped,paused,ended,queued;
     guint timer;
+    guint32 device;
+    gint64 audio_wait;
+    gboolean worker_audio,pcm_ready;
+    guint8 pcm[LILT_PCM_BYTES];
 };
+G_STATIC_ASSERT(AUDIO_BLOCK==LILT_PCM_BYTES);
+static void silence(Stream *s){
+    lilt_speaker_close(s->device);
+    s->device=0;
+    s->audio_wait=0;
+    if(!s->busy){
+        lilt_video_reset_pcm(s->decoder);
+        s->worker_audio=s->pcm_ready=FALSE;
+    }
+}
+gboolean stream_muted(const Stream *s){return !s||s->device==0;}
+void stream_set_muted(Stream *s,gboolean muted){
+    if(!s||s->ended||s->stopped||stream_muted(s)==!!muted)return;
+    if(muted)silence(s);
+    else{
+        s->device=lilt_speaker_open();
+        if(!s->device){
+            s->changed(s->user,"Audio output unavailable · continuing muted");
+            return;
+        }
+    }
+    s->changed(s->user,muted?"Muted":"Sound enabled");
+}
 static void discard(Stream *s){
     if(s->front)cairo_surface_destroy(s->front);
     if(s->back)cairo_surface_destroy(s->back);
@@ -26,6 +54,7 @@ static void stop_timer(Stream *s){
 void stream_close(Stream *s){
     if(!s)return;
     s->stopped=TRUE;s->changed=NULL;s->user=NULL;
+    silence(s);
     stop_timer(s);
     if(s->busy)lilt_video_cancel(s->decoder);
     else discard(s);
@@ -55,6 +84,9 @@ static void decode(GTask *task,gpointer source,gpointer ptr,GCancellable *cancel
     int step=cairo_image_surface_get_stride(s->back);
     for(int y=0;y<f.height;y++)memcpy(dst+y*step,f.pixels+y*f.stride,(size_t)f.width*4);
     cairo_surface_mark_dirty(s->back);
+    /* PCM is produced only when the GTK thread requested audio when it
+     * launched this task. Never access an output device on the worker. */
+    s->pcm_ready=s->worker_audio&&lilt_video_read_pcm(s->decoder,f.pts_us,s->pcm);
     s->next_pts=f.pts_us;
     g_task_return_int(task,1);
 }
@@ -63,12 +95,18 @@ static void delivered(GObject *object,GAsyncResult *result,gpointer ptr){
     gssize state=g_task_propagate_int(G_TASK(result),&error);
     s->busy=FALSE;
     if(s->stopped){g_clear_error(&error);discard(s);return;}
+    if(!s->device&&s->worker_audio)silence(s);
     if(s->seek_to>=0){g_clear_error(&error);pump(s);return;}
     if(state<=0){
+        silence(s);
         s->ended=TRUE;
         s->duration=lilt_video_duration_us(s->decoder);
         s->changed(s->user,error?error->message:"Video ended · click to replay");
         g_clear_error(&error);return;
+    }
+    if(s->worker_audio&&!s->pcm_ready){
+        silence(s);
+        s->changed(s->user,"Audio unavailable or ended · continuing muted");
     }
     s->queued=TRUE;pump(s);
 }
@@ -86,13 +124,36 @@ static void pump(Stream *s){
             s->timer=g_timeout_add((guint)((wait+999)/1000),tick,s);
             return;
         }
+        if(s->device&&s->pcm_ready){
+            /* Device latency is independent of the wall-clock video timer.
+             * Bound PCM lead to <3 blocks, and recover from stalled outputs. */
+            if(output.GetQueuedAudioSize(s->device)>=2*LILT_PCM_BYTES){
+                if(!s->audio_wait)s->audio_wait=now;
+                if(now-s->audio_wait<250000){
+                    s->timer=g_timeout_add(8,tick,s);
+                    return;
+                }
+                silence(s);
+                s->changed(s->user,"Audio stalled · continuing muted");
+            }else if(output.QueueAudio(s->device,s->pcm,LILT_PCM_BYTES)){
+                silence(s);
+                s->changed(s->user,"Audio interrupted · continuing muted");
+            }else{
+                output.PauseAudioDevice(s->device,0);
+                s->audio_wait=0;
+            }
+        }
         s->queued=FALSE;
         gboolean started=s->front==NULL||s->worker_seek>=0;
         cairo_surface_t *old=s->front;s->front=s->back;s->back=old;
         s->pos=s->next_pts;
-        s->changed(s->user,started?"Playing inline · muted · click to pause · Shift+click to open player":NULL);
+        s->changed(s->user,started?
+            (stream_muted(s)?"Playing inline · muted · click to pause · Shift+click to open player"
+                            :"Playing inline · sound on · click to pause · Shift+click to open player"):NULL);
     }
     s->worker_seek=s->seek_to;s->seek_to=-1;
+    s->worker_audio=s->device!=0;
+    s->pcm_ready=FALSE;
     s->busy=TRUE;
     GTask *task=g_task_new(NULL,NULL,delivered,s);
     g_task_set_task_data(task,s,NULL);
@@ -111,11 +172,18 @@ gint64 stream_duration(const Stream *s){return s?s->duration:-1;}
 void stream_pause(Stream *s){
     if(!stream_playing(s))return;
     s->paused=TRUE;stop_timer(s);
+    if(s->device)output.PauseAudioDevice(s->device,1);
+    s->audio_wait=0;
     s->changed(s->user,"Paused · click to resume");
 }
 void stream_seek(Stream *s,gint64 t){
     if(!s||s->stopped)return;
     stop_timer(s);
+    if(s->device){
+        output.PauseAudioDevice(s->device,1);
+        output.ClearQueuedAudio(s->device);
+        s->audio_wait=0;
+    }
     s->seek_to=MAX((gint64)0,t);
     if(s->duration>0)s->seek_to=MIN(s->seek_to,MAX((gint64)0,s->duration-50000));
     s->queued=s->ended=s->paused=FALSE;s->base=0;
@@ -126,7 +194,8 @@ void stream_toggle(Stream *s){
     if(s->ended){stream_seek(s,0);return;}
     if(!s->paused){stream_pause(s);return;}
     s->paused=FALSE;s->base=g_get_monotonic_time()-s->pos;
-    s->changed(s->user,"Playing inline · muted");pump(s);
+    if(s->device&&output.GetQueuedAudioSize(s->device))output.PauseAudioDevice(s->device,0);
+    s->changed(s->user,stream_muted(s)?"Playing inline · muted":"Playing inline · sound on");pump(s);
 }
 static void label_time(char *out,gsize size,gint64 us){
     int sec=(int)MAX((gint64)0,us/G_USEC_PER_SEC);
@@ -159,7 +228,7 @@ void stream_paint(Stream *s,cairo_t *cr,double x,double y,double w,double h){
             cairo_set_source_rgba(cr,1,1,1,.32);cairo_rectangle(cr,130,h-18,w-195,4);cairo_fill(cr);
             cairo_set_source_rgb(cr,.4,.94,.77);
             cairo_rectangle(cr,130,h-18,(w-195)*CLAMP((double)s->pos/s->duration,0,1),4);cairo_fill(cr);
-            cairo_move_to(cr,w-54,h-11);cairo_show_text(cr,"Muted");
+            cairo_move_to(cr,w-54,h-11);cairo_show_text(cr,stream_muted(s)?"Muted":"Sound");
         }
     }
     cairo_restore(cr);
