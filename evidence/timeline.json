@@ -1606,6 +1606,17 @@
       "pacific": "2026-12-14 15:38:03 PST",
       "elapsed_seconds": 52556,
       "elapsed": "14:35:56"
+    },
+    {
+      "commit": "ba9c8521cf8e14c1d72a266a67c13d53376b31d3",
+      "score": 68,
+      "title": "Dispatch only the admitted sibling scripts in a disconnected synthetic page",
+      "proof": "[22/22 checks, twice](diagnostics/20261214-partial-source/checks.json) · 16 exact native RGB readbacks per run; 14 denied inputs. No public or service access.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 23:47:36 UTC",
+      "pacific": "2026-12-14 15:47:36 PST",
+      "elapsed_seconds": 53129,
+      "elapsed": "14:45:29"
     }
   ],
   "visuals": [
@@ -2640,6 +2651,30 @@
       "elapsed_seconds": 52625,
       "elapsed": "14:37:05",
       "sha256": "9adbed3c910600cc2906bbd0a29a628fec5ceb294ccbfdbcc9e4aedbd631824e"
+    },
+    {
+      "file": "diagnostics/20261214-partial-source/source-order-0.png",
+      "captured": "2026-12-14T23:45:50.068027+00:00",
+      "checkpoint": "ba9c852",
+      "title": "Synthetic archive · before script dispatch",
+      "description": "Native-window check of independent synthetic HTML and CSS. No live resource requests.",
+      "utc": "2026-12-14 23:45:50 UTC",
+      "pacific": "2026-12-14 15:45:50 PST",
+      "elapsed_seconds": 53023,
+      "elapsed": "14:43:43",
+      "sha256": "5d5449d53ad38d6d3a7710366a680e326ed5c34ddba0eaa3751676f0b7c44371"
+    },
+    {
+      "file": "diagnostics/20261214-partial-source/source-order-1.png",
+      "captured": "2026-12-14T23:45:50.361284+00:00",
+      "checkpoint": "ba9c852",
+      "title": "Synthetic archive · after script commit",
+      "description": "Isolated Lilt accepted forty inline and seven supplied programs. A refused external candidate could not execute.",
+      "utc": "2026-12-14 23:45:50 UTC",
+      "pacific": "2026-12-14 15:45:50 PST",
+      "elapsed_seconds": 53023,
+      "elapsed": "14:43:43",
+      "sha256": "7eaea5d55d4ab83bbe3df2c76b1cd26e68c6eac4c36174608abb81e8e9c61cb3"
     }
   ],
   "firsts": {

@@ -874,5 +874,11 @@
     68,
     "Deliver one static signed-out page to a separate native window",
     "[Watch diagnostic](diagnostics/20261214-still-channel/checks.json) · 25/25 synthetic profiles twice. Three gray placeholders only, not playback. No JS or media."
+  ],
+  [
+    "ba9c852",
+    68,
+    "Dispatch only the admitted sibling scripts in a disconnected synthetic page",
+    "[22/22 checks, twice](diagnostics/20261214-partial-source/checks.json) · 16 exact native RGB readbacks per run; 14 denied inputs. No public or service access."
   ]
 ]

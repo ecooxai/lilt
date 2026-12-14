@@ -1,0 +1,595 @@
+{
+  "source": "ba9c852",
+  "score": 68,
+  "scope": "Independent authored source fixtures; no network or public JavaScript.",
+  "at": "2026-12-14T23:45:52.120229+00:00",
+  "sample": "Forty independent inline bodies plus seven external records, one unavailable foreign reference and one inert data slot. Tiny scripts, not representative of a production page.",
+  "passes": 22,
+  "denied": 14,
+  "readbacks": 16,
+  "first": {
+    "start": "2026-12-14T23:43:22.995331+00:00",
+    "end": "2026-12-14T23:43:30.772278+00:00",
+    "verified_identity": true,
+    "matched_each_rgb_and_png": true,
+    "same_pins_and_scanner": true
+  },
+  "repeat": {
+    "pins": {
+      "LICENSE-DejaVu": "63d3ba759d12804c5b31a9d5940d855c1820d1f5999e6b0872eb1c7ff045fbc9",
+      "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915",
+      "lilt-partial": "3611464728ebe99e92ac99b845a5b3057c304ae02e97ad76031c1ba0edbdebfb",
+      "lilt-partial-guest": "01259e9f68a78b6396e7fe39a890d9d3657f4ff5f18e781bcd917829394a8d33",
+      "lilt-screen-viewer": "10016201312c78001922808d857c4e89f52714a2b2df3655f64e615df1c03c61"
+    },
+    "scanner": "27ebf3ad664d9f6b9b08ff9ec4b98062168ed2c4585a8d96cb35038460dd689d",
+    "start": "2026-12-14T23:45:44.243529+00:00",
+    "end": "2026-12-14T23:45:52.120229+00:00",
+    "rows": [
+      {
+        "name": "all-admitted",
+        "mapped": true,
+        "rc": 0,
+        "closed": true,
+        "attempted": 2,
+        "selection": [
+          2,
+          2,
+          0,
+          0
+        ],
+        "changed": 1,
+        "errors": 0,
+        "processes": 6,
+        "frames": [
+          {
+            "rgb": "28fbfaa4d648c3b840737a570831581ec03cbb37a2a6d0b8c741eef2a16bc2aa",
+            "matched": true
+          },
+          {
+            "rgb": "894a3dce813bc4dd392a14731b5994a053750b6b18a10dac0582c0deae2da0e4",
+            "matched": true
+          }
+        ]
+      },
+      {
+        "name": "missing",
+        "mapped": true,
+        "rc": 0,
+        "closed": true,
+        "attempted": 2,
+        "selection": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "changed": 1,
+        "errors": 0,
+        "processes": 6,
+        "frames": [
+          {
+            "rgb": "28fbfaa4d648c3b840737a570831581ec03cbb37a2a6d0b8c741eef2a16bc2aa",
+            "matched": true
+          },
+          {
+            "rgb": "894a3dce813bc4dd392a14731b5994a053750b6b18a10dac0582c0deae2da0e4",
+            "matched": true
+          }
+        ]
+      },
+      {
+        "name": "nonce-and-absent",
+        "mapped": true,
+        "rc": 0,
+        "closed": true,
+        "attempted": 2,
+        "selection": [
+          4,
+          2,
+          1,
+          1
+        ],
+        "changed": 1,
+        "errors": 0,
+        "processes": 6,
+        "frames": [
+          {
+            "rgb": "28fbfaa4d648c3b840737a570831581ec03cbb37a2a6d0b8c741eef2a16bc2aa",
+            "matched": true
+          },
+          {
+            "rgb": "894a3dce813bc4dd392a14731b5994a053750b6b18a10dac0582c0deae2da0e4",
+            "matched": true
+          }
+        ]
+      },
+      {
+        "name": "denied-then-eligible",
+        "mapped": true,
+        "rc": 0,
+        "closed": true,
+        "attempted": 2,
+        "selection": [
+          4,
+          2,
+          0,
+          2
+        ],
+        "changed": 1,
+        "errors": 0,
+        "processes": 6,
+        "frames": [
+          {
+            "rgb": "28fbfaa4d648c3b840737a570831581ec03cbb37a2a6d0b8c741eef2a16bc2aa",
+            "matched": true
+          },
+          {
+            "rgb": "894a3dce813bc4dd392a14731b5994a053750b6b18a10dac0582c0deae2da0e4",
+            "matched": true
+          }
+        ]
+      },
+      {
+        "name": "module-and-inert",
+        "mapped": true,
+        "rc": 0,
+        "closed": true,
+        "attempted": 2,
+        "selection": [
+          4,
+          2,
+          0,
+          2
+        ],
+        "changed": 1,
+        "errors": 0,
+        "processes": 6,
+        "frames": [
+          {
+            "rgb": "28fbfaa4d648c3b840737a570831581ec03cbb37a2a6d0b8c741eef2a16bc2aa",
+            "matched": true
+          },
+          {
+            "rgb": "894a3dce813bc4dd392a14731b5994a053750b6b18a10dac0582c0deae2da0e4",
+            "matched": true
+          }
+        ]
+      },
+      {
+        "name": "first-error",
+        "mapped": true,
+        "rc": 0,
+        "closed": true,
+        "attempted": 3,
+        "selection": [
+          4,
+          3,
+          0,
+          1
+        ],
+        "changed": 1,
+        "errors": 1,
+        "processes": 6,
+        "frames": [
+          {
+            "rgb": "28fbfaa4d648c3b840737a570831581ec03cbb37a2a6d0b8c741eef2a16bc2aa",
+            "matched": true
+          },
+          {
+            "rgb": "894a3dce813bc4dd392a14731b5994a053750b6b18a10dac0582c0deae2da0e4",
+            "matched": true
+          }
+        ]
+      },
+      {
+        "name": "exact-external",
+        "mapped": true,
+        "rc": 0,
+        "closed": true,
+        "attempted": 2,
+        "selection": [
+          4,
+          2,
+          1,
+          1
+        ],
+        "changed": 1,
+        "errors": 0,
+        "processes": 6,
+        "frames": [
+          {
+            "rgb": "28fbfaa4d648c3b840737a570831581ec03cbb37a2a6d0b8c741eef2a16bc2aa",
+            "matched": true
+          },
+          {
+            "rgb": "894a3dce813bc4dd392a14731b5994a053750b6b18a10dac0582c0deae2da0e4",
+            "matched": true
+          }
+        ]
+      },
+      {
+        "name": "source-order",
+        "mapped": true,
+        "rc": 0,
+        "closed": true,
+        "attempted": 47,
+        "selection": [
+          48,
+          47,
+          0,
+          1
+        ],
+        "changed": 1,
+        "errors": 0,
+        "processes": 6,
+        "frames": [
+          {
+            "file": "source-order-0.png",
+            "captured": "2026-12-14T23:45:50.068027+00:00",
+            "rgb": "28fbfaa4d648c3b840737a570831581ec03cbb37a2a6d0b8c741eef2a16bc2aa",
+            "png": "5d5449d53ad38d6d3a7710366a680e326ed5c34ddba0eaa3751676f0b7c44371",
+            "matched_source_rgb": true,
+            "observed": [
+              [
+                16,
+                12,
+                "#123748"
+              ],
+              [
+                64,
+                152,
+                "#825a47"
+              ],
+              [
+                686,
+                151,
+                "#f5f4ed"
+              ],
+              [
+                763,
+                151,
+                "#f5f4ed"
+              ]
+            ]
+          },
+          {
+            "file": "source-order-1.png",
+            "captured": "2026-12-14T23:45:50.361284+00:00",
+            "rgb": "894a3dce813bc4dd392a14731b5994a053750b6b18a10dac0582c0deae2da0e4",
+            "png": "7eaea5d55d4ab83bbe3df2c76b1cd26e68c6eac4c36174608abb81e8e9c61cb3",
+            "matched_source_rgb": true,
+            "observed": [
+              [
+                16,
+                12,
+                "#123748"
+              ],
+              [
+                64,
+                152,
+                "#136555"
+              ],
+              [
+                686,
+                151,
+                "#136555"
+              ],
+              [
+                763,
+                151,
+                "#f5f4ed"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "none-eligible",
+        "mapped": false,
+        "rc": 4,
+        "closed": true,
+        "processes": 3,
+        "frames": []
+      },
+      {
+        "name": "csp-intersection",
+        "mapped": false,
+        "rc": 4,
+        "closed": true,
+        "processes": 3,
+        "frames": []
+      },
+      {
+        "name": "unsupported-state",
+        "mapped": false,
+        "rc": 4,
+        "closed": true,
+        "processes": 3,
+        "frames": []
+      },
+      {
+        "name": "unknown-policy",
+        "mapped": false,
+        "rc": 4,
+        "closed": true,
+        "processes": 3,
+        "frames": []
+      },
+      {
+        "name": "incomplete-catalog",
+        "mapped": false,
+        "rc": 4,
+        "closed": true,
+        "processes": 3,
+        "frames": []
+      },
+      {
+        "name": "extra-resource",
+        "mapped": false,
+        "rc": 4,
+        "closed": true,
+        "processes": 3,
+        "frames": []
+      },
+      {
+        "name": "denied-resource-supplied",
+        "mapped": false,
+        "rc": 4,
+        "closed": true,
+        "processes": 3,
+        "frames": []
+      },
+      {
+        "name": "integrity",
+        "mapped": false,
+        "rc": 4,
+        "closed": true,
+        "processes": 3,
+        "frames": []
+      },
+      {
+        "name": "script-budget",
+        "mapped": false,
+        "rc": 4,
+        "closed": true,
+        "processes": 3,
+        "frames": []
+      },
+      {
+        "name": "wrong-origin",
+        "mapped": false,
+        "rc": 3,
+        "closed": true,
+        "frames": []
+      },
+      {
+        "name": "redirected-asset",
+        "mapped": false,
+        "rc": 3,
+        "closed": true,
+        "frames": []
+      },
+      {
+        "name": "mime",
+        "mapped": false,
+        "rc": 3,
+        "closed": true,
+        "frames": []
+      },
+      {
+        "name": "trailing-bytes",
+        "mapped": false,
+        "rc": 3,
+        "closed": true,
+        "frames": []
+      },
+      {
+        "name": "unchanged-strict",
+        "mapped": false,
+        "rc": 4,
+        "closed": true,
+        "processes": 3,
+        "frames": []
+      }
+    ]
+  },
+  "regressions": {
+    "sealed_still": 25,
+    "geometry": 15,
+    "admission": 23,
+    "aggregate": 10,
+    "data": 15,
+    "strict": 17,
+    "bundle": 34,
+    "private_tls_lab": {
+      "flavors": 8,
+      "documents": 11,
+      "paints": 45,
+      "requests": 65
+    },
+    "unmodified_dom_object_without_debug": true
+  },
+  "monitors": [
+    {
+      "name": "partial95d-build",
+      "wall_seconds": 16.73,
+      "cpu_s": 16.507,
+      "mean_percent": 98.7,
+      "sampled_pss_MiB": 137.16,
+      "peak_single_rss_KiB": 138356,
+      "write_MiB": 37.688,
+      "artifacts_MiB": 0.002,
+      "samples": 17,
+      "min_ram_free_MiB": 119440.1,
+      "min_disk_free_MiB": 998268.3,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "partial95d-verify",
+      "wall_seconds": 8.731,
+      "cpu_s": 5.54,
+      "mean_percent": 63.4,
+      "sampled_pss_MiB": 93.07,
+      "peak_single_rss_KiB": 57088,
+      "write_MiB": 0.469,
+      "artifacts_MiB": 0.002,
+      "samples": 9,
+      "min_ram_free_MiB": 119642.3,
+      "min_disk_free_MiB": 998272.47,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "partial95d-still",
+      "wall_seconds": 5.481,
+      "cpu_s": 3.241,
+      "mean_percent": 59.1,
+      "sampled_pss_MiB": 89.96,
+      "peak_single_rss_KiB": 57088,
+      "write_MiB": 0.125,
+      "artifacts_MiB": 0.002,
+      "samples": 6,
+      "min_ram_free_MiB": 119591.6,
+      "min_disk_free_MiB": 998272.47,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "partial95d-geometry",
+      "wall_seconds": 1.076,
+      "cpu_s": 0.736,
+      "mean_percent": 68.4,
+      "sampled_pss_MiB": 20.28,
+      "peak_single_rss_KiB": 57088,
+      "write_MiB": 0.027,
+      "artifacts_MiB": 0,
+      "samples": 2,
+      "min_ram_free_MiB": 119788.8,
+      "min_disk_free_MiB": 998272.47,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "partial95d-preflight",
+      "wall_seconds": 1.327,
+      "cpu_s": 0.744,
+      "mean_percent": 56.1,
+      "sampled_pss_MiB": 20.36,
+      "peak_single_rss_KiB": 57344,
+      "write_MiB": 0.035,
+      "artifacts_MiB": 0.001,
+      "samples": 2,
+      "min_ram_free_MiB": 119798,
+      "min_disk_free_MiB": 998272.47,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "partial95d-data",
+      "wall_seconds": 6.329,
+      "cpu_s": 3.65,
+      "mean_percent": 57.7,
+      "sampled_pss_MiB": 95.04,
+      "peak_single_rss_KiB": 33056,
+      "write_MiB": 0.254,
+      "artifacts_MiB": 0.002,
+      "samples": 7,
+      "min_ram_free_MiB": 119760.4,
+      "min_disk_free_MiB": 998268.24,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "partial95d-screen",
+      "wall_seconds": 6.129,
+      "cpu_s": 3.74,
+      "mean_percent": 61,
+      "sampled_pss_MiB": 93.74,
+      "peak_single_rss_KiB": 33340,
+      "write_MiB": 0.27,
+      "artifacts_MiB": 0,
+      "samples": 7,
+      "min_ram_free_MiB": 119779.2,
+      "min_disk_free_MiB": 998268.24,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "partial95d-bundle",
+      "wall_seconds": 1.828,
+      "cpu_s": 0.709,
+      "mean_percent": 38.8,
+      "sampled_pss_MiB": 17.15,
+      "peak_single_rss_KiB": 24352,
+      "write_MiB": 0.008,
+      "artifacts_MiB": 0,
+      "samples": 2,
+      "min_ram_free_MiB": 119689.9,
+      "min_disk_free_MiB": 998268.24,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "partial95d-lab",
+      "wall_seconds": 9.233,
+      "cpu_s": 6.353,
+      "mean_percent": 68.8,
+      "sampled_pss_MiB": 96.98,
+      "peak_single_rss_KiB": 33024,
+      "write_MiB": 0.523,
+      "artifacts_MiB": 0.003,
+      "samples": 10,
+      "min_ram_free_MiB": 119596.6,
+      "min_disk_free_MiB": 998268.2,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "partial95d-normal",
+      "wall_seconds": 1.129,
+      "cpu_s": 1.129,
+      "mean_percent": 100,
+      "sampled_pss_MiB": 92.26,
+      "peak_single_rss_KiB": 94416,
+      "write_MiB": 0.977,
+      "artifacts_MiB": 0,
+      "samples": 2,
+      "min_ram_free_MiB": 119590.8,
+      "min_disk_free_MiB": 998268.2,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "partial95b-verify",
+      "wall_seconds": 8.63,
+      "cpu_s": 5.39,
+      "mean_percent": 62.5,
+      "sampled_pss_MiB": 93.85,
+      "peak_single_rss_KiB": 57088,
+      "write_MiB": 0.477,
+      "artifacts_MiB": 0.352,
+      "samples": 9,
+      "min_ram_free_MiB": 119748.6,
+      "min_disk_free_MiB": 998268.68,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "partial95a-build",
+      "wall_seconds": 5.779,
+      "cpu_s": 5.75,
+      "mean_percent": 99.5,
+      "sampled_pss_MiB": 117.45,
+      "peak_single_rss_KiB": 128948,
+      "write_MiB": 13.016,
+      "artifacts_MiB": 7.198,
+      "samples": 6,
+      "min_ram_free_MiB": 119636,
+      "min_disk_free_MiB": 998272.11,
+      "flags": [],
+      "exit": 0
+    }
+  ]
+}

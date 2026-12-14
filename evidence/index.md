@@ -171,6 +171,7 @@ Timestamps are exact Git commit records, not claims about first frame or exact t
 | 2026-12-14 23:22:53 | 2026-12-14 15:22:53 | 14:20:46 | 20af8e6d | 68/100 | **Check script eligibility apart from layout**. [Synthetic preflight](diagnostics/20261214-admission/checks.json) · 23/23 inputs twice and 10/10 fixed-record controls. No script VM or viewer. |
 | 2026-12-14 23:28:12 | 2026-12-14 15:28:12 | 14:26:05 | 1918f429 | 68/100 | **Measure one anonymous watch document without executing or painting it**. [One-response assessment](diagnostics/20261214-geometry/checks.json) · 800×600 box sizing completed. Active admission rejected. No viewer, media, assets or site milestone. |
 | 2026-12-14 23:38:03 | 2026-12-14 15:38:03 | 14:35:56 | 4bb97901 | 68/100 | **Deliver one static signed-out page to a separate native window**. [Watch diagnostic](diagnostics/20261214-still-channel/checks.json) · 25/25 synthetic profiles twice. Three gray placeholders only, not playback. No JS or media. |
+| 2026-12-14 23:47:36 | 2026-12-14 15:47:36 | 14:45:29 | ba9c8521 | 68/100 | **Dispatch only the admitted sibling scripts in a disconnected synthetic page**. [22/22 checks, twice](diagnostics/20261214-partial-source/checks.json) · 16 exact native RGB readbacks per run; 14 denied inputs. No public or service access. |
 
 ## Original safe visuals
 
@@ -262,5 +263,7 @@ Approximate capture times for archived images are original file modification tim
 - [Narrow layout · three lines](diagnostics/20261214-state-and-text/wrap-0.png) · Controlled offline C presentation, synthetic content only · 2026-12-14 23:13:27 UTC / 2026-12-14 15:13:27 PST · +14:11:20 · related 768d433
 - [Wider layout · one line](diagnostics/20261214-state-and-text/wrap-1.png) · Controlled offline C presentation, synthetic content only · 2026-12-14 23:13:27 UTC / 2026-12-14 15:13:27 PST · +14:11:20 · related 768d433
 - [Signed-out static shell · no video](diagnostics/20261214-still-channel/watch-0.png) · Diagnostic only. Private Lilt window showing three pale placeholders, no scripts, assets or playback. · 2026-12-14 23:39:12 UTC / 2026-12-14 15:39:12 PST · +14:37:05 · related 4bb9790
+- [Synthetic archive · before script dispatch](diagnostics/20261214-partial-source/source-order-0.png) · Native-window check of independent synthetic HTML and CSS. No live resource requests. · 2026-12-14 23:45:50 UTC / 2026-12-14 15:45:50 PST · +14:43:43 · related ba9c852
+- [Synthetic archive · after script commit](diagnostics/20261214-partial-source/source-order-1.png) · Isolated Lilt accepted forty inline and seven supplied programs. A refused external candidate could not execute. · 2026-12-14 23:45:50 UTC / 2026-12-14 15:45:50 PST · +14:43:43 · related ba9c852
 
 Full hashes, UTC timestamps and proofs: [timeline.json](timeline.json). Refresh after review with `/usr/bin/python3 tools/timeline.py`.

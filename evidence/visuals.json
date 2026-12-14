@@ -600,5 +600,19 @@
     "checkpoint": "4bb9790",
     "title": "Signed-out static shell · no video",
     "description": "Diagnostic only. Private Lilt window showing three pale placeholders, no scripts, assets or playback."
+  },
+  {
+    "file": "diagnostics/20261214-partial-source/source-order-0.png",
+    "captured": "2026-12-14T23:45:50.068027+00:00",
+    "checkpoint": "ba9c852",
+    "title": "Synthetic archive · before script dispatch",
+    "description": "Native-window check of independent synthetic HTML and CSS. No live resource requests."
+  },
+  {
+    "file": "diagnostics/20261214-partial-source/source-order-1.png",
+    "captured": "2026-12-14T23:45:50.361284+00:00",
+    "checkpoint": "ba9c852",
+    "title": "Synthetic archive · after script commit",
+    "description": "Isolated Lilt accepted forty inline and seven supplied programs. A refused external candidate could not execute."
   }
 ]
