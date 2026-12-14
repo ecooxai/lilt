@@ -227,6 +227,45 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   31.05 MiB writes and +1.21 MiB artifacts; no alerts. Additional visual
   gate 3.738 s on private Xvfb. Selected rendering, URL and synchronous
   DOM checks unchanged; preview refreshed with three static titles only.
+- f5202ad 40/100: Decoded clocks and player control.
+  13 GTK states with JS play/pause, events, promises, time, seek, mute and
+  cleanup. Build 9.434 s, smoke 63.539 s, 34.18 CPU s, sampled tree PSS 216.4
+  MiB, 28.18 MiB writes, +3.53 MiB files, no flags. Separate public Big Buck
+  Bunny watch and search diagnostics failed: HTTP 200, no playable video or
+  usable results. See diagnostics/20261214-youtube/review.json.
+- 3c223db 41/100: Separate bounded video and audio SourceBuffers.
+  26 GTK states for combined and dual MP4/WebM buffers. 164 private script
+  documents plus two production controls, matching packet hashes, audio checks
+  and sanitizer run. Join after endOfStream only. Build 9.534 s; full smoke
+  74.336 s, 40.73 CPU s, sampled tree PSS 222.0 MiB, 32.98 MiB writes, +5.31
+  MiB files, no flags.
+- 2fa45b1 42/100: Incremental text decoders and binary views.
+  DataView bounds, UTF-16LE/BE, Big5, Windows-1252 and x-user-defined.
+  Selected encoding WPT 54→69/72 strictly shared, 72/72 normal returns; three
+  Chrome BOM reset failures inconclusive. See
+  tools/wpt-utf8/results/a166c98c.json. 122 bridge checks. Build 7.986 s;
+  smoke 73.384 s, 39.01 CPU s, 217.37 MiB sampled peak PSS, 32.91 MiB writes,
+  +2.03 MiB files, no alerts.
+- 411042d 43/100: Isolated end-to-end HTTPS media and offset-aware timing.
+  Synthetic TLS only: 20 requests, 16 audio/video pieces, 13 player states and
+  5 frame checks on two loopback origins (5.258 s). Ten offset timelines, 50
+  seeks, +250 ms shifted 6,000 PCM samples and −125 ms moved video three
+  frames. Build 2.853 s, smoke 85.738 s, 47.67 CPU s, 216.2 MiB sampled peak
+  PSS, 36.07 MiB writes, +5.70 MiB files, no alerts. No public JavaScript.
+- fb95c6f 44/100: Headers, Response, Blob and bounded readable bytes.
+  Selected Response/Body WPT 0→68/69, Chrome 68/69; matching failure on empty
+  multipart FormData as text. See tools/wpt-body/results/946ad1a5.json. 137
+  bridge checks, 172 private network pages plus two production controls.
+  Build 9.777 s, full smoke 83.728 s, 45.06 CPU s, peak sampled PSS 261.5
+  MiB, 34.24 MiB writes, +2.01 MiB artifacts, no alerts. Restored three-tab
+  WTDLA :100 preview after restart. No remote script support.
+- 6c59cea 45/100: Document-scoped action requests in the private test browser.
+  WebM page click fetched eight track parts; MP4 fetched at initial load.
+  Two-tab HTTPS scenario verified separate identities, eight plus two
+  replies, quota, in-flight cancellation and no late updates after
+  navigation. Build 10.927 s with 2.174 s test rebuild. Smoke 85.830 s, 45.50
+  CPU s, sampled peak PSS 244.7 MiB, 36.75 MiB writes, +2.84 MiB files, no
+  alerts. Remains a loopback-only, synthetic, fully buffered fixture.
 
 ## Next priorities
 
@@ -234,9 +273,9 @@ The user's daily browser target is at least 99/100 relative to Chromium at
    then ChatGPT exchange, Google search, TikTok, and X in that order. Track
    WPT along the way. See docs/REMOTE_JS_GATES.md; static titles are not
    interactivity. No scraping, bypassing access gates, or credential import.
-2. Connect media state and playback events to the synthetic player. Work
-   toward separately demuxed tracks in an isolated helper. Do not confuse
-   one sealed test buffer with adaptive network playback.
+2. Move the controlled workload toward streaming and standard script APIs.
+   Do not confuse a private test runner, finite streams, or a completely
+   buffered synthetic clip with public or adaptive network playback.
 3. Extend networking and script policy coverage with isolated tests. No
    public remote script flag. Maintain input revocation and resource checks.
 4. Preserve originals and three separate safe Lilt captures for each verified

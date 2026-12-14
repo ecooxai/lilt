@@ -141,8 +141,16 @@ Selectors support escaped names, attribute flags and a bounded subset of
 :is, :not, :where, :has, :scope and :nth-child. This is **not** a live
 general browser DOM: static list snapshots are arrays, attribute snapshots are not live
 NamedNodeMaps, and no full form or namespace semantics are promised.
-The worker exposes a subset of URL, URLSearchParams, UTF-8 TextEncoder and
-TextDecoder, and string FormData. See the [pinned query comparison](tools/wpt-query/README.md).
+The worker exposes a subset of URL, URLSearchParams, UTF-8 TextEncoder,
+TextDecoder and string FormData. The decoder supports streamed UTF-8, UTF-16LE
+and BE, Big5, Windows-1252 and x-user-defined, including DataView offsets.
+Big5 uses a pinned, read-only WHATWG lookup table generated once by
+[tools/big5.py](tools/big5.py), not a run-time network or file lookup; see
+[license](src/data/WHATWG-LICENSE). Other bounded C types include Headers,
+Blob, Response (including clones), text-only FormData, and finite byte-stream
+readers. The payload limit is 128 KiB. See the [query](tools/wpt-query/README.md),
+[encoding](tools/wpt-utf8/README.md) and [Response/Body](tools/wpt-body/README.md)
+WPT samples. None is full WPT or a network Fetch conformance result.
 There is no public-page script execution, general fetch, complete browser
 event loop, WebRTC, full MSE, EME or DRM.
 
@@ -213,12 +221,21 @@ Node and shell files are external testing, fixture and build tools.
 
 In an explicitly enabled local page on an isolated-decoder Linux build, a
 script can attach one MediaSource to an existing video via an object URL.
-One combined MP4 or WebM SourceBuffer accepts up to 64 nonempty pieces,
-4 MiB total. Calls copy their input; update and abort events run as queued
-jobs. At endOfStream the parent validates and reparses each piece. Click the
-visible video to play the finished buffer in the restricted decoder. No
-autoplay, dynamic bitrate changes, separate audio/video buffers, or playback
-before the last piece. See [parser scope](media/mse/README.md).
+One combined SourceBuffer, or separate video and audio SourceBuffers, accept
+up to 64 nonempty pieces and 4 MiB total per document. The supported pairs
+are fragmented MP4 with H.264 and AAC, or WebM with VP9 and Opus. Calls
+copy their input; update and abort events run as queued jobs. At endOfStream
+the host validates and reparses each piece. After a deliberate click,
+the [restricted packet worker](media/dual/README.md) joins separate tracks
+without transcoding. Play promises resolve on decoded playback, not on
+enqueue. Synthetic UI checks observe metadata, the media clock, pause,
+resume, end, replay, seek, volume changes and navigation cleanup.
+
+Initial audio/video offsets of up to five seconds have been tested in the
+isolated decoder, including seeks, synthetic silence and delayed first frames.
+This is bounded, in-memory playback. No autoplay, adaptive
+bitrate switching, DRM or decoding before the final segment. The clocks
+are partial HTMLMediaElement semantics. See [parser scope](media/mse/README.md).
 
 Reproduce the two-color synthetic playback checks after `make test-build`:
 
@@ -234,9 +251,18 @@ does not run remote JavaScript. Its [URL comparison](tools/wpt-origin/README.md)
 covers selected normalized origin and serialized HTTP(S) URL values; this
 is distinct from website compatibility. Private test-only builds can run
 classic scripts and short same-origin fetch trials against two synthetic
-loopback origins. ArrayBuffer tests compare reconstructed media bytes, not
-remote playback. The worker never controls network sockets, and these
-fixtures install neither a system certificate nor a public listener.
+loopback origins. An additional private GTK test checks the complete path
+from two generated HTTPS pages through signed scripts, same-origin GETs,
+separate track assembly, replay, frame colors and a dummy audio sink.
+The MP4 page loads its pieces immediately; the WebM page requests them
+after a button click. Both buffer fully before playback. Two additional
+pages verify that switching tabs preserves the correct identity and that a
+late reply cannot update a replacement document. This does not show public
+streaming. The worker never controls network sockets, and these fixtures
+install neither a system certificate nor a public listener.
+
+    /usr/bin/python3 tests/monitor.py private-video \
+      xvfb-run -a -n 110 /usr/bin/python3 tests/trial_gtk.py
 
 ## Verification
 

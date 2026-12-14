@@ -528,6 +528,72 @@
       "pacific": "2026-12-14 04:15:33 PST",
       "elapsed_seconds": 11606,
       "elapsed": "03:13:26"
+    },
+    {
+      "commit": "f5202adae8a21fb4b470dbd67d2204cef98adbc2",
+      "score": 40,
+      "title": "Decoded clocks and player control",
+      "proof": "13 GTK states with JS play/pause, events, promises, time, seek, mute and cleanup. Build 9.434 s, smoke 63.539 s, 34.18 CPU s, sampled tree PSS 216.4 MiB, 28.18 MiB writes, +3.53 MiB files, no flags. Separate public Big Buck Bunny watch and search diagnostics failed: HTTP 200, no playable video or usable results. See diagnostics/20261214-youtube/review.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 12:24:56 UTC",
+      "pacific": "2026-12-14 04:24:56 PST",
+      "elapsed_seconds": 12169,
+      "elapsed": "03:22:49"
+    },
+    {
+      "commit": "3c223db98c676ea63533ff08e7b913c6be10b5f0",
+      "score": 41,
+      "title": "Separate bounded video and audio SourceBuffers",
+      "proof": "26 GTK states for combined and dual MP4/WebM buffers. 164 private script documents plus two production controls, matching packet hashes, audio checks and sanitizer run. Join after endOfStream only. Build 9.534 s; full smoke 74.336 s, 40.73 CPU s, sampled tree PSS 222.0 MiB, 32.98 MiB writes, +5.31 MiB files, no flags.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 12:30:42 UTC",
+      "pacific": "2026-12-14 04:30:42 PST",
+      "elapsed_seconds": 12515,
+      "elapsed": "03:28:35"
+    },
+    {
+      "commit": "2fa45b18faf2c46007586138009fe30606e95e5a",
+      "score": 42,
+      "title": "Incremental text decoders and binary views",
+      "proof": "DataView bounds, UTF-16LE/BE, Big5, Windows-1252 and x-user-defined. Selected encoding WPT 54→69/72 strictly shared, 72/72 normal returns; three Chrome BOM reset failures inconclusive. See tools/wpt-utf8/results/a166c98c.json. 122 bridge checks. Build 7.986 s; smoke 73.384 s, 39.01 CPU s, 217.37 MiB sampled peak PSS, 32.91 MiB writes, +2.03 MiB files, no alerts.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 12:36:29 UTC",
+      "pacific": "2026-12-14 04:36:29 PST",
+      "elapsed_seconds": 12862,
+      "elapsed": "03:34:22"
+    },
+    {
+      "commit": "411042d68eb2f263ce4ddab840e6b2c0ecdf2781",
+      "score": 43,
+      "title": "Isolated end-to-end HTTPS media and offset-aware timing",
+      "proof": "Synthetic TLS only: 20 requests, 16 audio/video pieces, 13 player states and 5 frame checks on two loopback origins (5.258 s). Ten offset timelines, 50 seeks, +250 ms shifted 6,000 PCM samples and −125 ms moved video three frames. Build 2.853 s, smoke 85.738 s, 47.67 CPU s, 216.2 MiB sampled peak PSS, 36.07 MiB writes, +5.70 MiB files, no alerts. No public JavaScript.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 12:42:19 UTC",
+      "pacific": "2026-12-14 04:42:19 PST",
+      "elapsed_seconds": 13212,
+      "elapsed": "03:40:12"
+    },
+    {
+      "commit": "fb95c6febb3c17ed04334b25050125620032c6c4",
+      "score": 44,
+      "title": "Headers, Response, Blob and bounded readable bytes",
+      "proof": "Selected Response/Body WPT 0→68/69, Chrome 68/69; matching failure on empty multipart FormData as text. See tools/wpt-body/results/946ad1a5.json. 137 bridge checks, 172 private network pages plus two production controls. Build 9.777 s, full smoke 83.728 s, 45.06 CPU s, peak sampled PSS 261.5 MiB, 34.24 MiB writes, +2.01 MiB artifacts, no alerts. Restored three-tab WTDLA :100 preview after restart. No remote script support.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 12:54:19 UTC",
+      "pacific": "2026-12-14 04:54:19 PST",
+      "elapsed_seconds": 13932,
+      "elapsed": "03:52:12"
+    },
+    {
+      "commit": "6c59ceabbb09c2d573fae0a8e56817c2eaeda2e3",
+      "score": 45,
+      "title": "Document-scoped action requests in the private test browser",
+      "proof": "WebM page click fetched eight track parts; MP4 fetched at initial load. Two-tab HTTPS scenario verified separate identities, eight plus two replies, quota, in-flight cancellation and no late updates after navigation. Build 10.927 s with 2.174 s test rebuild. Smoke 85.830 s, 45.50 CPU s, sampled peak PSS 244.7 MiB, 36.75 MiB writes, +2.84 MiB files, no alerts. Remains a loopback-only, synthetic, fully buffered fixture.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 12:59:46 UTC",
+      "pacific": "2026-12-14 04:59:46 PST",
+      "elapsed_seconds": 14259,
+      "elapsed": "03:57:39"
     }
   ],
   "visuals": [
@@ -722,6 +788,42 @@
       "elapsed_seconds": 11612,
       "elapsed": "03:13:32",
       "sha256": "15c458f77d5f91063d5b8dc3134491077f8f02b34f0a833d90496fdcbe010b10"
+    },
+    {
+      "title": "HTTPS lab · Assembly",
+      "description": "Pre-commit synthetic MP4, private GTK fixture on loopback TLS. Eight parts, separate audio and video. Not YouTube.",
+      "file": "visuals/https-lab-1.png",
+      "checkpoint": "411042d",
+      "captured": "2026-12-14T12:38:39.207576+00:00",
+      "utc": "2026-12-14 12:38:39 UTC",
+      "pacific": "2026-12-14 04:38:39 PST",
+      "elapsed_seconds": 12992,
+      "elapsed": "03:36:32",
+      "sha256": "140e294ce92a8e15a8f26ccf17a217c7612de672bdac5411185f0f009db5eca0"
+    },
+    {
+      "title": "HTTPS lab · First playback phase",
+      "description": "Pre-commit synthetic MP4, private GTK fixture on loopback TLS. Eight parts, separate audio and video. Not YouTube.",
+      "file": "visuals/https-lab-2.png",
+      "checkpoint": "411042d",
+      "captured": "2026-12-14T12:38:39.700578+00:00",
+      "utc": "2026-12-14 12:38:39 UTC",
+      "pacific": "2026-12-14 04:38:39 PST",
+      "elapsed_seconds": 12992,
+      "elapsed": "03:36:32",
+      "sha256": "5314fc605ab3602d68526480c901b3ecda6d0bb0680febdf9b62899a05ad2e10"
+    },
+    {
+      "title": "HTTPS lab · Second playback phase",
+      "description": "Pre-commit synthetic MP4, private GTK fixture on loopback TLS. Eight parts, separate audio and video. Not YouTube.",
+      "file": "visuals/https-lab-3.png",
+      "checkpoint": "411042d",
+      "captured": "2026-12-14T12:38:40.898584+00:00",
+      "utc": "2026-12-14 12:38:40 UTC",
+      "pacific": "2026-12-14 04:38:40 PST",
+      "elapsed_seconds": 12993,
+      "elapsed": "03:36:33",
+      "sha256": "4de731524963dd86ac52e6428fc3c2ac9dceea7c8acbc6c2e3be3ede366722b7"
     }
   ],
   "firsts": {

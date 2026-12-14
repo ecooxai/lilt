@@ -110,5 +110,26 @@
     "file": "visuals/segment-lab-3.png",
     "checkpoint": "934c6b1",
     "captured": "2026-12-14T12:15:39.633840+00:00"
+  },
+  {
+    "title": "HTTPS lab · Assembly",
+    "description": "Pre-commit synthetic MP4, private GTK fixture on loopback TLS. Eight parts, separate audio and video. Not YouTube.",
+    "file": "visuals/https-lab-1.png",
+    "checkpoint": "411042d",
+    "captured": "2026-12-14T12:38:39.207576+00:00"
+  },
+  {
+    "title": "HTTPS lab · First playback phase",
+    "description": "Pre-commit synthetic MP4, private GTK fixture on loopback TLS. Eight parts, separate audio and video. Not YouTube.",
+    "file": "visuals/https-lab-2.png",
+    "checkpoint": "411042d",
+    "captured": "2026-12-14T12:38:39.700578+00:00"
+  },
+  {
+    "title": "HTTPS lab · Second playback phase",
+    "description": "Pre-commit synthetic MP4, private GTK fixture on loopback TLS. Eight parts, separate audio and video. Not YouTube.",
+    "file": "visuals/https-lab-3.png",
+    "checkpoint": "411042d",
+    "captured": "2026-12-14T12:38:40.898584+00:00"
   }
 ]

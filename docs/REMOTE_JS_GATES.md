@@ -70,9 +70,37 @@ for these checks. Keep the ordinary :100 preview script-free during development.
   synthetic MP4/WebM reconstruction in memory. Separately, a trusted local
   page can build a finished multiplexed buffer and a user can start muted
   playback in the isolated decoder. Neither test covers a public media site.
-* **Next:** advance media-element events, multiple tracks, streaming,
-  task execution and policy-enforced resource loaders using
-  controlled fixtures. Keep WPT and visual regressions in the same work
+* **f5202ad:** connect the local script element to real decoded frames and
+  playback state, and observe the JS promise after the user click. The
+  separate public Big Buck Bunny watch and search diagnostics found no
+  working player, timestamps, results or usable search control. Both
+  returned HTTP 200. See evidence/diagnostics/20261214-youtube/review.json.
+* **3c223db:** independent audio and video buffers now join in the isolated
+  packet worker. The file gate verifies 26 GTK states. Independently, 164
+  private HTTP/TLS documents plus two production controls include exact
+  packet-transport byte checks, not a public video interaction.
+* **2fa45b1:** bounded DataView slices for media and text; incremental
+  decoding of UTF-16, Big5 and selected single-byte encodings. The pinned
+  encoding sample has 69/72 joint passes and three inconclusive cases.
+* **411042d:** a separate private Lilt GTK binary connects the host script
+  loader, integrity-checked script and initial-load-only network broker
+  to a live media element. It fetches all synthetic track parts before
+  playing. It checks 20 HTTPS requests on two ports, 13 GTK states, five
+  color samples, clocks, and cleanup; not adaptive or public media. A
+  separate decoder timing test covers positive and negative initial track
+  delays up to five seconds, not drift.
+* **fb95c6f:** the private actor and local pages share the same C Response,
+  Headers, Blob and finite readable-body code. Network bodies remain bounded
+  at 16 KiB per trial response with immutable headers and no credentialed
+  requests. Of 69 local upstream Body subtests, 68 share positive outcomes
+  with Chrome; both fail empty multipart FormData consumption as text.
+* **6c59cea:** the private script broker now spans UI events. A lease
+  holds the document identity and origin, immutable policy, per-document
+  counters and private test trust, never a raw DOM pointer. One click
+  fetched eight WebM parts. Two isolated tabs verified independent limits,
+  cancellation during a slow reply and no late updates after navigation.
+* **Next:** advance streaming, task execution and policy-enforced resource
+  loaders using controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any
   real remote script trial. Never patch around a site's requirements.
 
