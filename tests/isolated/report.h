@@ -107,6 +107,9 @@ static unsigned frame_slot(JSContext *c,JSValueConst exception,const ScriptPage 
     return near_api(src,(size_t)(end-src),(size_t)(cur-src),prototype);
 }
 #else
+#ifdef LILT_RECEIVER_TEST
+#include "receiver.h"
+#endif
 static unsigned coordinate(const char **p){
     unsigned n=0;
     while(g_ascii_isdigit(**p)){
@@ -149,7 +152,17 @@ static unsigned frame_api(const char *trace,const ScriptPage *document,const Pro
         if((unsigned char)*cur>=0xf0&&column>2)column--;
         cur=g_utf8_next_char(cur);column--;
     }
-    return column==1&&cur<=end?near_api(s,(size_t)(end-s),(size_t)(cur-s),prototype):0;
+    if(column!=1||cur>end)return 0;
+    unsigned api=near_api(s,(size_t)(end-s),(size_t)(cur-s),prototype);
+#ifdef LILT_RECEIVER_TEST
+    /* No lookup, eval or contents: a fixed syntactic category only when
+     * the original classifier cannot identify a standard receiver. */
+    if(prototype&&!api){
+        unsigned hint=receiver_hint(s,(size_t)(end-s),(size_t)(cur-s));
+        if(hint){*frame+=5;return hint;}
+    }
+#endif
+    return api;
 }
 static unsigned frame_slot(JSContext *c,JSValueConst exception,const ScriptPage *doc,
                            const ProgramInfo *info,const char *body,unsigned *kind,int prototype){
@@ -191,6 +204,16 @@ static void entry_report(JSContext *c,JSValueConst exception,const char *message
     int prototype=(code==25||code==37||code==39)&&strlen(message)<512&&
                   strstr(message,"'prototype'")!=NULL;
     unsigned api=frame_slot(c,exception,doc,info,body,&frame,prototype);
+#ifdef LILT_RECEIVER_TEST
+    if(frame>=6&&code!=25){api=0;frame-=5;}
+    if(prototype&&code==25&&!api&&trial_current_program<doc->scripts){
+        /* The failure may be thrown by an application callback or have
+         * no mappable coordinates. Report the current dispatch class,
+         * NOT a supposed location or identity of the offending expression. */
+        frame=*info[trial_current_program].url?7:6;
+        api=7;
+    }
+#endif
     /* For an absent global or property, prefer an exact quoted, recognized
      * identifier from the standard day-to-day API vocabulary. Never export
      * unrecognized identifiers, snippets, exception values or positions. */

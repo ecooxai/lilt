@@ -119,3 +119,30 @@ response records must stop before parsing. The comparison images under
 local** fixture (scripts off/on), not screenshots taken from a public site,
 the sealed worker, or any desktop. There is no playback claim. RGB pins
 are environment-sensitive: review a renderer change before re-pinning.
+
+### Prototype-receiver category controls
+
+`receiver.mk` creates a separate QuickJS-only, script-delivery comparator.
+The default experiment is unchanged. To check the synthetic controls:
+
+```sh
+/usr/bin/python3 tests/monitor.py receiver-build make -s -j1 \
+  -f Makefile -f tests/observer/build.mk -f tests/isolated/build.mk \
+  -f tests/isolated/receiver.mk isolated-receiver
+/usr/bin/python3 tests/monitor.py receiver-check /usr/bin/python3 -B -O tests/isolated/receiver.py
+```
+
+Same script bytes, same two pipes, built-in limits, namespace checks and
+96-byte response. The additional worker may only substitute a fixed hint
+for an otherwise unidentified undefined-prototype report: identifier,
+member, bare global member, bracket, bare global bracket, parenthesized
+expression/call, or unlocated. Check both inline and external fixture
+programs. No raw property names, coordinates, stack, page output, network
+authority or metadata about individual documents are exposed. It does
+not interpret page names or query JS properties. When no expression
+maps, only the currently dispatched program's inline/external role is
+known, not the throw site. This bounded lexical heuristic can be ambiguous;
+a hint is not evidence of which web API or dependency actually failed.
+All phase totals and error order must match the unmodified comparator,
+including tests for unrecognized and unrelated keys. The harness takes
+no URL or live parameter. It is not a public rendering path.
