@@ -374,6 +374,14 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   smoke, CPU 96.27 s, peak sampled PSS 486.67 MiB, writes 53.051 MiB, growth
   +4.669 MiB; no alerts. See
   evidence/diagnostics/20261214-youtube/readiness-a08a109b.json.
+- 902bac3 56/100: Controlled HTTPS bootstrap creates the playback button.
+  Both nonce and hash variants started SRI-bound JavaScript and advanced
+  synthetic frames under a live click. Captures in
+  evidence/diagnostics/20261214-bootstrap/. 400 private HTTP/TLS trial
+  documents, 40 policy checks; independent Lilt HTTP 20/20 and file/meta
+  24/24 both engines (project checks). Full smoke 45.634s wall, 95.693s CPU,
+  491.77 MiB sampled peak PSS, 52.738 MiB writes, artifacts +4.628 MiB. No
+  public site script execution or success.
 
 ## Next priorities
 

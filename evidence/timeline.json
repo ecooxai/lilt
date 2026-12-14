@@ -759,6 +759,17 @@
       "pacific": "2026-12-14 06:55:02 PST",
       "elapsed_seconds": 21175,
       "elapsed": "05:52:55"
+    },
+    {
+      "commit": "902bac3c617c21da7f34f5fea2fee7063cc7f0a7",
+      "score": 56,
+      "title": "Controlled HTTPS bootstrap creates the playback button",
+      "proof": "Both nonce and hash variants started SRI-bound JavaScript and advanced synthetic frames under a live click. Captures in evidence/diagnostics/20261214-bootstrap/. 400 private HTTP/TLS trial documents, 40 policy checks; independent Lilt HTTP 20/20 and file/meta 24/24 both engines (project checks). Full smoke 45.634s wall, 95.693s CPU, 491.77 MiB sampled peak PSS, 52.738 MiB writes, artifacts +4.628 MiB. No public site script execution or success.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 14:58:24 UTC",
+      "pacific": "2026-12-14 06:58:24 PST",
+      "elapsed_seconds": 21377,
+      "elapsed": "05:56:17"
     }
   ],
   "visuals": [
@@ -1121,6 +1132,30 @@
       "elapsed_seconds": 18496,
       "elapsed": "05:08:16",
       "sha256": "6a746b8111d15c622ee0544c90917759b5d503ff3367234d84f7de17d7e2572d"
+    },
+    {
+      "title": "HTTPS bootstrap · red synthetic frame",
+      "description": "Private Lilt GTK trial before commit. Last displayed timeupdate 250 ms; decoder PTS 333333 µs. Not a public site.",
+      "file": "diagnostics/20261214-bootstrap/mse-red.png",
+      "checkpoint": "902bac3",
+      "captured": "2026-12-14T14:57:25.987160+00:00",
+      "utc": "2026-12-14 14:57:25 UTC",
+      "pacific": "2026-12-14 06:57:25 PST",
+      "elapsed_seconds": 21318,
+      "elapsed": "05:55:18",
+      "sha256": "3c38ec3e222080b52397d31a46bd9329a329aa9edb08ef0cfa7076445e90626b"
+    },
+    {
+      "title": "HTTPS bootstrap · blue synthetic frame",
+      "description": "Private Lilt GTK trial before commit. Last displayed timeupdate 1125 ms; decoder PTS 1250000 µs. Not a public site.",
+      "file": "diagnostics/20261214-bootstrap/mse-blue.png",
+      "checkpoint": "902bac3",
+      "captured": "2026-12-14T14:57:27.192167+00:00",
+      "utc": "2026-12-14 14:57:27 UTC",
+      "pacific": "2026-12-14 06:57:27 PST",
+      "elapsed_seconds": 21320,
+      "elapsed": "05:55:20",
+      "sha256": "2f7fd1237edc235c0c38359424407786347ad10deffe4e2a8c4161eb0bd46796"
     }
   ],
   "firsts": {

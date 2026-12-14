@@ -165,6 +165,11 @@ for these checks. Keep the ordinary :100 preview script-free during development.
   bytes and seven same-origin references. This exceeds that build's 24-program
   and 131,072-byte envelope before any external sources are fetched. Static
   source-list checks are not script permissions. No playback or search success.
+* **902bac3:** private HTTPS classic bootstrap accepted verified inline nonce
+  or hash plus integrity-checked external script and a newly constructed
+  non-submitting button. Two origins exercised the native media path with
+  synthetic segments. These controls are not a website reproduction; no
+  public script execution, sign-in or bypass is involved.
 * **Next:** advance streaming, task execution and policy-enforced resource
   loaders using controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any

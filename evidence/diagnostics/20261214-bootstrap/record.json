@@ -1,0 +1,25 @@
+{
+  "label": "Synthetic HTTPS test, not public site playback",
+  "test": "LILT_TEST_VISUALS=1 tests/trial_gtk.py: privately monitored, pre-commit trial binary",
+  "related_commit": "902bac3c617c21da7f34f5fea2fee7063cc7f0a7",
+  "frames": [
+    {
+      "file": "diagnostics/20261214-bootstrap/mse-red.png",
+      "utc": "2026-12-14T14:57:25.987160+00:00",
+      "pacific": "2026-12-14T06:57:25.987160-08:00",
+      "elapsed_s": 21318.98716,
+      "ui_update_ms": 250,
+      "decoder_pts_us": 333333,
+      "sha256": "3c38ec3e222080b52397d31a46bd9329a329aa9edb08ef0cfa7076445e90626b"
+    },
+    {
+      "file": "diagnostics/20261214-bootstrap/mse-blue.png",
+      "utc": "2026-12-14T14:57:27.192167+00:00",
+      "pacific": "2026-12-14T06:57:27.192167-08:00",
+      "elapsed_s": 21320.192167,
+      "ui_update_ms": 1125,
+      "decoder_pts_us": 1250000,
+      "sha256": "2f7fd1237edc235c0c38359424407786347ad10deffe4e2a8c4161eb0bd46796"
+    }
+  ]
+}
