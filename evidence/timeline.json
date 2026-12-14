@@ -880,6 +880,17 @@
       "pacific": "2026-12-14 08:20:06 PST",
       "elapsed_seconds": 26279,
       "elapsed": "07:17:59"
+    },
+    {
+      "commit": "1f492e8b6f33ad2580f0f553ed7aa1f4f1923f07",
+      "score": 60,
+      "title": "Private HTTPS acquisition to a fresh confined observer",
+      "proof": "17/17 predeclared loopback TLS cases (2 exact approved transfers, 15 zero-output dismissals) and 25/25 direct observer probes, repeated under optimized Python; both run variants recorded in evidence/standards/broker51.json. No production changes, network JS, paint or browser-site milestone.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 16:29:43 UTC",
+      "pacific": "2026-12-14 08:29:43 PST",
+      "elapsed_seconds": 26856,
+      "elapsed": "07:27:36"
     }
   ],
   "visuals": [

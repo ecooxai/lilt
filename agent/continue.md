@@ -467,6 +467,12 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   MiB sampled peak PSS, 26540/25992 KiB child maximum RSS, .016/.004 MiB
   writes; no flags. evidence/standards/observer50.json. No shipping changes,
   :100 stays f611db4.
+- 1f492e8 60/100: Private HTTPS acquisition to a fresh confined observer.
+  17/17 predeclared loopback TLS cases (2 exact approved transfers, 15
+  zero-output dismissals) and 25/25 direct observer probes, repeated under
+  optimized Python; both run variants recorded in
+  evidence/standards/broker51.json. No production changes, network JS, paint
+  or browser-site milestone.
 
 ## Next priorities
 
