@@ -168,6 +168,8 @@ Timestamps are exact Git commit records, not claims about first frame or exact t
 | 2026-12-14 22:46:34 | 2026-12-14 14:46:34 | 13:44:27 | 56147739 | 68/100 | **Navigate from native search input to an advancing private player**. diagnostics/20261214-search-watch/checks.json |
 | 2026-12-14 23:00:16 | 2026-12-14 15:00:16 | 13:58:09 | 35f5e5f8 | 68/100 | **Show prior responses in a separate, confined native window**. [Disconnected response tests](diagnostics/20261214-offline-presentation/checks.json) · 17/17 twice, generated reflow, native reads; not live-site use |
 | 2026-12-14 23:16:24 | 2026-12-14 15:16:24 | 14:14:17 | 768d4339 | 68/100 | **Read inert JSON without evaluating it and reflow multilingual text**. [Sealed C text and data gate](diagnostics/20261214-state-and-text/checks.json) · 15/15 twice, 11 native readbacks each; synthetic only |
+| 2026-12-14 23:22:53 | 2026-12-14 15:22:53 | 14:20:46 | 20af8e6d | 68/100 | **Check script eligibility apart from layout**. [Synthetic preflight](diagnostics/20261214-admission/checks.json) · 23/23 inputs twice and 10/10 fixed-record controls. No script VM or viewer. |
+| 2026-12-14 23:28:12 | 2026-12-14 15:28:12 | 14:26:05 | 1918f429 | 68/100 | **Measure one anonymous watch document without executing or painting it**. [One-response assessment](diagnostics/20261214-geometry/checks.json) · 800×600 box sizing completed. Active admission rejected. No viewer, media, assets or site milestone. |
 
 ## Original safe visuals
 

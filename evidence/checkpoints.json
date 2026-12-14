@@ -856,5 +856,17 @@
     68,
     "Read inert JSON without evaluating it and reflow multilingual text",
     "[Sealed C text and data gate](diagnostics/20261214-state-and-text/checks.json) · 15/15 twice, 11 native readbacks each; synthetic only"
+  ],
+  [
+    "20af8e6",
+    68,
+    "Check script eligibility apart from layout",
+    "[Synthetic preflight](diagnostics/20261214-admission/checks.json) · 23/23 inputs twice and 10/10 fixed-record controls. No script VM or viewer."
+  ],
+  [
+    "1918f42",
+    68,
+    "Measure one anonymous watch document without executing or painting it",
+    "[One-response assessment](diagnostics/20261214-geometry/checks.json) · 800×600 box sizing completed. Active admission rejected. No viewer, media, assets or site milestone."
   ]
 ]

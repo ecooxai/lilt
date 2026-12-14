@@ -1573,6 +1573,28 @@
       "pacific": "2026-12-14 15:16:24 PST",
       "elapsed_seconds": 51257,
       "elapsed": "14:14:17"
+    },
+    {
+      "commit": "20af8e6d05f1d1d793900ed98a631d338ce3f9d8",
+      "score": 68,
+      "title": "Check script eligibility apart from layout",
+      "proof": "[Synthetic preflight](diagnostics/20261214-admission/checks.json) · 23/23 inputs twice and 10/10 fixed-record controls. No script VM or viewer.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 23:22:53 UTC",
+      "pacific": "2026-12-14 15:22:53 PST",
+      "elapsed_seconds": 51646,
+      "elapsed": "14:20:46"
+    },
+    {
+      "commit": "1918f429b03c2501a60f01570c87dfd623c4216e",
+      "score": 68,
+      "title": "Measure one anonymous watch document without executing or painting it",
+      "proof": "[One-response assessment](diagnostics/20261214-geometry/checks.json) · 800×600 box sizing completed. Active admission rejected. No viewer, media, assets or site milestone.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 23:28:12 UTC",
+      "pacific": "2026-12-14 15:28:12 PST",
+      "elapsed_seconds": 51965,
+      "elapsed": "14:26:05"
     }
   ],
   "visuals": [
