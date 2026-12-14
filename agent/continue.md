@@ -8,6 +8,21 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 
 ## Verified
 
+- 21:58 UTC · 8149ec9 **68/100**. Synthetic-only Linux evidence:
+  [private MediaSource](../evidence/diagnostics/20261214-screen-movie/report.json),
+  [private two-origin app](../evidence/diagnostics/20261214-screen-https/report.json)
+  and [separate clip](../evidence/diagnostics/20261214-screen-clip/report.json).
+  11/11 ordered media controls and 14/14 JSON controls. Received six
+  validated CORS GETs, sealed one video SourceBuffer, hit-tested an actual
+  native video tap, checked four decoded RGB samples at 0/250/500/750 ms
+  plus EOF. Interrupt tests cover a held GET and playback. This is a silent
+  clip with no pre-EOF playback. See tests/isolated/screen/README.md for
+  the exact scope. Next: stream through the same constrained path before
+  the last bytes arrive, maintaining a real cancel/reload lifecycle.
+  Do not increase network authority, run public scripts or use :100 for
+  tests. No promotion, no new real site success. Dedicated :100 uses the
+  last accepted production code (f11ab68); recheck identity before restart.
+
 - 21:34 UTC · eb0f38e **68/100**, private synthetic test only.
   [Isolated session](../evidence/diagnostics/20261214-offline-session/report.json)
   and [actual GTK handoff](../evidence/diagnostics/20261214-visible-session/report.json).

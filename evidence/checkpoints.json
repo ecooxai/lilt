@@ -808,5 +808,23 @@
     68,
     "Show the isolated page in a separate private GTK viewer with native input",
     "Two temporary mapped windows, twelve window-only RGB captures, ten native actions, two missed taps, six negative controls. Only one pinned synthetic transcript and finite action sequence; no media or public-site success. See diagnostics/20261214-visible-session/report.json."
+  ],
+  [
+    "1207b76",
+    68,
+    "Present bounded synthetic media through a reusable RGB/acknowledgment channel",
+    "Silent H.264 testsrc2, 15 decoded, three native captures at 0/250/500 ms. In-window click, suspend/resume and nine denial controls; no site playback or continuous fps claim. See diagnostics/20261214-screen-clip/report.json."
+  ],
+  [
+    "d8e3b3e",
+    68,
+    "Let an isolated scripted page repaint after a controlled cross-origin HTTPS response",
+    "Two private TLS ports; 14 cases, 34 verified requests, 27 native readbacks, seven archived window images. Policy, cancellation, wrong-origin and stale-delivery controls; one data slot only. See diagnostics/20261214-screen-https/report.json."
+  ],
+  [
+    "8149ec9",
+    68,
+    "Fetch six ordered HTTPS media pieces, play sealed MediaSource in a disconnected GTK view, cancel and reload",
+    "11 private cases and 62 HTTPS requests; 18 displayed states. Two full one-second silent runs from one native tap each, 24 frames decoded per run, four displayed at 0/250/500/750 ms plus EOF. Pending third response cancelled in 2.04 ms; decoder stopped in 2.67 ms. No public site or continuous fps claim. See diagnostics/20261214-screen-movie/report.json."
   ]
 ]

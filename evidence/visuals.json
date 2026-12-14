@@ -341,5 +341,117 @@
     "title": "Sealed viewer · visibility change",
     "captured": "2026-12-14T21:32:58.226940+00:00",
     "description": "Original app-window capture from a private Xvfb. Offline HTML/CSS artwork after a real GTK input or initial dispatch; not video or public-site content."
+  },
+  {
+    "file": "diagnostics/20261214-screen-clip/clip-0.png",
+    "checkpoint": "1207b76",
+    "title": "Synthetic H.264 · 0 ms",
+    "captured": "2026-12-14T21:40:25.184383+00:00",
+    "description": "Actual GTK window, isolated decoder pressure test. Silent testsrc2 only; the clip is neither a page nor a live stream."
+  },
+  {
+    "file": "diagnostics/20261214-screen-clip/clip-6.png",
+    "checkpoint": "1207b76",
+    "title": "Synthetic H.264 · 250 ms",
+    "captured": "2026-12-14T21:40:25.592378+00:00",
+    "description": "Actual GTK window, isolated decoder pressure test. Silent testsrc2 only; the clip is neither a page nor a live stream."
+  },
+  {
+    "file": "diagnostics/20261214-screen-clip/clip-12.png",
+    "checkpoint": "1207b76",
+    "title": "Synthetic H.264 · 500 ms",
+    "captured": "2026-12-14T21:40:25.838752+00:00",
+    "description": "Actual GTK window, isolated decoder pressure test. Silent testsrc2 only; the clip is neither a page nor a live stream."
+  },
+  {
+    "file": "diagnostics/20261214-screen-clip/clip-0.png",
+    "checkpoint": "1207b76",
+    "title": "Controlled H.264 · 0 ms",
+    "captured": "2026-12-14T21:40:25.184383+00:00",
+    "description": "Original window pixels from a synthetic test pattern in Lilt’s private GTK receiver; silent local decoder output only, not a live page."
+  },
+  {
+    "file": "diagnostics/20261214-screen-clip/clip-6.png",
+    "checkpoint": "1207b76",
+    "title": "Controlled H.264 · 250 ms",
+    "captured": "2026-12-14T21:40:25.592378+00:00",
+    "description": "Original window pixels from a synthetic test pattern in Lilt’s private GTK receiver; silent local decoder output only, not a live page."
+  },
+  {
+    "file": "diagnostics/20261214-screen-clip/clip-12.png",
+    "checkpoint": "1207b76",
+    "title": "Controlled H.264 · 500 ms",
+    "captured": "2026-12-14T21:40:25.838752+00:00",
+    "description": "Original window pixels from a synthetic test pattern in Lilt’s private GTK receiver; silent local decoder output only, not a live page."
+  },
+  {
+    "file": "diagnostics/20261214-screen-https/mint-before.png",
+    "checkpoint": "d8e3b3e",
+    "title": "Two-origin HTTPS · idle",
+    "captured": "2026-12-14T21:48:59.644008+00:00",
+    "description": "Actual window pixels from the isolated loopback demo. A host-controlled JSON request drives CSS scenery, not media playback or a public site."
+  },
+  {
+    "file": "diagnostics/20261214-screen-https/mint-after.png",
+    "checkpoint": "d8e3b3e",
+    "title": "Two-origin HTTPS · mint",
+    "captured": "2026-12-14T21:48:59.840350+00:00",
+    "description": "Actual window pixels from the isolated loopback demo. A host-controlled JSON request drives CSS scenery, not media playback or a public site."
+  },
+  {
+    "file": "diagnostics/20261214-screen-https/gold-after.png",
+    "checkpoint": "d8e3b3e",
+    "title": "Two-origin HTTPS · gold",
+    "captured": "2026-12-14T21:49:00.476175+00:00",
+    "description": "Actual window pixels from the isolated loopback demo. A host-controlled JSON request drives CSS scenery, not media playback or a public site."
+  },
+  {
+    "file": "diagnostics/20261214-screen-https/policy-after.png",
+    "checkpoint": "d8e3b3e",
+    "title": "Two-origin HTTPS · blocked",
+    "captured": "2026-12-14T21:49:01.021627+00:00",
+    "description": "Actual window pixels from the isolated loopback demo. A host-controlled JSON request drives CSS scenery, not media playback or a public site."
+  },
+  {
+    "file": "diagnostics/20261214-screen-movie/before.png",
+    "checkpoint": "8149ec9",
+    "title": "Controlled MediaSource · before play",
+    "captured": "2026-12-14T21:56:31.594878+00:00",
+    "description": "Private GTK window. The silent testsrc2 movie came from two ephemeral HTTPS ports. The colored progress state is updated by DOM events, not a public site."
+  },
+  {
+    "file": "diagnostics/20261214-screen-movie/frame-0.png",
+    "checkpoint": "8149ec9",
+    "title": "Controlled MediaSource · 0 ms",
+    "captured": "2026-12-14T21:56:31.822581+00:00",
+    "description": "Private GTK window. The silent testsrc2 movie came from two ephemeral HTTPS ports. The colored progress state is updated by DOM events, not a public site."
+  },
+  {
+    "file": "diagnostics/20261214-screen-movie/frame-6.png",
+    "checkpoint": "8149ec9",
+    "title": "Controlled MediaSource · 250 ms",
+    "captured": "2026-12-14T21:56:32.040788+00:00",
+    "description": "Private GTK window. The silent testsrc2 movie came from two ephemeral HTTPS ports. The colored progress state is updated by DOM events, not a public site."
+  },
+  {
+    "file": "diagnostics/20261214-screen-movie/frame-12.png",
+    "checkpoint": "8149ec9",
+    "title": "Controlled MediaSource · 500 ms",
+    "captured": "2026-12-14T21:56:32.290760+00:00",
+    "description": "Private GTK window. The silent testsrc2 movie came from two ephemeral HTTPS ports. The colored progress state is updated by DOM events, not a public site."
+  },
+  {
+    "file": "diagnostics/20261214-screen-movie/frame-18.png",
+    "checkpoint": "8149ec9",
+    "title": "Controlled MediaSource · 750 ms",
+    "captured": "2026-12-14T21:56:32.541021+00:00",
+    "description": "Private GTK window. The silent testsrc2 movie came from two ephemeral HTTPS ports. The colored progress state is updated by DOM events, not a public site."
+  },
+  {
+    "file": "diagnostics/20261214-screen-movie/end.png",
+    "checkpoint": "8149ec9",
+    "title": "Controlled MediaSource · ended",
+    "captured": "2026-12-14T21:56:32.792750+00:00",
+    "description": "Private GTK window. The silent testsrc2 movie came from two ephemeral HTTPS ports. The colored progress state is updated by DOM events, not a public site."
   }
 ]
