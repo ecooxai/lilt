@@ -1,0 +1,23 @@
+[
+  {
+    "title": "First native window",
+    "description": "Isolated local home, before initial engine commit",
+    "checkpoint": "f881bc6",
+    "file": "visuals/first-window.png",
+    "captured": "2026-12-14T09:14:11.450896+00:00"
+  },
+  {
+    "title": "Native form rendering",
+    "description": "Synthetic local form fixture",
+    "checkpoint": "7ed8445",
+    "file": "visuals/forms.png",
+    "captured": "2026-12-14T09:41:52.738375+00:00"
+  },
+  {
+    "title": "User-Agent settings",
+    "description": "Reproduced during later synthetic GTK smoke testing; actual capture time recorded below",
+    "checkpoint": "accbf42",
+    "file": "visuals/ua-controls.png",
+    "captured": "2026-12-14T09:57:39.457195+00:00"
+  }
+]

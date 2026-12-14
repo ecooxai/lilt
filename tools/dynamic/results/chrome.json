@@ -1,0 +1,186 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "engine": "chrome",
+  "version": "Chrome/156.0.8078.47",
+  "worker": null,
+  "jobs": 1,
+  "elapsed_s": 9.614,
+  "rows": [
+    {
+      "test": "css/CSS2/borders/border-dynamic-001.xht",
+      "reference": "css/CSS2/borders/border-dynamic-001-ref.xht",
+      "status": "MATCH",
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 130144,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/CSS2/borders/border-dynamic-002.xht",
+      "reference": "css/CSS2/borders/border-dynamic-001-ref.xht",
+      "status": "MATCH",
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 130144,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/CSS2/normal-flow/margin-collapsing-dynamic.html",
+      "reference": "css/reference/ref-filled-green-100px-square.xht",
+      "status": "MATCH",
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 10000,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/CSS2/normal-flow/max-height-separates-margin-dynamic.html",
+      "reference": "css/reference/ref-filled-green-100px-square-only.html",
+      "status": "INCONCLUSIVE",
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 0,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/CSS2/normal-flow/min-height-separates-margin-dynamic.html",
+      "reference": "css/reference/ref-filled-green-100px-square-only.html",
+      "status": "INCONCLUSIVE",
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 0,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/CSS2/selectors/first-letter-dynamic-003a.xht",
+      "reference": "css/CSS2/selectors/first-letter-dynamic-003-ref.xht",
+      "status": "MATCH",
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 1071,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/CSS2/selectors/first-letter-dynamic-003b.xht",
+      "reference": "css/CSS2/selectors/first-letter-dynamic-003-ref.xht",
+      "status": "MATCH",
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 191,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-cascade/layer-media-toggle.html",
+      "reference": "css/css-cascade/reference/ref-filled-green-100px-square.xht",
+      "status": "MATCH",
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 10000,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-display/display-contents-dynamic-before-after-001.html",
+      "reference": "css/css-display/display-contents-pass-green-no-red-ref.html",
+      "status": "MATCH",
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 119,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-display/display-contents-dynamic-before-after-first-letter-001.html",
+      "reference": "css/css-display/display-contents-pass-green-no-red-ref.html",
+      "status": "MATCH",
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 233,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-flexbox/dynamic-orthogonal-flex-item.html",
+      "reference": "css/reference/ref-filled-green-100px-square-only.html",
+      "status": "MATCH",
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 10000,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-flexbox/fieldset-as-item-dynamic.html",
+      "reference": "css/reference/ref-filled-green-100px-square-only.html",
+      "status": "MATCH",
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 10000,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-position/position-absolute-dynamic-auto-overflow.html",
+      "reference": "css/reference/ref-filled-green-100px-square.xht",
+      "status": "MATCH",
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 10000,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-pseudo/before-after-dynamic-custom-property-001.html",
+      "reference": "css/css-pseudo/before-after-dynamic-custom-property-001-ref.html",
+      "status": "MATCH",
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 380,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-pseudo/before-after-marker-sheet-dynamic.html",
+      "reference": "css/css-pseudo/before-after-marker-sheet-dynamic-ref.html",
+      "status": "MATCH",
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 841,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-pseudo/before-dynamic-display-none.html",
+      "reference": "css/reference/pass_if_pass_below.html",
+      "status": "MATCH",
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 9988,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-pseudo/before-preceding-whitespace-dynamic.html",
+      "reference": "css/reference/pass_if_two_words.html",
+      "status": "INCONCLUSIVE",
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 0,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-transforms/perspective-containing-block-dynamic-1a.html",
+      "reference": "css/css-transforms/containing-block-dynamic-1-ref.html",
+      "status": "MATCH",
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 20000,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-transforms/perspective-containing-block-dynamic-1b.html",
+      "reference": "css/css-transforms/containing-block-dynamic-1-ref.html",
+      "status": "MATCH",
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 20000,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-transforms/transform-containing-block-dynamic-1a.html",
+      "reference": "css/css-transforms/containing-block-dynamic-1-ref.html",
+      "status": "MATCH",
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 20400,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-transforms/transform-containing-block-dynamic-1b.html",
+      "reference": "css/css-transforms/containing-block-dynamic-1-ref.html",
+      "status": "MATCH",
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 20000,
+      "nonblank_pair_match": true
+    },
+    {
+      "test": "css/css-variables/variable-generated-content-dynamic-001.html",
+      "reference": "css/css-variables/variable-generated-content-dynamic-001-ref.html",
+      "status": "MATCH",
+      "different_pixels": 0,
+      "changed_vs_scripts_off": 230,
+      "nonblank_pair_match": true
+    }
+  ]
+}

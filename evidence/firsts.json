@@ -1,0 +1,14 @@
+{
+  "YouTube playback": {
+    "status": "pending",
+    "criterion": "One real video visibly advancing with matching player time on YouTube."
+  },
+  "Google search": {
+    "status": "pending",
+    "criterion": "Enter a benign query on Google.com and render its actual search results."
+  },
+  "ChatGPT conversation": {
+    "status": "pending",
+    "criterion": "Send a benign message on ChatGPT.com and visibly receive a genuine reply, without bypassing any sign-in or challenge."
+  }
+}

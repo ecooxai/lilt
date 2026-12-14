@@ -1,0 +1,129 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "pairs": [
+    [
+      "css/CSS2/borders/border-dynamic-001.xht",
+      "css/CSS2/borders/border-dynamic-001-ref.xht"
+    ],
+    [
+      "css/CSS2/borders/border-dynamic-002.xht",
+      "css/CSS2/borders/border-dynamic-001-ref.xht"
+    ],
+    [
+      "css/CSS2/normal-flow/margin-collapsing-dynamic.html",
+      "css/reference/ref-filled-green-100px-square.xht"
+    ],
+    [
+      "css/CSS2/normal-flow/max-height-separates-margin-dynamic.html",
+      "css/reference/ref-filled-green-100px-square-only.html"
+    ],
+    [
+      "css/CSS2/normal-flow/min-height-separates-margin-dynamic.html",
+      "css/reference/ref-filled-green-100px-square-only.html"
+    ],
+    [
+      "css/CSS2/selectors/first-letter-dynamic-003a.xht",
+      "css/CSS2/selectors/first-letter-dynamic-003-ref.xht"
+    ],
+    [
+      "css/CSS2/selectors/first-letter-dynamic-003b.xht",
+      "css/CSS2/selectors/first-letter-dynamic-003-ref.xht"
+    ],
+    [
+      "css/css-cascade/layer-media-toggle.html",
+      "css/css-cascade/reference/ref-filled-green-100px-square.xht"
+    ],
+    [
+      "css/css-display/display-contents-dynamic-before-after-001.html",
+      "css/css-display/display-contents-pass-green-no-red-ref.html"
+    ],
+    [
+      "css/css-display/display-contents-dynamic-before-after-first-letter-001.html",
+      "css/css-display/display-contents-pass-green-no-red-ref.html"
+    ],
+    [
+      "css/css-flexbox/dynamic-orthogonal-flex-item.html",
+      "css/reference/ref-filled-green-100px-square-only.html"
+    ],
+    [
+      "css/css-flexbox/fieldset-as-item-dynamic.html",
+      "css/reference/ref-filled-green-100px-square-only.html"
+    ],
+    [
+      "css/css-position/position-absolute-dynamic-auto-overflow.html",
+      "css/reference/ref-filled-green-100px-square.xht"
+    ],
+    [
+      "css/css-pseudo/before-after-dynamic-custom-property-001.html",
+      "css/css-pseudo/before-after-dynamic-custom-property-001-ref.html"
+    ],
+    [
+      "css/css-pseudo/before-after-marker-sheet-dynamic.html",
+      "css/css-pseudo/before-after-marker-sheet-dynamic-ref.html"
+    ],
+    [
+      "css/css-pseudo/before-dynamic-display-none.html",
+      "css/reference/pass_if_pass_below.html"
+    ],
+    [
+      "css/css-pseudo/before-preceding-whitespace-dynamic.html",
+      "css/reference/pass_if_two_words.html"
+    ],
+    [
+      "css/css-transforms/perspective-containing-block-dynamic-1a.html",
+      "css/css-transforms/containing-block-dynamic-1-ref.html"
+    ],
+    [
+      "css/css-transforms/perspective-containing-block-dynamic-1b.html",
+      "css/css-transforms/containing-block-dynamic-1-ref.html"
+    ],
+    [
+      "css/css-transforms/transform-containing-block-dynamic-1a.html",
+      "css/css-transforms/containing-block-dynamic-1-ref.html"
+    ],
+    [
+      "css/css-transforms/transform-containing-block-dynamic-1b.html",
+      "css/css-transforms/containing-block-dynamic-1-ref.html"
+    ],
+    [
+      "css/css-variables/variable-generated-content-dynamic-001.html",
+      "css/css-variables/variable-generated-content-dynamic-001-ref.html"
+    ]
+  ],
+  "sha256": {
+    "css/CSS2/borders/border-dynamic-001.xht": "bfe96a4025eb0233aeaecbe6f86aa6f5aa02da6d2617f7dc817a7a0ebcb240ef",
+    "css/CSS2/borders/border-dynamic-001-ref.xht": "631a31b55a15b4564e29420293e897913629e7272d6b6982aa174323d8d4a83b",
+    "css/CSS2/borders/border-dynamic-002.xht": "587c7f4fbab641529facc9d0836807c4965618633d9d735c287f1809e1b0e501",
+    "css/CSS2/normal-flow/margin-collapsing-dynamic.html": "567960414d333cc04726a0ff6305af4c11df8d692ddea1fbec6cea040f25962a",
+    "css/reference/ref-filled-green-100px-square.xht": "b7d98bb3f8b7b70e8f76f0b7e99566bc09ca5e5cbae1cef571d7843be87da4f0",
+    "css/CSS2/normal-flow/max-height-separates-margin-dynamic.html": "1fead749666a1bdb0b07729816e1d666de4df9bf37b9e0a45dcad7158d76da4f",
+    "css/reference/ref-filled-green-100px-square-only.html": "16374b3cb3d9ecd468a0a6bd73977b8613a71623c556a556cb15b555dedfe95b",
+    "css/CSS2/normal-flow/min-height-separates-margin-dynamic.html": "f63984bdb25cd9740447b2189c062bc384f06e3289e47801c726db3b55b75c6c",
+    "css/CSS2/selectors/first-letter-dynamic-003a.xht": "69ae8643ced8e938381c7c917238405f3e0a52a734be39fac3504d8fe9495974",
+    "css/CSS2/selectors/first-letter-dynamic-003-ref.xht": "1cfcb78b47b4d0d6aaf0bebc57524422cbf470c25af113586bcca49dba2bba16",
+    "css/CSS2/selectors/first-letter-dynamic-003b.xht": "0e9295a844bb10a213809e72e9be526fb252aeee39520af7268612bcdbf15650",
+    "css/css-cascade/layer-media-toggle.html": "481d06fd33fd8002c9870e14a7477ee54f1f846f60fa8c76cbbf47ad4bc5ab3e",
+    "css/css-cascade/reference/ref-filled-green-100px-square.xht": "b7d98bb3f8b7b70e8f76f0b7e99566bc09ca5e5cbae1cef571d7843be87da4f0",
+    "css/css-display/display-contents-dynamic-before-after-001.html": "d9111c784a9b2a88a2c6848bb7241a795234248c06a0194171b4c4d8aacd5acf",
+    "css/css-display/display-contents-pass-green-no-red-ref.html": "fe9bb1a3218c2bbb3c6cfdab1c3e31550d556b391dfe0ac364c83f1292a6da1f",
+    "css/css-display/display-contents-dynamic-before-after-first-letter-001.html": "66412852ed55f5217266248e9cbd5d2b3a79af14ad961a72d59b93db906e122d",
+    "css/css-flexbox/dynamic-orthogonal-flex-item.html": "dd791f73672a94843ee11e653619508e61e7c15f15e1ef54370b66aa3766bff0",
+    "css/css-flexbox/fieldset-as-item-dynamic.html": "1f975009a09038666648eafea2d389a58bf618fd148cf17e27ae782047223f30",
+    "css/css-position/position-absolute-dynamic-auto-overflow.html": "e7b23c0026ecedce6930225b3aa4128ad400ddb33b81c66e9e7890730848389c",
+    "css/css-pseudo/before-after-dynamic-custom-property-001.html": "2f1f3f7c7573659b931db6eecaf152c9973f363276a97328257de26f554df6fb",
+    "css/css-pseudo/before-after-dynamic-custom-property-001-ref.html": "5e7624dc2bdbe01f08b96b9aa6871ecf1c3ef6e633c245117e04974d081e869d",
+    "css/css-pseudo/before-after-marker-sheet-dynamic.html": "988b0d7492dcdc440036502e4603046e6c0231e87ca1862f212d13c47663f3a9",
+    "css/css-pseudo/before-after-marker-sheet-dynamic-ref.html": "d0d1b8e7cb9645da164ad25b445e780fbe239043216e8b821b7548dde902b461",
+    "css/css-pseudo/before-dynamic-display-none.html": "8c28384ef1d6fee5298dea971792bd35deed3f2b69b934b9dcb72d0a39b6e6ff",
+    "css/reference/pass_if_pass_below.html": "6a777051156b63f43e5819452056fbbca8e3c1e1f5ebabb5e23ceacfe6dd2dd9",
+    "css/css-pseudo/before-preceding-whitespace-dynamic.html": "752c7bb5c35c1e5d538c169ad16eb13a5364c6c00bbfa08cbd4d96fb3dce7083",
+    "css/reference/pass_if_two_words.html": "e327b3f9853ade7ec3b0161b8ad8b28a4ba96ad1a891f93d6c0af3095a090668",
+    "css/css-transforms/perspective-containing-block-dynamic-1a.html": "356eb872e5d983cac49c5eabed817c9e9bfc5986a5102ffef5eba9046d8ace63",
+    "css/css-transforms/containing-block-dynamic-1-ref.html": "e71e877f5cc56e46ac202d6277154396b71fd703e944f728f1367741e442e003",
+    "css/css-transforms/perspective-containing-block-dynamic-1b.html": "506ac6075f51d284556b350a0f34a6ee1985f8b89c6ad1c5cbe50cccaf9a2174",
+    "css/css-transforms/transform-containing-block-dynamic-1a.html": "393fb47b7e91c672ab18783bf470f60f48ae05cca4df41dfa096c3765b8389a7",
+    "css/css-transforms/transform-containing-block-dynamic-1b.html": "67cbaf72402ddb7c34c7d5a2fa9c2c2711c292149d1865b96c1cf08cf32c213c",
+    "css/css-variables/variable-generated-content-dynamic-001.html": "189cf9e61cb179c1aee43399068230209a784739183673584449206a8f98a216",
+    "css/css-variables/variable-generated-content-dynamic-001-ref.html": "206a095293076ad414eb6dee8a2b86489894c4b1b7a5392d2c4f54df9e3bb17a"
+  }
+}

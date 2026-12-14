@@ -1,0 +1,116 @@
+[
+  [
+    "14af479",
+    1,
+    "C-only workspace initialized",
+    "New local repository and branch; no browser embedding."
+  ],
+  [
+    "9a63475",
+    2,
+    "Virtual input studio",
+    "Synthetic blue/dark and silence, bounded Y4M and PCM-WAV previews. Test-only input, no physical capture."
+  ],
+  [
+    "f881bc6",
+    4,
+    "First native browser slice",
+    "DOM, own CSS and layout, Cairo/Pango paint, HTTP(S), tabs and navigation. See initial native preview."
+  ],
+  [
+    "9a82afa",
+    5,
+    "Selected basic WPT reftests",
+    "Lilt 33/42 → 42/42; Chrome 156 42/42. Local file mode, same-engine test/reference comparison. [Reports](../tools/wpt/results/)."
+  ],
+  [
+    "af3c318",
+    6,
+    "Standalone local video",
+    "Four GTK checks including rendered color, pause, seek/replay and EOF. Video only at this revision."
+  ],
+  [
+    "70e13f4",
+    6,
+    "Independent Blink cohort",
+    "Early Lilt 4/16 nonblank same-engine matches, only two visually plausible. Chrome 16/16."
+  ],
+  [
+    "aa80ff1",
+    7,
+    "Optional isolated local scripts",
+    "Six inline script checks, process isolation, basic DOM mutation, timeout and no imported JS OS modules."
+  ],
+  [
+    "4077e05",
+    7,
+    "Inline and gradient layout",
+    "Flow, outlines and two-stop gradient work. Follow-up geometry fixes still required."
+  ],
+  [
+    "6a3ae3e",
+    8,
+    "Layout follow-up",
+    "Lilt 42/42 WPT and 16/16 Blink same-engine static nonblank matches. Fonts and gradient positions still differ from Chrome."
+  ],
+  [
+    "391d690",
+    8,
+    "CPU and GL composition",
+    "Isolated framebuffer readback, 2× scaling, one upload and four cached presentations. Tesla T4 on :0, llvmpipe on :100. CPU page raster retained."
+  ],
+  [
+    "accbf42",
+    9,
+    "Editable Chrome-compatible User-Agent",
+    "15 real loopback requests, five local navigator scenarios, Save/Cancel/Reset, control-character rejection. Fresh-start Chrome network request event matched navigator."
+  ],
+  [
+    "5114d4b",
+    10,
+    "Local video with optional muted audio",
+    "7/7 path and byte playback + 2/2 audio routes, also under ASan/UBSan. SDL dummy sink; hardware sound unverified."
+  ],
+  [
+    "7ed8445",
+    11,
+    "Forms and HTML video",
+    "Four unit groups and 11 GTK states with five exact loopback requests; advancing one-second playback, no preloading. Not remote streaming."
+  ],
+  [
+    "06f23c4",
+    11,
+    "Static CPU microbenchmark",
+    "26 equivalent RGBA outputs. Fresh-command medians 41.35 ms vs 723.53 ms; sampled peak tree PSS 4.44 vs 253.67 MiB. CLI vs a full new Chrome profile, not browsing. [Method](../tools/perf/README.md)."
+  ],
+  [
+    "ba47f0c",
+    12,
+    "Record one browser page",
+    "Three synthetic WebM files decoded. 15-frame red-to-blue scroll, 5-frame tab switch and 4-frame window close; no desktop or audio."
+  ],
+  [
+    "02d9226",
+    12,
+    "Three-tab startup",
+    "Three independent GTK tabs verified with a local fixture; timestamp is the startup feature commit. This is not a success on any requested web app."
+  ],
+  [
+    "76027d6",
+    12,
+    "Managed preview",
+    "Private marker + owner, PID and start-time checks, graceful replacement on :100."
+  ],
+  [
+    "7150365",
+    13,
+    "Local scripted DOM lifecycle",
+    "17 local checks and 37.148 s integrated smoke pass. Dynamic reftests 2/22 qualifying final matches, not proof of first-letter rendering. Chrome 22 raw, 19 changed vs script-off. [Reports](../tools/dynamic/results/)."
+  ],
+  [
+    "53744bb",
+    13,
+    "Multiline search activation",
+    "12 synthetic GTK states and six exact local requests, Ctrl+Enter and UTF-8 form submission verified. Not a Google result."
+  ]
+]
