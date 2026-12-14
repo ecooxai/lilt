@@ -315,6 +315,8 @@ static int emit_event(JSContext *c,JSRuntime *rt,JSValue global,JSValue doc,int 
 #ifdef LILT_TEST_NETWORK
 #include "fetch_task.h"
 #endif
+#include "url_params.h"
+#include "encoding.h"
 #include "dom_timer.h"
 #include "dom_session.h"
 static int execute(JSContext *c,JSRuntime *rt,int interactive){
@@ -329,7 +331,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     JS_SetPropertyStr(c,global,"navigator",JS_DupValue(c,navigator));
     setstr(c,doc,"title",page.title);setstr(c,doc,"readyState","loading");
     unsigned original=page.count;
-    int status=style_prototype(c)||events_start(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||timers_begin(c,global)||input_init(c,global,navigator);
+    int status=params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||timers_begin(c,global)||input_init(c,global,navigator);
     JS_FreeValue(c,navigator);
 #ifdef LILT_TEST_NETWORK
     if(!status)method(c,global,"fetch",fetch_get,1,0);
@@ -358,7 +360,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
 #endif
     if(!status)status=collect(c,doc);
     if(interactive&&!status)status=run_local_events(c,rt,doc,original);
-    input_end(c);timers_end(c);tree_finish(c);events_finish(c);
+    JS_FreeValue(c,intrinsic_u8);urls_end(c);params_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
     for(unsigned i=0;i<page.count;i++){JS_FreeValue(c,token_lists[i]);JS_FreeValue(c,elements[i]);}
     if(!interactive&&!status)compact_output(original);
     JS_FreeValue(c,token_proto);

@@ -1,0 +1,60 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "scripts": [
+    {
+      "name": "append",
+      "file": "url/urlsearchparams-append.any.js",
+      "sha256": "b3fdef26237562dee586c7768af5b484b3ff9d372595d8a8e59b7ebd1099c19b"
+    },
+    {
+      "name": "constructor",
+      "file": "url/urlsearchparams-constructor.any.js",
+      "sha256": "0bc48950e56b6ae61e1664ba4a63c13e9810e6ba193c3cbe6c23ef0a5751d825"
+    },
+    {
+      "name": "delete",
+      "file": "url/urlsearchparams-delete.any.js",
+      "sha256": "946cf6e91d89a4d40ca848430ec8298e2de6fbbd3a9d1efd7b47425ce90a55c1"
+    },
+    {
+      "name": "foreach",
+      "file": "url/urlsearchparams-foreach.any.js",
+      "sha256": "10b7a4576bf9c743eb056c3526bd7d072237ee43817d5a3e7af28d172ad0fe5c"
+    },
+    {
+      "name": "get",
+      "file": "url/urlsearchparams-get.any.js",
+      "sha256": "0bfd999026f963ffc3f021cf509d1e8f3300cddd52c21ebffcd392d8d43bca34"
+    },
+    {
+      "name": "getall",
+      "file": "url/urlsearchparams-getall.any.js",
+      "sha256": "f6501e719a9ab88c648d1bff0da30b2efda7aaa16d9e4220e95a952fdc17be8c"
+    },
+    {
+      "name": "has",
+      "file": "url/urlsearchparams-has.any.js",
+      "sha256": "568dcc6cb4b4ff7c9fbf59482bcde7b38c1c9da4247dd121894e1fedb8ddf352"
+    },
+    {
+      "name": "set",
+      "file": "url/urlsearchparams-set.any.js",
+      "sha256": "41771dec1616c4715c33a2a77b3125483c4bce24998e344222e9b8d1f49d68de"
+    },
+    {
+      "name": "size",
+      "file": "url/urlsearchparams-size.any.js",
+      "sha256": "cc17292db2bc179bd2629be9867ded0b413de399a6ce1fbf8943d012894cac94"
+    },
+    {
+      "name": "sort",
+      "file": "url/urlsearchparams-sort.any.js",
+      "sha256": "cdfc1ef89cfcefa5fae94ebdeaa2a869c47b47b47d08aba4c7db0b6e44b31fca"
+    },
+    {
+      "name": "stringifier",
+      "file": "url/urlsearchparams-stringifier.any.js",
+      "sha256": "e74bc1ea5286424817406c6281ff923adf8e418513f3806ba0c19c76c10ee4b6"
+    }
+  ]
+}

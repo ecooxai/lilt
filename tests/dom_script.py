@@ -4,7 +4,38 @@ from tempfile import TemporaryDirectory
 from pathlib import Path
 from subprocess import run
 import time,re
-cases=[
+queries=[
+("utf8 roundtrip","let s='文字 ✨';return new TextDecoder().decode(new TextEncoder().encode(s))===s"),
+("utf8 boundary","let r=new Uint8Array(4);let x=new TextEncoder().encodeInto('a🚀',r);return x.read===1&&x.written===1&&r[0]===97"),
+("utf8 streaming","let t=new TextDecoder();return t.decode(new Uint8Array([239,187]),{stream:true})===''&&t.decode(new Uint8Array([191,240,159,154]),{stream:true})===''&&t.decode(new Uint8Array([128]))==='🚀'"),
+("utf8 invalid","try{new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array([255]))}catch(e){return e instanceof TypeError}"),
+("utf8 offset","let x=new Uint8Array([66,195,169,65]);return new TextDecoder().decode(x.subarray(1,3))==='é'"),
+("string form data","let f=new FormData();f.append('x','01');f.append('x','02');let p=new URLSearchParams(f);f.set('x','03');return String(p)==='x=01&x=02'&&f.get('x')==='03'"),
+("brand failure","let e=new DOMException('bad','SyntaxError');if(e.name!=='SyntaxError'||e.code!==12)return false;try{let c=DOMException.prototype.code}catch(err){return err instanceof TypeError}"),
+("url constructor", "let u=new URL('../art?q=one+two#top','https://ExAmple.org:443/a/b');return u.origin==='https://example.org'&&u.pathname==='/art'&&u.hash==='#top'&&u.searchParams.get('q')==='one two'&&u.toJSON()===u.href"),
+("url in both directions", "let u=new URL('https://e.test/'),p=u.searchParams;u.search='?q=x%20y&q=z';p.set('q','next +');return p===u.searchParams&&u.href==='https://e.test/?q=next+%2B'"),
+("url opaque", "let u=new URL('data:note  ?tag#x');u.searchParams.delete('tag');return u.origin==='null'&&u.href==='data:note %20#x'"),
+("url escaped bytes", "let u=new URL('http://[::1]:81/%41?q=%2b');return u.host==='[::1]:81'&&u.hostname==='[::1]'&&u.port==='81'&&u.searchParams.get('q')==='+'&&String(u)==='http://[::1]:81/%41?q=%2b'"),
+("url relink", "let u=new URL('http://a.b/?id=1'),p=u.searchParams;u.href='https://x.test/?id=2#here';u.pathname='/foo?v';return u.searchParams===p&&p.get('id')==='2'&&u.href==='https://x.test/foo%3Fv?id=2#here'"),
+("url distinguish empties", "let u=new URL('https://a.test/?#');if(u.href!=='https://a.test/?#')return false;u.searchParams.sort();u.hash='';return u.href==='https://a.test/'"),
+("url static parse", "return URL.canParse('./foo','https://a.test/')&&!URL.canParse('not a url')&&URL.parse('invalid')===null&&URL.parse('https://EXAMPLE.ORG').href==='https://example.org/'"),
+("query normalized keys", r"let q=new URLSearchParams({'\udc00a':1,other:2,'\udc03a':3});return String(q)==='%EF%BF%BDa=3&other=2'"),
+("query constructor", "let q=new URLSearchParams('?a=1&a=2&&b');return q.size===3&&q.get('a')==='1'&&q.getAll('a').join()==='1,2'&&q.get('b')===''&&q.get('c')===null"),
+("query utf8", "let q=new URLSearchParams('a=hello+world&b=%c3%a9&%2b=%00');return q.get('+')==='\\0'&&q.toString()==='a=hello+world&b=%C3%A9&%2B=%00'"),
+("query form encoding", "let q=new URLSearchParams({a:'!~+ *_-.'});return String(q)==='a=%21%7E%2B+*_-' + '.'"),
+("query percent decoding", "let q=new URLSearchParams('a=%FF&b=%E2%82&c=%3g');return String(q)==='a=%EF%BF%BD&b=%EF%BF%BD&c=%253g'"),
+("query surrogate", r"return String(new URLSearchParams({a:'\ud800',b:'\udc2e'}))==='a=%EF%BF%BD&b=%EF%BF%BD'"),
+("query sequence", "let q=new URLSearchParams([['a',1],['a',true],['b',null]]);return q.has('a','true')&&!q.has('a','foo')&&String(q)==='a=1&a=true&b=null'"),
+("query clone", "let q=new URLSearchParams('a=1&a=2&b=b'),r=new URLSearchParams(q);r.set('a','3');return q.size===3&&r.size===2&&r.get('a')==='3'"),
+("query stable utf16 sort", "let q=new URLSearchParams('b=5&🚀=2&a=3&a=4&\\uFFFD=1');q.sort();return Array.from(q.values()).join()==='3,4,5,2,1'"),
+("query live iteration", "let q=new URLSearchParams('a=1&b=2&c=3'),s='';q.forEach((v,k,o)=>{s+=k+v;if(o===q)o.delete(k)});return s==='a1c3'&&String(q)==='b=2'"),
+("query optional delete", "let q=new URLSearchParams('a=1&a=2&a=1');q.delete('a',1);return q.size===1&&q.has('a',undefined)&&!q.has('a',1)"),
+("query iterator prototype", "let q=new URLSearchParams({k:1});return q[Symbol.iterator]===q.entries&&Object.prototype.toString.call(q)==='[object URLSearchParams]'&&[...q.keys()].join()==='k'"),
+("query invalid shape", "try{new URLSearchParams([['x']])}catch(e){return e instanceof TypeError}"),
+("query short method", "try{new URLSearchParams().append('a')}catch(e){return e instanceof TypeError}"),
+("query inherited record", "let q=new URLSearchParams(Object.assign(Object.create({ignored:2}),{a:3}));return q+''==='a=3'"),
+]
+cases=[(name,'<script>document.title=String((()=>{'+script+'})())</script>',"true") for name,script in queries]+[
 ("fixture broker not installed",'<script>document.title=typeof window.fetch</script>',"undefined"),
 ("opaque local origin",'<script>document.title=window.origin</script>',"null"),
 ("no virtual access",'<script>navigator.mediaDevices.getUserMedia({audio:true,video:true}).catch(e=>document.title=e.name)</script>',"NotAllowedError"),

@@ -1,6 +1,7 @@
 #ifndef LILT_ORIGIN_H
 #define LILT_ORIGIN_H
 #include <glib.h>
+#define LILT_MAX_URI 8192
 
 /* Tuple and opaque origin model:
  * https://html.spec.whatwg.org/multipage/browsers.html#concept-origin

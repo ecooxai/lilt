@@ -10,7 +10,6 @@
 #define LILT_MAX_RULES 1024
 #define LILT_MAX_HEIGHT 1000000
 #define LILT_MAX_TEXT 500000
-#define LILT_MAX_URI 8192
 #define LILT_MATCH_LIMIT 500u
 
 typedef struct Document Document;

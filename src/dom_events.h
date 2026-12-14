@@ -5,7 +5,18 @@
  * Event propagation model: https://dom.spec.whatwg.org/#dispatching-events
  * The per-frame object pool is released at the end of this document. */
 enum { EV_LIMIT=256, LISTENER_LIMIT=256, PATH_LIMIT=NODES+2, EVENT_NAME=128 };
+typedef struct {JSValue name,message;int code;} DOMFailure;
+static JSClassID failure_class;
 static JSValue exception_proto;
+static void exception_free(JSRuntime *rt,JSValue obj){
+    DOMFailure *d=JS_GetOpaque(obj,failure_class);if(!d)return;
+    JS_FreeValueRT(rt,d->name);JS_FreeValueRT(rt,d->message);js_free_rt(rt,d);
+}
+static JSValue exception_get(JSContext *c,JSValueConst obj,int argc,JSValueConst *args,int key){
+    (void)argc;(void)args;
+    DOMFailure *d=JS_GetOpaque2(c,obj,failure_class);if(!d)return JS_EXCEPTION;
+    return key==2?JS_NewInt32(c,d->code):JS_DupValue(c,key?d->message:d->name);
+}
 static JSValue exception_value(JSContext *c,const char *name,const char *message){
     static const char *names[]={"","IndexSizeError","DOMStringSizeError","HierarchyRequestError",
          "WrongDocumentError","InvalidCharacterError","NoDataAllowedError","NoModificationAllowedError",
@@ -14,9 +25,12 @@ static JSValue exception_value(JSContext *c,const char *name,const char *message
          "SecurityError","NetworkError","AbortError","URLMismatchError","QuotaExceededError","TimeoutError",
          "InvalidNodeTypeError","DataCloneError"};
     int code=0;for(int i=1;i<26;i++)if(!strcmp(name,names[i]))code=i;
-    JSValue obj=JS_NewObjectProto(c,exception_proto);
-    setstr(c,obj,"name",name);setstr(c,obj,"message",message);
-    JS_DefinePropertyValueStr(c,obj,"code",JS_NewInt32(c,code),JS_PROP_ENUMERABLE);
+    JSValue obj=JS_NewObjectProtoClass(c,exception_proto,failure_class);
+    if(JS_IsException(obj))return obj;
+    DOMFailure *d=js_mallocz(c,sizeof *d);
+    if(!d){JS_FreeValue(c,obj);return JS_EXCEPTION;}
+    JS_SetOpaque(obj,d);d->code=code;d->name=JS_NewString(c,name);d->message=JS_NewString(c,message);
+    if(JS_IsException(d->name)||JS_IsException(d->message)){JS_FreeValue(c,obj);return JS_EXCEPTION;}
     return obj;
 }
 static JSValue throw_dom(JSContext *c,const char *name,const char *message){
@@ -33,6 +47,9 @@ static JSValue exception_ctor(JSContext *c,JSValueConst self,int argc,JSValueCon
     return obj;
 }
 static int exceptions_start(JSContext *c,JSValue global){
+    JS_NewClassID(&failure_class);
+    const JSClassDef def={.class_name="DOMException",.finalizer=exception_free};
+    if(JS_NewClass(JS_GetRuntime(c),failure_class,&def))return -1;
     JSValue error=JS_GetPropertyStr(c,global,"Error"),proto=JS_GetPropertyStr(c,error,"prototype");
     exception_proto=JS_NewObjectProto(c,proto);JS_FreeValue(c,proto);JS_FreeValue(c,error);
     JSValue ctor=JS_NewCFunctionMagic(c,exception_ctor,"DOMException",0,JS_CFUNC_constructor_magic,0);
@@ -45,6 +62,14 @@ static int exceptions_start(JSContext *c,JSValue global){
     for(int i=0;i<25;i++){
         JS_DefinePropertyValueStr(c,ctor,names[i],JS_NewInt32(c,i+1),JS_PROP_ENUMERABLE);
         JS_DefinePropertyValueStr(c,exception_proto,names[i],JS_NewInt32(c,i+1),JS_PROP_ENUMERABLE);
+    }
+    const char *properties[]={"name","message","code"};
+    for(int i=0;i<3;i++){
+        JSAtom k=JS_NewAtom(c,properties[i]);
+        JS_DefinePropertyGetSet(c,exception_proto,k,
+            JS_NewCFunctionMagic(c,exception_get,"get",0,JS_CFUNC_generic_magic,i),
+            JS_UNDEFINED,JS_PROP_ENUMERABLE|JS_PROP_CONFIGURABLE);
+        JS_FreeAtom(c,k);
     }
     return JS_SetPropertyStr(c,global,"DOMException",ctor);
 }

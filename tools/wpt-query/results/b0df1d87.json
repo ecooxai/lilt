@@ -1,0 +1,980 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "sha256": {
+    "lilt": "5986f387f699e1ab172652e9a93389b0fc727470a9dd821f40bccef8380dbe55",
+    "lilt-js": "b0df1d8773de9c8d316f18b38fb1a9cb5603be592e5af98a5fc79ef7a642ef85"
+  },
+  "jobs": 6,
+  "chrome": "Chrome/156.0.8078.47",
+  "controls": "DOM-a223e583-P1.F1.F1.R0.P0",
+  "overall": {
+    "total": 98,
+    "chrome_original": 96,
+    "chrome_positive_assertions": 95,
+    "lilt_returned": 0,
+    "strict": {
+      "unsupported": 98
+    }
+  },
+  "by_api": {
+    "DOMException": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 1
+      }
+    },
+    "FormData": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 1
+      }
+    },
+    "TextEncoder": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 1
+      }
+    },
+    "URL-linked": {
+      "total": 22,
+      "chrome_original": 20,
+      "chrome_positive_assertions": 19,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 22
+      }
+    },
+    "standalone": {
+      "total": 73,
+      "chrome_original": 73,
+      "chrome_positive_assertions": 73,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 73
+      }
+    }
+  },
+  "resources": {
+    "chrome": {
+      "wall_seconds": 1.176,
+      "child_cpu_s": 1.555,
+      "max_individual_RSS_native": 207292,
+      "peak_sampled_PSS_MiB": 336.41,
+      "child_block_writes_MiB": 7.871,
+      "artifacts_delta_MiB": 3.307,
+      "flags": [],
+      "disk_MiB": [
+        1008047.89,
+        1008047.89
+      ],
+      "samples": 2
+    },
+    "lilt": {
+      "wall_seconds": 0.181,
+      "child_cpu_s": 0.379,
+      "max_individual_RSS_native": 17920,
+      "peak_sampled_PSS_MiB": 4.26,
+      "child_block_writes_MiB": 0.051,
+      "artifacts_delta_MiB": 0.002,
+      "flags": [],
+      "disk_MiB": [
+        1008047.89,
+        1008047.89
+      ],
+      "samples": 1
+    }
+  },
+  "tests": [
+    {
+      "file": "append",
+      "name": "Append same name",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "append",
+      "name": "Append empty strings",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "append",
+      "name": "Append null",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "append",
+      "name": "Append multiple",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Basic URLSearchParams construction",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "URLSearchParams constructor, no arguments",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "URLSearchParams constructor, remove leading \"?\"",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "URLSearchParams constructor, remove only one leading \"?\"",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "URLSearchParams constructor, DOMException as argument",
+      "group": "DOMException",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "URLSearchParams constructor, empty string as argument",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "URLSearchParams constructor, {} as argument",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "URLSearchParams constructor, string.",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P27",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "URLSearchParams constructor, object.",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "URLSearchParams constructor, FormData.",
+      "group": "FormData",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Parse +",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Parse encoded +",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Parse %2B",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Parse =",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Parse space",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Parse %20",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Parse \\0",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Parse %00",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Parse \u2384",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Parse %e2%8e%84",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Parse \ud83d\udca9",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Parse %f0%9f%92%a9",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Constructor with sequence of sequences of strings",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Constructor with sequence of sequences of non-strings",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Constructor with record of non-strings, in property order",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Construct with object with +",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Construct with object with two keys",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Construct with array with two keys",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Construct with 2 unpaired surrogates (no trailing)",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Construct with 3 unpaired surrogates (no leading)",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Construct with object with NULL, non-ASCII, and surrogate keys",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "constructor",
+      "name": "Custom [Symbol.iterator]",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "delete",
+      "name": "Delete basics",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "delete",
+      "name": "Deleting appended multiple",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "delete",
+      "name": "Deleting all params removes ? from URL",
+      "group": "URL-linked",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "delete",
+      "name": "Removing non-existent param removes ? from URL",
+      "group": "URL-linked",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "delete",
+      "name": "Changing the query of a URL with an opaque path with trailing spaces",
+      "group": "URL-linked",
+      "chrome_original": 1,
+      "chrome_adapter": "F4",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "delete",
+      "name": "Changing the query of a URL with an opaque path with trailing spaces and a fragment",
+      "group": "URL-linked",
+      "chrome_original": 1,
+      "chrome_adapter": "F2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "delete",
+      "name": "Two-argument delete()",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "delete",
+      "name": "Two-argument delete() respects undefined as second arg",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "foreach",
+      "name": "ForEach Check",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "foreach",
+      "name": "For-of Check",
+      "group": "URL-linked",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "foreach",
+      "name": "empty",
+      "group": "URL-linked",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "foreach",
+      "name": "delete next param during iteration",
+      "group": "URL-linked",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "foreach",
+      "name": "delete current param during iteration",
+      "group": "URL-linked",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "foreach",
+      "name": "delete every param seen during iteration",
+      "group": "URL-linked",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "foreach",
+      "name": "keys(), values() and entries()",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "foreach",
+      "name": "ForEach passes the URLSearchParams object",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "get",
+      "name": "Get basics",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "get",
+      "name": "More get() basics",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getall",
+      "name": "getAll() basics",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getall",
+      "name": "getAll() multiples",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "has",
+      "name": "Has basics",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "has",
+      "name": "has() following delete()",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "has",
+      "name": "Two-argument has()",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P7",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "has",
+      "name": "Two-argument has() respects undefined as second arg",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "set",
+      "name": "Set basics",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "set",
+      "name": "URLSearchParams.set",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "size",
+      "name": "URLSearchParams's size and deletion",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "size",
+      "name": "URLSearchParams's size and addition",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "size",
+      "name": "URLSearchParams's size when obtained from a URL",
+      "group": "URL-linked",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "size",
+      "name": "URLSearchParams's size when obtained from a URL and using .search",
+      "group": "URL-linked",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "sort",
+      "name": "Parse and sort: z=b&a=b&z=a&a=a",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "sort",
+      "name": "URL parse and sort: z=b&a=b&z=a&a=a",
+      "group": "URL-linked",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "sort",
+      "name": "Parse and sort: \ufffd=x&\ufffc&\ufffd=a",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "sort",
+      "name": "URL parse and sort: \ufffd=x&\ufffc&\ufffd=a",
+      "group": "URL-linked",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "sort",
+      "name": "Parse and sort: \ufb03&\ud83c\udf08",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "sort",
+      "name": "URL parse and sort: \ufb03&\ud83c\udf08",
+      "group": "URL-linked",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "sort",
+      "name": "Parse and sort: \u00e9&e\ufffd&e\u0301",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "sort",
+      "name": "URL parse and sort: \u00e9&e\ufffd&e\u0301",
+      "group": "URL-linked",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "sort",
+      "name": "Parse and sort: z=z&a=a&z=y&a=b&z=x&a=c&z=w&a=d&z=v&a=e&z=u&a=f&z=t&a=g",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P14",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "sort",
+      "name": "URL parse and sort: z=z&a=a&z=y&a=b&z=x&a=c&z=w&a=d&z=v&a=e&z=u&a=f&z=t&a=g",
+      "group": "URL-linked",
+      "chrome_original": 0,
+      "chrome_adapter": "P14",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "sort",
+      "name": "Parse and sort: bbb&bb&aaa&aa=x&aa=y",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "sort",
+      "name": "URL parse and sort: bbb&bb&aaa&aa=x&aa=y",
+      "group": "URL-linked",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "sort",
+      "name": "Parse and sort: z=z&=f&=t&=x",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "sort",
+      "name": "URL parse and sort: z=z&=f&=t&=x",
+      "group": "URL-linked",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "sort",
+      "name": "Parse and sort: a\ud83c\udf08&a\ud83d\udca9",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "sort",
+      "name": "URL parse and sort: a\ud83c\udf08&a\ud83d\udca9",
+      "group": "URL-linked",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "sort",
+      "name": "Sorting non-existent params removes ? from URL",
+      "group": "URL-linked",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "stringifier",
+      "name": "Serialize space",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "stringifier",
+      "name": "Serialize empty value",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "stringifier",
+      "name": "Serialize empty name",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "stringifier",
+      "name": "Serialize empty name and value",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "stringifier",
+      "name": "Serialize +",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "stringifier",
+      "name": "Serialize =",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "stringifier",
+      "name": "Serialize &",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "stringifier",
+      "name": "Serialize *-._",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "stringifier",
+      "name": "Serialize %",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "stringifier",
+      "name": "Serialize \\0",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "stringifier",
+      "name": "Serialize \ud83d\udca9",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "stringifier",
+      "name": "URLSearchParams.toString",
+      "group": "standalone",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "stringifier",
+      "name": "URLSearchParams connected to URL",
+      "group": "URL-linked",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "stringifier",
+      "name": "URLSearchParams must not do newline normalization",
+      "group": "URL-linked",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "stringifier",
+      "name": "Serialize U+0000 to U+00FF",
+      "group": "TextEncoder",
+      "chrome_original": 0,
+      "chrome_adapter": "P256",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    }
+  ]
+}

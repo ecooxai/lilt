@@ -67,7 +67,7 @@ document.querySelector('#output').textContent=JSON.stringify(vectors.map(([input
   catch { return [null,null]; }
 }));
 </script>""")
-    sources={p:sha(ROOT/p) for p in ['src/origin.c','src/net.c','src/origin.h','src/lilt.h','tools/wpt-origin/probe.c']}
+    sources={p:sha(ROOT/p) for p in ['src/origin.c','src/net.c','src/url_core.h','src/origin.h','src/lilt.h','tools/wpt-origin/probe.c']}
     stats={}
     def monitor(stage,*args):
         name='origin-'+out.name+'-'+stage

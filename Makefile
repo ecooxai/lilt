@@ -40,8 +40,11 @@ gui-check: build/gui-test
 scripts: build/lilt-js
 build/deps/libqjs-core.a: tools/quickjs.sh
 	sh tools/quickjs.sh
-build/lilt-js: src/js_worker.c src/dom_input.h src/dom_timer.h src/dom_session.h src/dom_tree.h src/dom_selector.h src/dom_attrs.h src/dom_events.h src/dom_tokens.h src/cssom.h src/script_wire.h src/script_action.h build/deps/libqjs-core.a
-	$(CC) -O2 -Wall -std=c11 -isystem build/deps src/js_worker.c build/deps/libqjs-core.a -lm -lpthread -o $@
+URL_CORE = src/encoding.h src/url_api.h src/url_params.h src/url_core.h src/origin.h src/origin.c
+JS_CFLAGS = -O2 -Wall -std=c11 -isystem build/deps $(shell pkg-config --cflags gio-2.0)
+JS_LIBS = build/deps/libqjs-core.a $(shell pkg-config --libs gio-2.0) -lm -lpthread
+build/lilt-js: src/js_worker.c $(URL_CORE) src/dom_input.h src/dom_timer.h src/dom_session.h src/dom_tree.h src/dom_selector.h src/dom_attrs.h src/dom_events.h src/dom_tokens.h src/cssom.h src/script_wire.h src/script_action.h build/deps/libqjs-core.a
+	$(CC) $(JS_CFLAGS) src/js_worker.c src/origin.c $(JS_LIBS) -o $@
 
 build/gl-test: tests/gl.c $(APP_SUPPORT) src/lilt.h src/compositor.h
 	@mkdir -p build
@@ -86,7 +89,7 @@ build/trial-scripts.o: src/scripts.c src/script_wire.h src/lilt.h
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -DLILT_TEST_NETWORK -MMD -MP -c $< -o $@
 build/lilt-js-trial: src/js_worker.c src/fetch_task.h src/fetch_wire.h build/lilt-js
-	$(CC) -O2 -Wall -std=c11 -DLILT_TEST_NETWORK -isystem build/deps src/js_worker.c build/deps/libqjs-core.a -lm -lpthread -o $@
+	$(CC) $(JS_CFLAGS) -DLILT_TEST_NETWORK src/js_worker.c src/origin.c $(JS_LIBS) -o $@
 build/trial-loader: tests/trial_loader.c tests/trial_fetch.h src/net.c src/classic_policy.h build/trial-scripts.o $(TRIAL_SUPPORT) | build/lilt-js-trial
 	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< build/trial-scripts.o $(TRIAL_SUPPORT) $(LDLIBS) -o $@
 -include build/trial-scripts.d build/trial-loader.d
