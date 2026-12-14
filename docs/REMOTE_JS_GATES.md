@@ -183,6 +183,14 @@ for these checks. Keep the ordinary :100 preview script-free during development.
   and playsInline reflect between the local DOM and renderer. Two private
   HTTPS trials and four local cases checked dynamic creation. Attaching a
   source is not autoplay permission.
+* **bf1c2c4:** added a test-build-only end-of-task classic-script loader
+  with four dynamic requests per document and 1 MiB per source. CSP for
+  scripts is independent of connect-src; external sources require same
+  origin, status, MIME, redirection, byte and SRI checks. A generated WebM
+  controller loaded by a private bootstrap handled a click and playback.
+  This is batch semantics: connected script elements are scanned in order,
+  not captured at insertion, and script tasks precede queued fetches. No
+  general HTML task loop, remote execution or autoplay permission.
 * **Next:** advance streaming, task execution and policy-enforced resource
   loaders using controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any

@@ -397,6 +397,13 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   local single/dual-track CLI cases. Smoke wall 45.885s CPU 97.967s sampled
   peak PSS 498.88 MiB writes 54.77 MiB artifacts +4.712 MiB. No public site
   claimed.
+- bf1c2c4 57/100: Runtime script loading in isolated HTTPS app tests.
+  The generated WebM controller was acquired at runtime through the
+  script-only broker, validated against SRI, then handled a real private
+  click. 468 private HTTP/TLS documents including 14 new cases per origin;
+  production script permission remains unchanged. Smoke wall 45.785s CPU
+  99.024s sampled PSS peak 465.09 MiB writes 55.965 MiB artifacts +4.631 MiB.
+  This remains bounded batch execution, not public site support.
 
 ## Next priorities
 

@@ -792,6 +792,17 @@
       "pacific": "2026-12-14 07:08:08 PST",
       "elapsed_seconds": 21961,
       "elapsed": "06:06:01"
+    },
+    {
+      "commit": "bf1c2c41469455a33f7bb8ee1e079fce54df7a9e",
+      "score": 57,
+      "title": "Runtime script loading in isolated HTTPS app tests",
+      "proof": "The generated WebM controller was acquired at runtime through the script-only broker, validated against SRI, then handled a real private click. 468 private HTTP/TLS documents including 14 new cases per origin; production script permission remains unchanged. Smoke wall 45.785s CPU 99.024s sampled PSS peak 465.09 MiB writes 55.965 MiB artifacts +4.631 MiB. This remains bounded batch execution, not public site support.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 15:14:08 UTC",
+      "pacific": "2026-12-14 07:14:08 PST",
+      "elapsed_seconds": 22321,
+      "elapsed": "06:12:01"
     }
   ],
   "visuals": [
