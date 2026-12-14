@@ -1,9 +1,9 @@
 CC ?= cc
-PKGS = gtk+-3.0 libsoup-3.0
+PKGS = gtk+-3.0 libsoup-3.0 epoxy
 CPPFLAGS += -I. $(shell pkg-config --cflags $(PKGS))
 CFLAGS ?= -std=c11 -O2 -g -Wall -Wextra -Wpedantic
 LDLIBS += $(shell pkg-config --libs $(PKGS)) -lm
-ENGINE = src/scripts.c src/dom.c src/net.c src/style.c src/render.c src/home.c
+ENGINE = src/compositor.c src/scripts.c src/dom.c src/net.c src/style.c src/render.c src/home.c
 MEDIA = $(wildcard media/*.c)
 ifneq ($(MEDIA),)
 CPPFLAGS += -DLILT_MEDIA
@@ -39,3 +39,10 @@ build/deps/libqjs-core.a: tools/quickjs.sh
 	sh tools/quickjs.sh
 build/lilt-js: src/js_worker.c src/script_wire.h build/deps/libqjs-core.a
 	$(CC) -O2 -Wall -std=c11 -isystem build/deps src/js_worker.c build/deps/libqjs-core.a -lm -lpthread -o $@
+
+build/gl-test: tests/gl.c $(ENGINE) src/lilt.h src/compositor.h
+	@mkdir -p build
+	$(CC) $(CFLAGS) $(CPPFLAGS) $< $(ENGINE) $(LDLIBS) -o $@
+.PHONY: gl-check
+gl-check: build/gl-test
+	./build/gl-test

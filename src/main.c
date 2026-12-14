@@ -1,10 +1,11 @@
 #include "lilt.h"
+#include "compositor.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
 
 static void help(FILE *to){
-    fputs("Usage: lilt [--screenshot PATH --width N --height N] [--dump] [--enable-local-scripts] [URL | FILE]\n"
+    fputs("Usage: lilt [--screenshot PATH --width N --height N] [--dump] [--cpu | --gpu] [--enable-local-scripts] [URL | FILE]\n"
           "       lilt --version\n",to);
 }
 static int dimension(const char *s){
@@ -22,6 +23,8 @@ int main(int argc,char **argv){
         else if(!strcmp(argv[i],"--width")&&i+1<argc)w=dimension(argv[++i]);
         else if(!strcmp(argv[i],"--height")&&i+1<argc)h=dimension(argv[++i]);
         else if(!strcmp(argv[i],"--dump"))dump=TRUE;
+        else if(!strcmp(argv[i],"--cpu"))lilt_backend=FORCE_CPU;
+        else if(!strcmp(argv[i],"--gpu"))lilt_backend=REQUEST_GL;
         else if(!strcmp(argv[i],"--enable-local-scripts"))enable_local_scripts=TRUE;
         else if(argv[i][0]!='-'&&!address){url=argv[i];address=TRUE;}
         else {help(stderr);return 2;}

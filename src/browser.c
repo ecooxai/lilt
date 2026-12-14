@@ -1,4 +1,5 @@
 #include "lilt.h"
+#include "compositor.h"
 #include <math.h>
 #include <string.h>
 #ifdef LILT_MEDIA
@@ -7,13 +8,15 @@
 #endif
 
 typedef struct {
-    GtkWidget *window,*address,*back,*next,*book,*status,*spinner,*zoomlabel;
+    GtkWidget *window,*address,*back,*next,*book,*status,*spinner,*zoomlabel,*device;
     GtkCssProvider *theme;
     gboolean alive;
 } App;
 typedef struct {
     App *app;
-    GtkWidget *panel,*view,*caption;
+    GtkWidget *panel,*view,*caption,*stack,*cpu,*gl;
+    gboolean redraw,softgl;
+    char *renderer;
     GtkAdjustment *scroll;
     char *url,*message;
     GPtrArray *history;
@@ -33,12 +36,13 @@ static Tab *current(App *a){
     return panel?g_object_get_data(G_OBJECT(panel),"tab"):NULL;
 }
 static void invalidate(Tab *t){
+    t->redraw=TRUE;
     if(t->cache){cairo_surface_destroy(t->cache);t->cache=NULL;}
 }
 static void unref_tab(Tab *t){
     if(--t->refs)return;
     invalidate(t);free_document(t->doc);g_clear_object(&t->cancel);g_ptr_array_unref(t->history);
-    g_free(t->url);g_free(t->message);g_free(t);
+    g_free(t->url);g_free(t->message);g_free(t->renderer);g_free(t);
 }
 static void cancel_tab(Tab *t){
     if(t->cancel)g_cancellable_cancel(t->cancel);
@@ -63,6 +67,9 @@ static void sync_tab(Tab *t){
     char zoom[32];g_snprintf(zoom,sizeof zoom,"%d%%",(int)round(100*t->zoom));
     gtk_label_set_text(GTK_LABEL(a->zoomlabel),zoom);
     if(t->cancel)gtk_spinner_start(GTK_SPINNER(a->spinner));else gtk_spinner_stop(GTK_SPINNER(a->spinner));
+    const char *device=t->view==t->cpu?"CPU  ·  Cairo":t->softgl?"GL  ·  Software":"GPU  ·  OpenGL";
+    gtk_label_set_text(GTK_LABEL(a->device),device);
+    gtk_widget_set_tooltip_text(a->device,t->view==t->cpu?"CPU composition":t->renderer);
     status(t,t->message);
 }
 static void release_job(gpointer p){Job *j=p;free_document(j->doc);g_free(j->url);g_free(j);}
@@ -221,6 +228,58 @@ static GtkWidget *button(GtkWidget *box,const char *icon,const char *tip,GCallba
     gtk_box_pack_start(GTK_BOX(box),b,FALSE,FALSE,0);
     g_signal_connect(b,"clicked",fn,data);return b;
 }
+static void drop_layer(GtkGLArea *area,gpointer data){
+    (void)data;gtk_gl_area_make_current(area);
+    Layer *layer=g_object_get_data(G_OBJECT(area),"layer");
+    if(!gtk_gl_area_get_error(area))layer_clear(layer);
+}
+static void select_cpu(Tab *t){
+    t->view=t->cpu;
+    gtk_stack_set_visible_child(GTK_STACK(t->stack),t->view);
+    gtk_widget_queue_draw(t->view);
+    if(current(t->app)==t)gtk_label_set_text(GTK_LABEL(t->app->device),"CPU  ·  Cairo");
+}
+static void check_layer(GtkGLArea *area,gpointer data){
+    Tab *t=data;
+    gtk_gl_area_make_current(area);
+    if(gtk_gl_area_get_error(area)){select_cpu(t);return;}
+    gboolean device=layer_is_hardware();
+    if(!device&&lilt_backend==AUTO_GL){select_cpu(t);return;}
+    t->softgl=!device;t->redraw=TRUE;
+    g_free(t->renderer);t->renderer=g_strdup(layer_renderer());
+    if(current(t->app)==t)sync_tab(t);
+}
+static gboolean render_layer(GtkGLArea *area,GdkGLContext *context,gpointer data){
+    (void)context;Tab *t=data;
+    if(t->closed||t->view!=GTK_WIDGET(area))return TRUE;
+    Layer *layer=g_object_get_data(G_OBJECT(area),"layer");
+    int w=gtk_widget_get_allocated_width(t->view),h=gtk_widget_get_allocated_height(t->view);
+    int scale=gtk_widget_get_scale_factor(t->view);
+    if(w<1||h<1||w>8192||h>8192||scale<1||scale>4||(gint64)w*h*scale*scale>16000000){select_cpu(t);return TRUE;}
+    cairo_surface_t *pixels=NULL;
+    if(t->redraw||!layer->texture||layer->width!=w*scale||layer->height!=h*scale){
+        pixels=cairo_image_surface_create(CAIRO_FORMAT_ARGB32,w*scale,h*scale);
+        cairo_surface_set_device_scale(pixels,scale,scale);
+        cairo_t *cr=cairo_create(pixels);
+        page_draw(t,cr,w,h);
+        cairo_destroy(cr);
+        t->redraw=FALSE;
+    }
+    gboolean ok=layer_present(layer,pixels,w*scale,h*scale);
+    if(pixels)cairo_surface_destroy(pixels);
+    if(!ok)select_cpu(t);
+    return TRUE;
+}
+static void scroll_update(GtkAdjustment *adj,gpointer data){
+    (void)adj;Tab *t=data;t->redraw=TRUE;gtk_widget_queue_draw(t->view);
+}
+static void configure_input(Tab *t,GtkWidget *widget){
+    gtk_widget_set_can_focus(widget,TRUE);
+    gtk_widget_add_events(widget,GDK_BUTTON_PRESS_MASK|GDK_POINTER_MOTION_MASK|GDK_SCROLL_MASK|GDK_SMOOTH_SCROLL_MASK);
+    g_signal_connect(widget,"button-press-event",G_CALLBACK(click),t);
+    g_signal_connect(widget,"motion-notify-event",G_CALLBACK(move),t);
+    g_signal_connect(widget,"scroll-event",G_CALLBACK(wheel),t);
+}
 static void new_tab(App *a,const char *url){
     if(gtk_notebook_get_n_pages(GTK_NOTEBOOK(a->book))>=12){Tab *t=current(a);if(t)status(t,"Close a tab to open another.");return;}
     Tab *t=g_new0(Tab,1);t->app=a;t->refs=1;t->index=-1;t->history=g_ptr_array_new_with_free_func(g_free);
@@ -231,17 +290,26 @@ static void new_tab(App *a,const char *url){
     t->caption=gtk_label_new("New tab");gtk_label_set_ellipsize(GTK_LABEL(t->caption),PANGO_ELLIPSIZE_END);
     gtk_label_set_max_width_chars(GTK_LABEL(t->caption),22);gtk_box_pack_start(GTK_BOX(tab),t->caption,TRUE,TRUE,2);
     button(tab,"window-close-symbolic","Close tab",G_CALLBACK(close_tab),t);
-    t->view=gtk_drawing_area_new();gtk_widget_set_can_focus(t->view,TRUE);
-    gtk_box_pack_start(GTK_BOX(p),t->view,TRUE,TRUE,0);
+    t->stack=gtk_stack_new();gtk_box_pack_start(GTK_BOX(p),t->stack,TRUE,TRUE,0);
+    t->view=t->cpu=gtk_drawing_area_new();configure_input(t,t->cpu);
+    g_signal_connect(t->cpu,"draw",G_CALLBACK(draw),t);
+    gtk_stack_add_named(GTK_STACK(t->stack),t->cpu,"cpu");gtk_widget_show(t->cpu);
+    if(lilt_backend!=FORCE_CPU){
+        t->gl=gtk_gl_area_new();configure_input(t,t->gl);
+        gtk_gl_area_set_required_version(GTK_GL_AREA(t->gl),3,2);
+        gtk_gl_area_set_use_es(GTK_GL_AREA(t->gl),FALSE);
+        g_object_set_data_full(G_OBJECT(t->gl),"layer",g_new0(Layer,1),g_free);
+        g_signal_connect(t->gl,"realize",G_CALLBACK(check_layer),t);
+        g_signal_connect(t->gl,"render",G_CALLBACK(render_layer),t);
+        g_signal_connect(t->gl,"unrealize",G_CALLBACK(drop_layer),NULL);
+        gtk_stack_add_named(GTK_STACK(t->stack),t->gl,"gl");
+        t->view=t->gl;gtk_widget_show(t->gl);
+        gtk_stack_set_visible_child(GTK_STACK(t->stack),t->gl);
+    }
     t->scroll=gtk_adjustment_new(0,0,0,32,480,480);
     GtkWidget *bar=gtk_scrollbar_new(GTK_ORIENTATION_VERTICAL,t->scroll);
     gtk_box_pack_start(GTK_BOX(p),bar,FALSE,FALSE,0);
-    gtk_widget_add_events(t->view,GDK_BUTTON_PRESS_MASK|GDK_POINTER_MOTION_MASK|GDK_SCROLL_MASK|GDK_SMOOTH_SCROLL_MASK);
-    g_signal_connect_swapped(t->scroll,"value-changed",G_CALLBACK(gtk_widget_queue_draw),t->view);
-    g_signal_connect(t->view,"draw",G_CALLBACK(draw),t);
-    g_signal_connect(t->view,"button-press-event",G_CALLBACK(click),t);
-    g_signal_connect(t->view,"motion-notify-event",G_CALLBACK(move),t);
-    g_signal_connect(t->view,"scroll-event",G_CALLBACK(wheel),t);
+    g_signal_connect(t->scroll,"value-changed",G_CALLBACK(scroll_update),t);
     g_signal_connect(p,"destroy",G_CALLBACK(kill_tab),t);
     gtk_widget_show_all(tab);gtk_widget_show_all(p);
     int index=gtk_notebook_append_page(GTK_NOTEBOOK(a->book),p,tab);
@@ -379,7 +447,7 @@ int browser(int argc,char **argv,const char *url){
     gtk_label_set_ellipsize(GTK_LABEL(a->status),PANGO_ELLIPSIZE_END);
     gtk_box_pack_start(GTK_BOX(info),a->status,TRUE,TRUE,0);
     a->zoomlabel=gtk_label_new("100%");gtk_box_pack_end(GTK_BOX(info),a->zoomlabel,FALSE,FALSE,0);
-    gtk_box_pack_end(GTK_BOX(info),gtk_label_new("CPU  ·  Cairo"),FALSE,FALSE,4);
+    a->device=gtk_label_new("CPU  ·  Cairo");gtk_box_pack_end(GTK_BOX(info),a->device,FALSE,FALSE,4);
     gtk_box_pack_end(GTK_BOX(box),info,FALSE,FALSE,0);
     g_signal_connect(a->window,"destroy",G_CALLBACK(quit_app),a);
     g_signal_connect(a->window,"key-press-event",G_CALLBACK(keys),a);
