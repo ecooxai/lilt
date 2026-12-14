@@ -55,8 +55,10 @@ def verify(pid,binary,digest):
 
 def probe(binary,cmd,digest,payload,timeout=4.5):
     scan=binary.name=='lilt-scan'
-    v2=binary.name=='lilt-page' or scan
+    bundle=binary.name=='lilt-bundle'
+    v2=binary.name=='lilt-page' or scan or bundle
     expected_ready=(iso.READY[0],3 if scan else 2,iso.READY[2],64) if v2 else iso.READY
+    if bundle:expected_ready=(iso.READY[0],4,12*1024*1024,64)
     size=expected_ready[-1]
     due=time.monotonic()+timeout
     p=subprocess.Popen(cmd,cwd='/',env={},close_fds=True,stdin=subprocess.PIPE,stdout=subprocess.PIPE,

@@ -72,8 +72,11 @@ static unsigned document_issue(Document *d,const Response *r){
     }
     return 0;
 }
-#ifdef LILT_SCAN_FRAME
+#if defined(LILT_SCAN_FRAME)||defined(LILT_BUNDLE_FRAME)
 #include "static.h"
+#endif
+#ifdef LILT_BUNDLE_FRAME
+#include "catalog.h"
 #endif
 #ifdef LILT_SCAN_FRAME
 /* No QuickJS linked into this discovery process. Return at most seven
@@ -147,12 +150,22 @@ void observe_transcript(const unsigned char *buf,const ObserverInput *in,Observe
     trial_metrics=out;
     guint32 meta[6];
     out->status=OBS_MALFORMED;
-    if(in->count!=1||in->bytes<sizeof meta)return;
+    if(!in->count||in->count>MAX_ASSETS||in->bytes<sizeof meta)return;
+#ifndef LILT_BUNDLE_FRAME
+    if(in->count!=1)return;
+#endif
     memcpy(meta,buf,sizeof meta);buf+=sizeof meta;
     if(meta[0]!=200||meta[1]!=0||!meta[2]||meta[2]>=128||meta[3]!=9||
-       meta[4]>16384||!meta[5]||meta[5]>MAX_TRANSCRIPT||
-       sizeof meta+meta[2]+meta[3]+meta[4]+meta[5]!=in->bytes||
-       !g_utf8_validate((const char *)buf,in->bytes-sizeof meta,NULL))return;
+       meta[4]>16384||!meta[5]||meta[5]>2u*1024*1024)return;
+    gsize primary=sizeof meta+meta[2]+meta[3]+meta[4]+meta[5];
+    if(primary>in->bytes||!g_utf8_validate((const char *)buf,meta[2],NULL)||
+       !g_utf8_validate((const char *)buf+meta[2]+meta[3],meta[4],NULL)||
+       !g_utf8_validate((const char *)buf+meta[2]+meta[3]+meta[4],meta[5],NULL))return;
+#ifdef LILT_BUNDLE_FRAME
+    Catalog catalog={.next=buf+(primary-sizeof meta),.left=in->bytes-primary,.remaining=in->count-1};
+#else
+    if(primary!=in->bytes)return;
+#endif
     g_autofree char *url=g_strndup((const char *)buf,meta[2]);buf+=meta[2];
     if(memcmp(buf,"text/html",9))return;
     buf+=9;
@@ -180,13 +193,26 @@ done:
             out->denied++;continue;
         }
         if(field_has(n,"src")){
+#ifdef LILT_BUNDLE_FRAME
+            g_autofree char *remote=entry_source(d,n,policy);
+            if(!remote){out->denied++;continue;}
+            if(!catalog.remaining){out->missing++;continue;}
+            if(!accept_source(d,n,remote,&catalog)){
+                out->denied++;out->status=OBS_REJECTED;goto done;
+            }
+            out->accepted++;continue;
+#else
             /* This gate intentionally has NO subresource channel. */
             out->missing++;continue;
+#endif
         }
         if(!entry_policy(policy,attr(n,"nonce"))){out->denied++;continue;}
         n->script=inline_source(d,&r,n,PROGRAM);
         if(!n->script)out->denied++;else out->accepted++;
     }
+#ifdef LILT_BUNDLE_FRAME
+    if(catalog.left||catalog.remaining){out->status=OBS_REJECTED;goto done;}
+#endif
     out->status=OBS_OK;
     if(out->accepted&&!run_page(d,out))out->status=OBS_REJECTED;
 done:

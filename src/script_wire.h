@@ -34,7 +34,12 @@ typedef struct {uint64_t document_id;uint32_t abi,sequence,target,event,sources;
 #define DETACHED (UINT32_MAX-1)
 /* Limits, not reservations. Source bytes and descriptors never appear
  * inside a ScriptPage, preserving a lean DOM-only reply for every action. */
-enum { NODES=256, PROGRAM=4*1024*1024, SCRIPT_LIMIT=96, TITLE=1024, TEXT=2048, INLINE_CSS=1024 };
+#ifdef LILT_BUNDLE_FRAME
+enum { PROGRAM=12*1024*1024 };
+#else
+enum { PROGRAM=4*1024*1024 };
+#endif
+enum { NODES=256, SCRIPT_LIMIT=96, TITLE=1024, TEXT=2048, INLINE_CSS=1024 };
 enum { EXTRA_ATTRS=6, SCRIPT_MAX_WAIT=60000, SCRIPT_ERRORS=16 };
 enum { CLASSIC_SYNC, CLASSIC_ASYNC, CLASSIC_DEFER, MODULE_ENTRY, MODULE_ASYNC, MODULE_PRELOAD };
 typedef struct {uint8_t kind;char url[1024];} ProgramInfo;

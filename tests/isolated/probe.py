@@ -11,14 +11,14 @@ ROOT=Path('build/isolated')
 WORKER=(ROOT/'lilt-page').resolve()
 START=datetime.fromisoformat('2026-12-14T09:02:07+00:00')
 
-def checks(binary,cmd,digest):
+def checks(binary,cmd,digest,version=2):
     tests={}
     def run(name,body,expected):
-        wire=bytearray(body);struct.pack_into('=I',wire,4,2)
+        wire=bytearray(body);struct.pack_into('=I',wire,4,version)
         got=probe(binary,cmd,digest,wire)
         require(got[:7]==expected and got[7]==expected[2],(name,got))
         tests[name]=list(got)
-    run('mutation',transcript(GOOD+EXTERNAL),(0,2,1,1,0,0,31))
+    run('mutation',transcript(GOOD+EXTERNAL),(0,2,1,1,0,0,31) if version==2 else (0,2,1,0,1,0,31))
     run('wrong nonce',transcript(GOOD.replace('Qmx1ZQ==','WHh4eA==')),(0,1,0,0,1,0,0))
     run('untrusted source',transcript('<script>document.title="Rendered"</script>'),(0,1,0,0,1,0,0))
     run('unsupported sandbox',transcript(GOOD,policy=POLICY+'; sandbox'),(3,0,0,0,0,0,0))

@@ -23,7 +23,12 @@ int run_realm(const ScriptPage *input,const ProgramInfo *info,const char *const 
     }
     JSRuntime *rt=JS_NewRuntime();if(!rt)return 0;
     JS_SetCanBlock(rt,0);
-    JS_SetMemoryLimit(rt,16u*1024*1024);JS_SetMaxStackSize(rt,384u*1024);
+#ifdef LILT_BUNDLE_FRAME
+    JS_SetMemoryLimit(rt,64u*1024*1024);
+#else
+    JS_SetMemoryLimit(rt,16u*1024*1024);
+#endif
+    JS_SetMaxStackSize(rt,384u*1024);
     JSContext *c=JS_NewContext(rt);if(!c)return 0;
     if(clock_gettime(CLOCK_MONOTONIC,&start))return 0;
     JS_SetInterruptHandler(rt,interrupt,NULL);

@@ -24,7 +24,12 @@ static struct timespec start;
 static int interrupt(JSRuntime *rt,void *opaque){
     (void)rt;(void)opaque;struct timespec now;
     if(clock_gettime(CLOCK_MONOTONIC,&now))return 1;
-    return (now.tv_sec-start.tv_sec)*1000+(now.tv_nsec-start.tv_nsec)/1000000>180;
+#ifdef LILT_BUNDLE_FRAME
+    const int deadline_ms=1250; /* Still subject to 2s CPU / 3s wall for the whole worker. */
+#else
+    const int deadline_ms=180;
+#endif
+    return (now.tv_sec-start.tv_sec)*1000+(now.tv_nsec-start.tv_nsec)/1000000>deadline_ms;
 }
 static int has_class(const char *s,const char *name){
     size_t n=strlen(name);if(!n)return 0;

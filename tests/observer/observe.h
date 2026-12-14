@@ -4,14 +4,20 @@
 #include "src/script_wire.h"
 enum {
     OBS_READY=0x4f425231u, OBS_MAGIC=0x4f424931u, OBS_DONE=0x4f424f31u,
-#if defined(LILT_SCAN_FRAME)
+#if defined(LILT_BUNDLE_FRAME)
+    OBS_VERSION=4,
+#elif defined(LILT_SCAN_FRAME)
     OBS_VERSION=3,
 #elif defined(LILT_ENTRY_FRAME)
     OBS_VERSION=2,
 #else
     OBS_VERSION=1,
 #endif
+#ifdef LILT_BUNDLE_FRAME
+    MAX_TRANSCRIPT=12*1024*1024, MAX_ASSETS=8,
+#else
     MAX_TRANSCRIPT=2*1024*1024, MAX_ASSETS=8,
+#endif
     OBS_OK=0, OBS_MALFORMED, OBS_UNPINNED, OBS_POLICY, OBS_REJECTED
 };
 /* Host byte order; the fixture runner and worker execute on the same host.
