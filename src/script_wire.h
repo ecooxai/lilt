@@ -9,8 +9,8 @@ static inline int script_data_name(const char *key){
     return 1;
 }
 #include "script_action.h"
-#define SCRIPT_ABI 0x4c4c0008U
-typedef struct {uint32_t abi,sequence,target,event;char value[SCRIPT_VALUE];} ScriptAction;
+#define SCRIPT_ABI 0x4c4c0009U
+typedef struct {uint32_t abi,sequence,target,event,sources;char value[SCRIPT_VALUE];} ScriptAction;
 #define ORIGINAL_ROOT UINT32_MAX
 #define DETACHED (UINT32_MAX-1)
 enum { NODES=256, PROGRAM=131072, SCRIPT_LIMIT=24, TITLE=1024, TEXT=2048, INLINE_CSS=1024 };
@@ -22,7 +22,7 @@ typedef struct {
     double x,y,w,h,cw,ch;
     char name[64], id[128], classes[256], media[128];
     char text[TEXT], style[INLINE_CSS];
-    uint8_t field,checked;
+    uint8_t field,checked,virtual_frame;
     char initial[256];
 } JNode;
 typedef struct {

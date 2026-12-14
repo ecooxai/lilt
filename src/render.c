@@ -467,6 +467,11 @@ static void paint_control(cairo_t *cr,Node *n,double x,double y,double w,double 
     gboolean accent=!muted&&(selected||kind==FIELD_SUBMIT);
     double r=kind==FIELD_RADIO?MIN(w,h)*.5:s->radius?s->radius:tick?4:movie?10:7;
     cairo_save(cr);rounded(cr,x,y,w,h,r);cairo_clip(cr);
+    if(movie&&n->virtual_frame){
+        /* Solid-color sources are composited without an image allocation. */
+        cairo_set_source_rgb(cr,0,0,n->virtual_frame==1?1:0);
+        cairo_paint(cr);cairo_restore(cr);return;
+    }
     if(movie)cairo_set_source_rgb(cr,.08,.12,.14);
     else if(muted)cairo_set_source_rgb(cr,.9,.92,.93);
     else if(s->bg.alpha)gdk_cairo_set_source_rgba(cr,&s->bg);

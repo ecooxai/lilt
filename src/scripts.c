@@ -158,6 +158,9 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
                ((*a->name||a->present)&&!script_data_name(a->name)&&
                 (i>=page->count||memcmp(a,&before->attrs[k],sizeof *a))))return FALSE;
         }
+        if(n->virtual_frame&&(strcmp(n->name,"video")||n->virtual_frame>SOURCE_BLACK||
+           !(doc->synthetic_sources&SOURCE_VIDEO)||
+           (n->virtual_frame==SOURCE_BLUE&&!(doc->synthetic_sources&SOURCE_BLUE))))return FALSE;
         if(i<page->count){
             if(n->index!=before->index||strcmp(before->name,n->name)||n->field!=before->field||
                 n->checked!=before->checked||memcmp(n->initial,before->initial,sizeof n->initial))return FALSE;
@@ -185,7 +188,7 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
         if(!target){
             nodes[i]=target=g_new0(Node,1);target->name=g_strdup(changed->name);g_ptr_array_add(doc->nodes,target);
         }
-        published[i]=target;
+        published[i]=target;target->virtual_frame=changed->virtual_frame;
         if(tag(target,"#text")){
             if(!target->text||strcmp(target->text,changed->text)){g_free(target->text);target->text=g_strdup(changed->text);}
             continue;
@@ -305,7 +308,10 @@ static void send_click(GTask *task,gpointer source,gpointer data,GCancellable *c
 void scripts_close(Document *d){
     if(!d||!d->session)return;
     ScriptSession *s=g_steal_pointer(&d->session);
-    for(guint i=0;i<s->before->count;i++)s->published[i]->scriptable=FALSE;
+    for(guint i=0;i<s->before->count;i++){
+        s->published[i]->scriptable=FALSE;s->published[i]->virtual_frame=0;
+    }
+    d->synthetic_sources=0;
     g_subprocess_force_exit(s->proc);g_object_unref(s->proc);
     g_free(s->before);g_free(s);
 }
@@ -317,8 +323,8 @@ gboolean scripts_control(Document *d,Node *which,unsigned event,const char *valu
     ScriptSession *s=d?d->session:NULL;
     if(!s||s->sequence>=SCRIPT_ACTIONS)return FALSE;
     guint at=UINT32_MAX;unsigned native=0;
-    if(event==SCRIPT_TIMER){
-        if(which||value||!s->before->timer_ms)return FALSE;
+    if(event==SCRIPT_TIMER||event==SCRIPT_SOURCES){
+        if(which||value||(event==SCRIPT_TIMER&&!s->before->timer_ms))return FALSE;
     }else{
         if(!which||!which->scriptable)return FALSE;
         at=0;while(at<s->before->count&&s->published[at]!=which)at++;
@@ -330,7 +336,8 @@ gboolean scripts_control(Document *d,Node *which,unsigned event,const char *valu
     if(value&&(strlen(value)>=SCRIPT_VALUE||!g_utf8_validate(value,-1,NULL)))return FALSE;
     GTask *task=g_task_new(s->proc,cancel,cb,data);
     ClickState *click=g_new0(ClickState,1);
-    click->action=(ScriptAction){.abi=SCRIPT_ABI,.sequence=++s->sequence,.target=at,.event=event};
+    click->action=(ScriptAction){.abi=SCRIPT_ABI,.sequence=++s->sequence,.target=at,.event=event,
+        .sources=d->synthetic_sources};
     if(value&&native!=SCRIPT_CLICK)store_string(click->action.value,SCRIPT_VALUE,value);
     click->frame=g_new0(ScriptPage,1);
     g_task_set_task_data(task,click,click_free);g_task_run_in_thread(task,send_click);g_object_unref(task);

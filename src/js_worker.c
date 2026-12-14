@@ -123,6 +123,7 @@ static void method(JSContext *c,JSValue o,const char *key,JSCFunctionMagic *fn,i
     JS_SetPropertyStr(c,o,key,JS_NewCFunctionMagic(c,fn,key,nargs,JS_CFUNC_generic_magic,mode));
 }
 #include "dom_events.h"
+#include "dom_input.h"
 #include "dom_attrs.h"
 #include "dom_selector.h"
 #include "dom_tree.h"
@@ -211,6 +212,7 @@ static int init_node(JSContext *c,unsigned i){
     JNode *n=&page.nodes[i];int kind=node_kind(n->name);
     JSValue o=elements[i]=JS_NewObjectProto(c,kind==9?doc_proto:kind==11?fragment_proto:proto_target);
     if(JS_IsException(o))return -1;
+    if(!strcmp(n->name,"video"))media_video(c,o);
     setstr(c,o,"textContent",n->text);
     if(n->field){
         setstr(c,o,"value",n->initial);
@@ -274,6 +276,7 @@ static int collect(JSContext *c,JSValue doc){
     for(unsigned i=0;i<page.count;i++){
         JNode *n=&page.nodes[i];JSValue o=elements[i];
         if(attr_flush(i))return -1;
+        if(!strcmp(n->name,"video"))n->virtual_frame=video_source(i);
         if(!strcmp(n->name,"style")&&property(c,o,"media",n->media,sizeof n->media)<0)return -1;
         if(property(c,o,"id",n->id,sizeof n->id)<0)return -1;
         if(property(c,o,"textContent",n->text,TEXT)<0)return -1;
@@ -319,10 +322,11 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     JS_SetPropertyStr(c,global,"self",JS_DupValue(c,global));
     JSValue navigator=JS_NewObject(c);
     JS_DefinePropertyValueStr(c,navigator,"userAgent",JS_NewString(c,page.agent),JS_PROP_ENUMERABLE);
-    JS_SetPropertyStr(c,global,"navigator",navigator);
+    JS_SetPropertyStr(c,global,"navigator",JS_DupValue(c,navigator));
     setstr(c,doc,"title",page.title);setstr(c,doc,"readyState","loading");
     unsigned original=page.count;
-    int status=style_prototype(c)||events_start(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||timers_begin(c,global);
+    int status=style_prototype(c)||events_start(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||timers_begin(c,global)||input_init(c,global,navigator);
+    JS_FreeValue(c,navigator);
     serial=page.count;
     for(unsigned i=0;i<page.count&&!status;i++){
         if(init_node(c,i)<0){status=1;break;}
@@ -343,7 +347,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     if(!status){setstr(c,doc,"readyState","complete");status=emit_event(c,rt,global,doc,2);}
     if(!status)status=collect(c,doc);
     if(interactive&&!status)status=run_local_events(c,rt,doc,original);
-    timers_end(c);tree_finish(c);events_finish(c);
+    input_end(c);timers_end(c);tree_finish(c);events_finish(c);
     for(unsigned i=0;i<page.count;i++){JS_FreeValue(c,token_lists[i]);JS_FreeValue(c,elements[i]);}
     if(!interactive&&!status)compact_output(original);
     JS_FreeValue(c,token_proto);
@@ -362,7 +366,7 @@ int main(int argc,char **argv){
     for(unsigned i=0;i<page.count;i++){
         JNode *n=&page.nodes[i];
         for(unsigned k=0;k<EXTRA_ATTRS;k++)if(n->attrs[k].name[47]||n->attrs[k].value[191])return 2;
-        if(n->field>SCRIPT_CHECK||n->checked>1||n->initial[sizeof n->initial-1])return 2;
+        if(n->virtual_frame||n->field>SCRIPT_CHECK||n->checked>1||n->initial[sizeof n->initial-1])return 2;
         if(n->present>15||n->name[63]||n->id[127]||n->media[127]||n->classes[255]||n->style[INLINE_CSS-1]||n->text[TEXT-1])return 2;
     }
     JSRuntime *rt=JS_NewRuntime();if(!rt)return 3;

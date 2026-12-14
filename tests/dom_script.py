@@ -5,6 +5,11 @@ from pathlib import Path
 from subprocess import run
 import time,re
 cases=[
+("no virtual access",'<script>navigator.mediaDevices.getUserMedia({audio:true,video:true}).catch(e=>document.title=e.name)</script>',"NotAllowedError"),
+("no screen access",'<script>navigator.mediaDevices.getDisplayMedia({video:true}).catch(e=>document.title=e.name)</script>',"NotAllowedError"),
+("no hidden sources",'<script>navigator.mediaDevices.enumerateDevices().then(d=>document.title=String(d.length))</script>',"0"),
+("no constraints",'<script>navigator.mediaDevices.getUserMedia({}).catch(e=>document.title=e.name)</script>',"TypeError"),
+("camera off",'<video id="cam"></video><script>cam.play().catch(e=>document.title=e.name)</script>',"NotSupportedError"),
 ("deferred snapshot",'<script>setTimeout(()=>document.title="late",1);document.title="now"</script>',"now"),
 ("timer safety",'<script>try{setTimeout("x",1)}catch(e){document.title=e.name}</script>',"TypeError"),
 ("timer argument bound",'<script>try{setTimeout(()=>{},1,1,2,3,4,5)}catch(e){document.title=e.name}</script>',"RangeError"),

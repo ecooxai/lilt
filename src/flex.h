@@ -53,7 +53,7 @@ static double flex_distribute(FlexItem *items,int count,gboolean column,double l
             FlexItem *it=&items[i];if(it->frozen)continue;
             Style *s=&it->node->style;
             double min=column?s->minheight:s->minwidth,max=column?s->maxheight:s->maxwidth;
-            if(!column&&s->table_part==TABLE_BOX)min=MAX(min,it->node->intrinsic-it->edge);
+            if(!column&&s->table_part==TABLE_BOX)min=MAX(min,it->node->grid_min);
             double factor=grow?s->grow:s->shrink*it->base;
             double value=it->base+(weight>0?left*factor/weight:0);
             it->size=CLAMP(value,MAX(0,min),MAX(min,max));

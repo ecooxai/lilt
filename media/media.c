@@ -1,5 +1,6 @@
 #include "media.h"
 #include "clip.h"
+#include "grant_internal.h"
 
 /* Private, application-lifetime state. No web content can mutate these fields.
  * A worker decodes picked files; all GTK and track access stays on the UI thread. */
@@ -78,6 +79,16 @@ static void stop_timer(Studio *s) {
     if (s->timer) { g_source_remove(s->timer); s->timer = 0; }
 }
 
+static void publish_availability(const Studio *s) {
+    guint mask=0;
+    if (s->enabled && !s->pending && !s->video.clip && !s->audio.clip &&
+        s->audio.kind==LILT_SILENT) {
+        if (s->video.kind==LILT_BLUE) mask=LILT_GRANT_BLUE|LILT_GRANT_SILENCE;
+        if (s->video.kind==LILT_DARK) mask=LILT_GRANT_BLACK|LILT_GRANT_SILENCE;
+    }
+    lilt_grant_studio_update(mask);
+}
+
 static void refresh(Studio *s) {
     stop_timer(s);
     s->start = g_get_monotonic_time();
@@ -93,7 +104,10 @@ static void refresh(Studio *s) {
     if (has_video || has_audio) s->timer = g_timeout_add(50, preview, s);
     gtk_label_set_text(GTK_LABEL(s->status), !s->enabled ?
         "Off. No virtual input is active." :
-        "Private preview only. Compressed clips loop the first 8 seconds. Nothing is shared with sites.");
+        (has_video || has_audio) ?
+        "File preview stays private. Compressed clips loop up to 8 seconds. Page access is off." :
+        "Virtual input is ready. A local page needs separate permission in Settings.");
+    publish_availability(s);
 }
 
 static void finished(GObject *source, GAsyncResult *result, gpointer data) {
@@ -142,6 +156,7 @@ static void load_path(Studio *s, LiltKind kind, char *path) {
     g_task_set_task_data(task, job, release_pick);
     g_task_run_in_thread(task, decode);
     g_object_unref(task);
+    publish_availability(s);
 }
 
 static void chosen(GtkDialog *dialog, gint id, gpointer data) {
@@ -222,6 +237,7 @@ static void close_studio(GtkWidget *dialog, gpointer data) {
     stop_timer(s);
     g_clear_object(&s->frame);
     s->dialog = NULL;
+    publish_availability(s);
 }
 
 static GtkWidget *row(GtkWidget *box, const char *caption, LiltKind kind,

@@ -71,12 +71,13 @@ Preview startup never enables page scripts.
   characters are rejected. They persist in a private user configuration file,
   normally ~/.config/lilt/user-agent, not the project. Never enter secrets.
 - **Settings → Virtual camera and microphone** opens a preview studio, disabled
-  by default. Solid blue/black, silent audio and bounded local clips are
-  preview-only. MP4/WebM video and MP3/Ogg/FLAC/M4A or video soundtracks
+  by default. Solid blue/black and silence require separate page permission.
+  Local clips are preview-only. MP4/WebM video and MP3/Ogg/FLAC/M4A or video soundtracks
   can now loop the first eight seconds in addition to Y4M and WAV sources.
   [Media scope](media/README.md) covers the 16 MiB compressed input limit,
   fixed local-file decoder and format-specific restrictions.
-  No camera, microphone or desktop is captured. No page gets a media stream.
+  No real camera, microphone or desktop is captured. Network pages and
+  selected files are never eligible for the experimental input API.
   Local MP4/WebM plays in Lilt's own player. Audio starts muted; click
   Unmute to enable sound with an available SDL2 system library. Synthetic
   audio tests use only SDL's dummy output.
@@ -140,12 +141,13 @@ Selectors support escaped names, attribute flags and a bounded subset of
 :is, :not, :where, :has, :scope and :nth-child. This is **not** a live
 general browser DOM: static list snapshots are arrays, attribute snapshots are not live
 NamedNodeMaps, and no full form or namespace semantics are promised.
-No remote execution, fetch, browser event loop, WebRTC, MSE, EME or DRM.
+No remote execution, fetch, complete browser event loop, WebRTC, MSE, EME or DRM.
 
     make scripts
     ./build/lilt --enable-local-scripts examples/script.html
     ./build/lilt --enable-local-scripts examples/field-guide.html
     ./build/lilt --enable-local-scripts examples/reading-room.html
+    ./build/lilt --enable-local-scripts examples/input-lab.html
 
 In the Field Atlas fixture, click **Save this stop** and **Next habitat**.
 The GUI preserves one isolated local-file scripting realm across deliberate
@@ -156,19 +158,46 @@ Visible local text values are sent to the opt-in worker as UTF-8 strings up to
 2,047 bytes; longer values stay in the editor. A burst of edits may coalesce
 before a change event. Disabled, readonly, password and hidden typed input
 are excluded. No complete form event/default-action semantics yet.
-Listener state, microtasks,
-class/text changes, document titles and safe dynamic nodes are committed only
+The foreground GTK loop schedules at most 32 timers/animation callbacks.
+Delays are clamped to 4–60,000 ms; animation requests target 16 ms (not
+hardware vsync). Timers accept functions, not string code. Up to eight due
+callbacks run per turn. Hidden tabs suspend scheduling until selected.
+Listener state, microtasks, class/text changes, document titles and safe dynamic nodes are committed only
 after validation. A worker receives no GTK resources, paths, network handles
 or raw keyboard events. Only the browser's private command pipe can be read;
 the snapshot output is size-bounded and IDs are matched to that tab's tree.
 Navigation drops the session. A timed-out handler leaves the last good frame
 visible. Each session has a 16 MiB JS heap, one CPU-second, a 15-minute wall
-deadline and at most 192 control updates. Entering another page starts over. This is
+deadline and at most 192 input/timer updates. Entering another page starts over. This is
 not an unrestricted JS event loop; there are no remote scripts, network APIs,
-device permissions or automatic form submissions. Screenshot mode is still
+real device permissions or automatic form submissions. Screenshot mode is still
 one-shot. The Linux-only helper cannot be enabled via a web page.
 See the [remote execution validation gates](docs/REMOTE_JS_GATES.md) for why
 network pages are kept outside this preview.
+
+### Virtual input demo
+
+On the trusted local Input lab above:
+
+1. In Settings, open **Virtual camera and microphone…**, enable the switch,
+   choose Pure blue or Dark plus Silence, and click Done.
+2. Click **Allow virtual input for this page…**. Choose one or both sources.
+   Nothing is preselected. Click **Allow for this page**, then close Settings.
+3. Click **Test both**, **Video only** or **Audio only**. The page verifies
+   an actual RGBA sample and/or a signed 16-bit audio block. **Stop tracks**
+   ends the stream but retains permission. The toolbar's **Stop** button
+   revokes permission. Changing sources, turning the studio off and reloading
+   or navigating also revoke it. No permission persists across loads.
+
+This is a bounded **subset**, not WebRTC or physical capture. The opt-in worker
+accepts boolean getUserMedia constraints, lists only allowed sources and exposes
+basic tracks, srcObject/play/pause and a pull-only track processor. Frames are
+solid 320×180 RGBA; audio is mono 48 kHz silence in 480-sample blocks. No
+real-time pacing or full Streams/WebCodecs support. Per document: 12 stream
+creations, 24 processors, 64 sample pulls. Neither studio files nor real devices
+enter the interpreter. The worker only receives a verified permission bitmask.
+An in-flight script is discarded on mid-update revocation. A new local page
+requires new consent.
 
 GTK, GLib, Cairo, Pango, libsoup and libepoxy are external system libraries,
 not bundled browser engines. GTK, GLib, Pango and libsoup are LGPL libraries;
@@ -202,8 +231,14 @@ the **test runner only**, then run these commands from the project root:
     /usr/bin/python3 tests/monitor.py build make -s -j30 test-build
     /usr/bin/python3 tests/monitor.py smoke xvfb-run -a -n 110 make -s smoke
 
-This records process-tree CPU and proportional-set-size samples each second
-in tmp/. Short-lived processes and peaks can be missed. The [static
+Use the same monitor wrapper for each independent test: put the command and
+arguments after a short run name. tmp/<name>.json records baseline and final
+disk/RAM, project artifact deltas, child block writes and CPU at exit, and
+approximate one-second tree CPU, RSS, PSS, disk writes and host headroom.
+A shared host can change free space independently. Short-lived processes and
+peaks can be missed; use the exit counters, not a single tree sample, for those.
+If flags are present, read the log before repeating. Sustained contention lowers
+the private job's priority; low disk/RAM and excessive per-job growth stop it. The [static
 microbenchmark](tools/perf/README.md) covers a single geometry-only PNG;
 do not interpret fresh CLI times as browser speed.
 

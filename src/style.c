@@ -973,7 +973,9 @@ void compute_styles(Document *d,int width,int height){
         if(s->width<0&&(table||row||s->table_part==TABLE_CELL||s->position>=ABSOLUTE_BOX||s->inline_box||s->floated))
             n->w=CLAMP(inner,s->minwidth,s->maxwidth);
         n->intrinsic=MAX(s->minwidth,s->width>=0?n->w:inner)+s->margin[L]+s->margin[R]+s->padding[L]+s->padding[R]+s->border[L]+s->border[R];
-        if(table)measure_grid(n);
+        /* A table's specified width is a preferred size, not its minimum.
+         * Preserve the unsized child demand before expanding its grid. */
+        if(table){n->grid_min=inner;measure_grid(n);}
     }
     g_clear_object(&measurement);
 }

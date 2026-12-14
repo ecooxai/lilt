@@ -1,9 +1,10 @@
 # Virtual input studio
 
-This native settings dialog is for **local preview**. It is off by default. It
-does not request hardware permissions, record the screen, start an audio output
-device or make any stream available to page scripts. No browser WebRTC or
-MediaDevices support is implied.
+This native settings dialog is **off by default**. Enabling the studio never
+grants a page permission. It does not request hardware permissions, record
+the screen, play audio or share any selected file. A separate native prompt
+can authorize generated colors and silence for one trusted local document.
+This adapter alone is not a complete MediaDevices or WebRTC implementation.
 
 Enable **Use virtual inputs** to start with solid blue and silence. Choose
 **Dark** for black frames or choose a local file. The meter shows the peak of
@@ -40,16 +41,42 @@ the corresponding file. No path is written by this module to a preference file.
 - Across all formats, retained tracks are at most about 22.3 MiB of video
   and 16 MiB of audio, excluding temporary decode buffers.
 
+## Temporary virtual input permission
+
+`media/grant.h` is the native, main-thread permission boundary. The browser
+must first verify an enabled, trusted, top-level local-script document. The
+adapter also requires a nonzero browser-issued document ID and an absolute
+`file:///` URL with no authority, query, or fragment. It never reads the path.
+Remote origins, even loopback, are ineligible. A pending file choice or a file
+on **either** track disables all grants. Returning to generated sources does
+not restore withdrawn permissions.
+
+1. Keep a zero-initialized `LiltGrant` per tab. Only a deliberate native
+   gesture may call `lilt_grant_prompt`. Never invoke it automatically from a
+   script, a load or a media request. Both checkboxes start off. Cancel is
+   the default; Allow remains unavailable until a generated input is selected.
+2. Prompt into a temporary value. Its nested GTK loop can process navigation
+   or closure. Verify that the same eligible tab, URL and document ID still
+   exist before copying a grant. Retain no permission across reloads.
+3. Recheck `lilt_grant_flags` before each script dispatch. Only send that
+   result: 1 = pure blue, 2 = black, 4 = silence, 0 = denied. No paths,
+   file contents, device IDs, camera pixels or real audio are transmitted.
+4. Register `lilt_grant_watch` to stop synthetic tracks and withdraw existing
+   child flags when Studio changes. Disconnect the watcher before its owner
+   is freed. Call `lilt_grant_revoke` and stop tracks on explicit opt-out,
+   script disablement, navigation, reload and close. Assign each fresh
+   document a new ID. The exact URL digest and Studio revision are additional
+   checks, not substitutes for document lifetime management.
+
 ## Build and verify
 
-Compile media.c, source.c and clip.c with GTK 3 and call lilt_media_show(parent) from
-the GTK main thread. A future page-facing adapter must gate access separately
-on secure-context checks and explicit, origin-scoped permission. The settings
-switch itself never grants permission.
+Compile media.c, source.c, clip.c and grant.c with GTK 3 and call
+lilt_media_show(parent) from the GTK main thread.
 
 Run these from the repository root, with an isolated X display for the GUI test:
 
     media/tests/run.sh
+    xvfb-run -a -n 119 sh media/tests/grant.sh
     LILT_CORE_ONLY=1 media/tests/run.sh -fsanitize=address,undefined -fno-omit-frame-pointer
 
 The compressed-clip tests also need FFmpeg with MPEG-4, VP8, AAC, Opus,

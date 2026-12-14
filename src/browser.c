@@ -9,6 +9,7 @@
 #include <string.h>
 #ifdef LILT_MEDIA
 #include "media/media.h"
+#include "media/grant.h"
 #include "media/player.h"
 #include "stream.h"
 #endif
@@ -18,6 +19,10 @@ typedef struct {
     GtkCssProvider *theme;
     GtkWidget *record_button;
     Recorder *recording;
+#ifdef LILT_MEDIA
+    GtkWidget *virtual_badge;
+    guint64 next_doc;
+#endif
     gboolean alive;
     int opening;
 } App;
@@ -46,6 +51,9 @@ typedef struct {
     Recorder *record;
 #ifdef LILT_MEDIA
     Stream *stream;
+    LiltGrant grant;
+    guint64 doc_id;
+    gulong input_watch;
     Node *movie;
 #endif
     gboolean closed,hot;
@@ -90,7 +98,14 @@ static void schedule_script(Tab *t);
 static void cancel_script_timer(Tab *t){
     if(t->script_timer){guint id=t->script_timer;t->script_timer=0;g_source_remove(id);}
 }
+#ifdef LILT_MEDIA
+static void input_badge(Tab *t);
+static guint checked_sources(Tab *t);
+#endif
 static void cancel_tab(Tab *t){
+#ifdef LILT_MEDIA
+    lilt_grant_revoke(&t->grant);t->doc_id=0;
+#endif
     stop_refresh(t);
     cancel_script_timer(t);
     if(t->script_io)g_cancellable_cancel(t->script_io);
@@ -121,6 +136,9 @@ static void sync_tab(Tab *t){
     if(t->cancel)gtk_spinner_start(GTK_SPINNER(a->spinner));else gtk_spinner_stop(GTK_SPINNER(a->spinner));
     const char *device=t->view==t->cpu?"CPU  ·  Cairo":t->softgl?"GL  ·  Software":"GPU  ·  OpenGL";
     gtk_label_set_text(GTK_LABEL(a->device),device);
+#ifdef LILT_MEDIA
+    input_badge(t);
+#endif
     gtk_widget_set_tooltip_text(a->device,t->view==t->cpu?"CPU composition":t->renderer);
     status(t,t->message);
 }
@@ -221,6 +239,9 @@ static void finish_job(GObject *src,GAsyncResult *res,gpointer data){
         free_document(t->doc);t->doc=NULL;invalidate(t);
         if(ok&&j->doc){
             t->doc=j->doc;j->doc=NULL;
+#ifdef LILT_MEDIA
+            t->doc_id=++t->app->next_doc;
+#endif
             g_free(t->url);t->url=g_strdup(t->doc->url);
             t->message=g_strdup_printf("%s%d  ·  %u nodes  ·  %d images%s",
                 g_str_has_prefix(t->url,"http")?"HTTP ":"Local ",j->status,t->doc->nodes->len,t->doc->image_count,
@@ -589,6 +610,9 @@ static void action_done(GObject *src,GAsyncResult *result,gpointer data){
         g_clear_object(&t->script_io);
         gboolean ok=scripts_finish(t->doc,result);
         if(!ok||!t->doc||!t->doc->session){
+#ifdef LILT_MEDIA
+            lilt_grant_revoke(&t->grant);input_badge(t);
+#endif
             clear_actions(t);
             if(!ok)status(t,"Local page script stopped. Reload to retry.");
             else if(t->doc&&t->doc->action_limit)status(t,"Local event limit reached. Reload to resume.");
@@ -613,8 +637,8 @@ static void action_done(GObject *src,GAsyncResult *result,gpointer data){
 }
 static void send_action(Tab *t,Node *n,unsigned event,const char *value){
     if(!t->doc||!t->doc->session||t->closed||t->cancel)return;
-    if(event==SCRIPT_TIMER){
-        if(n||value||t->script_io||!scripts_wait_ms(t->doc))return;
+    if(event==SCRIPT_TIMER||event==SCRIPT_SOURCES){
+        if(n||value||t->script_io||(event==SCRIPT_TIMER&&!scripts_wait_ms(t->doc)))return;
     }else if(!n||!n->scriptable)return;
     if(value&&strlen(value)>=SCRIPT_VALUE){
         status(t,"Edited value too long for the local script preview.");return;
@@ -632,12 +656,18 @@ static void send_action(Tab *t,Node *n,unsigned event,const char *value){
         return;
     }
     cancel_script_timer(t);
+#ifdef LILT_MEDIA
+    t->doc->synthetic_sources=checked_sources(t);
+#endif
     t->script_io=g_cancellable_new();t->refs++;
     if(!scripts_control(t->doc,n,event,value,t->script_io,action_done,t)){
         clear_actions(t);g_clear_object(&t->script_io);
         status(t,"No active script for this control.");unref_tab(t);
     }
 }
+#ifdef LILT_MEDIA
+#include "tab_input.h"
+#endif
 static void activate_field(Tab *t,Node *n){
     if(!n||field_disabled(n)){status(t,"This control is unavailable.");return;}
     switch(field_kind(n)){
@@ -650,7 +680,9 @@ static void activate_field(Tab *t,Node *n){
     case FIELD_SUBMIT:submit_field(t,n);return;
     case FIELD_RESET:field_reset(t->doc,n);break;
 #ifdef LILT_MEDIA
-    case FIELD_VIDEO:play_clip(t,n,FALSE);return;
+    case FIELD_VIDEO:
+        if(n->virtual_frame){status(t,"Virtual video · Stop using the toolbar");return;}
+        play_clip(t,n,FALSE);return;
 #endif
     default:return;
     }
@@ -703,6 +735,7 @@ static gboolean click(GtkWidget *view,GdkEventButton *e,gpointer ptr){
     if(control){
 #ifdef LILT_MEDIA
         if(field_kind(control)==FIELD_VIDEO&&!field_disabled(control)){
+            if(control->virtual_frame){status(t,"Virtual video · Stop using the toolbar");return TRUE;}
             gboolean popout=e->button==2||(e->state&GDK_SHIFT_MASK);
             if(popout){play_clip(t,control,TRUE);return TRUE;}
             if(t->stream&&t->movie==control&&control->w>230&&control->h>=55&&stream_duration(t->stream)>0){
@@ -747,7 +780,11 @@ static void close_tab(GtkWidget *b,gpointer data){
     gtk_notebook_set_show_tabs(GTK_NOTEBOOK(a->book),gtk_notebook_get_n_pages(GTK_NOTEBOOK(a->book))>1);
 }
 static void kill_tab(GtkWidget *panel,gpointer data){
-    (void)panel;Tab *t=data;t->closed=TRUE;dismiss_field(t);cancel_tab(t);unref_tab(t);
+    (void)panel;Tab *t=data;t->closed=TRUE;
+#ifdef LILT_MEDIA
+    lilt_grant_unwatch(t->input_watch);t->input_watch=0;
+#endif
+    dismiss_field(t);cancel_tab(t);unref_tab(t);
 }
 static GtkWidget *button(GtkWidget *box,const char *icon,const char *tip,GCallback fn,gpointer data){
     GtkWidget *b=gtk_button_new_from_icon_name(icon,GTK_ICON_SIZE_BUTTON);
@@ -813,6 +850,9 @@ static void new_tab(App *a,const char *url){
     if(gtk_notebook_get_n_pages(GTK_NOTEBOOK(a->book))>=12){Tab *t=current(a);if(t)status(t,"Close a tab to open another.");return;}
     Tab *t=g_new0(Tab,1);t->app=a;t->refs=1;t->index=-1;t->history=g_ptr_array_new_with_free_func(g_free);
     t->zoom=1;
+#ifdef LILT_MEDIA
+    t->input_watch=lilt_grant_watch(studio_updated,t);
+#endif
     GtkWidget *p=t->panel=gtk_box_new(GTK_ORIENTATION_VERTICAL,0);
     GtkWidget *row=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,0);
     t->findbar=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,5);gtk_widget_set_name(t->findbar,"find");
@@ -953,6 +993,15 @@ static void settings(GtkWidget *button,gpointer data){
     gtk_widget_set_halign(media,GTK_ALIGN_START);
     g_signal_connect_swapped(media,"clicked",G_CALLBACK(lilt_media_show),dialog);
     gtk_box_pack_start(GTK_BOX(box),media,FALSE,FALSE,0);
+    Tab *t=current(a);
+    if(eligible_tab(t)){
+        GtkWidget *local=gtk_button_new_with_label(checked_sources(t)?"Stop virtual input for this page":"Allow virtual input for this page…");
+        gtk_widget_set_name(local,"lilt-grant");
+        gtk_widget_set_halign(local,GTK_ALIGN_START);
+        g_signal_connect(local,"clicked",G_CALLBACK(ask_input),a);
+        gtk_box_pack_start(GTK_BOX(box),local,FALSE,FALSE,0);
+        g_object_set_data(G_OBJECT(dialog),"local-grant",local);
+    }
 #endif
     gtk_widget_show_all(dialog);
     while(gtk_dialog_run(GTK_DIALOG(dialog))==GTK_RESPONSE_ACCEPT){
@@ -1107,6 +1156,13 @@ static int browser_tabs(int argc,char **argv,const char *const *urls,int count,g
     gtk_widget_set_tooltip_text(a->record_button,"Record only this page · no microphone or desktop");
     gtk_box_pack_start(GTK_BOX(bar),a->record_button,FALSE,FALSE,0);
     g_signal_connect(a->record_button,"clicked",G_CALLBACK(toggle_record),a);
+#ifdef LILT_MEDIA
+    a->virtual_badge=gtk_button_new_with_label("Virtual input · Stop");
+    gtk_widget_set_no_show_all(a->virtual_badge,TRUE);
+    gtk_widget_set_tooltip_text(a->virtual_badge,"Revoke access to solid colors or silence for this page");
+    gtk_box_pack_start(GTK_BOX(bar),a->virtual_badge,FALSE,FALSE,0);
+    g_signal_connect(a->virtual_badge,"clicked",G_CALLBACK(badge_click),a);
+#endif
     button(bar,"preferences-system-symbolic","Settings · User-Agent and media",G_CALLBACK(settings),a);
     a->book=gtk_notebook_new();gtk_notebook_set_scrollable(GTK_NOTEBOOK(a->book),TRUE);
     gtk_box_pack_start(GTK_BOX(box),a->book,TRUE,TRUE,0);

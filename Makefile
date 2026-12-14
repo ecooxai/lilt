@@ -40,7 +40,7 @@ gui-check: build/gui-test
 scripts: build/lilt-js
 build/deps/libqjs-core.a: tools/quickjs.sh
 	sh tools/quickjs.sh
-build/lilt-js: src/js_worker.c src/dom_timer.h src/dom_session.h src/dom_tree.h src/dom_selector.h src/dom_attrs.h src/dom_events.h src/dom_tokens.h src/cssom.h src/script_wire.h src/script_action.h build/deps/libqjs-core.a
+build/lilt-js: src/js_worker.c src/dom_input.h src/dom_timer.h src/dom_session.h src/dom_tree.h src/dom_selector.h src/dom_attrs.h src/dom_events.h src/dom_tokens.h src/cssom.h src/script_wire.h src/script_action.h build/deps/libqjs-core.a
 	$(CC) -O2 -Wall -std=c11 -isystem build/deps src/js_worker.c build/deps/libqjs-core.a -lm -lpthread -o $@
 
 build/gl-test: tests/gl.c $(APP_SUPPORT) src/lilt.h src/compositor.h
@@ -76,7 +76,7 @@ record-check: build/record-gui
 	@mkdir -p tmp
 	/usr/bin/python3 tests/record_page.py
 
-build/live-test: tests/live.c src/browser.c $(APP_SUPPORT) src/lilt.h
+build/live-test: tests/live.c tests/live_grant.h src/browser.c src/tab_input.h $(APP_SUPPORT) src/lilt.h
 	@mkdir -p build
 	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< $(APP_SUPPORT) $(LDLIBS) -o $@
 TEST_BINS := build/live-test build/preview-test build/check build/gui-test build/gl-test build/ua-test build/controls build/controls-gui build/record-gui
@@ -116,6 +116,7 @@ smoke: test-build
 	./build/controls
 	/usr/bin/python3 tests/record_page.py
 	sh media/tests/run.sh
+	sh media/tests/grant.sh
 	sh media/tests/clips.sh
 	sh media/tests/player.sh $(MEDIA_ISOLATION)
 	sh media/tests/player-audio.sh $(MEDIA_ISOLATION)

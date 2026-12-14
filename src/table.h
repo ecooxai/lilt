@@ -117,6 +117,7 @@ static void measure_grid(Node *table){
     if(!g.count)return;
     double total=g.gap*(g.count-1);unsigned flexible=0;
     for(unsigned k=0;k<g.count;k++){total+=g.width[k];flexible+=!g.fixed[k];}
+    table->grid_min=total;
     double wanted=s->width<0?s->minwidth:table->w;
     wanted=CLAMP(MAX(total,wanted),0,50000);
     if(wanted>total){

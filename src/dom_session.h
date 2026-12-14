@@ -59,7 +59,10 @@ static int run_local_events(JSContext *c,JSRuntime *rt,JSValue doc,unsigned orig
         if(transfer(&act,sizeof act,0))return 0;
         if(act.abi!=SCRIPT_ABI||act.sequence!=step||!memchr(act.value,0,sizeof act.value))return -1;
         if(clock_gettime(CLOCK_MONOTONIC,&start))return -1;
-        if(act.event==SCRIPT_TIMER){
+        if(act.sources>SOURCE_ALL||media_set_flags(c,(int)act.sources))return -1;
+        if(act.event==SCRIPT_SOURCES){
+            if(act.target!=UINT32_MAX||*act.value)return -1;
+        }else if(act.event==SCRIPT_TIMER){
             if(act.target!=UINT32_MAX||*act.value||!frame.timer_ms||timers_fire(c,rt))return -1;
         }else{
             if(act.target>=sent_count)return -1;

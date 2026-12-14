@@ -54,10 +54,11 @@ typedef struct Node {
     unsigned index,reverse_index,type_index,reverse_type_index;
     int toggle;
     gboolean scriptable;
+    guint8 virtual_frame;
     GHashTable *attr;
     struct Node *parent, *first, *last, *next, *prev;
     Style style;
-    double x, y, w, h, intrinsic;
+    double x, y, w, h, intrinsic,grid_min;
     GdkPixbuf *pix;
 } Node;
 /* Traverse the children of the CSS box, including descendants promoted out
@@ -81,6 +82,7 @@ typedef struct { double x,y,w,h; const char *href; } Link;
 struct Document {
     ScriptSession *session;
     gboolean action_limit;
+    guint synthetic_sources;
     GPtrArray *nodes, *rules, *controls;
     GArray *links;
     GRegex *find_pattern;

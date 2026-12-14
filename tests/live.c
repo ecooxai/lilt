@@ -12,7 +12,7 @@ static void choose(Tab *t,int id){
     GdkEventButton e={.type=GDK_BUTTON_PRESS,.button=1,.x=(n->x+2)*t->zoom,.y=(n->y+2-gtk_adjustment_get_value(t->scroll))*t->zoom};
     g_assert_true(click(t->view,&e,t));
 }
-static char *guide,*stress,*reading,*timers,*delayed;
+static char *guide,*stress,*reading,*timers,*delayed,*lab;
 static Node *by_id(Document *d,const char *id){
     for(guint i=0;i<d->nodes->len;i++){
         Node *n=g_ptr_array_index(d->nodes,i);
@@ -34,6 +34,7 @@ static void capture(App *a,const char *file){
     GdkPixbuf *p=gdk_pixbuf_get_from_window(window,0,0,gdk_window_get_width(window),gdk_window_get_height(window));
     g_assert_nonnull(p);g_assert_true(gdk_pixbuf_save(p,file,"png",NULL,NULL));g_object_unref(p);
 }
+#include "live_grant.h"
 static gboolean drive(gpointer unused){
     (void)unused;
     GList *wins=gtk_window_list_toplevels();App *a=NULL;
@@ -156,6 +157,59 @@ static gboolean drive(gpointer unused){
     case 22:
         g_assert_cmpstr(d->title,==,"Tidal pools | Field Atlas");g_assert_nonnull(d->session);
         g_assert_cmpuint(t->script_timer,==,0);g_assert_false(d->action_limit);
+#ifdef LILT_MEDIA
+        navigate(t,lab,TRUE);break;
+    case 23:
+        g_assert_cmpstr(d->title,==,"Input lab");g_assert_nonnull(d->session);
+        g_assert_cmpuint(d->controls->len,==,5);g_assert_cmpuint(checked_sources(t),==,0);
+        permit(t,0);choose(t,1);break;
+    case 24:
+        g_assert_cmpstr(d->title,==,"NotAllowedError");
+        expect(d,"sources","No sources allowed");assert_frame(t,0);
+        studio_select(a,1);permit(t,0);permit(t,5);break;
+    case 25:
+        expect(d,"sources","Virtual blue · Virtual silence");choose(t,1);break;
+    case 26:
+        g_assert_cmpstr(d->title,==,"Blue · 320 × 180");
+        expect(d,"status","Silent · 480 samples");assert_frame(t,1);
+        capture(a,"tmp/live-grant-01.png");
+        gtk_button_clicked(GTK_BUTTON(a->virtual_badge));break;
+    case 27:
+        g_assert_cmpstr(d->title,==,"Permission ended");assert_frame(t,0);
+        g_assert_cmpuint(checked_sources(t),==,0);expect(d,"sources","No sources allowed");
+        capture(a,"tmp/live-grant-02.png");permit(t,4);break;
+    case 28:
+        expect(d,"sources","Virtual silence");choose(t,1);break;
+    case 29:
+        g_assert_cmpstr(d->title,==,"NotAllowedError");choose(t,3);break;
+    case 30:
+        g_assert_cmpstr(d->title,==,"No video");
+        expect(d,"status","Silent · 480 samples");assert_frame(t,0);
+        studio_select(a,2);break;
+    case 31:
+        g_assert_cmpstr(d->title,==,"Permission ended");g_assert_cmpuint(checked_sources(t),==,0);
+        permit(t,2);break;
+    case 32:
+        expect(d,"sources","Virtual black");choose(t,2);break;
+    case 33:
+        g_assert_cmpstr(d->title,==,"Black · 320 × 180");assert_frame(t,2);
+        expect(d,"status","No audio");capture(a,"tmp/live-grant-03.png");choose(t,4);break;
+    case 34:
+        g_assert_cmpstr(d->title,==,"Stopped");assert_frame(t,0);
+        g_assert_cmpuint(checked_sources(t),==,2);navigate(t,lab,TRUE);break;
+    case 35:
+        g_assert_cmpstr(d->title,==,"Input lab");g_assert_cmpuint(checked_sources(t),==,0);
+        expect(d,"sources","No sources allowed");g_assert_false(gtk_widget_get_visible(a->virtual_badge));
+        permit(t,6);break;
+    case 36:
+        choose(t,1);break;
+    case 37:
+        g_assert_cmpstr(d->title,==,"Black · 320 × 180");assert_frame(t,2);
+        expect(d,"status","Silent · 480 samples");studio_select(a,0);break;
+    case 38:
+        g_assert_cmpstr(d->title,==,"Permission ended");assert_frame(t,0);
+        g_assert_cmpuint(checked_sources(t),==,0);g_assert_false(gtk_widget_get_visible(a->virtual_badge));
+#endif
         passed=TRUE;gtk_widget_destroy(a->window);return G_SOURCE_REMOVE;
     }
     return G_SOURCE_CONTINUE;
@@ -167,7 +221,8 @@ int main(int argc,char **argv){
     reading=navigation_url(NULL,"examples/reading-room.html");
     timers=navigation_url(NULL,"tests/live-timers.html");
     delayed=navigation_url(NULL,"tests/live-delayed.html");
+    lab=navigation_url(NULL,"examples/input-lab.html");
     lilt_backend=FORCE_CPU;enable_local_scripts=TRUE;
-    g_timeout_add(90,drive,NULL);browser(1,argv,guide);g_free(guide);g_free(stress);g_free(reading);g_free(timers);g_free(delayed);
+    g_timeout_add(90,drive,NULL);browser(1,argv,guide);g_free(guide);g_free(stress);g_free(reading);g_free(timers);g_free(delayed);g_free(lab);
     return passed?0:1;
 }

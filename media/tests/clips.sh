@@ -8,7 +8,7 @@ work=$(mktemp -d "$PWD/tmp/lilt-clips.XXXXXX")
 export TMPDIR="$work" LILT_CLIP_FIXTURES="$work" NO_AT_BRIDGE=1
 echo "Synthetic fixture: $work"
 cc -std=c11 -O1 -g -Wall -Wextra -Wpedantic -Werror "$@" \
-    media/tests/test_clips.c media/source.c media/clip.c \
+    media/tests/test_clips.c media/source.c media/clip.c media/grant.c \
     $(pkg-config --cflags --libs gtk+-3.0) -o "$work/test"
 ff() {
     ffmpeg -nostdin -loglevel error -threads 1 -filter_threads 1 -filter_complex_threads 1 "$@"

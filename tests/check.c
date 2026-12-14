@@ -310,6 +310,11 @@ static void flex_constraints(void){
         "<div id=f><div id=a></div></div><div id=g><div id=b><div style='width:90px;height:20px'></div></div></div>");
     s=paint(d);g_assert_cmpfloat(by(d,"a")->y,==,by(d,"f")->y);g_assert_cmpfloat(by(d,"b")->w,==,90);
     cairo_surface_destroy(s);free_document(d);
+    d=from("<style>#f{display:flex;width:400px}#f>div{display:table;width:350px;height:32px;flex:0 0 80px}"
+           "#b div{display:table-cell;width:100px}</style>"
+           "<div id=f><div id=a></div><div id=b><div></div></div></div>");
+    s=paint(d);g_assert_cmpfloat(by(d,"a")->w,==,80);g_assert_cmpfloat(by(d,"b")->w,==,100);
+    cairo_surface_destroy(s);free_document(d);
     d=from("<style>#f,#g{display:flex;flex-direction:column}#g{height:400px;flex-wrap:wrap;flex:1 0 0}"
            "#g div{flex:1 0 0}section{height:32px}</style>"
            "<div id=f><div id=g><div><section></section></div><div><section></section></div></div></div>");
