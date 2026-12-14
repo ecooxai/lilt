@@ -57,6 +57,10 @@ Preview startup never enables page scripts.
 - Ctrl++/−/0 adjusts or resets zoom. Page Up/Down and scrolling move the page.
 - Ctrl+F finds rendered text. Use Enter or F3 to move forward, Shift+Enter or
   Shift+F3 to go back, Escape to close. Find stores up to 500 hits.
+- Ctrl+Shift+J toggles the page log. The current local script sandbox keeps
+  eight short text lines (up to 223 UTF-8 bytes apiece) in memory. No object
+  inspection, evaluation prompt, stack traces or console text sent to stdout.
+  Navigation replaces the log. Treat page-provided messages as untrusted.
 - Ctrl+K adds an explicit `? ` search prompt. Submitting the query sends it
   to Google. Ordinary non-URLs are not silently forwarded. Same-origin HTTP
   Refresh and HTML meta refresh are limited to four hops; Escape cancels.

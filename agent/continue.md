@@ -327,6 +327,13 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   listener teardown. Pinned WPT AbortSignal sample advanced from 17 to 39
   positive assertions out of 40, matching Chrome; one test has no assertion.
   213 bridge cases; unchanged public script policy.
+- 354eb9e 52/100: Recover script exceptions and show a per-page console.
+  Errors from listeners, microtasks, timers and classic scripts no longer
+  stop unrelated callbacks. Bounded text-only Ctrl+Shift+J panel. 230
+  trusted-local bridge checks, tab and console lifecycle, 304 private network
+  documents and full regression gate passed. Monitored smoke: 184.485 s wall,
+  92.482 s child CPU, 245.85 MiB sampled peak PSS, 47.855 MiB writes, +3.86
+  MiB artifacts, no flags. Public JavaScript remains disabled.
 
 ## Next priorities
 

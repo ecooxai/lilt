@@ -201,5 +201,12 @@
     "file": "visuals/replay-lab-4.png",
     "checkpoint": "2a3dcf8",
     "captured": "2026-12-14T13:53:41.227704+00:00"
+  },
+  {
+    "title": "A local page log",
+    "description": "Pre-commit f363af54 / worker b40221a4. Literal page text in a private GTK application window, using the local timer fixture. Not a public site.",
+    "file": "visuals/error-console.png",
+    "checkpoint": "354eb9e",
+    "captured": "2026-12-14T14:10:23.559796+00:00"
   }
 ]

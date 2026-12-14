@@ -693,6 +693,17 @@
       "pacific": "2026-12-14 06:06:49 PST",
       "elapsed_seconds": 18282,
       "elapsed": "05:04:42"
+    },
+    {
+      "commit": "354eb9ebf98afc287958c50234fde82eaa70cbf6",
+      "score": 52,
+      "title": "Recover script exceptions and show a per-page console",
+      "proof": "Errors from listeners, microtasks, timers and classic scripts no longer stop unrelated callbacks. Bounded text-only Ctrl+Shift+J panel. 230 trusted-local bridge checks, tab and console lifecycle, 304 private network documents and full regression gate passed. Monitored smoke: 184.485 s wall, 92.482 s child CPU, 245.85 MiB sampled peak PSS, 47.855 MiB writes, +3.86 MiB artifacts, no flags. Public JavaScript remains disabled.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 14:17:36 UTC",
+      "pacific": "2026-12-14 06:17:36 PST",
+      "elapsed_seconds": 18929,
+      "elapsed": "05:15:29"
     }
   ],
   "visuals": [
@@ -1043,6 +1054,18 @@
       "elapsed_seconds": 17494,
       "elapsed": "04:51:34",
       "sha256": "f977b5b19340b810aa180edfaa306216b5ed6743c9d474d16acae2b7451ceb36"
+    },
+    {
+      "title": "A local page log",
+      "description": "Pre-commit f363af54 / worker b40221a4. Literal page text in a private GTK application window, using the local timer fixture. Not a public site.",
+      "file": "visuals/error-console.png",
+      "checkpoint": "354eb9e",
+      "captured": "2026-12-14T14:10:23.559796+00:00",
+      "utc": "2026-12-14 14:10:23 UTC",
+      "pacific": "2026-12-14 06:10:23 PST",
+      "elapsed_seconds": 18496,
+      "elapsed": "05:08:16",
+      "sha256": "6a746b8111d15c622ee0544c90917759b5d503ff3367234d84f7de17d7e2572d"
     }
   ],
   "firsts": {
