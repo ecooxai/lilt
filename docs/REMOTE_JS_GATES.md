@@ -195,6 +195,11 @@ for these checks. Keep the ordinary :100 preview script-free during development.
   crossed the private HTTPS/GUI playback path: visible red then blue before
   final input, held playback, seek and replay. Dummy sink only; bounded fixture
   profiles do not establish streaming-site compatibility.
+* **1d68af0:** Readiness precedes document transfer. Each script turn now
+  has an independent host deadline shared across network I/O and replies;
+  cancellation revokes the process, and idle helper exits clear synthetic
+  grants and video. Failed program loads charge cumulative bytes and hops.
+  This does not attest the binary or authorize a public script trial.
 * **Next:** advance streaming, task execution and policy-enforced resource
   loaders using controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any

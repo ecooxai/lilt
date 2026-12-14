@@ -412,6 +412,15 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   pass (114.773 CPU s, sampled peak PSS 495.3 MiB, writes 58.629 MiB,
   artifacts +5.24 MiB). Not real YouTube, hardware audio or whole-browser
   performance.
+- 1d68af0 58/100: Deadline and revocation across entire script turns.
+  All four worker modes emitted a pre-input ready marker under active Linux
+  filters. The host cancels the whole script and broker turn, including
+  in-flight reads, charges failed transfers and clears an idle worker’s
+  synthetic badge and video frame on exit. 480 private documents with
+  production controls passed; slow aggregate GETs canceled at about 2.50s
+  without publishing a title. Smoke: 47.987s wall, 113.458 CPU s, 487.17 MiB
+  peak sampled PSS, 60.691 MiB writes, 6.337 MiB net new artifacts. No
+  real-site result.
 
 ## Next priorities
 
