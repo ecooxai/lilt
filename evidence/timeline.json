@@ -935,6 +935,17 @@
       "pacific": "2026-12-14 09:28:38 PST",
       "elapsed_seconds": 30391,
       "elapsed": "08:26:31"
+    },
+    {
+      "commit": "43c5d174e5b27a16314f980b0e549f8c6ed4df71",
+      "score": 64,
+      "title": "Synthetic player under public-sized workload; public retest still empty",
+      "proof": "On the private GTK fixture, 40 inline sources (1,421,920 bytes), seven SRI sources and a runtime controller completed 27 HTTPS requests, 16 media parts, 13 states and five verified frames. Three synthetic-only 1,120×780 images at 0, 291,666 and 1,291,666 μs in evidence/diagnostics/20261214-scaled-components/. The normal b604c48 CLI on Xvfb loaded the two public Big Buck Bunny pages but no Play button, usable search control, stream or result links. Search field was 1106×0; playhead stayed zero. Separate six failed diagnostics in evidence/diagnostics/20261214-watch-retest/. No public JS or playback claim.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 17:35:22 UTC",
+      "pacific": "2026-12-14 09:35:22 PST",
+      "elapsed_seconds": 30795,
+      "elapsed": "08:33:15"
     }
   ],
   "visuals": [

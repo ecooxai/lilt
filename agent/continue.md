@@ -512,6 +512,17 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   evidence/standards/shadow55.json. Build 22.48s; smoke 48.23s, 576.31 MiB
   PSS peak sampled, 66.44 MiB writes, no flags. Preview :100 mapped; three
   HTTP 200 tabs / remote scripts disabled.
+- 43c5d17 64/100: Synthetic player under public-sized workload; public retest still empty.
+  On the private GTK fixture, 40 inline sources (1,421,920 bytes), seven SRI
+  sources and a runtime controller completed 27 HTTPS requests, 16 media
+  parts, 13 states and five verified frames. Three synthetic-only 1,120×780
+  images at 0, 291,666 and 1,291,666 μs in
+  evidence/diagnostics/20261214-scaled-components/. The normal b604c48 CLI on
+  Xvfb loaded the two public Big Buck Bunny pages but no Play button, usable
+  search control, stream or result links. Search field was 1106×0; playhead
+  stayed zero. Separate six failed diagnostics in
+  evidence/diagnostics/20261214-watch-retest/. No public JS or playback
+  claim.
 
 ## Next priorities
 

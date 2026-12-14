@@ -220,6 +220,7 @@ for these checks. Keep the ordinary :100 preview script-free during development.
 * **5b805ba:** Autonomous custom elements, stable Attr nodes and observed state now mount the private HTTPS WebM player. A detach/reconnect and MutationObserver jointly gate the SRI controller. This does not authorize public scripts or host-device use. Next, exercise import of inert player templates before extending composition.
 * **0085400:** Bound inert template ownership and import into a controlled player are proven; shadow/slot composition and full parser compatibility remain partial. No public script execution, live video, chat or search milestone.
 * **b604c48:** Template integration extends through a scoped shadow root, named control slot and composed event, with visually checked synthetic projection; style encapsulation, focus, scalable asynchronous tasks and full parser coverage remain incomplete. A larger private GTK inventory and independent paint isolation are next. Do not enable public scripts.
+* **43c5d17:** Public watch/search rechecked on b604c48 production binary with network scripting off; no stream or results. A separate GTK fixture reproduced coarse source volumes, not the site or code. Keep both data sets separate.
 * **Next:** advance streaming, task execution and policy-enforced resource
   loaders using controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any
