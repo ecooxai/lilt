@@ -1,0 +1,5 @@
+/build/
+/tmp/
+/tests/cache/
+*.core
+.DS_Store
