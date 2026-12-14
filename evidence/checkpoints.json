@@ -496,5 +496,11 @@
     62,
     "Autonomous custom elements drive a private WebM component",
     "Selected Custom Elements 0 to 41 to 45/45 raw vs Chrome 45/45, both 44 positive assertions and 1 no-throw. Native Attr identity and namespaces plus nested reaction queue. 23 local checks, 239 bridge and 568 trial documents. Private GTK HTTPS MP4/WebM: 20 requests, 16 media parts, 13 states and five verified frames. Captured WebM ready, red (333333 us) and blue (1291666 us), dummy audio, not YouTube. Build 17.931s; smoke 45.935s, 576.39 MiB sampled peak PSS, 62.508 MiB writes, no flags. Seventeen paired comparisons: evidence/standards/custom53.json. Linux :100 PID 1212485 SHA 58632a8e3ea3 confirmed 3 requested HTTP 200 tabs, remote scripts off."
+  ],
+  [
+    "0085400",
+    63,
+    "Inert HTML templates and native component import",
+    "Selected template WPT 21/21 Lilt and 20/21 Chrome (20 shared positive; one inert-owner document class difference), 16/16 independent controls each. 14 additional local checks. Imported the WebM video and real control from inert content in the private component fixture. 20 TLS requests, 16 media parts, 13 states, five rendered frames, dummy audio, no unused scripts/styles/images requested. Smoke 45.536s, 572.58 MiB peak sampled PSS, 62.31 MiB writes, clean monitoring. Paired: evidence/standards/template54.json. Preview :100 mapped, three tabs HTTP 200 / no page code."
   ]
 ]

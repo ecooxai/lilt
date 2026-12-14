@@ -492,6 +492,16 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   576.39 MiB sampled peak PSS, 62.508 MiB writes, no flags. Seventeen paired
   comparisons: evidence/standards/custom53.json. Linux :100 PID 1212485 SHA
   58632a8e3ea3 confirmed 3 requested HTTP 200 tabs, remote scripts off.
+- 0085400 63/100: Inert HTML templates and native component import.
+  Selected template WPT 21/21 Lilt and 20/21 Chrome (20 shared positive; one
+  inert-owner document class difference), 16/16 independent controls each. 14
+  additional local checks. Imported the WebM video and real control from
+  inert content in the private component fixture. 20 TLS requests, 16 media
+  parts, 13 states, five rendered frames, dummy audio, no unused
+  scripts/styles/images requested. Smoke 45.536s, 572.58 MiB peak sampled
+  PSS, 62.31 MiB writes, clean monitoring. Paired:
+  evidence/standards/template54.json. Preview :100 mapped, three tabs HTTP
+  200 / no page code.
 
 ## Next priorities
 
