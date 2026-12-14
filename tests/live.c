@@ -158,8 +158,23 @@ static gboolean drive(gpointer unused){
         g_assert_cmpstr(d->title,==,"All timers settled");
         g_assert_false(d->action_limit);g_assert_cmpuint(t->script_timer,==,0);
         expect(d,"check","3 ticks; callback args; microtask; frame");
-        navigate(t,delayed,TRUE);break;
+        g_assert_false(gtk_widget_get_visible(a->console_bar));
+        shortcut(a,GDK_KEY_j,GDK_CONTROL_MASK|GDK_SHIFT_MASK);
+        g_assert_true(gtk_widget_get_visible(a->console_bar));g_assert_cmpuint(d->log.count,==,2);
+        {
+            const char *contents=gtk_label_get_text(GTK_LABEL(a->console_text));
+            g_assert_nonnull(strstr(contents,"Timer fixture"));g_assert_nonnull(strstr(contents,"Ready 3 <timers>"));
+        }
+        phase=47;break;
+    case 47:
+        capture(a,"tmp/live-console.png");
+        phase=21;navigate(t,delayed,TRUE);break;
     case 21:
+        g_assert_cmpuint(d->log.count,==,0);
+        g_assert_cmpstr(gtk_label_get_text(GTK_LABEL(a->console_text)),==,"No messages from this page.");
+        shortcut(a,GDK_KEY_j,GDK_CONTROL_MASK|GDK_SHIFT_MASK);
+        g_assert_false(gtk_widget_get_visible(a->console_bar));
+        g_print("Page log: toggle, literal text and navigation reset OK\n");
         g_assert_cmpstr(d->title,==,"Pending");g_assert_nonnull(d->session);
         g_assert_cmpuint(t->script_timer,>,0);navigate(t,guide,TRUE);
         g_assert_cmpuint(t->script_timer,==,0);break;

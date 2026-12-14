@@ -172,8 +172,14 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
        !valid(result->address,sizeof result->address)||
        strcmp(result->address,g_str_has_prefix(doc->url,"file:///")?"file:///index.html":doc->url)||
        !valid(result->origin,sizeof result->origin)||strcmp(result->origin,origin_string(&doc->origin)))return FALSE;
-    if(result->hidden>1||result->visibility_listener>1)return FALSE;
+    if(result->hidden>1||result->visibility_listener>1||result->faults>SCRIPT_ERRORS||
+       result->faults<page->faults)return FALSE;
     if(result->abi!=SCRIPT_ABI||result->timer_ms>SCRIPT_MAX_WAIT||result->count<page->count||result->count>NODES||!valid(result->title,TITLE))return FALSE;
+    if(result->log.count>SCRIPT_LINES)return FALSE;
+    for(guint i=0;i<result->log.count;i++){
+        const char *line=result->log.lines[i];
+        if(!valid(line,SCRIPT_WIDTH)||strpbrk(line,"\n\r\t"))return FALSE;
+    }
     gboolean prefix=result->prefix_bytes||result->audio_bytes;
     if(result->mse_allowed!=page->mse_allowed||result->progressive!=page->progressive||
        !!video!=!!result->clip.bytes||
@@ -305,6 +311,7 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
         if(!doc->buffered_type)doc->buffered_type=g_strdup(lilt_mse_type_kind(result->clip.mime)==1?"video/mp4":"video/webm");
     }
     doc->text_bytes=bytes;
+    doc->script_errors=result->faults;doc->log=result->log;
     g_free(doc->title);doc->title=g_strdup(result->title);return TRUE;
 }
 /* One optional local event worker per active, opted-in document. No process

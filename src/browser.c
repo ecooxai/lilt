@@ -19,7 +19,7 @@
 typedef struct {
     GtkWidget *window,*address,*back,*next,*book,*status,*spinner,*zoomlabel,*device;
     GtkCssProvider *theme;
-    GtkWidget *record_button;
+    GtkWidget *record_button,*console_bar,*console_text,*console_count;
     Recorder *recording;
 #ifdef LILT_MEDIA
     GtkWidget *virtual_badge;
@@ -124,12 +124,66 @@ static void status(Tab *t,const char *msg){
     if(!t->closed&&current(t->app)==t)
         gtk_label_set_text(GTK_LABEL(t->app->status),msg?msg:"");
 }
+static void refresh_console(Tab *t){
+    App *a=t->app;
+    if(!a->console_bar||!gtk_widget_get_visible(a->console_bar)||current(a)!=t)return;
+    Document *d=t->doc;
+    GString *lines=g_string_new(NULL);
+    if(d)for(guint i=0;i<d->log.count;i++){
+        if(i)g_string_append_c(lines,'\n');
+        g_string_append(lines,d->log.lines[i]);
+    }
+    if(!lines->len)g_string_append(lines,"No messages from this page.");
+    gtk_label_set_text(GTK_LABEL(a->console_text),lines->str);g_string_free(lines,TRUE);
+    char label[96];g_snprintf(label,sizeof label,"%u of %u lines   ·   %u uncaught",
+                             d?d->log.count:0,SCRIPT_LINES,d?d->script_errors:0);
+    gtk_label_set_text(GTK_LABEL(a->console_count),label);
+}
+static void toggle_console(Tab *t){
+    App *a=t->app;
+    if(gtk_widget_get_visible(a->console_bar)){
+        gtk_widget_hide(a->console_bar);
+        gtk_label_set_text(GTK_LABEL(a->console_text),"");
+    }else{gtk_widget_show(a->console_bar);refresh_console(t);}
+}
+static void hide_console(GtkButton *button,gpointer data){
+    (void)button;App *a=data;Tab *t=current(a);
+    if(t&&gtk_widget_get_visible(a->console_bar))toggle_console(t);
+}
+static void build_console(App *a,GtkWidget *box){
+    GtkWidget *bar=a->console_bar=gtk_box_new(GTK_ORIENTATION_VERTICAL,2);
+    GtkWidget *row=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,8);
+    GtkWidget *head=gtk_label_new("Page log   ·   Site-provided text");
+    gtk_widget_set_margin_start(head,12);
+    gtk_box_pack_start(GTK_BOX(row),head,FALSE,FALSE,0);
+    a->console_count=gtk_label_new("");
+    gtk_box_pack_start(GTK_BOX(row),a->console_count,FALSE,FALSE,6);
+    GtkWidget *close=gtk_button_new_with_label("Close   Ctrl+Shift+J");
+    gtk_button_set_relief(GTK_BUTTON(close),GTK_RELIEF_NONE);
+    g_signal_connect(close,"clicked",G_CALLBACK(hide_console),a);
+    gtk_box_pack_end(GTK_BOX(row),close,FALSE,FALSE,6);
+    gtk_box_pack_start(GTK_BOX(bar),row,FALSE,FALSE,0);
+    /* Eight bounded lines: no nested scrolling surface or editable input. */
+    a->console_text=gtk_label_new("");
+    GtkLabel *label=GTK_LABEL(a->console_text);
+    gtk_label_set_xalign(label,0);gtk_label_set_yalign(label,0);
+    gtk_label_set_selectable(label,TRUE);gtk_label_set_ellipsize(label,PANGO_ELLIPSIZE_END);
+    gtk_label_set_max_width_chars(label,100);gtk_widget_set_margin_start(a->console_text,12);
+    gtk_widget_set_margin_end(a->console_text,12);gtk_widget_set_size_request(a->console_text,-1,144);
+    PangoAttrList *style=pango_attr_list_new();
+    pango_attr_list_insert(style,pango_attr_family_new("Monospace"));
+    gtk_label_set_attributes(label,style);pango_attr_list_unref(style);
+    gtk_box_pack_start(GTK_BOX(bar),a->console_text,FALSE,FALSE,2);
+    gtk_box_pack_start(GTK_BOX(box),bar,FALSE,FALSE,0);
+    gtk_widget_show_all(bar);gtk_widget_hide(bar);gtk_widget_set_no_show_all(bar,TRUE);
+}
 static void sync_tab(Tab *t){
     App *a=t->app;
     if(t->closed)return;
     const char *title=t->doc&&*t->doc->title?t->doc->title:t->url;
     gtk_label_set_text(GTK_LABEL(t->caption),title?title:"New tab");
     if(current(a)!=t)return;
+    refresh_console(t);
     char *caption=g_strdup_printf("%s  ·  Lilt",title?title:"");
     gtk_window_set_title(GTK_WINDOW(a->window),caption);g_free(caption);
     gtk_entry_set_text(GTK_ENTRY(a->address),t->url?t->url:"");
@@ -251,7 +305,7 @@ static void finish_job(GObject *src,GAsyncResult *res,gpointer data){
             g_free(t->url);t->url=g_strdup(t->doc->url);
             t->message=g_strdup_printf("%s%d  ·  %u nodes  ·  %d images%s",
                 g_str_has_prefix(t->url,"http")?"HTTP ":"Local ",j->status,t->doc->nodes->len,t->doc->image_count,
-                t->doc->truncated?"  ·  Document limited":t->doc->script_status>0?"  ·  Local script":t->doc->script_status<0?"  ·  Script skipped or failed":"");
+                t->doc->truncated?"  ·  Document limited":t->doc->script_errors?"  ·  Local script errors":t->doc->script_status>0?"  ·  Local script":t->doc->script_status<0?"  ·  Script skipped or failed":"");
         }else{
             char *message=g_markup_escape_text(err?err->message:"No response",-1);
             char *html=g_strdup_printf("<title>Could not load</title><body style='font-family:sans; margin:60px;color:#153e3c'>"
@@ -702,6 +756,7 @@ static void action_done(GObject *src,GAsyncResult *result,gpointer data){
             const char *title=*t->doc->title?t->doc->title:t->url;
             gtk_label_set_text(GTK_LABEL(t->caption),title);
             if(current(t->app)==t){
+                refresh_console(t);
                 char *caption=g_strdup_printf("%s  ·  Lilt",title);
                 gtk_window_set_title(GTK_WINDOW(t->app->window),caption);g_free(caption);
                 if(t->doc->session)status(t,t->message);
@@ -1153,6 +1208,7 @@ static gboolean keys(GtkWidget *widget,GdkEventKey *e,gpointer data){
     guint k=gdk_keyval_to_lower(e->keyval);
     if(e->state&(GDK_CONTROL_MASK|GDK_META_MASK)){
         switch(k){
+        case GDK_KEY_j:if(e->state&GDK_SHIFT_MASK){toggle_console(t);return TRUE;}return FALSE;
         case GDK_KEY_f:find_toggle(t,TRUE);return TRUE;
         case GDK_KEY_g:find_step(t,(e->state&GDK_SHIFT_MASK)?-1:1);return TRUE;
         case GDK_KEY_k:
@@ -1288,6 +1344,7 @@ static int browser_tabs(int argc,char **argv,const char *const *urls,int count,g
     a->book=gtk_notebook_new();gtk_notebook_set_scrollable(GTK_NOTEBOOK(a->book),TRUE);
     gtk_box_pack_start(GTK_BOX(box),a->book,TRUE,TRUE,0);
     g_signal_connect_after(a->book,"switch-page",G_CALLBACK(switched),a);
+    build_console(a,box);
     GtkWidget *info=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,10);gtk_widget_set_name(info,"info");
     a->spinner=gtk_spinner_new();gtk_box_pack_start(GTK_BOX(info),a->spinner,FALSE,FALSE,0);
     a->status=gtk_label_new("Ready");gtk_label_set_xalign(GTK_LABEL(a->status),0);

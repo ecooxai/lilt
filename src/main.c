@@ -49,8 +49,8 @@ int main(int argc,char **argv){
         if(out && !snapshot(d,out,w,h,&err))result=1;
         if(dump){
             char *t=g_strescape(d->title,NULL);
-            printf("status=%ld mime=%s title=\"%s\" nodes=%u css_rules=%u images=%d links=%u truncated=%d scripts=%d elapsed_ms=%.2f\n",
-                r->status,r->mime,t,d->nodes->len,d->rules->len,d->image_count,d->links->len,d->truncated,d->script_status,
+            printf("status=%ld mime=%s title=\"%s\" nodes=%u css_rules=%u images=%d links=%u truncated=%d scripts=%d errors=%u log_entries=%u elapsed_ms=%.2f\n",
+                r->status,r->mime,t,d->nodes->len,d->rules->len,d->image_count,d->links->len,d->truncated,d->script_status,d->script_errors,d->log.count,
                 (g_get_monotonic_time()-before)/1000.0);g_free(t);
         }
         if(r->status>=400)result=3;

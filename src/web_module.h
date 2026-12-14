@@ -75,6 +75,16 @@ static int program_eval(JSContext *c,JSRuntime *rt,unsigned i){
         JSValue compiled=compile_module(c,i,name);if(JS_IsException(compiled))return 1;
         value=JS_EvalFunction(c,compiled);
     }
+    if(s->kind<MODULE_ENTRY&&JS_IsException(value)){
+        int handled=report_pending(c,*s->url?s->url:page.address);
+        /* Keep the one-script CLI failure signal; unrelated programs in the
+         * same document must still receive their own turn. Module graph and
+         * resource policy failures remain fail-closed. */
+        unsigned active=0;
+        for(unsigned j=0;j<page.scripts;j++)active+=page.source[j].kind!=MODULE_PRELOAD;
+        if(handled<0||(!handled&&active<2))return 1;
+        value=JS_UNDEFINED;
+    }
     int error=JS_IsException(value)||jobs(c,rt);
     /* No unbounded waits for top-level await. Settled jobs may fulfill it;
      * pending timers/network cannot block initial document delivery. */

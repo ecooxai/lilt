@@ -118,7 +118,7 @@ static int timers_fire(JSContext *c,JSRuntime *rt){
         }
         int failed=JS_IsException(result);
         JS_FreeValue(c,result);timer_release(c,&run);
-        if(failed||jobs(c,rt)||interrupt(rt,NULL))return -1;
+        if((failed&&report_pending(c,page.address)<0)||jobs(c,rt)||interrupt(rt,NULL))return -1;
     }
     return 0;
 }

@@ -5,6 +5,18 @@ from pathlib import Path
 from subprocess import run
 import time,re
 queries=[
+("console avoids getters","let obj={get data(){throw 1},toString(){throw 2}};console.log(obj,Symbol('value'));console.table(obj);console.warn('warn');return true"),
+("console reset","console.log('hello');console.clear();console.assert(true);return true"),
+("console bounded","console.group('Numbers');for(let i=0;i<20;i++)console.count('counter');console.countReset('counter');console.groupEnd();console.warn('龍'.repeat(90));return true"),
+("console timing","console.time('parse');console.timeLog('parse');console.timeEnd('parse');return true"),
+("console plain text","console.log('One\\nTwo\\tThree');console.error(9,'x');console.assert(false,'no');return true"),
+("ErrorEvent dictionary", "let obj={x:7},e=new ErrorEvent('error',{filename:'demo.js',error:obj,lineno:8,colno:3,message:'Oops',cancelable:true});return e instanceof Event&&e instanceof ErrorEvent&&e.cancelable&&!e.isTrusted&&e.error===obj&&e.message==='Oops'&&e.filename==='demo.js'&&e.lineno===8&&e.colno===3"),
+("ErrorEvent defaults", "let e=new ErrorEvent('error');return e.error===null&&e.lineno===0&&e.colno===0&&e.message===''&&e.filename===''"),
+("reportError arguments", "let ok=false,x=new Error('sample');window.onerror=(m,f,line,col,e)=>{ok=m.includes('sample')&&f===location.href&&line===0&&col===0&&e===x;return true};return reportError(x)===undefined&&ok"),
+("reportError listener", "let ok=false;addEventListener('error',e=>{ok=e.isTrusted&&e.target===window&&e.error===105&&e.cancelable;e.preventDefault()});reportError(105);return ok"),
+("reportError no argument", "try{reportError()}catch(e){return e instanceof TypeError}return false"),
+("event fault isolation", "let t=new EventTarget,r='';window.onerror=()=>{r+='e';return true};t.addEventListener('x',()=>{throw 9});t.addEventListener('x',()=>{r+='b'});return t.dispatchEvent(new Event('x'))&&r==='eb'"),
+("error handler isolation", "let n=0;window.onerror=()=>{n++;throw 9};reportError(7);return n===1"),
 ("aborted choice", "let a=AbortSignal.abort('A'),b=AbortSignal.abort('B');return AbortSignal.any([b,a]).reason==='B'&&!AbortSignal.any([]).aborted"),
 ("abort graph", "let a=new AbortController,b=new AbortController,x=AbortSignal.any([a.signal,b.signal]),y=AbortSignal.any(new Set([x,b.signal])),r=new Request('',{signal:y}),seq='';b.signal.onabort=()=>{if([x,y,r.signal].every(s=>s.aborted&&s.reason==='why'))seq+='b';a.abort()}; x.onabort=()=>seq+='x';y.onabort=()=>seq+='y';r.signal.onabort=()=>seq+='r';b.abort('why');return seq==='bxyr'"),
 ("abort invalid member", "for(let x of [null,{},[AbortSignal.abort(),1],['x'],{length:0}]){try{AbortSignal.any(x);return false}catch(e){if(!(e instanceof TypeError))return false}}return true"),
@@ -219,6 +231,11 @@ cases=[(name,'<script>(async()=>{'+script+'})().then(x=>document.title=String(x)
 ("text data",'<p id="x">hello</p><script>x.firstChild.data="after";x.id="new";document.title=document.querySelector("#new").textContent</script>',"after"),
 ("body load",'<p id="label">before</p><script>function go(){document.title=label.textContent}</script>',"before"),
 ("CDATA",'<script><![CDATA[document.title="CDATA";]]></script>',"CDATA"),
+("script fault isolated","<script>throw new Error('first')</script><script>document.title='Second ran'</script>","Second ran"),
+("syntax fault isolated","<script>const 9</script><script>document.title='Second ran'</script>","Second ran"),
+("handled failure","<script>window.onerror=(m,f,l,c,e)=>{document.title=e.message;return true};throw new TypeError('caught')</script>","caught"),
+("microtask failure","<script>onerror=()=>{document.title='reported';return true};queueMicrotask(()=>{throw 7})</script>","reported"),
+("error limit","<script>for(let n=0;n<21;n++)reportError(n)</script>",None),
 ("DOM cycle refused",'<main id=h></main><script>h.appendChild(h)</script>',None),
 ("unsupported tag refused",'<script>document.body.appendChild(document.createElement("iframe"))</script>',None),
 ("rejected malformed setter",'<p id="s">안녕</p><script>s.textContent="a".repeat(30000);document.title="changed"</script>',None),
@@ -246,6 +263,15 @@ with TemporaryDirectory(dir="tmp") as tmp:
             assert 'title="initial"' in r.stdout and 'scripts=-1' in r.stdout,(name,r.stdout)
         else:
             assert f'title="{expected}"' in r.stdout and re.search(r'scripts=[1-9]',r.stdout),(name,r.stdout)
+        if name in ("script fault isolated","syntax fault isolated"):
+            assert "errors=1 " in r.stdout,(name,r.stdout)
+        # The original explicit report and the exception in onerror are two
+        # faults. The inner exception must not recursively dispatch onerror.
+        if name=="error handler isolation":assert "errors=2 " in r.stdout,(name,r.stdout)
+        if name in ("handled failure","microtask failure","reportError listener","event fault isolation"):
+            assert "errors=0 " in r.stdout,(name,r.stdout)
+        log_counts={"console avoids getters":3,"console reset":0,"console bounded":8,"console timing":2,"console plain text":3,"script fault isolated":1}
+        if name in log_counts:assert "log_entries="+str(log_counts[name])+" " in r.stdout,(name,r.stdout)
         if name=="head style":assert 'css_rules=1' in r.stdout
         print(name,"OK")
 print(f"{len(cases)} script bridge checks: {time.monotonic()-start:.3f}s")

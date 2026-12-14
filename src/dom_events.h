@@ -74,7 +74,7 @@ static int exceptions_start(JSContext *c,JSValue global){
     return JS_SetPropertyStr(c,global,"DOMException",ctor);
 }
 typedef struct {
-    JSValue object,target,current,detail;int initialized,trusted;
+    JSValue object,target,current,detail;int initialized,trusted,error_event;
     JSValue *path;
     int count,phase,halt,immediate,active,passive,prevented,bubbles,cancelable,composed;
     double timestamp;
@@ -87,7 +87,7 @@ typedef struct {
 } Observer;
 static EventState event_pool[EV_LIMIT];
 static Observer observers[LISTENER_LIMIT];
-static JSValue proto_event[3],proto_target,ev_doc,ev_global;
+static JSValue proto_event[4],proto_target,ev_doc,ev_global;
 static int event_count,observer_count,dispatch_depth;
 static unsigned char activating[NODES];
 
@@ -169,7 +169,7 @@ static JSValue new_event(JSContext *c,const char *name,int kind,int bubbles,int 
     JSValue obj=JS_NewObjectProto(c,proto_event[kind]);
     if(JS_IsException(obj))return JS_EXCEPTION;
     EventState *e=&event_pool[event_count++];
-    e->initialized=1;e->object=JS_DupValue(c,obj);e->target=e->current=e->detail=JS_NULL;
+    e->initialized=1;e->error_event=kind==3;e->object=JS_DupValue(c,obj);e->target=e->current=e->detail=JS_NULL;
     struct timespec now;clock_gettime(CLOCK_MONOTONIC,&now);
     e->timestamp=(now.tv_sec-start.tv_sec)*1000+(now.tv_nsec-start.tv_nsec)/1e6;
     e->bubbles=bubbles;e->cancelable=cancelable;e->composed=composed;
@@ -191,12 +191,28 @@ static JSValue event_ctor(JSContext *c,JSValueConst self,int argc,JSValueConst *
     int bubbles=bool_property(c,opts,"bubbles");if(bubbles<0)return JS_EXCEPTION;
     int cancel=bool_property(c,opts,"cancelable");if(cancel<0)return JS_EXCEPTION;
     int composed=bool_property(c,opts,"composed");if(composed<0)return JS_EXCEPTION;
-    JSValue obj=new_event(c,name,kind,bubbles,cancel,composed);
+    JSValue obj=new_event(c,name,kind==4?3:kind,bubbles,cancel,composed);
     if(JS_IsException(obj))return JS_EXCEPTION;
     if(kind==1){
         JSValue detail=JS_IsObject(opts)?JS_GetPropertyStr(c,opts,"detail"):JS_NULL;
         if(JS_IsException(detail)){JS_FreeValue(c,obj);return JS_EXCEPTION;}
         event_state(obj)->detail=JS_IsUndefined(detail)?JS_NULL:detail;
+    }
+    if(kind==4){
+        const char *fields[]={"colno","error","filename","lineno","message"};
+        for(unsigned i=0;i<5;i++){
+            JSValue v=JS_IsObject(opts)?JS_GetPropertyStr(c,opts,fields[i]):JS_UNDEFINED;
+            if(JS_IsException(v)){JS_FreeValue(c,obj);return JS_EXCEPTION;}
+            JSValue value=JS_NULL;uint32_t n=0;
+            if(i==1)value=JS_IsUndefined(v)?JS_NULL:JS_DupValue(c,v);
+            else if(i==2||i==4)value=JS_IsUndefined(v)?JS_NewString(c,""):JS_ToString(c,v);
+            else if(JS_ToUint32(c,&n,v)<0)value=JS_EXCEPTION;
+            else value=JS_NewUint32(c,n);
+            JS_FreeValue(c,v);
+            if(JS_IsException(value)||JS_DefinePropertyValueStr(c,obj,fields[i],value,JS_PROP_ENUMERABLE)<0){
+                JS_FreeValue(c,obj);return JS_EXCEPTION;
+            }
+        }
     }
     if(kind==2){
         static const char *keys[]={"button","buttons","clientX","clientY","screenX","screenY","detail"};
@@ -246,6 +262,7 @@ static JSValue on_event(JSContext *c,JSValueConst self,int argc,JSValueConst *ar
     l->target=JS_DupValue(c,target);l->fn=JS_DupValue(c,argv[1]);
     return JS_UNDEFINED;
 }
+static int report_pending(JSContext *c,const char *file);
 static int call_event(JSContext *c,EventState *e,JSValue target,int capture,int phase){
     int count=observer_count;
     e->current=target;e->phase=phase;
@@ -259,8 +276,9 @@ static int call_event(JSContext *c,EventState *e,JSValue target,int capture,int 
         e->passive=l->passive;
         JSValue ret=JS_Call(c,fn,direct?target:l->fn,1,&e->object);
         e->passive=0;JS_FreeValue(c,fn);
-        if(JS_IsException(ret))return -1;
-        JS_FreeValue(c,ret);
+        if(JS_IsException(ret)){
+            if(report_pending(c,page.address)<0)return -1;
+        }else JS_FreeValue(c,ret);
     }
     if(!capture&&!e->immediate){
         char key[EVENT_NAME+3];
@@ -268,10 +286,20 @@ static int call_event(JSContext *c,EventState *e,JSValue target,int capture,int 
         JSValue fn=JS_GetPropertyStr(c,target,key);
         if(JS_IsException(fn))return -1;
         if(JS_IsFunction(c,fn)){
-            JSValue ret=JS_Call(c,fn,target,1,&e->object);
-            if(JS_IsException(ret)){JS_FreeValue(c,fn);return -1;}
-            if(JS_IsBool(ret)&&!JS_ToBool(c,ret)&&e->cancelable)e->prevented=1;
-            JS_FreeValue(c,ret);
+            int legacy=identical(target,ev_global)&&!strcmp(e->name,"error")&&e->error_event;
+            JSValue ret;
+            if(legacy){
+                JSValue args[5];const char *fields[]={"message","filename","lineno","colno","error"};
+                for(unsigned i=0;i<5;i++)args[i]=JS_GetPropertyStr(c,e->object,fields[i]);
+                ret=JS_Call(c,fn,target,5,args);
+                for(unsigned i=0;i<5;i++)JS_FreeValue(c,args[i]);
+            }else ret=JS_Call(c,fn,target,1,&e->object);
+            if(JS_IsException(ret)){
+                if(report_pending(c,page.address)<0){JS_FreeValue(c,fn);return -1;}
+            }else{
+                if(JS_IsBool(ret)&&JS_ToBool(c,ret)==legacy&&e->cancelable)e->prevented=1;
+                JS_FreeValue(c,ret);
+            }
         }
         JS_FreeValue(c,fn);
     }
@@ -303,6 +331,7 @@ static JSValue dispatch(JSContext *c,JSValueConst target,JSValue event){
     dispatch_depth--;
     return status<0?JS_EXCEPTION:JS_NewBool(c,!e->prevented);
 }
+#include "dom_error.h"
 static JSValue dispatch_js(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int click){
     if(click){
         int id=node_id(self);if(id<0)return JS_ThrowTypeError(c,"Expected element");
@@ -350,10 +379,11 @@ static int events_start(JSContext *c,JSValue global,JSValue doc){
     ev_global=global;ev_doc=doc;
     proto_event[0]=JS_NewObject(c);proto_event[1]=JS_NewObjectProto(c,proto_event[0]);
     proto_event[2]=JS_NewObjectProto(c,proto_event[0]);proto_target=JS_NewObject(c);
-    const char *constructors[]={"Event","CustomEvent","MouseEvent","EventTarget"};
+    proto_event[3]=JS_NewObjectProto(c,proto_event[0]);
+    const char *constructors[]={"Event","CustomEvent","MouseEvent","EventTarget","ErrorEvent"};
     const char *constants[]={"NONE","CAPTURING_PHASE","AT_TARGET","BUBBLING_PHASE"};
-    for(int i=0;i<4;i++){
-        JSValue proto=i==3?proto_target:proto_event[i];
+    for(int i=0;i<5;i++){
+        JSValue proto=i==3?proto_target:proto_event[i==4?3:i];
         JSValue cls=JS_NewCFunctionMagic(c,event_ctor,constructors[i],i==3?0:1,JS_CFUNC_constructor_magic,i);
         if(JS_IsException(cls)||JS_SetConstructor(c,cls,proto)<0){JS_FreeValue(c,cls);return -1;}
         if(i<3)for(int j=0;j<4;j++){
@@ -383,13 +413,14 @@ static int events_start(JSContext *c,JSValue global,JSValue doc){
     event_methods(c,proto_target);event_methods(c,global);
     JS_SetPrototype(c,doc,proto_target);
     method(c,global,"queueMicrotask",queue_task,1,0);
+    method(c,global,"reportError",report_error,1,0);
     return 0;
 }
 static void events_finish(JSContext *c){
     for(int i=0;i<observer_count;i++){JS_FreeValue(c,observers[i].target);JS_FreeValue(c,observers[i].fn);JS_FreeValue(c,observers[i].signal);}
     for(int i=0;i<event_count;i++){JS_FreeValue(c,event_pool[i].object);JS_FreeValue(c,event_pool[i].target);JS_FreeValue(c,event_pool[i].detail);}
     JS_FreeValue(c,exception_proto);
-    for(int i=0;i<3;i++)JS_FreeValue(c,proto_event[i]);
+    for(int i=0;i<4;i++)JS_FreeValue(c,proto_event[i]);
     JS_FreeValue(c,proto_target);
 }
 #endif

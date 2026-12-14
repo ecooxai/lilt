@@ -122,6 +122,7 @@ static JSValue create_element(JSContext *c,JSValueConst self,int argc,JSValueCon
 static void method(JSContext *c,JSValue o,const char *key,JSCFunctionMagic *fn,int nargs,int mode){
     JS_SetPropertyStr(c,o,key,JS_NewCFunctionMagic(c,fn,key,nargs,JS_CFUNC_generic_magic,mode));
 }
+#include "dom_console.h"
 #include "dom_events.h"
 #include "dom_input.h"
 #include "dom_attrs.h"
@@ -325,10 +326,11 @@ static int collect(JSContext *c,JSValue doc){
 }
 /* Drain microtasks after each lifecycle call, input dispatch or timer. */
 static int jobs(JSContext *c,JSRuntime *rt){
-    (void)c;
     for(int steps=0;JS_IsJobPending(rt);steps++){
         JSContext *pending=NULL;
-        if(steps>1000||JS_ExecutePendingJob(rt,&pending)<0||interrupt(rt,NULL))return 1;
+        if(steps>1000||interrupt(rt,NULL))return 1;
+        if(JS_ExecutePendingJob(rt,&pending)<0&&
+           (pending!=c||report_pending(c,page.address)<0))return 1;
     }
     return 0;
 }
@@ -372,7 +374,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     JS_SetPropertyStr(c,global,"navigator",JS_DupValue(c,navigator));
     setstr(c,doc,"title",page.title);setstr(c,doc,"readyState","loading");
     unsigned original=page.count;
-    int status=params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||visibility_begin(c,doc)||aborts_begin(c,global)||requests_begin(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||timers_begin(c,global)||input_init(c,global,navigator)||mse_begin(c,global);
+    int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||visibility_begin(c,doc)||aborts_begin(c,global)||requests_begin(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||timers_begin(c,global)||input_init(c,global,navigator)||mse_begin(c,global);
     JS_FreeValue(c,navigator);
 #ifdef LILT_TEST_NETWORK
     if(!status)method(c,global,"fetch",fetch_get,1,0);
@@ -421,7 +423,7 @@ int main(int argc,char **argv){
         page.source[i].url[sizeof page.source[i].url-1]||
         (page.source[i].kind==MODULE_PRELOAD&&!*page.source[i].url))return 2;
     if(!page.document_id||!memchr(page.origin,0,sizeof page.origin)||!memchr(page.address,0,sizeof page.address))return 2;
-    if(page.hidden>1||page.visibility_listener||page.progressive>1||(page.progressive&&(!interactive||!page.mse_allowed))||page.prefix_offset||page.prefix_bytes||page.audio_offset||page.audio_bytes||
+    if(page.log.count||page.faults||page.hidden>1||page.visibility_listener||page.progressive>1||(page.progressive&&(!interactive||!page.mse_allowed))||page.prefix_offset||page.prefix_bytes||page.audio_offset||page.audio_bytes||
        page.mse_allowed>1||page.clip.bytes||page.clip.count||page.audio.bytes||page.audio.count||page.media_action||page.media_seek_us)return 2;
     if(page.title[TITLE-1]||page.agent[512]||page.onload[1023])return 2;
     for(unsigned i=0;i<page.count;i++){
