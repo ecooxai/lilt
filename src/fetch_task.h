@@ -5,16 +5,16 @@
 /* The worker never opens a socket. Only a separately compiled, synthetic-
  * origin test uses this transport. No filesystem or privileged operations. */
 typedef struct {
-    JSValue resolve,reject;
+    JSValue resolve,reject,signal;
     TrialQuery query;
     TrialResult result;
 } FetchTask;
 static FetchTask fetch_tasks[TRIAL_OPERATIONS];
-static unsigned fetch_count,fetch_next;
+static unsigned fetch_count,fetch_next,fetch_sent;
 static void fetch_end(JSContext *c){
     for(unsigned i=0;i<fetch_count;i++){
         FetchTask *f=&fetch_tasks[i];
-        JS_FreeValue(c,f->resolve);JS_FreeValue(c,f->reject);
+        JS_FreeValue(c,f->resolve);JS_FreeValue(c,f->reject);JS_FreeValue(c,f->signal);
     }
 }
 static JSValue fetch_error(JSContext *c,const char *message){
@@ -23,24 +23,43 @@ static JSValue fetch_error(JSContext *c,const char *message){
 }
 static JSValue fetch_get(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
     (void)self;(void)mode;
-    if(!argc||!JS_IsString(argv[0])||(argc>1&&!JS_IsUndefined(argv[1])))
-        return media_promise(c,fetch_error(c,"Only credential-free GET is available"),1);
     if(fetch_count>=TRIAL_OPERATIONS)
         return media_promise(c,fetch_error(c,"Request limit reached"),1);
-    size_t n=0;const char *target=JS_ToCStringLen(c,&n,argv[0]);
-    if(!target)return JS_EXCEPTION;
-    if(!n||n>=TRIAL_URL||memchr(target,'\0',n)||strpbrk(target,"\\\r\n\t")){
-        JS_FreeCString(c,target);
-        return media_promise(c,fetch_error(c,"Invalid URL"),1);
+    JSValue request=request_new(c,JS_UNDEFINED,argc,argv,0);
+    if(JS_IsException(request))return media_promise(c,JS_GetException(c),1);
+    WebRequest *q=JS_GetOpaque(request,request_class);
+    WebResponse *entity=JS_GetOpaque(q->entity,response_class);
+    HttpFields *headers=JS_GetOpaque(entity->headers,headers_class);
+    WebSignal *signal=JS_GetOpaque(q->signal,signal_class);
+    if(signal->aborted){
+        JSValue rejected=media_promise(c,JS_DupValue(c,signal->reason),1);
+        JS_FreeValue(c,request);return rejected;
+    }
+    /* The fixture wire cannot express cookies, headers, unsafe methods,
+     * custom integrity, cache modes or redirect policies. Reject, don't
+     * pretend an unsupported option modified resource loading. */
+    size_t n=0,hash=0;
+    const char *target=JS_ToCStringLen(c,&n,entity->url);
+    const char *verb=target?JS_ToCString(c,q->method):NULL;
+    const char *integrity=verb?JS_ToCStringLen(c,&hash,q->integrity):NULL;
+    int converted=integrity!=NULL;
+    int ok=converted&&n&&n<TRIAL_URL&&!memchr(target,'\0',n)&&!strpbrk(target,"\\\r\n\t")&&
+        !strcmp(verb,"GET")&&!hash&&!headers->fields.count&&JS_IsNull(entity->stream)&&
+        strcmp(q->mode,"no-cors")&&strcmp(q->credentials,"include")&&!q->keep&&
+        !strcmp(q->cache,"default")&&!strcmp(q->redirect,"follow");
+    JS_FreeCString(c,verb);JS_FreeCString(c,integrity);
+    if(!ok){
+        JS_FreeCString(c,target);JS_FreeValue(c,request);
+        return media_promise(c,converted?fetch_error(c,"Unsupported private GET options"):JS_GetException(c),1);
     }
     JSValue callbacks[2],promise=JS_NewPromiseCapability(c,callbacks);
     if(!JS_IsException(promise)){
         FetchTask *f=&fetch_tasks[fetch_count++];
-        f->resolve=callbacks[0];f->reject=callbacks[1];
+        f->resolve=callbacks[0];f->reject=callbacks[1];f->signal=JS_DupValue(c,q->signal);
         f->query=(TrialQuery){.abi=SCRIPT_ABI,.document_id=page.document_id,.kind=TRIAL_GET,.id=fetch_count};
         memcpy(f->query.target,target,n+1);
     }
-    JS_FreeCString(c,target);return promise;
+    JS_FreeCString(c,target);JS_FreeValue(c,request);return promise;
 }
 /* Wire results share the same immutable, bounded body as Response().
  * Only the sealed host result supplies URL, type and status. */
@@ -71,9 +90,19 @@ static int fetch_drain(JSContext *c,JSRuntime *rt,unsigned step){
     for(;fetch_next<fetch_count;fetch_next++){
         unsigned i=fetch_next;
         FetchTask *task=&fetch_tasks[i];TrialResult *r=&task->result;
-        task->query.step=step;
+        /* Recheck after microtasks: cancellation before dispatch must not
+         * spend a host wire ID or allow a request to leave the sandbox. */
+        WebSignal *signal=JS_GetOpaque(task->signal,signal_class);
+        if(signal->aborted){
+            JSValue output=JS_Call(c,task->reject,JS_UNDEFINED,1,&signal->reason);
+            if(JS_IsException(output))return -1;
+            JS_FreeValue(c,output);
+            if(jobs(c,rt)||interrupt(rt,NULL))return -1;
+            continue;
+        }
+        task->query.step=step;task->query.id=++fetch_sent;
         if(transfer(&task->query,sizeof task->query,1)||transfer(r,sizeof *r,0))return -1;
-        if(r->abi!=SCRIPT_ABI||r->id!=i+1||r->step!=step||r->document_id!=page.document_id||
+        if(r->abi!=SCRIPT_ABI||r->id!=fetch_sent||r->step!=step||r->document_id!=page.document_id||
            r->bytes>TRIAL_RESOURCE||r->data[r->bytes]||r->status>599||r->redirected>1||
            !memchr(r->mime,0,sizeof r->mime)||!memchr(r->url,0,sizeof r->url))return -1;
         if(clock_gettime(CLOCK_MONOTONIC,&start))return -1;
@@ -87,7 +116,7 @@ static int fetch_drain(JSContext *c,JSRuntime *rt,unsigned step){
     }
     /* Every event batch is explicitly terminated before the DOM frame.
      * The request quota is per document, not refreshed by actions. */
-    TrialQuery done={.step=step,.abi=SCRIPT_ABI,.id=fetch_count+1,.kind=TRIAL_END,.document_id=page.document_id};
+    TrialQuery done={.step=step,.abi=SCRIPT_ABI,.id=fetch_sent+1,.kind=TRIAL_END,.document_id=page.document_id};
     return transfer(&done,sizeof done,1);
 }
 #endif

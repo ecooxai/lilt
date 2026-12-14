@@ -1,0 +1,1999 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "sha256": {
+    "lilt": "e92aa30e2646f7644ae750c92d54ec84b0ffe95abd938914708a70fd362cbc8a",
+    "lilt-js": "387a188cc85e09ef0062be8000c4cbae9ed3e372372bf4794607d8c98fea3137"
+  },
+  "jobs": 6,
+  "chrome": "Chrome/156.0.8078.47",
+  "controls": "DOM-fd81923f-P1.F1.F1.R0.P0.P1.F1.P1.F1.F1.R0",
+  "guard": "DOM-7ec64ce2-P1.P1.P1.P1.P1",
+  "overall": {
+    "total": 183,
+    "chrome_original": 182,
+    "chrome_positive_assertions": 169,
+    "lilt_returned": 180,
+    "strict": {
+      "pass": 168,
+      "inconclusive": 12,
+      "fail": 1,
+      "unsupported": 2
+    }
+  },
+  "by_api": {
+    "clone-readable-stream-body": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 1
+      }
+    },
+    "constructor-init-body-override": {
+      "total": 2,
+      "chrome_original": 2,
+      "chrome_positive_assertions": 2,
+      "lilt_returned": 2,
+      "strict": {
+        "pass": 2
+      }
+    },
+    "consume": {
+      "total": 39,
+      "chrome_original": 39,
+      "chrome_positive_assertions": 39,
+      "lilt_returned": 39,
+      "strict": {
+        "pass": 39
+      }
+    },
+    "consume-empty": {
+      "total": 14,
+      "chrome_original": 13,
+      "chrome_positive_assertions": 13,
+      "lilt_returned": 13,
+      "strict": {
+        "pass": 13,
+        "fail": 1
+      }
+    },
+    "headers": {
+      "total": 7,
+      "chrome_original": 7,
+      "chrome_positive_assertions": 7,
+      "lilt_returned": 7,
+      "strict": {
+        "pass": 7
+      }
+    },
+    "init-001": {
+      "total": 42,
+      "chrome_original": 42,
+      "chrome_positive_assertions": 42,
+      "lilt_returned": 42,
+      "strict": {
+        "pass": 42
+      }
+    },
+    "init-002": {
+      "total": 8,
+      "chrome_original": 8,
+      "chrome_positive_assertions": 8,
+      "lilt_returned": 8,
+      "strict": {
+        "pass": 8
+      }
+    },
+    "init-003": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    },
+    "init-contenttype": {
+      "total": 18,
+      "chrome_original": 18,
+      "chrome_positive_assertions": 18,
+      "lilt_returned": 18,
+      "strict": {
+        "pass": 18
+      }
+    },
+    "init-priority": {
+      "total": 4,
+      "chrome_original": 4,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 4,
+      "strict": {
+        "inconclusive": 3,
+        "pass": 1
+      }
+    },
+    "init-stream": {
+      "total": 23,
+      "chrome_original": 23,
+      "chrome_positive_assertions": 13,
+      "lilt_returned": 22,
+      "strict": {
+        "pass": 13,
+        "inconclusive": 9,
+        "unsupported": 1
+      }
+    },
+    "structure": {
+      "total": 24,
+      "chrome_original": 24,
+      "chrome_positive_assertions": 24,
+      "lilt_returned": 24,
+      "strict": {
+        "pass": 24
+      }
+    }
+  },
+  "resources": {
+    "chrome": {
+      "wall_seconds": 1.411,
+      "child_cpu_s": 1.907,
+      "max_individual_RSS_native": 206932,
+      "peak_sampled_PSS_MiB": 380.94,
+      "child_block_writes_MiB": 8.254,
+      "artifacts_delta_MiB": 3.365,
+      "flags": [],
+      "disk_MiB": [
+        1008691.66,
+        1008691.66
+      ],
+      "samples": 2
+    },
+    "lilt": {
+      "wall_seconds": 0.227,
+      "child_cpu_s": 0.488,
+      "max_individual_RSS_native": 17920,
+      "peak_sampled_PSS_MiB": 3.45,
+      "child_block_writes_MiB": 0.062,
+      "artifacts_delta_MiB": 0.003,
+      "flags": [],
+      "disk_MiB": [
+        1008691.66,
+        1008691.66
+      ],
+      "samples": 1
+    }
+  },
+  "tests": [
+    {
+      "file": "structure",
+      "index": 1,
+      "name": "Request has clone method",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 2,
+      "name": "Request has arrayBuffer method",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 3,
+      "name": "Request has blob method",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 4,
+      "name": "Request has formData method",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 5,
+      "name": "Request has json method",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 6,
+      "name": "Request has text method",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 7,
+      "name": "Check method attribute",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 8,
+      "name": "Check url attribute",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 9,
+      "name": "Check headers attribute",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 10,
+      "name": "Check destination attribute",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 11,
+      "name": "Check referrer attribute",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 12,
+      "name": "Check referrerPolicy attribute",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 13,
+      "name": "Check mode attribute",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 14,
+      "name": "Check credentials attribute",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 15,
+      "name": "Check cache attribute",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 16,
+      "name": "Check redirect attribute",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 17,
+      "name": "Check integrity attribute",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 18,
+      "name": "Check isReloadNavigation attribute",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 19,
+      "name": "Check isHistoryNavigation attribute",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 20,
+      "name": "Check duplex attribute",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 21,
+      "name": "Check bodyUsed attribute",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 22,
+      "name": "Request does not expose priority attribute",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 23,
+      "name": "Request does not expose internalpriority attribute",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "structure",
+      "index": 24,
+      "name": "Request does not expose blocking attribute",
+      "group": "structure",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 1,
+      "name": "Check method init value of GET and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 2,
+      "name": "Check method init value of HEAD and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 3,
+      "name": "Check method init value of POST and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 4,
+      "name": "Check method init value of PUT and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 5,
+      "name": "Check method init value of DELETE and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 6,
+      "name": "Check method init value of OPTIONS and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 7,
+      "name": "Check method init value of get and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 8,
+      "name": "Check method init value of head and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 9,
+      "name": "Check method init value of post and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 10,
+      "name": "Check method init value of put and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 11,
+      "name": "Check method init value of delete and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 12,
+      "name": "Check method init value of options and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 13,
+      "name": "Check method init value of Get and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 14,
+      "name": "Check method init value of hEad and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 15,
+      "name": "Check method init value of poSt and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 16,
+      "name": "Check method init value of Put and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 17,
+      "name": "Check method init value of deleTe and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 18,
+      "name": "Check method init value of optionS and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 19,
+      "name": "Check method init value of PATCH and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 20,
+      "name": "Check method init value of patch and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 21,
+      "name": "Check method init value of patCh and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 22,
+      "name": "Check referrerPolicy init value of  and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 23,
+      "name": "Check referrerPolicy init value of no-referrer and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 24,
+      "name": "Check referrerPolicy init value of no-referrer-when-downgrade and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 25,
+      "name": "Check referrerPolicy init value of origin and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 26,
+      "name": "Check referrerPolicy init value of origin-when-cross-origin and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 27,
+      "name": "Check referrerPolicy init value of unsafe-url and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 28,
+      "name": "Check referrerPolicy init value of same-origin and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 29,
+      "name": "Check referrerPolicy init value of strict-origin and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 30,
+      "name": "Check referrerPolicy init value of strict-origin-when-cross-origin and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 31,
+      "name": "Check mode init value of same-origin and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 32,
+      "name": "Check mode init value of no-cors and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 33,
+      "name": "Check mode init value of cors and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 34,
+      "name": "Check credentials init value of omit and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 35,
+      "name": "Check credentials init value of same-origin and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 36,
+      "name": "Check credentials init value of include and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 37,
+      "name": "Check redirect init value of follow and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 38,
+      "name": "Check redirect init value of error and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 39,
+      "name": "Check redirect init value of manual and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 40,
+      "name": "Check integrity init value of  and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 41,
+      "name": "Check integrity init value of AZERTYUIOP1234567890 and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-001",
+      "index": 42,
+      "name": "Check window init value of null and associated getter",
+      "group": "init-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-002",
+      "index": 1,
+      "name": "Initialize Request with headers values",
+      "group": "init-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "init-002",
+      "index": 2,
+      "name": "Initialize Request's body with \"undefined\", undefined",
+      "group": "init-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "init-002",
+      "index": 3,
+      "name": "Initialize Request's body with \"null\", null",
+      "group": "init-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "init-002",
+      "index": 4,
+      "name": "Initialize Request's body with \"[object Blob]\", application/octet-binary",
+      "group": "init-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "init-002",
+      "index": 5,
+      "name": "Initialize Request's body with \"[object FormData]\", multipart/form-data",
+      "group": "init-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "init-002",
+      "index": 6,
+      "name": "Initialize Request's body with \"This is a USVString\", text/plain;charset=UTF-8",
+      "group": "init-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "init-002",
+      "index": 7,
+      "name": "Initialize Request's body with \"hi!\", text/plain;charset=UTF-8",
+      "group": "init-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "init-002",
+      "index": 8,
+      "name": "Initialize Request's body with \"name=value\", application/x-www-form-urlencoded;charset=UTF-8",
+      "group": "init-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "init-003",
+      "index": 1,
+      "name": "Check request values when initialized from url string",
+      "group": "init-003",
+      "chrome_original": 0,
+      "chrome_adapter": "P9",
+      "lilt_adapter": "P9",
+      "strict": "pass"
+    },
+    {
+      "file": "init-contenttype",
+      "index": 1,
+      "name": "Default Content-Type for Request with empty body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-contenttype",
+      "index": 2,
+      "name": "Default Content-Type for Request with Blob body (no type set)",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-contenttype",
+      "index": 3,
+      "name": "Default Content-Type for Request with Blob body (empty type)",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-contenttype",
+      "index": 4,
+      "name": "Default Content-Type for Request with Blob body (set type)",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-contenttype",
+      "index": 5,
+      "name": "Default Content-Type for Request with buffer source body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-contenttype",
+      "index": 6,
+      "name": "Default Content-Type for Request with FormData body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-contenttype",
+      "index": 7,
+      "name": "Default Content-Type for Request with URLSearchParams body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-contenttype",
+      "index": 8,
+      "name": "Default Content-Type for Request with string body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-contenttype",
+      "index": 9,
+      "name": "Default Content-Type for Request with ReadableStream body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-contenttype",
+      "index": 10,
+      "name": "Can override Content-Type for Request with empty body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-contenttype",
+      "index": 11,
+      "name": "Can override Content-Type for Request with Blob body (no type set)",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-contenttype",
+      "index": 12,
+      "name": "Can override Content-Type for Request with Blob body (empty type)",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-contenttype",
+      "index": 13,
+      "name": "Can override Content-Type for Request with Blob body (set type)",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-contenttype",
+      "index": 14,
+      "name": "Can override Content-Type for Request with buffer source body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-contenttype",
+      "index": 15,
+      "name": "Can override Content-Type for Request with FormData body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-contenttype",
+      "index": 16,
+      "name": "Can override Content-Type for Request with URLSearchParams body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-contenttype",
+      "index": 17,
+      "name": "Can override Content-Type for Request with string body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-contenttype",
+      "index": 18,
+      "name": "Can override Content-Type for Request with ReadableStream body",
+      "group": "init-contenttype",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "headers",
+      "index": 1,
+      "name": "Request should get its content-type from the init request",
+      "group": "headers",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "headers",
+      "index": 2,
+      "name": "Request should not get its content-type from the init request if init headers are provided",
+      "group": "headers",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "headers",
+      "index": 3,
+      "name": "Request should get its content-type from the body if none is provided",
+      "group": "headers",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "headers",
+      "index": 4,
+      "name": "Request should get its content-type from init headers if one is provided",
+      "group": "headers",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "headers",
+      "index": 5,
+      "name": "Testing request header creations with various objects",
+      "group": "headers",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "headers",
+      "index": 6,
+      "name": "Testing empty Request Content-Type header",
+      "group": "headers",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "headers",
+      "index": 7,
+      "name": "Test that Request.headers has the [SameObject] extended attribute",
+      "group": "headers",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "init-priority",
+      "index": 1,
+      "name": "new Request() with a 'high' priority does not throw an error",
+      "group": "init-priority",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "init-priority",
+      "index": 2,
+      "name": "new Request() with a 'low' priority does not throw an error",
+      "group": "init-priority",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "init-priority",
+      "index": 3,
+      "name": "new Request() with a 'auto' priority does not throw an error",
+      "group": "init-priority",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "init-priority",
+      "index": 4,
+      "name": "new Request() throws a TypeError if any of RequestInit's members' values are invalid",
+      "group": "init-priority",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 1,
+      "name": "Consume String request's body as text",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 2,
+      "name": "Consume String request's body as blob",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 3,
+      "name": "Consume String request's body as arrayBuffer",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 4,
+      "name": "Consume String request's body as bytes",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 5,
+      "name": "Consume String request's body as JSON",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 6,
+      "name": "Consume ArrayBuffer request's body as text",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 7,
+      "name": "Consume ArrayBuffer request's body as blob",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 8,
+      "name": "Consume ArrayBuffer request's body as arrayBuffer",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 9,
+      "name": "Consume ArrayBuffer request's body as bytes",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 10,
+      "name": "Consume ArrayBuffer request's body as JSON",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 11,
+      "name": "Consume Uint8Array request's body as text",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 12,
+      "name": "Consume Uint8Array request's body as blob",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 13,
+      "name": "Consume Uint8Array request's body as arrayBuffer",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 14,
+      "name": "Consume Uint8Array request's body as bytes",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 15,
+      "name": "Consume Uint8Array request's body as JSON",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 16,
+      "name": "Consume Int8Array request's body as text",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 17,
+      "name": "Consume Int8Array request's body as blob",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 18,
+      "name": "Consume Int8Array request's body as arrayBuffer",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 19,
+      "name": "Consume Int8Array request's body as bytes",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 20,
+      "name": "Consume Int8Array request's body as JSON",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 21,
+      "name": "Consume Float32Array request's body as text",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 22,
+      "name": "Consume Float32Array request's body as blob",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 23,
+      "name": "Consume Float32Array request's body as arrayBuffer",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 24,
+      "name": "Consume Float32Array request's body as bytes",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 25,
+      "name": "Consume Float32Array request's body as JSON",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 26,
+      "name": "Consume DataView request's body as text",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 27,
+      "name": "Consume DataView request's body as blob",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 28,
+      "name": "Consume DataView request's body as arrayBuffer",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 29,
+      "name": "Consume DataView request's body as bytes",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 30,
+      "name": "Consume DataView request's body as JSON",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 31,
+      "name": "Consume FormData request's body as FormData",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 32,
+      "name": "Consume JSON from text: '\"null\"'",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 33,
+      "name": "Consume JSON from text: '\"1\"'",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 34,
+      "name": "Consume JSON from text: '\"true\"'",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 35,
+      "name": "Consume JSON from text: '\"\\\"string\\\"\"'",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 36,
+      "name": "Trying to consume bad JSON text as JSON: 'undefined'",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 37,
+      "name": "Trying to consume bad JSON text as JSON: '{'",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 38,
+      "name": "Trying to consume bad JSON text as JSON: 'a'",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "consume",
+      "index": 39,
+      "name": "Trying to consume bad JSON text as JSON: '['",
+      "group": "consume",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "consume-empty",
+      "index": 1,
+      "name": "Consume request's body as text",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume-empty",
+      "index": 2,
+      "name": "Consume request's body as blob",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume-empty",
+      "index": 3,
+      "name": "Consume request's body as arrayBuffer",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume-empty",
+      "index": 4,
+      "name": "Consume request's body as json (error case)",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "consume-empty",
+      "index": 5,
+      "name": "Consume request's body as formData with correct multipart type (error case)",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume-empty",
+      "index": 6,
+      "name": "Consume request's body as formData with correct urlencoded type",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume-empty",
+      "index": 7,
+      "name": "Consume request's body as formData without correct type (error case)",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume-empty",
+      "index": 8,
+      "name": "Consume empty blob request body as arrayBuffer",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume-empty",
+      "index": 9,
+      "name": "Consume empty text request body as arrayBuffer",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume-empty",
+      "index": 10,
+      "name": "Consume empty blob request body as text",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume-empty",
+      "index": 11,
+      "name": "Consume empty text request body as text",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume-empty",
+      "index": 12,
+      "name": "Consume empty URLSearchParams request body as text",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "consume-empty",
+      "index": 13,
+      "name": "Consume empty FormData request body as text",
+      "group": "consume-empty",
+      "chrome_original": 1,
+      "chrome_adapter": "F2",
+      "lilt_adapter": "F2",
+      "strict": "fail"
+    },
+    {
+      "file": "consume-empty",
+      "index": 14,
+      "name": "Consume empty ArrayBuffer request body as text",
+      "group": "consume-empty",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "constructor-init-body-override",
+      "index": 1,
+      "name": "Check that the body of a new request can be overridden when created from an existing Request object",
+      "group": "constructor-init-body-override",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "constructor-init-body-override",
+      "index": 2,
+      "name": "Check that the body of a new request can be duplicated from an existing Request object",
+      "group": "constructor-init-body-override",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "clone-readable-stream-body",
+      "index": 1,
+      "name": "new Request(clone) preserves a ReadableStream body that came from clone()",
+      "group": "clone-readable-stream-body",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "init-stream",
+      "index": 1,
+      "name": "Constructing a Request with a stream holds the original object.",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-stream",
+      "index": 2,
+      "name": "Constructing a Request with a stream on which getReader() is called",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-stream",
+      "index": 3,
+      "name": "Constructing a Request with a stream on which read() is called",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-stream",
+      "index": 4,
+      "name": "Constructing a Request with a stream on which read() and releaseLock() are called",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-stream",
+      "index": 5,
+      "name": "Constructing a Request with a Request on which body.getReader() is called",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-stream",
+      "index": 6,
+      "name": "Constructing a Request with a Request on which body.getReader().read() is called",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-stream",
+      "index": 7,
+      "name": "Constructing a Request with a Request on which read() and releaseLock() are called",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-stream",
+      "index": 8,
+      "name": "It is OK to omit .duplex when the body is null.",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "init-stream",
+      "index": 9,
+      "name": "It is OK to omit .duplex when the body is a string.",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "init-stream",
+      "index": 10,
+      "name": "It is OK to omit .duplex when the body is a Uint8Array.",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "init-stream",
+      "index": 11,
+      "name": "It is OK to omit .duplex when the body is a Blob.",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "init-stream",
+      "index": 12,
+      "name": "It is error to omit .duplex when the body is a ReadableStream.",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-stream",
+      "index": 13,
+      "name": "It is OK to set .duplex = 'half' when the body is null.",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "init-stream",
+      "index": 14,
+      "name": "It is OK to set .duplex = 'half' when the body is a string.",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "init-stream",
+      "index": 15,
+      "name": "It is OK to set .duplex = 'half' when the body is a Uint8Array.",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "init-stream",
+      "index": 16,
+      "name": "It is OK to set .duplex = 'half' when the body is a Blob.",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "init-stream",
+      "index": 17,
+      "name": "It is OK to set .duplex = 'half' when the body is a ReadableStream.",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "init-stream",
+      "index": 18,
+      "name": "It is error to set .duplex = 'full' when the body is null.",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-stream",
+      "index": 19,
+      "name": "It is error to set .duplex = 'full' when the body is a string.",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-stream",
+      "index": 20,
+      "name": "It is error to set .duplex = 'full' when the body is a Uint8Array.",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-stream",
+      "index": 21,
+      "name": "It is error to set .duplex = 'full' when the body is a Blob.",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-stream",
+      "index": 22,
+      "name": "It is error to set .duplex = 'full' when the body is a ReadableStream.",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "init-stream",
+      "index": 23,
+      "name": "It is OK to omit duplex when init.body is not given and input.body is given.",
+      "group": "init-stream",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    }
+  ]
+}

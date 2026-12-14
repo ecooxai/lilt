@@ -4,7 +4,7 @@
  * Sorted lowercase rows, combining duplicates except for Set-Cookie. */
 typedef struct {Query fields;int guard;} HttpFields;
 static JSClassID headers_class,headers_iter_class;
-enum {HD_FREE,HD_RESPONSE,HD_IMMUTABLE};
+enum {HD_FREE,HD_RESPONSE,HD_IMMUTABLE,HD_REQUEST,HD_SIMPLE};
 enum {HD_APPEND,HD_SET,HD_DELETE,HD_GET,HD_HAS,HD_COOKIES};
 static void headers_free(JSRuntime *rt,JSValue self){
     HttpFields *h=JS_GetOpaque(self,headers_class);if(!h)return;
@@ -56,10 +56,69 @@ static const char *headers_find(const HttpFields *h,const char *key){
     unsigned pos=headers_at(q,key);
     return pos<q->count&&!strcmp(q->items[pos].key.p,key)?q->items[pos].value.p:NULL;
 }
+/* Request guard from Fetch. It applies to the life of a header object,
+ * including mutation after Request construction. This is independent of
+ * host policy: these in-memory rows are never treated as transport policy. */
+static int request_bad_method(const char *s,size_t n){
+    return (n==7&&!g_ascii_strncasecmp(s,"CONNECT",7))||
+           (n==5&&!g_ascii_strncasecmp(s,"TRACE",5))||
+           (n==5&&!g_ascii_strncasecmp(s,"TRACK",5));
+}
+static int request_forbidden(const char *key,const char *value){
+    static const char *const quiet[]={
+        "accept-charset","accept-encoding","access-control-request-headers",
+        "access-control-request-method","connection","content-length","cookie",
+        "cookie2","date","dnt","expect","host","keep-alive","origin","referer",
+        "set-cookie","te","trailer","transfer-encoding","upgrade","via",NULL};
+    for(unsigned i=0;quiet[i];i++)if(!strcmp(key,quiet[i]))return 1;
+    if(g_str_has_prefix(key,"proxy-")||g_str_has_prefix(key,"sec-"))return 1;
+    if(!value||(strcmp(key,"x-http-method")&&strcmp(key,"x-http-method-override")&&
+       strcmp(key,"x-method-override")))return 0;
+    for(const char *start=value;*start;){
+        start+=strspn(start," \t");
+        const char *next=start+strcspn(start,","),*end=next;
+        while(end>start&&(end[-1]==' '||end[-1]=='\t'))end--;
+        if(request_bad_method(start,(size_t)(end-start)))return 1;
+        start=next+(*next!=0);
+    }
+    return 0;
+}
+static int request_simple(const char *key,const char *value){
+    int accept=!strcmp(key,"accept"),typed=!strcmp(key,"content-type");
+    if(!accept&&!typed&&strcmp(key,"accept-language")&&strcmp(key,"content-language"))return 0;
+    if(!value)return 1;
+    unsigned n=0;
+    for(const unsigned char *p=(const unsigned char *)value;*p;p++){
+        if((*p&0xc0)==0x80)continue;
+        if(++n>128)return 0; /* ByteString stored as UTF-8 */
+        if(accept||typed){
+            if((*p<32&&*p!=9)||*p==127||strchr("\"():<>?@[\\]{}",*p))return 0;
+        }else if(!g_ascii_isalnum(*p)&&!strchr(" *,-.;=",*p))return 0;
+    }
+    if(!typed)return 1;
+    size_t len=strcspn(value,";");
+    while(len&&(value[len-1]==' '||value[len-1]=='\t'))len--;
+    static const char *const allowed[]={"text/plain","multipart/form-data","application/x-www-form-urlencoded",NULL};
+    for(unsigned i=0;allowed[i];i++)if(strlen(allowed[i])==len&&!g_ascii_strncasecmp(value,allowed[i],len))return 1;
+    return 0;
+}
 static int headers_modify(JSContext *c,HttpFields *h,QueryPair *pair,int mode){
     if(http_key(c,&pair->key)||(mode!=HD_DELETE&&http_value(c,&pair->value)))return -1;
     if(h->guard==HD_IMMUTABLE){JS_ThrowTypeError(c,"Immutable headers");return -1;}
     const char *key=pair->key.p;
+    if(h->guard==HD_REQUEST||h->guard==HD_SIMPLE){
+        const char *value=mode==HD_DELETE?NULL:pair->value.p;
+        if(request_forbidden(key,value))return 0;
+        if(h->guard==HD_SIMPLE){
+            if(!request_simple(key,value))return 0;
+            const char *prior=mode==HD_APPEND?headers_find(h,key):NULL;
+            if(prior){
+                if(strlen(prior)+pair->value.n+2>256)return 0;
+                char combined[257];g_snprintf(combined,sizeof combined,"%s, %s",prior,value);
+                if(!request_simple(key,combined))return 0;
+            }
+        }
+    }
     int cookie=!strcmp(key,"set-cookie");
     if(h->guard==HD_RESPONSE&&(cookie||!strcmp(key,"set-cookie2")))return 0;
     Query *q=&h->fields;

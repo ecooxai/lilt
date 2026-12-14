@@ -44,7 +44,7 @@ gui-check: build/gui-test
 scripts: build/lilt-js
 build/deps/libqjs-core.a: tools/quickjs.sh
 	sh tools/quickjs.sh
-URL_CORE = src/web_stream.h src/web_response.h src/web_headers.h src/web_payload.h src/data/big5.h src/dom_mse.h media/mse/mse.c media/mse/mse.h media/mse/types.h src/encoding.h src/url_api.h src/url_params.h src/url_core.h src/origin.h src/origin.c
+URL_CORE = src/web_tee.h src/web_abort.h src/web_request.h src/web_stream.h src/web_response.h src/web_headers.h src/web_payload.h src/data/big5.h src/dom_mse.h media/mse/mse.c media/mse/mse.h media/mse/types.h src/encoding.h src/url_api.h src/url_params.h src/url_core.h src/origin.h src/origin.c
 JS_CFLAGS = -O2 -Wall -std=c11 -isystem build/deps $(shell pkg-config --cflags gio-2.0)
 JS_LIBS = build/deps/libqjs-core.a $(shell pkg-config --libs gio-2.0) -lm -lpthread
 build/lilt-js: src/js_worker.c $(URL_CORE) src/dom_input.h src/dom_timer.h src/dom_session.h src/dom_tree.h src/dom_selector.h src/dom_attrs.h src/dom_events.h src/dom_tokens.h src/cssom.h src/script_wire.h src/script_action.h build/deps/libqjs-core.a

@@ -211,7 +211,6 @@ invalid:
     JS_ThrowTypeError(c,"Expected a valid form response");return -1;
 }
 static JSValue response_clone(JSContext *c,WebResponse *r,ByteStream *s){
-    if(s&&!s->bytes)return JS_ThrowTypeError(c,"Cloning open sources is not supported");
     JSValue obj=response_object(c,JS_UNDEFINED);
     if(JS_IsException(obj))return obj;
     WebResponse *copy=JS_GetOpaque(obj,response_class);
@@ -226,7 +225,12 @@ static JSValue response_clone(JSContext *c,WebResponse *r,ByteStream *s){
         if(headers_ascii(c,to,entry.key.p,entry.value.p))goto fail;
     }
     to->guard=from->guard;
-    if(s){
+    if(s&&!s->bytes){
+        JSValue pair[2];
+        if(tee_split(c,r->stream,pair,2,1))goto fail;
+        JS_FreeValue(c,r->stream);
+        r->stream=pair[0];copy->stream=pair[1];
+    }else if(s){
         copy->stream=byte_stream_make(c,s->bytes);
         if(JS_IsException(copy->stream))goto fail;
     }

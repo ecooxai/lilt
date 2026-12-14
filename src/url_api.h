@@ -100,6 +100,9 @@ static int url_assign(JSContext *c,WebAddress *u,const char *s,const char *base)
         resolved=resolve_url(base,s);
         if(resolved&&!web(resolved)){g_free(resolved);resolved=NULL;}
         special=TRUE;
+    }else if(local(s)||(!scheme&&base&&local(base))){
+        resolved=resolve_url(local(s)?NULL:base,s);
+        if(resolved&&!local(resolved)){g_free(resolved);resolved=NULL;}
     }else if(scheme&&g_ascii_strcasecmp(scheme,"http")&&g_ascii_strcasecmp(scheme,"https")){
         /* Other schemes have data-only opaque values. No use in networking. */
         char *lower=g_ascii_strdown(scheme,-1);
@@ -196,7 +199,7 @@ static JSValue url_property(JSContext *c,JSValueConst self,int argc,JSValueConst
         }
         js_free(c,in.p);return rc?JS_EXCEPTION:JS_UNDEFINED;
     }
-    const char *colon=strchr(u->main,':'),*path=u->special?uri_tail(u->main):colon+1;
+    const char *colon=strchr(u->main,':'),*path=(u->special||local(u->main))?uri_tail(u->main):colon+1;
     if(mode==URL_HREF){
         char *v=url_to_string(c,u,1);if(!v)return JS_EXCEPTION;
         JSValue r=JS_NewString(c,v);js_free(c,v);return r;

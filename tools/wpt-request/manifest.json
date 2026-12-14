@@ -1,0 +1,156 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "scripts": [
+    {
+      "name": "structure",
+      "file": "fetch/api/request/request-structure.any.js",
+      "sha256": "26cde26a2993ef04ca1c97ace296720c770838c752cfd7c4ea67e63e4868ab61",
+      "lines": [],
+      "utils": []
+    },
+    {
+      "name": "init-001",
+      "file": "fetch/api/request/request-init-001.sub.html",
+      "sha256": "3fabc7a2a771b2cc0f5df5a0da5acbb8658c12eab3234fdd16ef81fc0da1da5d",
+      "lines": [
+        [
+          13,
+          27
+        ],
+        [
+          43,
+          85
+        ],
+        [
+          87,
+          89
+        ],
+        [
+          91,
+          109
+        ]
+      ],
+      "utils": []
+    },
+    {
+      "name": "init-002",
+      "file": "fetch/api/request/request-init-002.any.js",
+      "sha256": "236bdb6b8355afc626d618337fe37f9082c64778b8d8e870e02348cf3d41afc4",
+      "lines": [],
+      "utils": []
+    },
+    {
+      "name": "init-003",
+      "file": "fetch/api/request/request-init-003.sub.html",
+      "sha256": "7675f625858ad452e17f2e92b483416b7c28a65701a628fa53c199a0b0f29f28",
+      "lines": [
+        [
+          16,
+          16
+        ],
+        [
+          42,
+          52
+        ],
+        [
+          67,
+          73
+        ]
+      ],
+      "utils": [
+        [
+          7,
+          38
+        ]
+      ]
+    },
+    {
+      "name": "init-contenttype",
+      "file": "fetch/api/request/request-init-contenttype.any.js",
+      "sha256": "c20ccf72681fccffc753213864526bbdea359e7ce170068f22b73815542e5246",
+      "lines": [],
+      "utils": []
+    },
+    {
+      "name": "headers",
+      "file": "fetch/api/request/request-headers.any.js",
+      "sha256": "abb337fe59abb65853d8af6a1545ae6f9650d2f31c4311b68156977d9b472ddc",
+      "lines": [
+        [
+          114,
+          null
+        ]
+      ],
+      "utils": []
+    },
+    {
+      "name": "init-priority",
+      "file": "fetch/api/request/request-init-priority.any.js",
+      "sha256": "844ca1374359c16271b1b0dac2f243a00331c90d5f16bc237dad857e643942d1",
+      "lines": [
+        [
+          1,
+          16
+        ]
+      ],
+      "utils": []
+    },
+    {
+      "name": "consume",
+      "file": "fetch/api/request/request-consume.any.js",
+      "sha256": "65787e7343e5ba9ceb3181e63b6924886c375caa04614f8457f2ab9e82d6ba37",
+      "lines": [
+        [
+          1,
+          116
+        ],
+        [
+          132,
+          null
+        ]
+      ],
+      "utils": [
+        [
+          40,
+          46
+        ],
+        [
+          54,
+          58
+        ]
+      ]
+    },
+    {
+      "name": "consume-empty",
+      "file": "fetch/api/request/request-consume-empty.any.js",
+      "sha256": "96ef1b3d05ec60ce75a5481c71fa0809db3c229cf437d1d88a515a432e54b6fd",
+      "lines": [],
+      "utils": []
+    },
+    {
+      "name": "constructor-init-body-override",
+      "file": "fetch/api/request/request-constructor-init-body-override.any.js",
+      "sha256": "f632fc7bf3f5a685fe502c530af6d49fe36716e7fedaa8dac260fe3ccab81590",
+      "lines": [],
+      "utils": []
+    },
+    {
+      "name": "clone-readable-stream-body",
+      "file": "fetch/api/request/request-clone-readable-stream-body.any.js",
+      "sha256": "fceb5b247950c5fa814e6b76625ec2c242100e9f3690f5581f94de35c5f1c96b",
+      "lines": [],
+      "utils": []
+    },
+    {
+      "name": "init-stream",
+      "file": "fetch/api/request/request-init-stream.any.js",
+      "sha256": "9594fc0b9873ea3fe0f4f0ba126c76cb0601d375639bf153a7a3aa508525d8dd",
+      "lines": [],
+      "utils": []
+    }
+  ],
+  "utils": {
+    "file": "fetch/api/resources/utils.js",
+    "sha256": "b0471d45399909b060f9d36caca1346477c47852c280ac5a2fb4c3d7d85077aa"
+  }
+}

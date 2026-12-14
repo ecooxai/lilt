@@ -114,6 +114,22 @@ class Handler(BaseHTTPRequestHandler):
         elif name=="bytes":mime='application/octet-stream';body=bytes([0,255,128,16])
         elif name.startswith("read-") and name.endswith(".js"):
             js={
+                "read-request.js":"""const r=new Request('./message#red',{method:'get',credentials:'omit',mode:'same-origin'});
+                    const x=await fetch(r),y=await fetch(new URL('/message',location.href));
+                    if(x.url===origin+'/message')document.title=r.method+':'+await x.text()+':'+await y.text();""",
+                "read-cancel.js":"""const ac=new AbortController(),reason={flag:1};
+                    const r=fetch(new Request('/no-request',{signal:ac.signal}));
+                    ac.abort(reason);
+                    const e=await r.catch(e=>e);
+                    const x=await fetch('/no-request',{signal:AbortSignal.abort()}).catch(e=>e);
+                    document.title=(e===reason)+':'+x.name+':'+await (await fetch('/message')).text();""",
+                "read-deferred.js":"""const a=new AbortController();
+                    const first=fetch('/message'),second=fetch('/no-request',{signal:a.signal});
+                    first.then(()=>a.abort('wait'));
+                    document.title=((await second.catch(e=>e))==='wait')+':'+await (await first).text();""",
+                "read-headers.js":"await fetch('/no-request',{headers:{'X-Custom':'unsupported'}});",
+                "read-cookies.js":"await fetch(new Request('/no-request',{credentials:'include'}));",
+                "read-options.js":"await fetch('/no-request',{redirect:'manual'});",
                 "read-stream.js":"""const r=await fetch('/message'),c=r.clone();
                     if(!(r instanceof Response)||!(r.body instanceof ReadableStream))throw Error('type');
                     const reader=r.body.getReader(),first=await reader.read();
@@ -218,7 +234,7 @@ def exercise(scheme):
             print(out.stdout,flush=True,end='')
             out.check_returncode()
             counts.append(out.stdout.count('trial '))
-            if counts[-1]==43:
+            if counts[-1]==49:
                 for fmt,tracks in TRACKS.items():
                     expect=' '.join(k+'='+hashlib.sha256(v).hexdigest() for k,v in tracks.items())+' ok'
                     assert out.stdout.count(expect)==1
@@ -227,7 +243,7 @@ def exercise(scheme):
                 for fmt,payload in SAMPLES.items():
                     assert out.stdout.count('sha256='+hashlib.sha256(payload).hexdigest()+' ok')==1
                     for i in range(4):assert primary.requests.count(f'/media-{fmt}-{i}')==1
-            else:assert counts[-1]==39
+            else:assert counts[-1]==45
             assert len(secondary.requests)==before,"cross-origin server received a request"
             assert "/other.js" not in primary.requests
             assert "/no-request" not in primary.requests

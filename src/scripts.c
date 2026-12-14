@@ -82,6 +82,11 @@ static gboolean collect_page(Document *doc,ScriptPage *p){
     if(g_str_has_prefix(doc->url,"http://127.0.0.1:")||g_str_has_prefix(doc->url,"https://127.0.0.1:"))p->mse_allowed=1;
 #endif
 #endif
+    /* The local lab presents a virtual filesystem root, not the user's
+     * private paths. Network fixtures keep their actual URL and origin. */
+    const char *address=doc->url;
+    if(g_str_has_prefix(address,"file:///"))address="file:///index.html";
+    if(!store_string(p->address,sizeof p->address,address))return FALSE;
     p->document_id=doc->origin.document_id;
     if(!p->document_id||!store_string(p->origin,sizeof p->origin,origin_string(&doc->origin)))return FALSE;
     if(g_str_has_prefix(doc->url,"file:///")&&doc->body&&!store_string(p->onload,sizeof p->onload,attr(doc->body,"onload")))return FALSE;
@@ -156,6 +161,8 @@ static gboolean allowed_name(const char *s){
 }
 static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage *result,Node **published,GBytes *video,GBytes *audio){
     if(result->document_id!=doc->origin.document_id||!result->document_id||
+       !valid(result->address,sizeof result->address)||
+       strcmp(result->address,g_str_has_prefix(doc->url,"file:///")?"file:///index.html":doc->url)||
        !valid(result->origin,sizeof result->origin)||strcmp(result->origin,origin_string(&doc->origin)))return FALSE;
     if(result->abi!=SCRIPT_ABI||result->timer_ms>SCRIPT_MAX_WAIT||result->count<page->count||result->count>NODES||!valid(result->title,TITLE))return FALSE;
     if(result->mse_allowed!=page->mse_allowed||result->progressive!=page->progressive||

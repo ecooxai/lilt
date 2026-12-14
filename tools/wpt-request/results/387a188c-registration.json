@@ -1,0 +1,40 @@
+{
+  "before_registration_alignment": {
+    "chrome": "DOM-76afe9e6-P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1",
+    "lilt": "DOM-ca0cead-P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1"
+  },
+  "after_registration_alignment": {
+    "chrome": "DOM-76afe9e6-P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1",
+    "lilt": "DOM-76afe9e6-P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1"
+  },
+  "baseline_replay_resources": {
+    "chrome": {
+      "wall_seconds": 1.405,
+      "child_cpu_s": 1.859,
+      "max_individual_RSS_native": 207772,
+      "peak_sampled_PSS_MiB": 384.25,
+      "child_block_writes_MiB": 8.148,
+      "artifacts_delta_MiB": 3.318,
+      "flags": [],
+      "disk_MiB": [
+        1008691.66,
+        1008691.66
+      ],
+      "samples": 2
+    },
+    "lilt": {
+      "wall_seconds": 0.227,
+      "child_cpu_s": 0.495,
+      "max_individual_RSS_native": 17920,
+      "peak_sampled_PSS_MiB": 3.2,
+      "child_block_writes_MiB": 0.062,
+      "artifacts_delta_MiB": 0.003,
+      "flags": [],
+      "disk_MiB": [
+        1008691.66,
+        1008691.66
+      ],
+      "samples": 1
+    }
+  }
+}
