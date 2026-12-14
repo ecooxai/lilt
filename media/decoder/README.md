@@ -43,8 +43,16 @@ to enable remote scripts, automatic playback, arbitrary media, or real inputs.
 - Up to 16 MiB input, 8 streams, 65,536 packets and decoded frames, 5 minutes
   on the normalized 24 fps timeline, input up to 2,073,600 pixels and 2048
   per axis, 1280 × 720 output maximum. 24 kHz little-endian mono signed PCM
-  only after user unmute. This is a simple sample-count clock; unusual audio
-  offsets, edits and discontinuities may not line up perfectly.
+  only after user unmute. For two-track clips the worker looks ahead at up
+  to 1,024 packets and 16 MiB of payload in the existing demux pass, keeping
+  only packets for its own stream and counting them toward the same total.
+  It compares the first video and audio presentation timestamps (DTS or zero
+  if absent), accounting for first-packet skip or codec padding, to establish
+  a shared origin. At most ±5 s of initial skew is accepted. If either track
+  is absent from the prefix, each decoder uses its own zero-based clock.
+  See the [dual-track tests](../dual/README.md). This is still a simple
+  fixed-rate clock: edits, midstream discontinuities, drift and arbitrary
+  track lengths are not handled.
 - Per-child limits: 768 MiB virtual memory, 8 MiB stack, CPU 4 s for probing
   or 90 s for decoding, 8 s/900 s wall-clock watchdog respectively, no core
   or regular-file writes. Parent-side frame timeouts, bounded pipe backpressure,

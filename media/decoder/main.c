@@ -9,6 +9,7 @@
 #include <libavutil/avutil.h>
 #include <libavutil/channel_layout.h>
 #include <libavutil/mem.h>
+#include <libavutil/intreadwrite.h>
 #include <libswresample/swresample.h>
 #include <libswscale/swscale.h>
 
@@ -16,6 +17,7 @@
  * count, 24 Hz starting slot and fixed output dimensions. No URL or filename. */
 enum { MAX_BYTES=16*1024*1024, MAX_PIXELS=1920*1080, MAX_SECONDS=300,
        FPS=24, RATE=24000, MAX_FRAMES=FPS*MAX_SECONDS, MAX_SAMPLES=RATE*MAX_SECONDS,
+       MAX_PREFIX=1024, MAX_DELAY=5*RATE,
        MAX_PACKETS=65536, MAX_DECODED_FRAMES=65536, AUDIO_CHUNK=8192 };
 typedef struct {
     uint8_t *data;
@@ -29,6 +31,8 @@ typedef struct {
     int width, height;
     int picture, picture_end, grid;
     int64_t origin;
+    AVPacket *prefix[MAX_PREFIX];
+    int read, saved, offset, end; /* signed audio minus video in 24 kHz samples */
     struct SwsContext *scale;
     uint8_t *pixels;
     struct SwrContext *resample;
@@ -90,6 +94,89 @@ static int deny_open(AVFormatContext *s, AVIOContext **io, const char *url, int 
 static int valid_size(int w,int h) {
     return w>0 && h>0 && w<=2048 && h<=2048 && w*h<=MAX_PIXELS;
 }
+/* Establish a common presentation origin without opening another demuxer or
+ * reading the media twice. Keep just this worker's selected packets while
+ * waiting for the other start. No audio decoding or device access for video.
+ * Missing timestamps/streams retain the original zero-based behavior. */
+static int starts(Decoder *d, int probe) {
+    AVStream *s[2]={NULL,NULL};
+    for (unsigned i=0;i<d->fmt->nb_streams;i++) {
+        AVStream *st=d->fmt->streams[i];
+        if (st->disposition&AV_DISPOSITION_ATTACHED_PIC) continue;
+        int type=st->codecpar->codec_type;
+        if (type==AVMEDIA_TYPE_VIDEO && !s[0]) s[0]=st;
+        if (type==AVMEDIA_TYPE_AUDIO && !s[1]) s[1]=st;
+    }
+    if (!s[0] || !s[1]) return 0;
+    AVPacket *p=av_packet_alloc();
+    if (!p) return -1;
+    int64_t stamp[2]={AV_NOPTS_VALUE,AV_NOPTS_VALUE};
+    int bytes=0;
+    while (d->read<MAX_PREFIX && (stamp[0]==AV_NOPTS_VALUE || stamp[1]==AV_NOPTS_VALUE)) {
+        int rc=av_read_frame(d->fmt,p);
+        if (rc==AVERROR_EOF) break;
+        if (rc<0 || p->size<0 || p->size>MAX_BYTES-bytes) return -1;
+        ++d->read;
+        bytes+=p->size;
+        int track=p->stream_index==s[0]->index?0:p->stream_index==s[1]->index?1:-1;
+        if (track>=0 && stamp[track]==AV_NOPTS_VALUE) {
+            AVStream *st=s[track];
+            AVRational tb=st->time_base;
+            if (tb.num<=0 || tb.den<=0) return -1;
+            int64_t ts=p->pts;
+            if (ts==AV_NOPTS_VALUE) ts=p->dts;
+            if (ts==AV_NOPTS_VALUE) ts=0;
+            /* MP4 edits may signal skipped samples on the first packet.
+             * Opus in WebM signals codec delay in the stream parameters
+             * instead. Apply one correction in container ticks, not both. */
+            if (track) {
+                int rate=st->codecpar->sample_rate;
+                int64_t skip=st->codecpar->initial_padding;
+                for (int i=0;i<p->side_data_elems;i++) {
+                    const AVPacketSideData *sd=&p->side_data[i];
+                    if (sd->type==AV_PKT_DATA_SKIP_SAMPLES && sd->size>=4)
+                        skip=AV_RL32(sd->data);
+                }
+                if (skip>0 && rate>0) {
+                    if (skip>rate) return -1;
+                    int64_t correction=av_rescale_q(skip,(AVRational){1,rate},tb);
+                    if (correction<0 || ts>INT64_MAX-correction) return -1;
+                    ts+=correction;
+                }
+            }
+            stamp[track]=av_rescale_q(ts,tb,(AVRational){1,RATE});
+            if (stamp[track]<INT_MIN || stamp[track]>INT_MAX) return -1;
+        }
+        if (!probe && p->stream_index==d->index) {
+            AVPacket *held=av_packet_alloc();
+            if (!held) return -1;
+            av_packet_move_ref(held,p);
+            d->prefix[d->saved++]=held;
+        }
+        av_packet_unref(p);
+    }
+    av_packet_free(&p);
+    if (stamp[0]==AV_NOPTS_VALUE || stamp[1]==AV_NOPTS_VALUE) return 0;
+    int64_t diff=stamp[1]-stamp[0];
+    if (!diff) return 0;
+    if (diff< -MAX_DELAY || diff>MAX_DELAY) return -1;
+    d->offset=(int)diff;
+    /* Fragmented MP4 may expose only per-track durations. WebM segment
+     * duration already includes the delay. Extend only a bounded final
+     * hold/silence; never use untrusted duration to emit arbitrary frames. */
+    int64_t end=0;
+    if (d->fmt->duration>0)
+        end=av_rescale_q(d->fmt->duration,AV_TIME_BASE_Q,(AVRational){1,RATE});
+    for (int i=0;i<2;i++) {
+        if (s[i]->duration<=0) continue;
+        int64_t n=av_rescale_q(s[i]->duration,s[i]->time_base,(AVRational){1,RATE});
+        if (n<0 || n>MAX_SAMPLES) return -1;
+        end=FFMAX(end,n+FFMAX(0,i?diff:-diff));
+    }
+    if (end>MAX_SAMPLES) return -1;
+    d->end=(int)end;
+    return 0;
+}
 static int prepare(Decoder *d, Input *in, int mp4, int probe) {
     AVFormatContext *fmt=avformat_alloc_context();
     uint8_t *buffer=av_malloc(32768);
@@ -132,9 +219,11 @@ static int prepare(Decoder *d, Input *in, int mp4, int probe) {
             codec!=AV_CODEC_ID_FLAC) return -1;
     } else if (codec!=AV_CODEC_ID_H264 && codec!=AV_CODEC_ID_MPEG4 &&
                codec!=AV_CODEC_ID_VP8 && codec!=AV_CODEC_ID_VP9) return -1;
+    if (starts(d,probe)) return -1;
     if (probe) {
         char metadata[128];
-        int64_t us=fmt->duration;
+        int64_t us=d->end ? av_rescale_q(d->end,(AVRational){1,RATE},AV_TIME_BASE_Q) :
+                            fmt->duration;
         if (us<=0 && d->stream->duration>0)
             us=av_rescale_q(d->stream->duration,d->stream->time_base,AV_TIME_BASE_Q);
         if (us<0) us=0;
@@ -252,13 +341,38 @@ static int sound(Decoder *d,AVFrame *frame) {
     }
     return n<0 ? -1 : 0;
 }
+/* Align the sample clock before trimming the seek prefix. */
+static int silence_to(Decoder *d, int end) {
+    static const uint8_t silence[2*(RATE/FPS)]={0};
+    if (end>MAX_SAMPLES) end=MAX_SAMPLES;
+    int pos=FFMAX(d->start*(RATE/FPS),d->samples);
+    while (pos<end) {
+        int count=FFMIN(end-pos,RATE/FPS);
+        if (emit(silence,(size_t)count*2)) return -1;
+        pos+=count;
+    }
+    d->samples=FFMAX(d->samples,end);
+    return 0;
+}
 static int decode(Decoder *d) {
     AVPacket *packet=av_packet_alloc();
     AVFrame *frame=av_frame_alloc();
     if (!packet || !frame) return -1;
-    int frames=0;
-    for (int i=0;i<MAX_PACKETS;++i) {
-        int rc=av_read_frame(d->fmt,packet);
+    if (d->audio && d->offset>0 && silence_to(d,d->offset)) return -1;
+    if (!d->audio && d->offset<0) {
+        d->picture_end=(-d->offset+RATE/FPS/2)/(RATE/FPS);
+        d->picture=1; /* zeroed RGB24 is black until the video presentation start */
+    }
+    int frames=0, next=0;
+    while (next<d->saved || d->read<MAX_PACKETS) {
+        int rc=0;
+        if (next<d->saved) {
+            av_packet_move_ref(packet,d->prefix[next]);
+            av_packet_free(&d->prefix[next++]);
+        } else {
+            rc=av_read_frame(d->fmt,packet);
+            d->read++;
+        }
         int eof=rc==AVERROR_EOF;
         if (rc<0 && !eof) return -1;
         if (eof || packet->stream_index==d->index) {
@@ -275,10 +389,22 @@ static int decode(Decoder *d) {
         av_packet_unref(packet);
         if (eof) {
             if (!frames) return -1;
-            if (!d->audio) return display_until(d,d->picture_end);
+            if (!d->audio) {
+                int end=d->picture_end;
+                if (d->offset>0 && d->end>0) {
+                    int hold=(d->end+RATE/FPS-1)/(RATE/FPS);
+                    end=FFMAX(end,FFMIN(hold,end+MAX_DELAY/(RATE/FPS)+1));
+                }
+                return display_until(d,end);
+            }
             int n;
             do { n=convert_audio(d,NULL,0); } while (n>0 && d->samples<MAX_SAMPLES);
-            return n<0 ? -1 : 0;
+            if (n<0) return -1;
+            if (d->offset && d->end>d->samples) {
+                int end=(d->end+RATE/FPS-1)/(RATE/FPS)*(RATE/FPS);
+                return silence_to(d,FFMIN(end,d->samples+MAX_DELAY+RATE/FPS));
+            }
+            return 0;
         }
     }
     return -1;

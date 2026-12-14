@@ -224,17 +224,18 @@ def exercise(scheme):
             assert primary.requests.count("/code.js")==6,primary.requests
             assert primary.requests.count("/redirect.js")==1 and primary.requests.count("/outside.js")==1
 
-start=time.monotonic()
-counts=[]
-SAMPLES={};TRACKS={}
-if Path("build/lilt-media").exists():
-    with tempfile.TemporaryDirectory(prefix="mse-net-",dir="tmp") as folder:
-        subprocess.run(["sh","media/mse/fixtures.sh",folder],check=True,timeout=15)
-        SAMPLES={fmt:(Path(folder)/("segments."+fmt)).read_bytes() for fmt in ("mp4","webm")}
-    with tempfile.TemporaryDirectory(prefix="dual-net-",dir="tmp") as folder:
-        subprocess.run(["sh","media/dual/fixtures.sh",folder],check=True,timeout=15)
-        TRACKS={fmt:{k:(Path(folder)/(k+'.'+fmt)).read_bytes() for k in ('video','audio')} for fmt in ('mp4','webm')}
-exercise("http")
-exercise("https")
-assert len(counts)==4 and len(set(counts))==1
-print(f"{sum(counts)} isolated trial documents + production HTTP and TLS negative controls passed in {time.monotonic()-start:.3f}s")
+if __name__=='__main__':
+    start=time.monotonic()
+    counts=[]
+    SAMPLES={};TRACKS={}
+    if Path("build/lilt-media").exists():
+        with tempfile.TemporaryDirectory(prefix="mse-net-",dir="tmp") as folder:
+            subprocess.run(["sh","media/mse/fixtures.sh",folder],check=True,timeout=15)
+            SAMPLES={fmt:(Path(folder)/("segments."+fmt)).read_bytes() for fmt in ("mp4","webm")}
+        with tempfile.TemporaryDirectory(prefix="dual-net-",dir="tmp") as folder:
+            subprocess.run(["sh","media/dual/fixtures.sh",folder],check=True,timeout=15)
+            TRACKS={fmt:{k:(Path(folder)/(k+'.'+fmt)).read_bytes() for k in ('video','audio')} for fmt in ('mp4','webm')}
+    exercise("http")
+    exercise("https")
+    assert len(counts)==4 and len(set(counts))==1
+    print(f"{sum(counts)} isolated trial documents + production HTTP and TLS negative controls passed in {time.monotonic()-start:.3f}s")

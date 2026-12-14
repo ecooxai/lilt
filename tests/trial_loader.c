@@ -1,36 +1,7 @@
 /* Test-only two-origin classic loader. No production user flag. The only
  * command-line value is an ephemeral port of our numeric-loopback fixture.
  * Program and document path set are fixed by the runner, not external URLs. */
-#include "src/net.c"
-#include "src/classic_policy.h"
-#include "trial_fetch.h"
-#include <stdio.h>
-
-void run_fixture_scripts(Document *d);
-static int acquire(Document *d,const Response *r,SoupSession *session){
-    if(!classic_document(d,r))return 0;
-    size_t budget=131072;
-    guint requested=0,accepted=0;
-    for(guint i=0;i<d->nodes->len&&requested<24&&budget;i++){
-        Node *n=g_ptr_array_index(d->nodes,i);
-        if(!tag(n,"script")||n->script||!*attr(n,"src")||field_has(n,"async")||
-           field_has(n,"crossorigin")||field_has(n,"nomodule")||field_has(n,"nonce"))continue;
-        if(*attr(n,"type")&&!classic_mime(attr(n,"type")))continue;
-        char *url=resolve_url(d->url,attr(n,"src"));
-        if(!url||!origin_allows(&d->origin,url)){g_free(url);continue;}
-        requested++;
-        Response *js=request(url,d->url,budget,session,NULL,NULL);
-        if(js){
-            gsize bytes=g_bytes_get_size(js->body);
-            if(classic_source(d,n,js,budget)){
-                accepted++;budget-=bytes+1;
-            }else budget=bytes>=budget?0:budget-bytes;
-            free_response(js);
-        }
-        g_free(url);
-    }
-    return (int)accepted;
-}
+#include "trial_known.h"
 
 typedef struct {const char *path,*title; int scripts;} Expect;
 static const Expect checks[]={
@@ -108,7 +79,7 @@ int main(int argc,char **argv){
         int count=acquire(d,r,session);g_assert_cmpint(count,==,t->scripts);
         d->viewport_w=800;d->viewport_h=600;
         start_network(d,r,session);
-        run_fixture_scripts(d);
+        run_fixture_scripts(d,FALSE,NULL);
         stop_network();
         g_assert_cmpint(d->script_status,==,count);
         g_assert_cmpstr(d->title,==,t->title);g_assert_null(d->session);

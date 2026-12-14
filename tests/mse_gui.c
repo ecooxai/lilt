@@ -65,6 +65,15 @@ static gboolean drive(gpointer unused){
     if(!a)return G_SOURCE_CONTINUE;
     Tab *t=current(a);if(!t||t->cancel||!t->cache||!t->doc||t->script_io)return G_SOURCE_CONTINUE;
     Document *d=t->doc;
+#ifdef LILT_TRIAL_GTK
+    if(phase==0||phase==6){
+        g_assert_cmpint(d->script_status,==,1);
+        g_assert_cmpuint(d->synthetic_sources,==,0);
+        g_assert_true(g_str_has_prefix(d->url,"https://127.0.0.1:"));
+        g_assert_nonnull(d->session);
+        g_print("TLS GUI: %s | %s\n",d->url,d->title);
+    }
+#endif
     if((phase==1||phase==8)&&(!t->stream||stream_position(t->stream)<260000))return G_SOURCE_CONTINUE;
     if((phase==3||phase==11)&&(!t->stream||stream_position(t->stream)<1250000))return G_SOURCE_CONTINUE;
     if(phase==4&&t->stream&&stream_playing(t->stream))return G_SOURCE_CONTINUE;
@@ -148,6 +157,7 @@ static gboolean drive(gpointer unused){
     }
     return G_SOURCE_CONTINUE;
 }
+#ifndef LILT_TRIAL_GTK
 int main(int argc,char **argv){
     g_assert_cmpint(argc,==,4);dual=!strcmp(argv[3],"dual");g_assert_cmpstr(g_getenv("SDL_AUDIODRIVER"),==,"dummy");
     g_assert_cmpstr(g_getenv("DISPLAY"),!=,":100");
@@ -157,3 +167,4 @@ int main(int argc,char **argv){
     g_timeout_add(80,drive,NULL);browser(1,argv,first);g_free(first);g_free(second);
     return passed?0:1;
 }
+#endif

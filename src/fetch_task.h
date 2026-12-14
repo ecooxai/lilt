@@ -12,6 +12,7 @@ typedef struct {
 } FetchTask;
 static FetchTask fetch_tasks[TRIAL_OPERATIONS];
 static unsigned fetch_count;
+static int transport_closed;
 static void fetch_end(JSContext *c){
     for(unsigned i=0;i<fetch_count;i++){
         FetchTask *f=&fetch_tasks[i];
@@ -27,7 +28,7 @@ static JSValue fetch_get(JSContext *c,JSValueConst self,int argc,JSValueConst *a
     (void)self;(void)mode;
     if(!argc||!JS_IsString(argv[0])||(argc>1&&!JS_IsUndefined(argv[1])))
         return media_promise(c,fetch_error(c,"Only credential-free GET is available"),1);
-    if(fetch_count>=TRIAL_OPERATIONS)
+    if(transport_closed||fetch_count>=TRIAL_OPERATIONS)
         return media_promise(c,fetch_error(c,"Request limit reached"),1);
     size_t n=0;const char *target=JS_ToCStringLen(c,&n,argv[0]);
     if(!target)return JS_EXCEPTION;
@@ -102,6 +103,10 @@ static int fetch_drain(JSContext *c,JSRuntime *rt){
         JS_FreeValue(c,output);
         if(jobs(c,rt)||interrupt(rt,NULL))return -1;
     }
+    /* This private trial closes its initial-only broker before delivery
+     * of the first interactive frame. Reject later reads, never issue
+     * unframed messages into the UI and control channel. */
+    transport_closed=1;
     TrialQuery done={.abi=SCRIPT_ABI,.id=fetch_count+1,.kind=TRIAL_END,.document_id=page.document_id};
     return transfer(&done,sizeof done,1);
 }

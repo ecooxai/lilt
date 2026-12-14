@@ -358,11 +358,13 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     if(!status){setstr(c,doc,"readyState","complete");status=emit_event(c,rt,global,doc,2);}
 #ifdef LILT_TEST_NETWORK
     if(!status)status=fetch_drain(c,rt);
-    fetch_end(c);
 #endif
     if(!status)status=collect(c,doc);
     if(interactive&&!status)status=run_local_events(c,rt,doc,original);
     if(!interactive&&!status)mse_prepare(&page);
+#ifdef LILT_TEST_NETWORK
+    fetch_end(c);
+#endif
     mse_stop(c);codecs_end(c);urls_end(c);params_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
     for(unsigned i=0;i<page.count;i++){JS_FreeValue(c,token_lists[i]);JS_FreeValue(c,elements[i]);}
     if(!interactive&&!status)compact_output(original);
@@ -376,7 +378,6 @@ int main(int argc,char **argv){
     if(setrlimit(RLIMIT_CPU,&cpu)||setrlimit(RLIMIT_AS,&mem)||setrlimit(RLIMIT_CORE,&core))return 9;
     int channel=interactive;
 #ifdef LILT_TEST_NETWORK
-    if(interactive)return 2;
     channel=1;alarm(12);
 #else
     alarm(interactive?900:2);

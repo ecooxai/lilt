@@ -94,11 +94,13 @@ build/trial-scripts.o: src/scripts.c src/script_wire.h src/lilt.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -DLILT_TEST_NETWORK -MMD -MP -c $< -o $@
 build/lilt-js-trial: src/js_worker.c src/fetch_task.h src/fetch_wire.h build/lilt-js
 	$(CC) $(JS_CFLAGS) -DLILT_TEST_NETWORK src/js_worker.c src/origin.c media/mse/mse.c $(JS_LIBS) -o $@
-build/trial-loader: tests/trial_loader.c tests/trial_fetch.h src/net.c src/classic_policy.h build/trial-scripts.o $(TRIAL_SUPPORT) | build/lilt-js-trial
+build/trial-loader: tests/trial_loader.c tests/trial_known.h tests/trial_fetch.h src/net.c src/classic_policy.h build/trial-scripts.o $(TRIAL_SUPPORT) | build/lilt-js-trial
 	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< build/trial-scripts.o $(TRIAL_SUPPORT) $(LDLIBS) -o $@
--include build/trial-scripts.d build/trial-loader.d
+build/trial-gtk: tests/trial_gtk.c tests/mse_gui.c tests/trial_known.h tests/trial_fetch.h src/net.c src/browser.c src/classic_policy.h build/trial-scripts.o $(TRIAL_SUPPORT) | build/lilt-js-trial
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< build/trial-scripts.o $(TRIAL_SUPPORT) $(LDLIBS) -o $@
+-include build/trial-scripts.d build/trial-loader.d build/trial-gtk.d
 
-TEST_BINS := build/mse-gui build/trial-loader build/live-test build/preview-test build/check build/gui-test build/gl-test build/ua-test build/controls build/controls-gui build/record-gui
+TEST_BINS := build/mse-gui build/trial-gtk build/trial-loader build/live-test build/preview-test build/check build/gui-test build/gl-test build/ua-test build/controls build/controls-gui build/record-gui
 -include $(TEST_BINS:=.d)
 # Optional process-isolated HTML media path. No network or package installation
 # is performed by this dependency probe. Fallback builds retain the existing
@@ -107,7 +109,7 @@ MEDIA_ISOLATION :=
 ifeq ($(shell test -r media/decoder/build.sh && sh media/decoder/build.sh --available && echo yes),yes)
 MEDIA_ISOLATION := -DLILT_MEDIA_ISOLATED
 build/media/inline_video.o build/media/player.o build/src/scripts.o build/trial-scripts.o: CPPFLAGS += $(MEDIA_ISOLATION)
-build/trial-loader: private CPPFLAGS += $(MEDIA_ISOLATION)
+build/trial-loader build/trial-gtk: private CPPFLAGS += $(MEDIA_ISOLATION)
 build/lilt-media: media/decoder/main.c media/decoder/isolate.h media/decoder/build.sh
 	@mkdir -p build
 	sh media/decoder/build.sh $@
@@ -148,7 +150,9 @@ ifneq ($(MEDIA_ISOLATION),)
 	sh media/tests/isolated.sh
 	sh media/mse/check.sh
 	sh media/dual/check.sh
+	sh media/dual/timing.sh
 	/usr/bin/python3 tests/mse.py --gui
+	/usr/bin/python3 tests/trial_gtk.py
 else
 	sh media/tests/inline-video.sh
 	sh media/tests/stream-audio.sh

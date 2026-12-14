@@ -523,10 +523,10 @@ void run_gui_scripts(Document *doc,GCancellable *cancel){run_with_mode(doc,cance
 #ifdef LILT_TEST_NETWORK
 /* Defined only in the private test binary. A separate host loader already
  * checked the exact ephemeral origin, headers, MIME, redirects and integrity. */
-void run_fixture_scripts(Document *doc){
+void run_fixture_scripts(Document *doc,gboolean gui,GCancellable *cancel){
     const char *site=origin_string(&doc->origin);
     if(!(g_str_has_prefix(site,"http://127.0.0.1:")||g_str_has_prefix(site,"https://127.0.0.1:"))||
        !origin_allows(&doc->origin,doc->url))return;
-    run_isolated(doc,NULL,FALSE);
+    run_isolated(doc,cancel,gui);
 }
 #endif

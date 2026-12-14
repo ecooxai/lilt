@@ -3,13 +3,13 @@
 from pathlib import Path
 import sys,subprocess,tempfile,time
 ROOT=Path(__file__).resolve().parent.parent
-def make_page(dir, name, action=False, dual=False):
+def make_page(dir, name, action=False, dual=False, network=False):
     path=dir/(('video.' if dual else 'segments.')+name)
     video=path.read_bytes()
     audio=(dir/('audio.'+name)).read_bytes() if dual else b''
     b=video+audio
     assert len(b)<26500
-    arr=','.join(str(x) for x in b)
+    arr='' if network else ','.join(str(x) for x in b)
     mime='  Video/MP4 ; Codecs="avc1.42E01E,mp4a.40.2"  ' if name=='mp4' else 'video/webm; codecs="vp9,opus"'
     audio_type='audio/mp4; codecs="mp4a.40.2"' if name=='mp4' else 'audio/webm; codecs="opus"'
     if dual:
@@ -129,6 +129,29 @@ def make_page(dir, name, action=False, dual=False):
     }
     ACTION
     </script></body></html>"""
+    if network:
+        assert dual
+        # Same media and event assertions as the file test, but data arrives
+        # via eight bounded GETs, not an array literal in generated HTML.
+        s=s.replace('const bytes=new Uint8Array([ARRAY]);','')
+        s=s.replace('5*tracks','4*tracks')
+        s=s.replace('[1,31,201,Math.floor(chunk.length/2),chunk.length]',
+                    '[1,2,3,4].map(i=>Math.floor(i*chunk.length/4))')
+        s=s.replace('Loading local test bytes','Loading isolated HTTPS test media')
+        s=s.replace('    ACTION','''    const bytes=new Uint8Array(TOTAL_SIZE);
+    const download=async(kind,start,size)=>{
+      for(let i=0;i<4;i++){
+        const r=await fetch('/'+kind+'/'+i);
+        if(!r.ok||r.headers.get('Content-Type')!==kind+'/FORMAT')throw Error('type');
+        const block=new Uint8Array(await r.arrayBuffer());
+        const at=Math.floor(i*size/4),after=Math.floor((i+1)*size/4);
+        if(!r.bodyUsed||block.byteLength!==after-at)throw Error('short read');
+        bytes.set(block,start+at);
+      }
+    };
+    Promise.all([download('video',0,SPLIT),download('audio',SPLIT,TOTAL_SIZE-SPLIT)])
+      .then(()=>{ACTION}).catch(e=>document.title='failed:'+e.name);
+'''.replace('TOTAL_SIZE',str(len(b))))
     s=s.replace('SOUND',audio_type).replace('DUAL','true' if dual else 'false').replace('SPLIT',str(len(video)))
     s=s.replace('MIME',mime).replace('ARRAY',arr).replace('FORMAT',name)
     s=s.replace('ACTION','start.onclick=prepare;' if action else 'prepare();')

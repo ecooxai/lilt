@@ -41,12 +41,15 @@ GBytes *muxed = lilt_dual_mux(video, audio, "video/mp4", 0, cancel, &error);
   monotonically increasing decode order; stream changes, arbitrary edits,
   encrypted media and discontinuities are outside this subset. There is no
   automatic clock discovery, quality switching, drift correction or mixing.
-- **Use zero offset for current playback.** Nonzero offsets are verified
-  in the multiplexed container, not as audible delay. The existing isolated
-  video decoder independently normalizes its first frame and reads audio by
-  sample count, not presentation offset. It does not add leading PCM silence
-  or video holds for nonzero starts. Opus also has codec pre-skip, which
-  affects the raw first packet time.
+- **Isolated playback:** initial offsets survive into the 24 kHz PCM and
+  24 fps RGB streams. The worker uses the earliest effective presentation
+  start, accounts for first-packet skip or codec delay, and adds digital
+  silence before late audio or black frames before late video. It recomputes
+  this origin on seek or unmute. For shifted clips with a known duration,
+  it holds the final frame or pads PCM as needed, bounded by five seconds
+  plus one presentation slot. A time-base tick and video frame rounding still
+  limit precision. This does not add timestamp handling to the CLI fallback
+  or expose new script controls.
 
 ## Process boundary
 
@@ -67,7 +70,8 @@ certification for remote media.
 
 Run from the project root after building the isolated `build/lilt-media`.
 Use a new monitor label for each run and inspect any alerts before continuing.
-No browser, X display, speaker or input device is needed. The script creates
+No browser, X display, speaker or input device is needed. SDL2 must support
+its dummy output driver for the timing test. The script creates
 independent two-second tracks, compiles the helper and harness only under a
 fresh ignored `tmp/dual-check.*` directory, and uses FFprobe only on its own
 synthetic fixtures. The sanitizer mode instruments the client, MSE parser,
@@ -75,6 +79,7 @@ playback adapter and harness, not the confined programs or distro libraries.
 
 ```sh
 /usr/bin/python3 tests/monitor.py dual-local taskset -c 0-3 sh media/dual/check.sh
+/usr/bin/python3 tests/monitor.py dual-clock taskset -c 0-3 sh media/dual/timing.sh
 /usr/bin/python3 tests/monitor.py dual-sanitized taskset -c 0-3 \
   env ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 \
   sh media/dual/check.sh -fsanitize=address,undefined -fno-omit-frame-pointer
@@ -90,3 +95,17 @@ aligned outputs rendered 24 red then 24 blue frames, changing at 1.000 s.
 The first fully quiet 1/24-second PCM block began at 1.041666 s. Seeking
 to 1.5 s yielded a blue frame and silence. No actual audio playback, live
 site access or macOS validation is implied.
+
+
+The separate timing gate runs ten cases across the two containers: 0,
++250 ms, −125 ms and both ±5 s limits. It checks every frame and submits
+each paired PCM block to a paused SDL dummy queue. It checks the queue
+length, explicitly discards the block, and separately verifies asynchronous
+draining with one silent block. No inference about output-device latency is
+made. In the Linux run, the first sample above the test threshold (500 in
+signed 16-bit PCM, sample indices from zero) moved from 514 to 6514 for AAC
+and 1 to 6001 for Opus when delayed 250 ms. Both video streams shifted from
+first red slot 0 and first blue slot 24 to slots 3 and 27 for −125 ms.
+At the limits the equivalent shifts were 120,000 audio samples or 120
+video slots. Each case also checks five seeks against sequential RGB and
+PCM, an audio sidecar reset, and terminal cancellation.
