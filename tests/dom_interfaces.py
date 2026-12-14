@@ -9,7 +9,7 @@ function tagged(x,k){eq(Object.prototype.toString.call(x),'[object '+k+']')}
 function type(f){try{f()}catch(e){eq(e.name,'TypeError');return}throw Error('missing TypeError')}
 """
 CASES={
-'window':"""eq(window,globalThis);eq(self,window);eq(window.parent,window);eq(window.top,window);
+'window':"""eq(window,globalThis);eq(self,window);eq(window.parent,window);eq(window.top,window);eq(document.getElementById('parent')!==window.parent,true);
     eq(d.defaultView,window);eq(window instanceof Window,true);eq(window instanceof EventTarget,true);tagged(window,'Window');""",
 'navigator':"""eq(navigator instanceof Navigator,true);tagged(navigator,'Navigator');eq(typeof navigator.userAgent,'string');""",
 'document':"""eq(d instanceof HTMLDocument,true);eq(d instanceof Document,true);eq(d instanceof Node,true);
@@ -64,7 +64,7 @@ with tempfile.TemporaryDirectory() as folder:
     doc=Path(folder)/'trial.html';start=time.monotonic()
     failures=[]
     for name,source in CASES.items():
-        doc.write_text('<!doctype html><html><head><title>before</title></head><body><p>Parser text</p><script>'+SETUP+source+';document.title="OK"</script></body></html>')
+        doc.write_text('<!doctype html><html><head><title>before</title></head><body><p id=parent>Parser text</p><script>'+SETUP+source+';document.title="OK"</script></body></html>')
         p=subprocess.run(['./build/lilt','--enable-local-scripts','--dump',str(doc)],text=True,capture_output=True,timeout=4)
         if p.returncode or 'title="OK"' not in p.stdout or 'scripts=1 errors=0 ' not in p.stdout:
             failures.append((name,p.returncode,p.stdout[:130],p.stderr[:100]))
