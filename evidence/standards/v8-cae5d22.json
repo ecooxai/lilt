@@ -1,0 +1,825 @@
+{
+  "source": "cae5d2272c0eb4ec603903f21294e131878789eb",
+  "finished_utc": "2026-12-14T18:54:50.396568+00:00",
+  "scope": "WTDLA Linux x86-64 only. Default-package Linux rerun and paired parity controls. No public-site execution, speed comparison or claim of complete WPT coverage. Pre-default smoke/extra DOM checks explicitly selected each worker.",
+  "paired": {
+    "sha256": {
+      "lilt": "15c914d3e54b1112a93e4274e750c3190756e18fbb83385175b54ca0f1a86234",
+      "quickjs": "c772d9f36a6d892de633396a8e3afeea32b56f630b14a557e311f2b6579404c2",
+      "v8": "9a7410ca60f0d343ebf7ec9800f54474ad3041bbe5f937a7287e041442f77d51"
+    },
+    "cohorts": {
+      "dom": {
+        "total": 123,
+        "quickjs": 120,
+        "quickjs_outcomes": {
+          "pass": 120,
+          "inconclusive": 2,
+          "unsupported": 1
+        },
+        "v8": 120,
+        "v8_outcomes": {
+          "pass": 120,
+          "inconclusive": 2,
+          "unsupported": 1
+        },
+        "chrome_raw": 120,
+        "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+        "chrome": "Chrome/156.0.8078.47",
+        "ordered_case_sha256": "7e9e79ca0b451c9cc47b1977b1c81aef366934b97c6c7f42f91667bbf84a2739",
+        "result_sha256": {
+          "quickjs": "424c3d6146120e56ec288e15a13e5a8496445d562987520f2dc32ade4dea9113",
+          "v8": "424c3d6146120e56ec288e15a13e5a8496445d562987520f2dc32ade4dea9113"
+        },
+        "differences": [],
+        "auxiliary_checks": 0,
+        "auxiliary_equal": true
+      },
+      "query": {
+        "total": 98,
+        "quickjs": 95,
+        "quickjs_outcomes": {
+          "pass": 95,
+          "inconclusive": 3
+        },
+        "v8": 95,
+        "v8_outcomes": {
+          "pass": 95,
+          "inconclusive": 3
+        },
+        "chrome_raw": 96,
+        "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+        "chrome": "Chrome/156.0.8078.47",
+        "ordered_case_sha256": "2a8833ef4300e96f01e70b165299e918452d89e65bd2cee16dc327d5b893f0cd",
+        "result_sha256": {
+          "quickjs": "0f4c6fb0a21bd4e739339c9d21004be512552528a6b1a6c2a369a89a5c59501b",
+          "v8": "0f4c6fb0a21bd4e739339c9d21004be512552528a6b1a6c2a369a89a5c59501b"
+        },
+        "differences": [],
+        "auxiliary_checks": 0,
+        "auxiliary_equal": true
+      },
+      "utf8": {
+        "total": 72,
+        "quickjs": 69,
+        "quickjs_outcomes": {
+          "pass": 69,
+          "inconclusive": 3
+        },
+        "v8": 69,
+        "v8_outcomes": {
+          "pass": 69,
+          "inconclusive": 3
+        },
+        "chrome_raw": 69,
+        "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+        "chrome": "Chrome/156.0.8078.47",
+        "ordered_case_sha256": "9c44374dd373088ee398eeb051d70fb5d799194c16fde4d1fe1182c55829c68b",
+        "result_sha256": {
+          "quickjs": "6874874358807cb9c63a5caff32ecb13200477f33c5060f9b6061a220c280189",
+          "v8": "6874874358807cb9c63a5caff32ecb13200477f33c5060f9b6061a220c280189"
+        },
+        "differences": [],
+        "auxiliary_checks": 0,
+        "auxiliary_equal": true
+      },
+      "body": {
+        "total": 69,
+        "quickjs": 68,
+        "quickjs_outcomes": {
+          "pass": 68,
+          "fail": 1
+        },
+        "v8": 68,
+        "v8_outcomes": {
+          "pass": 68,
+          "fail": 1
+        },
+        "chrome_raw": 68,
+        "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+        "chrome": "Chrome/156.0.8078.47",
+        "ordered_case_sha256": "3541fb921f200397d2341ca282488855665628388b5e690ff7e2a20e4a7ffa79",
+        "result_sha256": {
+          "quickjs": "cdcf7e610d8726344bba3ee1f4c3fe04c6caa105cde0cadd78c5da63c1c0e530",
+          "v8": "cdcf7e610d8726344bba3ee1f4c3fe04c6caa105cde0cadd78c5da63c1c0e530"
+        },
+        "differences": [],
+        "auxiliary_checks": 0,
+        "auxiliary_equal": true
+      },
+      "stream": {
+        "total": 66,
+        "quickjs": 57,
+        "quickjs_outcomes": {
+          "pass": 57,
+          "inconclusive": 9
+        },
+        "v8": 57,
+        "v8_outcomes": {
+          "pass": 57,
+          "inconclusive": 9
+        },
+        "chrome_raw": 65,
+        "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+        "chrome": "Chrome/156.0.8078.47",
+        "ordered_case_sha256": "653d5200d715b8624ff6c47ac5bfc0d50f1143d2fec17da2b4134702b695e5f1",
+        "result_sha256": {
+          "quickjs": "4fa5fdd26951667785e37652a8f1f0469d67c00bcae9c590fcd6c6813d347686",
+          "v8": "4fa5fdd26951667785e37652a8f1f0469d67c00bcae9c590fcd6c6813d347686"
+        },
+        "differences": [],
+        "auxiliary_checks": 0,
+        "auxiliary_equal": true
+      },
+      "request": {
+        "total": 183,
+        "quickjs": 169,
+        "quickjs_outcomes": {
+          "pass": 169,
+          "inconclusive": 13,
+          "fail": 1
+        },
+        "v8": 169,
+        "v8_outcomes": {
+          "pass": 169,
+          "inconclusive": 13,
+          "fail": 1
+        },
+        "chrome_raw": 182,
+        "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+        "chrome": "Chrome/156.0.8078.47",
+        "ordered_case_sha256": "02667838162aded1eb713cc1f1609a9e8231247809fd501d300d8ac6d2402afc",
+        "result_sha256": {
+          "quickjs": "361b33e5b6d2512312fbc3b19f8dc76364b5f7c1f432b6d76d69c368165a3bb6",
+          "v8": "361b33e5b6d2512312fbc3b19f8dc76364b5f7c1f432b6d76d69c368165a3bb6"
+        },
+        "differences": [],
+        "auxiliary_checks": 0,
+        "auxiliary_equal": true
+      },
+      "abort": {
+        "total": 40,
+        "quickjs": 39,
+        "quickjs_outcomes": {
+          "pass": 39,
+          "inconclusive": 1
+        },
+        "v8": 39,
+        "v8_outcomes": {
+          "pass": 39,
+          "inconclusive": 1
+        },
+        "chrome_raw": 40,
+        "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+        "chrome": "Chrome/156.0.8078.47",
+        "ordered_case_sha256": "4b3f7c14ecd25fb0948701c7d4fd91fdab39074682198a9decf757237c09bcb0",
+        "result_sha256": {
+          "quickjs": "699c5ccd322d93100a8edb6516b3132a3e8037449b0d9933ea082ed3337195ee",
+          "v8": "699c5ccd322d93100a8edb6516b3132a3e8037449b0d9933ea082ed3337195ee"
+        },
+        "differences": [],
+        "auxiliary_checks": 0,
+        "auxiliary_equal": true
+      },
+      "media": {
+        "total": 64,
+        "quickjs": 57,
+        "quickjs_outcomes": {
+          "pass": 57,
+          "fail": 7
+        },
+        "v8": 57,
+        "v8_outcomes": {
+          "pass": 57,
+          "fail": 7
+        },
+        "chrome_raw": 64,
+        "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+        "chrome": "Chrome/156.0.8078.47",
+        "ordered_case_sha256": "cff23f215730e3d6316db798499edc98c87e86afa5c64f787d846db1ac3b27b6",
+        "result_sha256": {
+          "quickjs": "6dc8497a31c3f1cc207b2c41f3b3eafe8b75650fa08a8d47fdd9f8f7a94088c3",
+          "v8": "6dc8497a31c3f1cc207b2c41f3b3eafe8b75650fa08a8d47fdd9f8f7a94088c3"
+        },
+        "differences": [],
+        "auxiliary_checks": 48,
+        "auxiliary_equal": true
+      },
+      "mutation": {
+        "total": 65,
+        "quickjs": 53,
+        "quickjs_outcomes": {
+          "pass": 53,
+          "inconclusive": 12
+        },
+        "v8": 53,
+        "v8_outcomes": {
+          "pass": 53,
+          "inconclusive": 12
+        },
+        "chrome_raw": 65,
+        "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+        "chrome": "Chrome/156.0.8078.47",
+        "ordered_case_sha256": "4ec11658fa32f2b36b47702e72a9c158e2c3caf1c83253cd5e09f25f8f656ebb",
+        "result_sha256": {
+          "quickjs": "6821f5ec03275a4096a5eedbe087126a7cff0c3f767b6c19473c64723c641b75",
+          "v8": "6821f5ec03275a4096a5eedbe087126a7cff0c3f767b6c19473c64723c641b75"
+        },
+        "differences": [],
+        "auxiliary_checks": 0,
+        "auxiliary_equal": true
+      },
+      "custom": {
+        "total": 45,
+        "quickjs": 44,
+        "quickjs_outcomes": {
+          "pass": 44,
+          "inconclusive": 1
+        },
+        "v8": 44,
+        "v8_outcomes": {
+          "pass": 44,
+          "inconclusive": 1
+        },
+        "chrome_raw": 45,
+        "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+        "chrome": "Chrome/156.0.8078.47",
+        "ordered_case_sha256": "23a75fd775de067cd6a97abd7c1af7e15db89f61aad887e4d1f4e84712066e7b",
+        "result_sha256": {
+          "quickjs": "06fc74b06062cf1ebcdd08df78088fdbac61fb43663716e136fc021eb2e3ccb4",
+          "v8": "06fc74b06062cf1ebcdd08df78088fdbac61fb43663716e136fc021eb2e3ccb4"
+        },
+        "differences": [],
+        "auxiliary_checks": 0,
+        "auxiliary_equal": true
+      },
+      "template": {
+        "total": 21,
+        "quickjs": 20,
+        "quickjs_outcomes": {
+          "pass": 20,
+          "inconclusive": 1
+        },
+        "v8": 20,
+        "v8_outcomes": {
+          "pass": 20,
+          "inconclusive": 1
+        },
+        "chrome_raw": 20,
+        "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+        "chrome": "Chrome/156.0.8078.47",
+        "ordered_case_sha256": "492901aa3a0920f6e2d3cf4e3cde782abf8dad3d6e602247466f4b4dd4ffe6d7",
+        "result_sha256": {
+          "quickjs": "23273d8b1da581507a466ce473ec8c2764ee011d7b47923e81163625c4965418",
+          "v8": "23273d8b1da581507a466ce473ec8c2764ee011d7b47923e81163625c4965418"
+        },
+        "differences": [],
+        "auxiliary_checks": 16,
+        "auxiliary_equal": true
+      },
+      "shadow": {
+        "total": 42,
+        "quickjs": 42,
+        "quickjs_outcomes": {
+          "pass": 42
+        },
+        "v8": 42,
+        "v8_outcomes": {
+          "pass": 42
+        },
+        "chrome_raw": 42,
+        "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+        "chrome": "Chrome/156.0.8078.47",
+        "ordered_case_sha256": "99a496d687014d19f6d121d6f3b08f9a8d8dfa41781cbb197d328ad1f62cc2be",
+        "result_sha256": {
+          "quickjs": "3da16a1ecca3213cb5222433908a7a4bd87ff03b2c9f271c8e7f62a954530d6f",
+          "v8": "3da16a1ecca3213cb5222433908a7a4bd87ff03b2c9f271c8e7f62a954530d6f"
+        },
+        "differences": [],
+        "auxiliary_checks": 12,
+        "auxiliary_equal": true
+      },
+      "dynamic": {
+        "total": 22,
+        "quickjs": 19,
+        "quickjs_outcomes": {
+          "MATCH": 19,
+          "INCONCLUSIVE": 3
+        },
+        "v8": 19,
+        "v8_outcomes": {
+          "MATCH": 19,
+          "INCONCLUSIVE": 3
+        },
+        "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+        "chrome": null,
+        "ordered_case_sha256": "62721094422b946b657ad7e5b24b9abd89bba2e06b7000c8fb3291e02822d744",
+        "result_sha256": {
+          "quickjs": "8c8f03954872d519f53ea9b26fd3c16fb21b33ec798a7b86394e4a5b07341547",
+          "v8": "8c8f03954872d519f53ea9b26fd3c16fb21b33ec798a7b86394e4a5b07341547"
+        },
+        "differences": [],
+        "auxiliary_checks": 0,
+        "auxiliary_equal": true
+      },
+      "modules": {
+        "total": 27,
+        "quickjs": 27,
+        "quickjs_outcomes": {
+          "match": 27
+        },
+        "v8": 27,
+        "v8_outcomes": {
+          "match": 27
+        },
+        "revision": null,
+        "chrome": "Chrome/156.0.8078.47",
+        "ordered_case_sha256": "53d05f44a1895b43c1d05a4372c3e583201ef76d659bf35acc025f52433bf2a1",
+        "result_sha256": {
+          "quickjs": "23a923cffb3131f22ae2da118ced273d6e4cdb76b65d6d6400a18a99b2a5ea18",
+          "v8": "23a923cffb3131f22ae2da118ced273d6e4cdb76b65d6d6400a18a99b2a5ea18"
+        },
+        "differences": [],
+        "auxiliary_checks": 0,
+        "auxiliary_equal": true
+      }
+    },
+    "note": "Selected strict assertions by ID; dynamic is a local reftest and modules are project-authored. No combined WPT rate.",
+    "finished_utc": "2026-12-14T18:54:35.504398+00:00",
+    "elapsed_s": 108.795,
+    "different": []
+  },
+  "profiles": {
+    "default": "lilt-js-v8",
+    "v8": {
+      "sha256": "9a7410ca60f0d343ebf7ec9800f54474ad3041bbe5f937a7287e041442f77d51",
+      "isolation": [
+        {
+          "rss_kib": 16280,
+          "threads": 1,
+          "no_new_privs": true,
+          "seccomp": 2,
+          "mode": 0
+        },
+        {
+          "rss_kib": 16100,
+          "threads": 1,
+          "no_new_privs": true,
+          "seccomp": 2,
+          "mode": 1
+        }
+      ],
+      "local_regressions": [
+        "async_import",
+        "borrowed",
+        "dom",
+        "encoder",
+        "globals",
+        "identity",
+        "json",
+        "many_nodes",
+        "module",
+        "recovery",
+        "round_trip",
+        "timeout",
+        "utf16"
+      ]
+    },
+    "quickjs": {
+      "sha256": "c772d9f36a6d892de633396a8e3afeea32b56f630b14a557e311f2b6579404c2",
+      "isolation": [
+        {
+          "rss_kib": 4284,
+          "threads": 1,
+          "no_new_privs": true,
+          "seccomp": 2,
+          "mode": 0
+        },
+        {
+          "rss_kib": 4256,
+          "threads": 1,
+          "no_new_privs": true,
+          "seccomp": 2,
+          "mode": 1
+        }
+      ],
+      "local_regressions": [
+        "async_import",
+        "borrowed",
+        "dom",
+        "encoder",
+        "globals",
+        "identity",
+        "json",
+        "many_nodes",
+        "module",
+        "recovery",
+        "round_trip",
+        "timeout",
+        "utf16"
+      ]
+    },
+    "wall_s": 3.226
+  },
+  "webgpu_identical_panels": [
+    {
+      "mode": "none",
+      "case": 0,
+      "title": "no-adapter",
+      "paint_origin": [
+        24,
+        94
+      ],
+      "width": 320,
+      "height": 180,
+      "checked_pixels": 57600,
+      "affected_pixels": 0,
+      "unique_colors": 1,
+      "sha256": "96be6ec519df09b4f94e19115bb2a67d824a58cd364668ca87d5fbeef5e7d335"
+    },
+    {
+      "mode": "none",
+      "case": 1,
+      "title": "no-adapter",
+      "paint_origin": [
+        24,
+        94
+      ],
+      "width": 320,
+      "height": 180,
+      "checked_pixels": 57600,
+      "affected_pixels": 0,
+      "unique_colors": 1,
+      "sha256": "0c05cab9fc139922b41c34ee32617be314cd8215f955c850120416024631921c"
+    },
+    {
+      "mode": "none",
+      "case": 2,
+      "title": "no-adapter",
+      "paint_origin": [
+        24,
+        94
+      ],
+      "width": 320,
+      "height": 180,
+      "checked_pixels": 57600,
+      "affected_pixels": 0,
+      "unique_colors": 1,
+      "sha256": "71b5d5172908c6c2b63c348fb8d86bf00d01013a1514c89153073e7316c1d3b1"
+    },
+    {
+      "mode": "lavapipe",
+      "case": 0,
+      "title": "submitted",
+      "paint_origin": [
+        24,
+        94
+      ],
+      "width": 320,
+      "height": 180,
+      "checked_pixels": 57600,
+      "affected_pixels": 16080,
+      "unique_colors": 16081,
+      "sha256": "bfecccd2e375ea97a95ced657111a1e22733ea1175f5f073b8dfd229a5cd249c"
+    },
+    {
+      "mode": "lavapipe",
+      "case": 1,
+      "title": "clear",
+      "paint_origin": [
+        24,
+        94
+      ],
+      "width": 320,
+      "height": 180,
+      "checked_pixels": 57600,
+      "affected_pixels": 57600,
+      "unique_colors": 1,
+      "sha256": "18d501f90014cf6d9fdff967c3c72246d2c196536dd4c9fc3ddb26d139a31359"
+    },
+    {
+      "mode": "lavapipe",
+      "case": 2,
+      "title": "validated:38",
+      "paint_origin": [
+        24,
+        94
+      ],
+      "width": 320,
+      "height": 180,
+      "checked_pixels": 57600,
+      "affected_pixels": 16080,
+      "unique_colors": 2,
+      "sha256": "7431886c3c6a404d5f970209f0cc02b9d84202219dd79722a0a67e5bc14e2cb2"
+    },
+    {
+      "mode": "vulkan",
+      "case": 0,
+      "title": "submitted",
+      "paint_origin": [
+        24,
+        94
+      ],
+      "width": 320,
+      "height": 180,
+      "checked_pixels": 57600,
+      "affected_pixels": 16080,
+      "unique_colors": 16081,
+      "sha256": "7f52cb75058f892ed24f2bcbc9c51895a519fc5f7c38e9b6e4efd8721801d9bd"
+    },
+    {
+      "mode": "vulkan",
+      "case": 1,
+      "title": "clear",
+      "paint_origin": [
+        24,
+        94
+      ],
+      "width": 320,
+      "height": 180,
+      "checked_pixels": 57600,
+      "affected_pixels": 57600,
+      "unique_colors": 1,
+      "sha256": "9df9307d4c161d89640a63d348b89fd00396bcfdef3411716dfbe42a699809e4"
+    },
+    {
+      "mode": "vulkan",
+      "case": 2,
+      "title": "validated:38",
+      "paint_origin": [
+        24,
+        94
+      ],
+      "width": 320,
+      "height": 180,
+      "checked_pixels": 57600,
+      "affected_pixels": 16080,
+      "unique_colors": 2,
+      "sha256": "a92b4d466d60b2df3dc326aced06af6fa81513791b59cff1e3755f2ef11e3580"
+    }
+  ],
+  "cpu_only": [
+    "/usr/bin/xvfb-run: 24: awk: not found",
+    "No /dev/dri or NVIDIA devices; private Xvfb without GLX/DRI3; no Vulkan ICD",
+    "PASS ['default'] mapped 1120 780 two consecutive exact 96+80 color rows",
+    "PASS ['--gpu'] mapped 1120 780 two consecutive exact 96+80 color rows",
+    "PASS ['--cpu'] mapped 1120 780 two consecutive exact 96+80 color rows",
+    "PASS ['--enable-local-scripts', '--js-engine', 'quickjs'] mapped 1120 780 two consecutive exact 96+80 color rows",
+    "PASS ['--cpu', '--enable-local-scripts', '--js-engine', 'quickjs'] mapped 1120 780 two consecutive exact 96+80 color rows",
+    "PASS ['--enable-local-scripts', '--js-engine', 'v8'] mapped 1120 780 two consecutive exact 96+80 color rows",
+    "PASS ['--cpu', '--enable-local-scripts', '--js-engine', 'v8'] mapped 1120 780 two consecutive exact 96+80 color rows",
+    "PASS 15-step Cairo UI, GL initialization failed as expected, tabs/reload/history/find remained live"
+  ],
+  "isolated_controls": {
+    "stamp_s": 21.189,
+    "sha256": {
+      "lilt-page": "1c3033f04fb80cd002220fcac6985e1bf3348f885f544ea13f54725725158afd",
+      "lilt-bundle": "db4d10abc1f26365476dd797c235078bf55110023aabed63427668272a5c1115",
+      "lilt-scan": "2d82c455078e8d6532e7df3540e96e6a24b84d36a5f6e3d4025a6670d5ed9d00",
+      "loader": "00033526cae37b4967eafd99926041f9488263d5a3e54ce3e61e765d1215ece7",
+      "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915"
+    },
+    "inline": 20,
+    "bundle": 20,
+    "catalog": 14,
+    "rejected_bad_maps": 7,
+    "public_documents": 0
+  },
+  "private_media": [
+    "620 isolated trial documents + production HTTP and TLS negative controls passed in 36.060s",
+    "Private HTTPS GTK: 20 requests, 16 media parts, 13 states, 5 frames, 2 origins in 7.379s",
+    "Private HTTPS GTK: 27 requests, 16 media parts, 13 states, 5 frames, 2 origins in 5.467s"
+  ],
+  "resources": {
+    "v8_default03": {
+      "wall_seconds": 20.688,
+      "child_cpu_s": 20.307,
+      "peak_sampled_PSS_MiB": 447.96,
+      "artifacts_delta_MiB": 0.002,
+      "child_block_writes_MiB": 83.199,
+      "exit_code": 0,
+      "flags": [],
+      "samples": 21
+    },
+    "v8_final_cpu": {
+      "wall_seconds": 3.542,
+      "child_cpu_s": 0.006,
+      "peak_sampled_PSS_MiB": 43.78,
+      "artifacts_delta_MiB": 4.087,
+      "child_block_writes_MiB": 0.0,
+      "exit_code": 0,
+      "flags": [],
+      "samples": 4
+    },
+    "v8_final_pair": {
+      "wall_seconds": 108.884,
+      "child_cpu_s": 136.129,
+      "peak_sampled_PSS_MiB": 442.95,
+      "artifacts_delta_MiB": 106.045,
+      "child_block_writes_MiB": 238.531,
+      "exit_code": 0,
+      "flags": [],
+      "samples": 109
+    },
+    "v8_final_network": {
+      "wall_seconds": 67.59,
+      "child_cpu_s": 45.813,
+      "peak_sampled_PSS_MiB": 473.56,
+      "artifacts_delta_MiB": 72.27,
+      "child_block_writes_MiB": 83.59,
+      "exit_code": 0,
+      "flags": [],
+      "samples": 68
+    },
+    "v8_final_smoke": {
+      "wall_seconds": 72.54,
+      "child_cpu_s": 137.169,
+      "peak_sampled_PSS_MiB": 421.18,
+      "artifacts_delta_MiB": 78.977,
+      "child_block_writes_MiB": 64.844,
+      "exit_code": 0,
+      "flags": [],
+      "samples": 73
+    },
+    "v8merge03-build": {
+      "wall_seconds": 18.08,
+      "child_cpu_s": 73.876,
+      "peak_sampled_PSS_MiB": 1317.49,
+      "artifacts_delta_MiB": 0.229,
+      "child_block_writes_MiB": 382.57,
+      "exit_code": 0,
+      "flags": [],
+      "samples": 19
+    },
+    "v8merge03-qgpu": {
+      "wall_seconds": 2.894,
+      "child_cpu_s": 0.561,
+      "peak_sampled_PSS_MiB": 77.78,
+      "artifacts_delta_MiB": 0.0,
+      "child_block_writes_MiB": 0.16,
+      "exit_code": 0,
+      "flags": [],
+      "samples": 3
+    },
+    "v8merge03-vgpu": {
+      "wall_seconds": 2.584,
+      "child_cpu_s": 0.636,
+      "peak_sampled_PSS_MiB": 83.88,
+      "artifacts_delta_MiB": 0.0,
+      "child_block_writes_MiB": 0.129,
+      "exit_code": 0,
+      "flags": [],
+      "samples": 3
+    },
+    "v8merge03-observer": {
+      "wall_seconds": 21.434,
+      "child_cpu_s": 19.03,
+      "peak_sampled_PSS_MiB": 106.43,
+      "artifacts_delta_MiB": 0.001,
+      "child_block_writes_MiB": 0.023,
+      "exit_code": 0,
+      "flags": [],
+      "samples": 22
+    },
+    "qjs-smoke03-smoke": {
+      "wall_seconds": 68.789,
+      "child_cpu_s": 131.986,
+      "peak_sampled_PSS_MiB": 411.15,
+      "artifacts_delta_MiB": 47.187,
+      "child_block_writes_MiB": 67.5,
+      "exit_code": 0,
+      "flags": [],
+      "samples": 69
+    },
+    "v8-smoke03-smoke": {
+      "wall_seconds": 71.741,
+      "child_cpu_s": 135.166,
+      "peak_sampled_PSS_MiB": 422.41,
+      "artifacts_delta_MiB": 221.068,
+      "child_block_writes_MiB": 64.215,
+      "exit_code": 0,
+      "flags": [],
+      "samples": 72
+    },
+    "qjs-smoke03-interface": {
+      "wall_seconds": 0.481,
+      "child_cpu_s": 0.494,
+      "peak_sampled_PSS_MiB": 4.17,
+      "artifacts_delta_MiB": 0.0,
+      "child_block_writes_MiB": 0.078,
+      "exit_code": 0,
+      "flags": [],
+      "samples": 1
+    },
+    "qjs-smoke03-walk": {
+      "wall_seconds": 0.431,
+      "child_cpu_s": 0.415,
+      "peak_sampled_PSS_MiB": 4.13,
+      "artifacts_delta_MiB": 0.0,
+      "child_block_writes_MiB": 0.086,
+      "exit_code": 0,
+      "flags": [],
+      "samples": 1
+    },
+    "qjs-smoke03-clock": {
+      "wall_seconds": 0.231,
+      "child_cpu_s": 0.233,
+      "peak_sampled_PSS_MiB": 4.2,
+      "artifacts_delta_MiB": 0.0,
+      "child_block_writes_MiB": 0.047,
+      "exit_code": 0,
+      "flags": [],
+      "samples": 1
+    },
+    "v8-smoke03-interface": {
+      "wall_seconds": 0.782,
+      "child_cpu_s": 0.725,
+      "peak_sampled_PSS_MiB": 2.83,
+      "artifacts_delta_MiB": 0.033,
+      "child_block_writes_MiB": 0.078,
+      "exit_code": 0,
+      "flags": [],
+      "samples": 1
+    },
+    "v8-smoke03-walk": {
+      "wall_seconds": 0.732,
+      "child_cpu_s": 0.684,
+      "peak_sampled_PSS_MiB": 3.41,
+      "artifacts_delta_MiB": 3.637,
+      "child_block_writes_MiB": 0.086,
+      "exit_code": 0,
+      "flags": [],
+      "samples": 1
+    },
+    "v8-smoke03-clock": {
+      "wall_seconds": 0.381,
+      "child_cpu_s": 0.355,
+      "peak_sampled_PSS_MiB": 2.83,
+      "artifacts_delta_MiB": 0.003,
+      "child_block_writes_MiB": 0.047,
+      "exit_code": 0,
+      "flags": [],
+      "samples": 1
+    },
+    "vm-xhr-v8": {
+      "wall_seconds": 0.482,
+      "child_cpu_s": 0.41,
+      "peak_sampled_PSS_MiB": 3.53,
+      "artifacts_delta_MiB": 0.055,
+      "child_block_writes_MiB": 0.055,
+      "exit_code": 0,
+      "flags": [],
+      "samples": 1
+    },
+    "vm-xhr-quickjs": {
+      "wall_seconds": 0.332,
+      "child_cpu_s": 0.298,
+      "peak_sampled_PSS_MiB": 3.56,
+      "artifacts_delta_MiB": 0.037,
+      "child_block_writes_MiB": 0.055,
+      "exit_code": 0,
+      "flags": [],
+      "samples": 1
+    },
+    "v8_archive_cpu": {
+      "wall_seconds": 3.682,
+      "child_cpu_s": 3.64,
+      "peak_sampled_PSS_MiB": 7.15,
+      "artifacts_delta_MiB": 0.001,
+      "child_block_writes_MiB": 0.023,
+      "exit_code": 0,
+      "flags": [],
+      "samples": 4
+    }
+  },
+  "io_recheck": {
+    "cause": "Optional pinned V8 archive and ICU repack tripped sampled aggregate write-burst warning during an earlier build (overlapping child process accounting, actual process block writes 378 MiB). The cache now byte-compares before rewriting. No abnormal sustained growth.",
+    "rerun": "v8_default03"
+  },
+  "archive_cpu_headers_only": [
+    {
+      "target": "aarch64-apple-darwin",
+      "sha256": "f122dc10a7007ed2f7473c3f99abef18d728f78b12bbc110ebf3254bd5d21985",
+      "format": "Mach-O",
+      "recognized_cpu_members": 1874
+    },
+    {
+      "target": "aarch64-unknown-linux-gnu",
+      "sha256": "cba08428385cbcd7f62e0ebd47646a65656372d6e762356f7212cb0d5dfafbe7",
+      "format": "ELF",
+      "recognized_cpu_members": 1875
+    },
+    {
+      "target": "x86_64-apple-darwin",
+      "sha256": "7df8397d1e516232b0d773368c346f9d1e242bc6819a1304391d3e565708e603",
+      "format": "Mach-O",
+      "recognized_cpu_members": 1867
+    },
+    {
+      "target": "x86_64-unknown-linux-gnu",
+      "sha256": "c5182b69b5530da17d086a99deb595509af439cc26cc3612713087ebd75b7894",
+      "format": "ELF",
+      "recognized_cpu_members": 1868
+    }
+  ]
+}
