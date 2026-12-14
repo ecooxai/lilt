@@ -4,7 +4,12 @@
 #include "src/script_wire.h"
 enum {
     OBS_READY=0x4f425231u, OBS_MAGIC=0x4f424931u, OBS_DONE=0x4f424f31u,
-    OBS_VERSION=1, MAX_TRANSCRIPT=2*1024*1024, MAX_ASSETS=8,
+#ifdef LILT_ENTRY_FRAME
+    OBS_VERSION=2,
+#else
+    OBS_VERSION=1,
+#endif
+    MAX_TRANSCRIPT=2*1024*1024, MAX_ASSETS=8,
     OBS_OK=0, OBS_MALFORMED, OBS_UNPINNED, OBS_POLICY, OBS_REJECTED
 };
 /* Host byte order; the fixture runner and worker execute on the same host.
@@ -14,8 +19,15 @@ typedef struct {
 } ObserverInput;
 typedef struct {
     uint32_t magic,status,candidates,accepted,missing,denied,faults,marker;
+#ifdef LILT_ENTRY_FRAME
+    uint32_t attempted,issue_index,issue_kind,mutations,video_nodes,link_nodes,commit_stage,entry_nodes;
+#endif
 } ObserverResult;
+#ifdef LILT_ENTRY_FRAME
+_Static_assert(sizeof(ObserverInput)==16&&sizeof(ObserverResult)==64,"entry ABI");
+#else
 _Static_assert(sizeof(ObserverInput)==16&&sizeof(ObserverResult)==32,"observer ABI");
+#endif
 int run_realm(const ScriptPage *,const ProgramInfo *,const char *const *,ScriptPage **);
 void observe_transcript(const unsigned char *,const ObserverInput *,ObserverResult *);
 #endif

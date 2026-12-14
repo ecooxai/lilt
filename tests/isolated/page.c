@@ -3,6 +3,8 @@
  * Exact document origins are provided by the test plan, never by JS.
  * No output contains strings, input content, console or addresses. */
 #include "src/dom.c"
+#include "tests/observer/observe.h"
+ObserverResult *trial_metrics;
 #include "src/scripts.c"
 #include "src/classic_policy.h"
 #include "tests/observer/observe.h"
@@ -74,12 +76,33 @@ static int run_page(Document *d,ObserverResult *out){
     Node *nodes[NODES]={0};
     for(unsigned i=0;i<p->count;i++)nodes[i]=g_ptr_array_index(d->nodes,p->nodes[i].index);
     ScriptPage *r=NULL;
+    out->entry_nodes=p->count;
     out->marker|=1;
     if(!run_realm(p,(const ProgramInfo *)programs->data,set.text,&r)||
        !wire_identify(r,FRAME_INITIAL,p->document_id,0))return 0;
     out->marker|=2;
     out->faults=r->faults;
-    if(r->media_action||r->media_seek_us||!apply_page(d,p,r,nodes,NULL,NULL))return 0;
+    for(unsigned i=0;i<r->count;i++){
+        const JNode *node=&r->nodes[i];
+        if(i>=p->count||memcmp(node,&p->nodes[i],sizeof *node))out->mutations++;
+    }
+    if(r->media_action||r->media_seek_us)return 0;
+    if(!apply_page(d,p,r,nodes,NULL,NULL)){
+        if(out->commit_stage==8){
+            static const char *const kinds[]={"link","img","source","meta","noscript","script",
+              "svg","canvas","input","form","audio","track","iframe","head","object","picture"};
+            for(unsigned i=p->count;i<r->count;i++){
+                const JNode *n=&r->nodes[i];
+                if(!valid(n->name,sizeof n->name)||allowed_name(n->name))continue;
+                for(unsigned j=0;j<G_N_ELEMENTS(kinds);j++)if(!strcmp(n->name,kinds[j])){
+                    out->commit_stage=12+j;break;
+                }
+                break;
+            }
+        }
+        return 0;
+    }
+    out->commit_stage=0;
     out->marker|=4;
     if(r->count!=p->count||g_strcmp0(r->title,p->title))out->marker|=8;
     for(Node *n=d->body?d->body->first:NULL;n;n=n->next){
@@ -92,6 +115,7 @@ static int run_page(Document *d,ObserverResult *out){
 
 void observe_transcript(const unsigned char *buf,const ObserverInput *in,ObserverResult *out){
     (void)classic_source; /* no external catalog in the first gate */
+    trial_metrics=out;
     guint32 meta[6];
     out->status=OBS_MALFORMED;
     if(in->count!=1||in->bytes<sizeof meta)return;
@@ -133,5 +157,15 @@ void observe_transcript(const unsigned char *buf,const ObserverInput *in,Observe
     out->status=OBS_OK;
     if(out->accepted&&!run_page(d,out))out->status=OBS_REJECTED;
 done:
+    if(d&&out->status==OBS_OK){
+        for(guint j=0;j<d->nodes->len;j++){
+            Node *node=g_ptr_array_index(d->nodes,j),*at=node;
+            unsigned depth=0;
+            while(at&&at!=d->root&&depth++<=LILT_MAX_DEPTH)at=at->parent;
+            if(at!=d->root||template_content(node))continue;
+            if(tag(node,"video"))out->video_nodes++;
+            if(tag(node,"a")&&*attr(node,"href"))out->link_nodes++;
+        }
+    }
     free_document(d);
 }

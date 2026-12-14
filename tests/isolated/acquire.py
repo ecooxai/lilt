@@ -15,7 +15,7 @@ def acquire(which):
         require(rc==0,(which,'transport refused',rc))
         require(digest==iso.executable_id(path) and 40<len(data)<=iso.READY[2]+16)
         magic,v,n,count,status,hops,ul,ml,cl,bl=struct.unpack('=10I',data[:40])
-        require((magic,v,n,count,status,hops)==(0x4f424931,1,len(data)-16,1,200,0))
+        require((magic,v,n,count,status,hops)==(0x4f424931,2,len(data)-16,1,200,0))
         require(40+ul+ml+cl+bl==len(data) and ul<128 and 0<ml<32 and cl<=16384 and bl>0)
         policy=bytes(data[40+ul+ml:40+ul+ml+cl]).lower()
         meta=dict(http=status,body_bytes=bl,policy_bytes=cl,policy=bool(policy),

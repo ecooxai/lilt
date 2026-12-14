@@ -14,8 +14,9 @@ START=datetime.fromisoformat('2026-12-14T09:02:07+00:00')
 def checks(binary,cmd,digest):
     tests={}
     def run(name,body,expected):
-        got=probe(binary,cmd,digest,body)
-        require(got==expected,(name,got))
+        wire=bytearray(body);struct.pack_into('=I',wire,4,2)
+        got=probe(binary,cmd,digest,wire)
+        require(got[:7]==expected and got[7]==expected[2],(name,got))
         tests[name]=list(got)
     run('mutation',transcript(GOOD+EXTERNAL),(0,2,1,1,0,0,31))
     run('wrong nonce',transcript(GOOD.replace('Qmx1ZQ==','WHh4eA==')),(0,1,0,0,1,0,0))
@@ -68,7 +69,7 @@ def main():
         blob,meta=acquire(site)
         require(iso.executable_id(ROOT/'clean')==info['clean_sha256'] and iso.executable_id(ROOT/'loader')==info['loader_sha256'])
         before=time.monotonic()
-        rc,n,accepted,missing,denied,faults,phase=probe(WORKER,cmd,digest,blob)
+        rc,n,accepted,missing,denied,faults,phase,started,idx,kind,changes,videos,links,commit,nodes=probe(WORKER,cmd,digest,blob)
         policy_reason=phase if rc==3 else 0
         if rc==3:phase=0
         require(not (phase&2) or (phase&1))
@@ -79,11 +80,14 @@ def main():
                 elapsed_seconds=round((now-START).total_seconds(),3),wall_s=round(time.monotonic()-t,3),
                 realm_with_namespace_s=round(time.monotonic()-before,3),status=rc,policy_reason=policy_reason,candidates=n,
                 admitted=accepted,external_not_loaded=missing,policy_or_kind_denied=denied,
+                js_dispatched=started,first_issue_script=idx,first_issue_family=kind,
+                changed_rows=changes,video_tags=videos,links=links,denied_commit_stage=commit,
+                entry_nodes=nodes,accepted_media_requests=0,advancing_frames=0,
                 reported_errors=faults,prepared=bool(phase&1),realm_finished=bool(phase&2),
                 dom_commit=bool(phase&4),count_or_title_changed=bool(phase&8))
         info['entries'][site]=record
         print(site,'status',rc,'candidates',n,'admitted',accepted,'external missing',missing,
-              'denied',denied,'errors',faults,'stage',phase,'policy issue',policy_reason,flush=True)
+              'denied',denied,'errors',faults,'stage',phase,'commit blocker',commit,'first issue',idx,kind,'attempted',started,'changed',changes,'videos/links',videos,links,flush=True)
         Path('tmp/isolated-page.json').write_text(json.dumps(info,indent=2)+'\n')
     require(iso.executable_id(WORKER)==digest)
 

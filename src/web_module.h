@@ -62,6 +62,9 @@ static int module_attributes(JSContext *c,void *unused,JSValueConst attributes){
     return 0;
 }
 static int program_eval(JSContext *c,JSRuntime *rt,unsigned i){
+#ifdef LILT_ENTRY_FRAME
+    trial_metrics->attempted++;
+#endif
     ProgramInfo *s=&program_info[i];JSValue value;
     if(s->kind<MODULE_ENTRY){
         value=JS_Eval(c,source_bytes+page.offsets[i],page.offsets[i+1]-page.offsets[i]-1,

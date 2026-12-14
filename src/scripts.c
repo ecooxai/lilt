@@ -191,6 +191,9 @@ static gboolean allowed_name(const char *s){
     return FALSE;
 }
 static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage *result,Node **published,GBytes *video,GBytes *audio){
+#ifdef LILT_ENTRY_FRAME
+    trial_metrics->commit_stage=1;
+#endif
     if(result->document_id!=doc->origin.document_id||!result->document_id||
        !valid(result->address,sizeof result->address)||
        strcmp(result->address,g_str_has_prefix(doc->url,"file:///")?"file:///index.html":doc->url)||
@@ -198,11 +201,17 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
     if(result->hidden>1||result->visibility_listener>1||result->faults>SCRIPT_ERRORS||
        result->faults<page->faults)return FALSE;
     if(result->abi!=SCRIPT_ABI||result->timer_ms>SCRIPT_MAX_WAIT||result->count<page->count||result->count>NODES||!valid(result->title,TITLE))return FALSE;
+#ifdef LILT_ENTRY_FRAME
+    trial_metrics->commit_stage=2;
+#endif
     if(result->log.count>SCRIPT_LINES)return FALSE;
     for(guint i=0;i<result->log.count;i++){
         const char *line=result->log.lines[i];
         if(!valid(line,SCRIPT_WIDTH)||strpbrk(line,"\n\r\t"))return FALSE;
     }
+#ifdef LILT_ENTRY_FRAME
+    trial_metrics->commit_stage=3;
+#endif
     gboolean prefix=result->prefix_bytes||result->audio_bytes;
     if(result->capture_allowed!=page->capture_allowed||result->capture_all!=page->capture_all||
        result->local_inputs!=page->local_inputs||result->mse_allowed!=page->mse_allowed||result->progressive!=page->progressive||
@@ -222,29 +231,50 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
      * graph, lengths and immutable identities before applying any mutation. */
     for(guint i=0;i<result->count;i++){
         const JNode *n=&result->nodes[i],*before=&page->nodes[i];
+#ifdef LILT_ENTRY_FRAME
+        trial_metrics->commit_stage=4;
+#endif
         if(!valid(n->name,sizeof n->name)||!valid(n->id,sizeof n->id)||!valid(n->text,TEXT)||
            !valid(n->style,INLINE_CSS)||!valid(n->classes,sizeof n->classes)||!valid(n->media,sizeof n->media))return FALSE;
         for(guint k=0;k<EXTRA_ATTRS;k++){
+#ifdef LILT_ENTRY_FRAME
+            trial_metrics->commit_stage=5;
+#endif
             const JAttr *a=&n->attrs[k];
             if(!valid(a->name,sizeof a->name)||!valid(a->value,sizeof a->value)||
                ((*a->name||a->present)&&!script_presentation(n->name,a->name)&&
                 (i>=page->count||memcmp(a,&before->attrs[k],sizeof *a))))return FALSE;
         }
+#ifdef LILT_ENTRY_FRAME
+        trial_metrics->commit_stage=6;
+#endif
         if(n->virtual_frame&&(strcmp(n->name,"video")||n->virtual_frame>SOURCE_BLACK||
            !(doc->synthetic_sources&SOURCE_VIDEO)||
            (n->virtual_frame==SOURCE_BLUE&&!(doc->synthetic_sources&SOURCE_BLUE))))return FALSE;
         if(i<page->count){
+#ifdef LILT_ENTRY_FRAME
+            trial_metrics->commit_stage=7;
+#endif
             if(n->index!=before->index||strcmp(before->name,n->name)||n->field!=before->field||
                 n->checked!=before->checked||memcmp(n->initial,before->initial,sizeof n->initial))return FALSE;
             if(!published[i])return FALSE;
             nodes[i]=published[i];
         }else{
+#ifdef LILT_ENTRY_FRAME
+            trial_metrics->commit_stage=8;
+#endif
             if(n->index!=ORIGINAL_ROOT||!allowed_name(n->name)||n->checked||*n->initial)return FALSE;
             if(n->field!=(!strcmp(n->name,"button")?SCRIPT_CLICK:0))return FALSE;
         }
+#ifdef LILT_ENTRY_FRAME
+        trial_metrics->commit_stage=9;
+#endif
         if(i>=page->count||strcmp(n->text,before->text))bytes+=strlen(n->text);
         if(bytes>LILT_MAX_TEXT)return FALSE;
         if(n->parent==ORIGINAL_ROOT&&(i>=page->count||before->parent!=ORIGINAL_ROOT))return FALSE;
+#ifdef LILT_ENTRY_FRAME
+        trial_metrics->commit_stage=10;
+#endif
         guint cursor=i,depth=0;
         while(cursor!=ORIGINAL_ROOT&&cursor!=DETACHED){
             if(cursor>=result->count||++depth>LILT_MAX_DEPTH)return FALSE;
@@ -276,6 +306,9 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
             order[at]=i;pending++;
         }
     }
+#ifdef LILT_ENTRY_FRAME
+    trial_metrics->commit_stage=11;
+#endif
     if(doc->nodes->len+result->count*2>LILT_MAX_NODES)return FALSE;
     if(video&&(prefix||doc->feed)){
         int muxed=0,kind=lilt_mse_track_kind(result->clip.mime,&muxed);

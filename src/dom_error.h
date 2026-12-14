@@ -18,6 +18,13 @@ static int realm_report(JSContext *c,JSValueConst exception,const char *file){
         JS_FreeValue(c,JS_GetException(c));
         message=JS_NewString(c,"Uncaught exception");
     }
+#ifdef LILT_ENTRY_FRAME
+    if(!JS_IsException(message)&&!trial_metrics->issue_kind){
+        const char *line=JS_ToCString(c,message);
+        if(line){entry_classify(line);JS_FreeCString(c,line);}
+        else JS_FreeValue(c,JS_GetException(c));
+    }
+#endif
     if(JS_IsException(message)||
        JS_DefinePropertyValueStr(c,event,"message",message,JS_PROP_ENUMERABLE)<0||
        JS_DefinePropertyValueStr(c,event,"filename",JS_NewString(c,file),JS_PROP_ENUMERABLE)<0||

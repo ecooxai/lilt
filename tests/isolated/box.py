@@ -54,13 +54,16 @@ def verify(pid,binary,digest):
             not any(int(x) for x in lines[0].split(':',1)[1].split()),'network isolation')
 
 def probe(binary,cmd,digest,payload,timeout=4.5):
+    v2=binary.name=='lilt-page'
+    expected_ready=(iso.READY[0],2,iso.READY[2],64) if v2 else iso.READY
+    size=expected_ready[-1]
     due=time.monotonic()+timeout
     p=subprocess.Popen(cmd,cwd='/',env={},close_fds=True,stdin=subprocess.PIPE,stdout=subprocess.PIPE,
                        stderr=subprocess.DEVNULL,bufsize=0)
     target=None
     try:
         raw=iso.take(p,16,due)
-        require(len(raw)==16 and struct.unpack('=4I',raw)==iso.READY,('worker readiness',p.poll()))
+        require(len(raw)==16 and struct.unpack('=4I',raw)==expected_ready,('worker readiness',p.poll()))
         target=worker(p.pid,binary)
         verify(target,binary,digest)
         src=memoryview(payload)
@@ -69,13 +72,17 @@ def probe(binary,cmd,digest,payload,timeout=4.5):
             n=os.write(p.stdin.fileno(),src[:select.PIPE_BUF])
             require(n>0,'pipe closed');src=src[n:]
         p.stdin.close()
-        raw=iso.take(p,33,due)
+        raw=iso.take(p,size+1,due)
         result=p.wait(timeout=max(.05,due-time.monotonic()))
-        require(result==0 and len(raw)==32,('worker result',result,len(raw)))
-        answer=struct.unpack('=8I',raw)
+        require(result==0 and len(raw)==size,('worker result',result,len(raw)))
+        answer=struct.unpack('=16I' if v2 else '=8I',raw)
         require(answer[0]==iso.DONE and answer[1]<=4 and answer[2]<=96 and
             answer[2]==sum(answer[3:6]) and answer[6]<=96 and answer[7]<=31,'result values')
         require(not (Path('/proc')/str(target)).exists(),'worker reaping')
+        if v2:
+            started,idx,kind,changes,videos,links,commit,nodes=answer[8:]
+            require(idx<=started<=answer[3] and kind<=63 and changes<=256 and videos<=65536 and
+                    links<=65536 and commit<=27 and nodes<=256,'diagnostic bounds')
         return answer[1:]
     finally:
         if p.poll() is None:p.kill()
