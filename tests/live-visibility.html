@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Checking page visibility</title>
+<p>Switch tabs to exercise the visibility listener.</p>
+<script>
+document.title = document.hidden ? "H" : "V";
+document.addEventListener("visibilitychange", event => {
+  if (event.cancelable || !event.bubbles || event.target !== document ||
+      event.currentTarget !== document ||
+      document.hidden !== (document.visibilityState === "hidden")) throw Error("visibility state");
+  document.title += document.hidden ? "h" : "v";
+  if (document.hidden) requestAnimationFrame(() => {
+    document.title += document.hidden ? "!" : "f";
+  });
+});
+window.addEventListener("visibilitychange", event => {
+  if (event.currentTarget !== window || event.target !== document) throw Error("visibility path");
+  queueMicrotask(() => { document.title += "+"; });
+});
+</script>

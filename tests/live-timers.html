@@ -4,13 +4,21 @@
 <script>
 let ticks=0, micro=false, frame=false, result="", wrong=0;
 const epoch=performance.now();
+let timeoutOK=false;
+const deadline=AbortSignal.timeout(15);
+const canceledJob=AbortSignal.any([new AbortController().signal, deadline]);
+canceledJob.addEventListener("abort", e=>{
+  timeoutOK=e.isTrusted && deadline.aborted && canceledJob.reason===deadline.reason &&
+            canceledJob.reason instanceof DOMException && canceledJob.reason.name==="TimeoutError";
+  settle();
+});
 const canceled=()=>wrong++;
 clearTimeout(setTimeout(canceled,4));
 clearInterval(setTimeout(canceled,4));
 clearTimeout(setInterval(canceled,4));
 cancelAnimationFrame(requestAnimationFrame(canceled));
 function settle(){
-  if(ticks===3 && frame && micro && result==="callback args" && !wrong){
+  if(timeoutOK && ticks===3 && frame && micro && result==="callback args" && !wrong){
     document.getElementById("check").textContent=ticks+" ticks; "+result+"; microtask; frame";
     document.title="All timers settled";
   }

@@ -12,7 +12,16 @@ static void choose(Tab *t,int id){
     GdkEventButton e={.type=GDK_BUTTON_PRESS,.button=1,.x=(n->x+2)*t->zoom,.y=(n->y+2-gtk_adjustment_get_value(t->scroll))*t->zoom};
     g_assert_true(click(t->view,&e,t));
 }
-static char *guide,*stress,*reading,*timers,*delayed,*lab;
+static char *guide,*stress,*reading,*timers,*delayed,*lab,*visibility;
+static Tab *first_page(App *a){
+    GtkWidget *p=gtk_notebook_get_nth_page(GTK_NOTEBOOK(a->book),0);
+    g_assert_nonnull(p);return g_object_get_data(G_OBJECT(p),"tab");
+}
+static void set_iconified(App *a,gboolean hidden){
+    GdkEventWindowState e={.changed_mask=GDK_WINDOW_STATE_ICONIFIED,
+                           .new_window_state=hidden?GDK_WINDOW_STATE_ICONIFIED:0};
+    window_state(a->window,&e,a);
+}
 static Node *by_id(Document *d,const char *id){
     for(guint i=0;i<d->nodes->len;i++){
         Node *n=g_ptr_array_index(d->nodes,i);
@@ -157,8 +166,41 @@ static gboolean drive(gpointer unused){
     case 22:
         g_assert_cmpstr(d->title,==,"Tidal pools | Field Atlas");g_assert_nonnull(d->session);
         g_assert_cmpuint(t->script_timer,==,0);g_assert_false(d->action_limit);
+        navigate(t,visibility,TRUE);phase=39;break;
+    case 39:
+        /* No controls and no initial timer. A visibility listener alone must
+         * keep the event process alive. */
+        g_assert_nonnull(d->session);g_assert_cmpstr(d->title,==,"V");
+        new_tab(a,"about:blank");break;
+    case 40:{
+        Tab *old=first_page(a);g_assert_true(old!=t);
+        if(old->script_io){phase--;break;}
+        g_assert_true(old->doc->script_hidden);g_assert_cmpuint(old->script_timer,==,0);
+        g_assert_cmpstr(old->doc->title,==,"Vh+");
+        navigate(old,visibility,TRUE);break;}
+    case 41:{
+        Tab *old=first_page(a);
+        if(old->cancel||old->script_io||!old->doc){phase--;break;}
+        g_assert_cmpstr(old->doc->title,==,"H");g_assert_true(old->doc->script_hidden);
+        close_tab(NULL,t);break;}
+    case 42:
+        g_assert_cmpstr(d->title,==,"Hv+");g_assert_false(d->script_hidden);
+        set_iconified(a,TRUE);break;
+    case 43:
+        g_assert_cmpstr(d->title,==,"Hv+h+");g_assert_true(d->script_hidden);
+        g_assert_cmpuint(scripts_wait_ms(d),>,0);g_assert_cmpuint(t->script_timer,==,0);break;
+    case 44:
+        g_assert_cmpstr(d->title,==,"Hv+h+");set_iconified(a,FALSE);break;
+    case 45:
+        if(!strcmp(d->title,"Hv+h+v+")){phase--;break;}
+        g_assert_cmpstr(d->title,==,"Hv+h+v+f");g_assert_false(d->script_hidden);
+        new_tab(a,"about:blank");close_tab(NULL,current(a));break;
+    case 46:
+        if(!strcmp(d->title,"Hv+h+v+fh+v+")){phase--;break;}
+        g_assert_cmpstr(d->title,==,"Hv+h+v+fh+v+f");g_assert_false(d->script_hidden);
+        g_print("Tab visibility: active, background load, minimize handler, frame resume, fast switch OK\n");
 #ifdef LILT_MEDIA
-        navigate(t,lab,TRUE);break;
+        phase=23;navigate(t,lab,TRUE);break;
     case 23:
         g_assert_cmpstr(d->title,==,"Input lab");g_assert_nonnull(d->session);
         g_assert_cmpuint(d->controls->len,==,5);g_assert_cmpuint(checked_sources(t),==,0);
@@ -222,7 +264,8 @@ int main(int argc,char **argv){
     timers=navigation_url(NULL,"tests/live-timers.html");
     delayed=navigation_url(NULL,"tests/live-delayed.html");
     lab=navigation_url(NULL,"examples/input-lab.html");
+    visibility=navigation_url(NULL,"tests/live-visibility.html");
     lilt_backend=FORCE_CPU;enable_local_scripts=TRUE;
-    g_timeout_add(90,drive,NULL);browser(1,argv,guide);g_free(guide);g_free(stress);g_free(reading);g_free(timers);g_free(delayed);g_free(lab);
+    g_timeout_add(90,drive,NULL);browser(1,argv,guide);g_free(guide);g_free(stress);g_free(reading);g_free(timers);g_free(delayed);g_free(lab);g_free(visibility);
     return passed?0:1;
 }

@@ -75,7 +75,7 @@ static unsigned native_control(const Node *n){
     return 0;
 }
 static gboolean collect_page(Document *doc,ScriptPage *p){
-    p->abi=SCRIPT_ABI;
+    p->abi=SCRIPT_ABI;p->hidden=!!doc->script_hidden;
 #ifdef LILT_MEDIA_ISOLATED
     p->mse_allowed=g_str_has_prefix(doc->url,"file:///");
 #ifdef LILT_TEST_NETWORK
@@ -172,6 +172,7 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
        !valid(result->address,sizeof result->address)||
        strcmp(result->address,g_str_has_prefix(doc->url,"file:///")?"file:///index.html":doc->url)||
        !valid(result->origin,sizeof result->origin)||strcmp(result->origin,origin_string(&doc->origin)))return FALSE;
+    if(result->hidden>1||result->visibility_listener>1)return FALSE;
     if(result->abi!=SCRIPT_ABI||result->timer_ms>SCRIPT_MAX_WAIT||result->count<page->count||result->count>NODES||!valid(result->title,TITLE))return FALSE;
     gboolean prefix=result->prefix_bytes||result->audio_bytes;
     if(result->mse_allowed!=page->mse_allowed||result->progressive!=page->progressive||
@@ -485,8 +486,10 @@ static gboolean scripts_send(Document *d,Node *which,unsigned event,const char *
     if((event==SCRIPT_PLAYBACK)!=!!playback||(playback&&(value||!s||!s->before->mse_allowed)))return FALSE;
     if(!s||s->sequence>=SCRIPT_ACTIONS)return FALSE;
     guint at=UINT32_MAX;unsigned native=0;
-    if(event==SCRIPT_TIMER||event==SCRIPT_SOURCES){
-        if(which||value||(event==SCRIPT_TIMER&&!s->before->timer_ms))return FALSE;
+    if(event==SCRIPT_HIDE||event==SCRIPT_SHOW){
+        if(which||value||(event==SCRIPT_HIDE)==!!d->script_hidden)return FALSE;
+    }else if(event==SCRIPT_TIMER||event==SCRIPT_SOURCES){
+        if(which||value||(event==SCRIPT_TIMER&&(d->script_hidden||!s->before->timer_ms)))return FALSE;
     }else{
         if(!which||!which->scriptable)return FALSE;
         at=0;while(at<s->before->count&&s->published[at]!=which)at++;
@@ -520,17 +523,18 @@ gboolean scripts_finish(Document *d,GAsyncResult *res){
     ClickState *click=g_task_get_task_data(G_TASK(res));
     unsigned request=click->frame->media_action;
     gint64 seek=click->frame->media_seek_us;
+    guint hidden=click->action.event==SCRIPT_HIDE?1:click->action.event==SCRIPT_SHOW?0:!!d->script_hidden;
     if((request==MEDIA_SEEK?(!d->feed||seek<0||seek>60000000):seek!=0)||
        request>MEDIA_SEEK||(request&&(!s->before->mse_allowed||(!d->buffered_clip&&!d->feed)||!d->buffered_video))||
        (request==MEDIA_START&&click->action.event!=SCRIPT_CLICK)||
        s->sequence!=click->action.sequence||!g_task_propagate_boolean(G_TASK(res),NULL)||
-       !apply_page(d,s->before,click->frame,s->published,click->video,click->audio)){
+       click->frame->hidden!=hidden||!apply_page(d,s->before,click->frame,s->published,click->video,click->audio)){
         scripts_close(d);return FALSE;
     }
-    d->media_action=request;d->media_seek_us=seek;
+    d->script_hidden=(gboolean)hidden;d->media_action=request;d->media_seek_us=seek;
     g_free(s->before);s->before=g_steal_pointer(&click->frame);
     d->action_limit=s->sequence>=SCRIPT_ACTIONS;
-    if(d->action_limit||(!s->has_controls&&!s->before->timer_ms))scripts_close(d);
+    if(d->action_limit||(!s->has_controls&&!s->before->timer_ms&&!s->before->visibility_listener))scripts_close(d);
     return TRUE;
 }
 static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
@@ -577,9 +581,9 @@ static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
     deadline_stop(timer);
     if(!ok)g_subprocess_force_exit(proc);
     if(!interactive)ok=g_subprocess_wait_check(proc,NULL,NULL)&&ok;
-    if(ok&&!result->media_action&&!result->media_seek_us&&apply_page(doc,p,result,published,video,audio)){
+    if(ok&&result->hidden==p->hidden&&!result->media_action&&!result->media_seek_us&&apply_page(doc,p,result,published,video,audio)){
         doc->script_status=active+!!*p->onload;
-        if(interactive&&(has_controls||result->timer_ms)){
+        if(interactive&&(has_controls||result->timer_ms||result->visibility_listener)){
             ScriptSession *s=doc->session=g_new0(ScriptSession,1);
             s->has_controls=has_controls;
             s->proc=g_object_ref(proc);s->before=g_steal_pointer(&result);

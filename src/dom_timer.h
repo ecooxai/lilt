@@ -5,7 +5,7 @@
  * one bounded delay. GTK may send a wake-up for the current page only.
  * IDs are monotonically allocated; a callback can safely clear itself,
  * occupy the freed slot, or cancel a later callback in the same batch. */
-enum { TIMEOUT_FN=1, INTERVAL_FN, FRAME_FN, TIMER_CAP=32, TIMER_ARGC=4, TIMER_BATCH=8 };
+enum { TIMEOUT_FN=1, INTERVAL_FN, FRAME_FN, ABORT_FN, TIMER_CAP=32, TIMER_ARGC=4, TIMER_BATCH=8 };
 typedef struct {
     int id,kind,delay,argc;
     int64_t due;
@@ -46,13 +46,31 @@ static JSValue timer_create_js(JSContext *c,JSValueConst self,int argc,JSValueCo
     }
     return JS_ThrowRangeError(c,"too many concurrent timers");
 }
+/* Use the realm scheduler, not a page-callable timeout ID or an OS thread. */
+static JSValue signal_timeout(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int key){
+    (void)self;(void)key;
+    if(!argc)return JS_ThrowTypeError(c,"Expected a timeout");
+    double ms;if(JS_ToFloat64(c,&ms,argv[0])<0)return JS_EXCEPTION;
+    ms=trunc(ms);
+    if(!isfinite(ms)||ms<0||ms>=0x1p64)return JS_ThrowTypeError(c,"Invalid timeout");
+    if(issued_timer>=1000000)return JS_ThrowRangeError(c,"Timer ID limit");
+    for(int i=0;i<TIMER_CAP;i++){
+        RealmTimer *t=&pending_timers[i];if(t->id)continue;
+        JSValue obj=signal_make(c,JS_UNDEFINED);if(JS_IsException(obj))return obj;
+        int64_t now=now_ticks();
+        int64_t due=ms>=(double)(INT64_MAX-now)?INT64_MAX:now+(int64_t)ms;
+        *t=(RealmTimer){.id=++issued_timer,.kind=ABORT_FN,.due=due,.fn=JS_DupValue(c,obj)};
+        return obj;
+    }
+    return JS_ThrowRangeError(c,"Too many concurrent timers");
+}
 static JSValue timer_clear_js(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int kind){
     (void)self;
     int32_t id=0;
     if(argc&&JS_ToInt32(c,&id,argv[0]))return JS_EXCEPTION;
     for(int i=0;i<TIMER_CAP;i++){
         RealmTimer *t=&pending_timers[i];
-        if(id==t->id&&(kind==FRAME_FN)==(t->kind==FRAME_FN))timer_release(c,t);
+        if(t->kind!=ABORT_FN&&id==t->id&&(kind==FRAME_FN)==(t->kind==FRAME_FN))timer_release(c,t);
     }
     return JS_UNDEFINED;
 }
@@ -88,10 +106,18 @@ static int timers_fire(JSContext *c,JSRuntime *rt){
         if(first->kind==INTERVAL_FN)first->due=now+first->delay;
         else timer_release(c,first);
         if(run.kind==FRAME_FN){run.argc=1;run.args[0]=JS_NewFloat64(c,(double)(now-clock_origin));}
-        JSValue global=JS_GetGlobalObject(c);
-        JSValue result=JS_Call(c,run.fn,global,run.argc,run.args);
+        JSValue result;
+        if(run.kind==ABORT_FN){
+            JSValue err=exception_value(c,"TimeoutError","The operation timed out");
+            result=JS_IsException(err)?JS_EXCEPTION:signal_abort(c,run.fn,err);
+            JS_FreeValue(c,err);
+        }else{
+            JSValue global=JS_GetGlobalObject(c);
+            result=JS_Call(c,run.fn,global,run.argc,run.args);
+            JS_FreeValue(c,global);
+        }
         int failed=JS_IsException(result);
-        JS_FreeValue(c,result);JS_FreeValue(c,global);timer_release(c,&run);
+        JS_FreeValue(c,result);timer_release(c,&run);
         if(failed||jobs(c,rt)||interrupt(rt,NULL))return -1;
     }
     return 0;

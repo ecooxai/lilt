@@ -1,0 +1,492 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "sha256": {
+    "lilt": "4a931d5ddf20f9be531d56827c01aa5a05293fc1edb75f6beaa4a32b428c6484",
+    "lilt-js": "80e6d6cbb938b5270a9c21348f2bd9e768e636b7a6a82bd933b9559d265a96da"
+  },
+  "jobs": 4,
+  "chrome": "Chrome/156.0.8078.47",
+  "controls": "DOM-c3f20357-P1.F1.F1.R0.P0.F1.P1.P1.F1.P1.F1.F1.R0",
+  "guard": "DOM-c55b5cac-P1.P1.P1.P1.P1",
+  "overall": {
+    "total": 40,
+    "chrome_original": 40,
+    "chrome_positive_assertions": 39,
+    "lilt_returned": 40,
+    "strict": {
+      "pass": 39,
+      "inconclusive": 1
+    }
+  },
+  "by_api": {
+    "any": {
+      "total": 13,
+      "chrome_original": 13,
+      "chrome_positive_assertions": 13,
+      "lilt_returned": 13,
+      "strict": {
+        "pass": 13
+      }
+    },
+    "event": {
+      "total": 16,
+      "chrome_original": 16,
+      "chrome_positive_assertions": 15,
+      "lilt_returned": 16,
+      "strict": {
+        "pass": 15,
+        "inconclusive": 1
+      }
+    },
+    "signal-option": {
+      "total": 10,
+      "chrome_original": 10,
+      "chrome_positive_assertions": 10,
+      "lilt_returned": 10,
+      "strict": {
+        "pass": 10
+      }
+    },
+    "static": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    }
+  },
+  "resources": {
+    "chrome": {
+      "wall_seconds": 0.933,
+      "child_cpu_s": 1.306,
+      "max_individual_RSS_native": 206300,
+      "peak_sampled_PSS_MiB": 12.76,
+      "child_block_writes_MiB": 6.598,
+      "artifacts_delta_MiB": 3.294,
+      "flags": [],
+      "disk_MiB": [
+        1008618.39,
+        1008618.39
+      ],
+      "samples": 1
+    },
+    "lilt": {
+      "wall_seconds": 0.177,
+      "child_cpu_s": 0.258,
+      "max_individual_RSS_native": 18176,
+      "peak_sampled_PSS_MiB": 3.42,
+      "child_block_writes_MiB": 0.031,
+      "artifacts_delta_MiB": 0.001,
+      "flags": [],
+      "disk_MiB": [
+        1008618.39,
+        1008618.39
+      ],
+      "samples": 1
+    }
+  },
+  "tests": [
+    {
+      "file": "static",
+      "index": 1,
+      "name": "the AbortSignal.abort() static returns an already aborted signal",
+      "group": "static",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "event",
+      "index": 1,
+      "name": "AbortController abort() should fire event synchronously",
+      "group": "event",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "event",
+      "index": 2,
+      "name": "controller.signal should always return the same object",
+      "group": "event",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "event",
+      "index": 3,
+      "name": "controller.abort() should do nothing the second time it is called",
+      "group": "event",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "event",
+      "index": 4,
+      "name": "event handler should not be called if added after controller.abort()",
+      "group": "event",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "event",
+      "index": 5,
+      "name": "the abort event should have the right properties",
+      "group": "event",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "event",
+      "index": 6,
+      "name": "AbortController abort(reason) should set signal.reason",
+      "group": "event",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "event",
+      "index": 7,
+      "name": "aborting AbortController without reason creates an \"AbortError\" DOMException",
+      "group": "event",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "P5",
+      "strict": "pass"
+    },
+    {
+      "file": "event",
+      "index": 8,
+      "name": "AbortController abort(undefined) creates an \"AbortError\" DOMException",
+      "group": "event",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "P5",
+      "strict": "pass"
+    },
+    {
+      "file": "event",
+      "index": 9,
+      "name": "AbortController abort(null) should set signal.reason",
+      "group": "event",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "event",
+      "index": 10,
+      "name": "static aborting signal should have right properties",
+      "group": "event",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "event",
+      "index": 11,
+      "name": "static aborting signal with reason should set signal.reason",
+      "group": "event",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "event",
+      "index": 12,
+      "name": "throwIfAborted() should throw abort.reason if signal aborted",
+      "group": "event",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "event",
+      "index": 13,
+      "name": "throwIfAborted() should throw primitive abort.reason if signal aborted",
+      "group": "event",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "event",
+      "index": 14,
+      "name": "throwIfAborted() should not throw if signal not aborted",
+      "group": "event",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "event",
+      "index": 15,
+      "name": "AbortSignal.reason returns the same DOMException",
+      "group": "event",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "event",
+      "index": 16,
+      "name": "AbortController.signal.reason returns the same DOMException",
+      "group": "event",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "any",
+      "index": 1,
+      "name": "AbortSignal.any() works with an empty array of signals",
+      "group": "any",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "any",
+      "index": 2,
+      "name": "AbortSignal.any() follows a single signal (using AbortController)",
+      "group": "any",
+      "chrome_original": 0,
+      "chrome_adapter": "P9",
+      "lilt_adapter": "P9",
+      "strict": "pass"
+    },
+    {
+      "file": "any",
+      "index": 3,
+      "name": "AbortSignal.any() follows multiple signals (using AbortController)",
+      "group": "any",
+      "chrome_original": 0,
+      "chrome_adapter": "P15",
+      "lilt_adapter": "P15",
+      "strict": "pass"
+    },
+    {
+      "file": "any",
+      "index": 4,
+      "name": "AbortSignal.any() returns an aborted signal if passed an aborted signal (using AbortController)",
+      "group": "any",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "any",
+      "index": 5,
+      "name": "AbortSignal.any() can be passed the same signal more than once (using AbortController)",
+      "group": "any",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "any",
+      "index": 6,
+      "name": "AbortSignal.any() uses the first instance of a duplicate signal (using AbortController)",
+      "group": "any",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "any",
+      "index": 7,
+      "name": "AbortSignal.any() signals are composable (using AbortController)",
+      "group": "any",
+      "chrome_original": 0,
+      "chrome_adapter": "P12",
+      "lilt_adapter": "P12",
+      "strict": "pass"
+    },
+    {
+      "file": "any",
+      "index": 8,
+      "name": "AbortSignal.any() works with intermediate signals (using AbortController)",
+      "group": "any",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "P5",
+      "strict": "pass"
+    },
+    {
+      "file": "any",
+      "index": 9,
+      "name": "Abort events for AbortSignal.any() signals fire in the right order (using AbortController)",
+      "group": "any",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "any",
+      "index": 10,
+      "name": "Dependent signals for AbortSignal.any() are marked aborted before abort events fire (using AbortController)",
+      "group": "any",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "P5",
+      "strict": "pass"
+    },
+    {
+      "file": "any",
+      "index": 11,
+      "name": "Dependent signals for AbortSignal.any() are aborted correctly for reentrant aborts (using AbortController)",
+      "group": "any",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "any",
+      "index": 12,
+      "name": "Dependent signals for AbortSignal.any() should use the same DOMException instance from the already aborted source signal (using AbortController)",
+      "group": "any",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "any",
+      "index": 13,
+      "name": "Dependent signals for AbortSignal.any() should use the same DOMException instance from the source signal being aborted later (using AbortController)",
+      "group": "any",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "signal-option",
+      "index": 1,
+      "name": "Passing an AbortSignal to addEventListener options should allow removing a listener",
+      "group": "signal-option",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "signal-option",
+      "index": 2,
+      "name": "Passing an AbortSignal to addEventListener does not prevent removeEventListener",
+      "group": "signal-option",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "signal-option",
+      "index": 3,
+      "name": "Passing an AbortSignal to addEventListener works with the once flag",
+      "group": "signal-option",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "signal-option",
+      "index": 4,
+      "name": "Removing a once listener works with a passed signal",
+      "group": "signal-option",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "signal-option",
+      "index": 5,
+      "name": "Passing an AbortSignal to multiple listeners",
+      "group": "signal-option",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "signal-option",
+      "index": 6,
+      "name": "Passing an AbortSignal to addEventListener works with the capture flag",
+      "group": "signal-option",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "signal-option",
+      "index": 7,
+      "name": "Aborting from a listener does not call future listeners",
+      "group": "signal-option",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "signal-option",
+      "index": 8,
+      "name": "Adding then aborting a listener in another listener does not call it",
+      "group": "signal-option",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "signal-option",
+      "index": 9,
+      "name": "Passing null as the signal should throw",
+      "group": "signal-option",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "signal-option",
+      "index": 10,
+      "name": "Passing null as the signal should throw (listener is also null)",
+      "group": "signal-option",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    }
+  ]
+}

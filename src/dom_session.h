@@ -105,8 +105,13 @@ static int run_local_events(JSContext *c,JSRuntime *rt,JSValue doc,unsigned orig
         if(act.sources>SOURCE_ALL||media_set_flags(c,(int)act.sources))return -1;
         if(act.event==SCRIPT_SOURCES){
             if(act.target!=UINT32_MAX||*act.value)return -1;
+        }else if(act.event==SCRIPT_HIDE||act.event==SCRIPT_SHOW){
+            unsigned hidden=act.event==SCRIPT_HIDE;
+            if(act.target!=UINT32_MAX||*act.value||page.hidden==hidden)return -1;
+            page.hidden=hidden;
+            if(notify_control(c,doc,"visibilitychange"))return -1;
         }else if(act.event==SCRIPT_TIMER){
-            if(act.target!=UINT32_MAX||*act.value||!frame.timer_ms||timers_fire(c,rt))return -1;
+            if(act.target!=UINT32_MAX||*act.value||page.hidden||!frame.timer_ms||timers_fire(c,rt))return -1;
         }else{
             if(act.target>=sent_count)return -1;
             unsigned i=source_ids[act.target];

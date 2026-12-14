@@ -74,14 +74,14 @@ static int exceptions_start(JSContext *c,JSValue global){
     return JS_SetPropertyStr(c,global,"DOMException",ctor);
 }
 typedef struct {
-    JSValue object,target,current,detail;int initialized;
+    JSValue object,target,current,detail;int initialized,trusted;
     JSValue *path;
     int count,phase,halt,immediate,active,passive,prevented,bubbles,cancelable,composed;
     double timestamp;
     char name[EVENT_NAME];
 } EventState;
 typedef struct {
-    JSValue target,fn;
+    JSValue target,fn,signal;
     int capture,passive,once,removed;
     char name[EVENT_NAME];
 } Observer;
@@ -122,6 +122,7 @@ static JSValue ev_get(JSContext *c,JSValueConst self,int argc,JSValueConst *args
     case 10:return JS_NewFloat64(c,e->timestamp);
     case 11:return JS_DupValue(c,e->target);
     case 12:return JS_DupValue(c,e->detail);
+    case 13:return JS_NewBool(c,e->trusted);
     default:return JS_UNDEFINED;
     }
 }
@@ -157,7 +158,7 @@ static JSValue ev_op(JSContext *c,JSValueConst self,int argc,JSValueConst *args,
         if(event_type(c,args[0],e->name)<0)return JS_EXCEPTION;
         e->bubbles=argc>1&&JS_ToBool(c,args[1]);
         e->cancelable=argc>2&&JS_ToBool(c,args[2]);
-        e->initialized=1;e->prevented=e->halt=e->immediate=0;
+        e->initialized=1;e->trusted=e->prevented=e->halt=e->immediate=0;
         if(key==5){JS_FreeValue(c,e->detail);e->detail=argc>3?JS_DupValue(c,args[3]):JS_NULL;}
         JS_FreeValue(c,e->target);e->target=JS_NULL;
     }
@@ -173,7 +174,10 @@ static JSValue new_event(JSContext *c,const char *name,int kind,int bubbles,int 
     e->timestamp=(now.tv_sec-start.tv_sec)*1000+(now.tv_nsec-start.tv_nsec)/1e6;
     e->bubbles=bubbles;e->cancelable=cancelable;e->composed=composed;
     memcpy(e->name,name,strlen(name)+1);
-    JS_DefinePropertyValueStr(c,obj,"isTrusted",JS_FALSE,JS_PROP_ENUMERABLE);
+    JSAtom trusted=JS_NewAtom(c,"isTrusted");
+    JS_DefinePropertyGetSet(c,obj,trusted,JS_NewCFunctionMagic(c,ev_get,"isTrusted",0,JS_CFUNC_generic_magic,13),
+                            JS_UNDEFINED,JS_PROP_ENUMERABLE);
+    JS_FreeAtom(c,trusted);
     return obj;
 }
 static JSValue event_ctor(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int kind){
@@ -205,10 +209,11 @@ static JSValue event_ctor(JSContext *c,JSValueConst self,int argc,JSValueConst *
     }
     return obj;
 }
+static int observer_signal_state(JSContext *c,JSValueConst signal);
 static JSValue on_event(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int remove){
     if(argc<2)return JS_ThrowTypeError(c,"Missing event name or listener");
-    if(JS_IsNull(argv[1])||JS_IsUndefined(argv[1]))return JS_UNDEFINED;
-    if(!JS_IsObject(argv[1]))return JS_ThrowTypeError(c,"Expected a listener");
+    int empty=JS_IsNull(argv[1])||JS_IsUndefined(argv[1]);
+    if(!empty&&!JS_IsObject(argv[1]))return JS_ThrowTypeError(c,"Expected a listener");
     char name[EVENT_NAME];if(event_type(c,argv[0],name)<0)return JS_EXCEPTION;
     JSValueConst target=JS_IsObject(self)?self:ev_global;
     JSValueConst opts=argc>2?argv[2]:JS_UNDEFINED;
@@ -216,17 +221,27 @@ static JSValue on_event(JSContext *c,JSValueConst self,int argc,JSValueConst *ar
     if(capture<0)return JS_EXCEPTION;
     int once=remove?0:bool_property(c,opts,"once");if(once<0)return JS_EXCEPTION;
     int passive=remove?0:bool_property(c,opts,"passive");if(passive<0)return JS_EXCEPTION;
+    JSValue signal=JS_UNDEFINED;
+    if(!remove&&JS_IsObject(opts)){
+        signal=JS_GetPropertyStr(c,opts,"signal");
+        if(JS_IsException(signal))return JS_EXCEPTION;
+        if(!JS_IsUndefined(signal)){
+            int done=observer_signal_state(c,signal);
+            if(done){JS_FreeValue(c,signal);return done<0?JS_EXCEPTION:JS_UNDEFINED;}
+        }
+    }
+    if(empty){JS_FreeValue(c,signal);return JS_UNDEFINED;}
     for(int i=0;i<observer_count;i++){
         Observer *l=&observers[i];
         if(!l->removed&&l->capture==capture&&!strcmp(l->name,name)&&
            identical(l->target,target)&&identical(l->fn,argv[1])){
             if(remove)l->removed=1;
-            return JS_UNDEFINED;
+            JS_FreeValue(c,signal);return JS_UNDEFINED;
         }
     }
     if(remove)return JS_UNDEFINED;
-    if(observer_count>=LISTENER_LIMIT)return JS_ThrowRangeError(c,"Per-document listener limit");
-    Observer *l=&observers[observer_count++];
+    if(observer_count>=LISTENER_LIMIT){JS_FreeValue(c,signal);return JS_ThrowRangeError(c,"Per-document listener limit");}
+    Observer *l=&observers[observer_count++];l->signal=signal;
     memcpy(l->name,name,strlen(name)+1);l->once=once;l->passive=passive;l->capture=capture;
     l->target=JS_DupValue(c,target);l->fn=JS_DupValue(c,argv[1]);
     return JS_UNDEFINED;
@@ -300,6 +315,8 @@ static JSValue dispatch_js(JSContext *c,JSValueConst self,int argc,JSValueConst 
         JS_FreeValue(c,ret);return JS_UNDEFINED;
     }
     if(!argc)return JS_ThrowTypeError(c,"Missing Event");
+    EventState *e=event_state(argv[0]);
+    if(e&&!e->active)e->trusted=0;
     return dispatch(c,JS_IsObject(self)?self:ev_global,argv[0]);
 }
 static JSValue task_callback(JSContext *c,int argc,JSValueConst *argv){
@@ -369,7 +386,7 @@ static int events_start(JSContext *c,JSValue global,JSValue doc){
     return 0;
 }
 static void events_finish(JSContext *c){
-    for(int i=0;i<observer_count;i++){JS_FreeValue(c,observers[i].target);JS_FreeValue(c,observers[i].fn);}
+    for(int i=0;i<observer_count;i++){JS_FreeValue(c,observers[i].target);JS_FreeValue(c,observers[i].fn);JS_FreeValue(c,observers[i].signal);}
     for(int i=0;i<event_count;i++){JS_FreeValue(c,event_pool[i].object);JS_FreeValue(c,event_pool[i].target);JS_FreeValue(c,event_pool[i].detail);}
     JS_FreeValue(c,exception_proto);
     for(int i=0;i<3;i++)JS_FreeValue(c,proto_event[i]);

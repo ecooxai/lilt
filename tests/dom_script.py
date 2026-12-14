@@ -5,6 +5,20 @@ from pathlib import Path
 from subprocess import run
 import time,re
 queries=[
+("aborted choice", "let a=AbortSignal.abort('A'),b=AbortSignal.abort('B');return AbortSignal.any([b,a]).reason==='B'&&!AbortSignal.any([]).aborted"),
+("abort graph", "let a=new AbortController,b=new AbortController,x=AbortSignal.any([a.signal,b.signal]),y=AbortSignal.any(new Set([x,b.signal])),r=new Request('',{signal:y}),seq='';b.signal.onabort=()=>{if([x,y,r.signal].every(s=>s.aborted&&s.reason==='why'))seq+='b';a.abort()}; x.onabort=()=>seq+='x';y.onabort=()=>seq+='y';r.signal.onabort=()=>seq+='r';b.abort('why');return seq==='bxyr'"),
+("abort invalid member", "for(let x of [null,{},[AbortSignal.abort(),1],['x'],{length:0}]){try{AbortSignal.any(x);return false}catch(e){if(!(e instanceof TypeError))return false}}return true"),
+("abort iterator closed", "let done=false;function* bad(){try{yield null}finally{done=true}}try{AbortSignal.any(bad())}catch(e){return done&&e instanceof TypeError}return false"),
+("abort duplicate", "let c=new AbortController,n=0,r=AbortSignal.any([c.signal,c.signal,c.signal]);r.onabort=()=>n++;c.abort(false);c.abort(1);return r.reason===false&&n===1"),
+("abort timeout range", "for(let v of [-1,NaN,Infinity,-Infinity,2**64]){try{AbortSignal.timeout(v);return false}catch(e){if(!(e instanceof TypeError))return false}}return !AbortSignal.timeout(0).aborted"),
+("abort listener cleanup", "let t=new EventTarget,c=new AbortController,l=()=>++n,n=0;t.addEventListener('x',l,{signal:c.signal});t.dispatchEvent(new Event('x'));c.signal.onabort=()=>t.dispatchEvent(new Event('x'));c.abort();t.addEventListener('x',l,{signal:c.signal});t.dispatchEvent(new Event('x'));t.addEventListener('x',l);t.dispatchEvent(new Event('x'));return n===2"),
+("abort listener identity", "let t=new EventTarget,a=new AbortController,b=new AbortController,n=0,l=()=>++n;t.addEventListener('x',l,{signal:a.signal});t.addEventListener('x',l,{signal:b.signal});b.abort();t.dispatchEvent(new Event('x'));a.abort();t.dispatchEvent(new Event('x'));return n===1"),
+("abort callback null", "try{addEventListener('x',null,{signal:null})}catch(e){return e instanceof TypeError}return false"),
+("abort trust boundary", "let c=new AbortController,ev,seen=false;c.signal.onabort=e=>{seen=e.isTrusted;ev=e};c.abort();if(!seen||!ev.isTrusted)return false;new EventTarget().dispatchEvent(ev);return !ev.isTrusted"),
+("visible by default", "return !document.hidden&&document.visibilityState==='visible'"),
+("visibility is browser state", "document.hidden=true;document.visibilityState='hidden';return !document.hidden&&document.visibilityState==='visible'"),
+("visibility receiver", "let get=Object.getOwnPropertyDescriptor(document,'visibilityState').get;try{get.call({});return false}catch(e){return e instanceof TypeError}"),
+("visibility listeners", "let log=[];document.onvisibilitychange=e=>log.push(e.target===document);window.addEventListener('visibilitychange',e=>log.push(e.currentTarget===window));document.dispatchEvent(new Event('visibilitychange',{bubbles:true}));return log.join()==='true,true'&&!document.hidden"),
 ("request independent", "let h=new Headers({X:'raw'}),r=new Request('https://Example.org:443/p?q=v#top',{headers:h});r.headers.set('x','changed');return r.url==='https://example.org/p?q=v#top'&&r.method==='GET'&&!r.body&&r.credentials==='same-origin'&&!r.isHistoryNavigation&&r.duplex==='half'&&!('priority'in r)&&h.get('x')==='raw'"),
 ("request relative", "let r=new Request('../v?q=two words');return document.URL===location.href&&document.location===location&&new Request('').url===location.href&&r.url===new URL('../v?q=two words',location.href).href&&location.origin==='null'"),
 ("request methods", "return ['post','gET','Head','PUT','deleTE','options','pAtCh'].map(method=>new Request('',{method}).method).join()==='POST,GET,HEAD,PUT,DELETE,OPTIONS,pAtCh'"),

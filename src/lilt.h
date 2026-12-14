@@ -103,6 +103,7 @@ struct Document {
     gboolean truncated;
     size_t text_bytes,work,pseudo_count,generated_bytes;
     int image_count, script_status;
+    gboolean script_hidden;
 };
 void find_start(Document *d,const char *text);
 void find_clear(Document *d);

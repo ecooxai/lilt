@@ -272,7 +272,38 @@ static JSValue create_element(JSContext *c,JSValueConst self,int argc,JSValueCon
     if(init_node(c,i)<0)return JS_EXCEPTION;
     return JS_DupValue(c,elements[i]);
 }
+/* Tab selection and iconification drive the worker's page lifecycle. Reading
+ * state is side-effect free: never call a page getter just to discover whether
+ * a dormant session needs a visibilitychange notification. */
+static JSValue visibility_read(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int hidden){
+    (void)argc;(void)argv;
+    if(!identical(self,ev_doc))return JS_ThrowTypeError(c,"Not a Document");
+    return hidden?JS_NewBool(c,page.hidden):JS_NewString(c,page.hidden?"hidden":"visible");
+}
+static int visibility_begin(JSContext *c,JSValue doc){
+    const char *names[]={"visibilityState","hidden"};
+    for(int i=0;i<2;i++){
+        JSAtom key=JS_NewAtom(c,names[i]);
+        JSValue get=JS_NewCFunctionMagic(c,visibility_read,names[i],0,JS_CFUNC_generic_magic,i);
+        int ok=JS_DefinePropertyGetSet(c,doc,key,get,JS_UNDEFINED,JS_PROP_ENUMERABLE);
+        JS_FreeAtom(c,key);if(ok<1)return -1;
+    }
+    return 0;
+}
+static int visibility_listeners(JSContext *c){
+    for(int i=0;i<observer_count;i++){
+        Observer *l=&observers[i];
+        if(!l->removed&&!strcmp(l->name,"visibilitychange")&&
+           (identical(l->target,ev_doc)||identical(l->target,ev_global)))return 1;
+    }
+    JSAtom attr=JS_NewAtom(c,"onvisibilitychange");
+    int found=JS_HasProperty(c,ev_doc,attr);
+    if(!found)found=JS_HasProperty(c,ev_global,attr);
+    JS_FreeAtom(c,attr);return found;
+}
 static int collect(JSContext *c,JSValue doc){
+    int visible=visibility_listeners(c);if(visible<0)return -1;
+    page.visibility_listener=(uint32_t)visible;
     if(property(c,doc,"title",page.title,TITLE)<0)return -1;
     for(unsigned i=0;i<page.count;i++){
         JNode *n=&page.nodes[i];JSValue o=elements[i];
@@ -341,7 +372,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     JS_SetPropertyStr(c,global,"navigator",JS_DupValue(c,navigator));
     setstr(c,doc,"title",page.title);setstr(c,doc,"readyState","loading");
     unsigned original=page.count;
-    int status=params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||aborts_begin(c,global)||requests_begin(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||timers_begin(c,global)||input_init(c,global,navigator)||mse_begin(c,global);
+    int status=params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||visibility_begin(c,doc)||aborts_begin(c,global)||requests_begin(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||timers_begin(c,global)||input_init(c,global,navigator)||mse_begin(c,global);
     JS_FreeValue(c,navigator);
 #ifdef LILT_TEST_NETWORK
     if(!status)method(c,global,"fetch",fetch_get,1,0);
@@ -390,7 +421,7 @@ int main(int argc,char **argv){
         page.source[i].url[sizeof page.source[i].url-1]||
         (page.source[i].kind==MODULE_PRELOAD&&!*page.source[i].url))return 2;
     if(!page.document_id||!memchr(page.origin,0,sizeof page.origin)||!memchr(page.address,0,sizeof page.address))return 2;
-    if(page.progressive>1||(page.progressive&&(!interactive||!page.mse_allowed))||page.prefix_offset||page.prefix_bytes||page.audio_offset||page.audio_bytes||
+    if(page.hidden>1||page.visibility_listener||page.progressive>1||(page.progressive&&(!interactive||!page.mse_allowed))||page.prefix_offset||page.prefix_bytes||page.audio_offset||page.audio_bytes||
        page.mse_allowed>1||page.clip.bytes||page.clip.count||page.audio.bytes||page.audio.count||page.media_action||page.media_seek_us)return 2;
     if(page.title[TITLE-1]||page.agent[512]||page.onload[1023])return 2;
     for(unsigned i=0;i<page.count;i++){

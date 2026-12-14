@@ -24,7 +24,7 @@ typedef struct {
 #ifdef LILT_MEDIA
     GtkWidget *virtual_badge;
 #endif
-    gboolean alive;
+    gboolean alive,minimized;
     int opening;
 } App;
 typedef struct {
@@ -66,7 +66,7 @@ typedef struct {
     guint refresh_hook,redirects,script_timer;
     char *automatic_target;
 } Tab;
-typedef struct {char *url,*automatic_target;guint delay;gboolean add;Document *doc;int status,width,height;} Job;
+typedef struct {char *url,*automatic_target;guint delay;gboolean add,initially_hidden;Document *doc;int status,width,height;} Job;
 static Tab *current(App *a){
     int i=gtk_notebook_get_current_page(GTK_NOTEBOOK(a->book));
     GtkWidget *panel=gtk_notebook_get_nth_page(GTK_NOTEBOOK(a->book),i);
@@ -226,7 +226,8 @@ static void run_job(GTask *task,gpointer origin,gpointer data,GCancellable *canc
         if(j->doc){
             if(r->status==200)j->automatic_target=document_refresh(j->doc,r->refresh,&j->delay);
             if(!j->automatic_target||j->delay>0)load_resources(j->doc,cancel);
-            j->doc->viewport_w=j->width;j->doc->viewport_h=j->height;run_gui_scripts(j->doc,cancel);
+            j->doc->viewport_w=j->width;j->doc->viewport_h=j->height;
+            j->doc->script_hidden=j->initially_hidden;run_gui_scripts(j->doc,cancel);
         }
         free_response(r);
     }
@@ -297,6 +298,7 @@ static void finish_job(GObject *src,GAsyncResult *res,gpointer data){
 static void navigate(Tab *t,const char *url,gboolean add){
     if(!t||!url||!*url)return;
     Job *j=g_new0(Job,1);j->url=g_strdup(url);j->add=add;
+    j->initially_hidden=t->app->minimized||current(t->app)!=t;
     if(add)save_scroll(t);
     if(t->findbar&&gtk_widget_get_visible(t->findbar))find_toggle(t,FALSE);
     int width=gtk_widget_get_allocated_width(t->view),height=gtk_widget_get_allocated_height(t->view);
@@ -662,13 +664,22 @@ static void play_clip(Tab *t,Node *n,gboolean popup){
  * at most one one-shot source; hidden tabs pause until selected again. */
 static gboolean script_tick(gpointer data){
     Tab *t=data;t->script_timer=0;
-    if(!t->closed&&t->app->alive&&current(t->app)==t&&!t->cancel&&!t->script_io)
+    if(!t->closed&&t->app->alive&&!t->app->minimized&&current(t->app)==t&&!t->cancel&&!t->script_io)
         send_action(t,NULL,SCRIPT_TIMER,NULL);
     return G_SOURCE_REMOVE;
 }
 static void timer_unref(gpointer data){unref_tab(data);}
 static void schedule_script(Tab *t){
-    if(t->closed||t->cancel||t->script_io||t->script_timer||!t->app->alive||current(t->app)!=t)return;
+    if(t->closed||t->cancel||!t->app->alive)return;
+    gboolean hidden=t->app->minimized||current(t->app)!=t;
+    if(hidden)cancel_script_timer(t);
+    /* While a frame is in flight the displayed tab can change several times.
+     * Reconcile to the latest state only once the previous reply is accepted. */
+    if(t->script_io||!t->doc||!t->doc->session)return;
+    if(hidden!=t->doc->script_hidden){
+        send_action(t,NULL,hidden?SCRIPT_HIDE:SCRIPT_SHOW,NULL);return;
+    }
+    if(hidden||t->script_timer)return;
     guint delay=scripts_wait_ms(t->doc);if(!delay)return;
     t->refs++;
     t->script_timer=g_timeout_add_full(G_PRIORITY_DEFAULT,MAX(4u,delay),script_tick,t,timer_unref);
@@ -731,7 +742,7 @@ static void send_action(Tab *t,Node *n,unsigned event,const char *value){
 static void send_payload(Tab *t,Node *n,unsigned event,const char *value,const ScriptPlayback *media){
     if((event==SCRIPT_PLAYBACK)!=!!media)return;
     if(!t->doc||!t->doc->session||t->closed||t->cancel)return;
-    if(event==SCRIPT_TIMER||event==SCRIPT_SOURCES){
+    if(event==SCRIPT_TIMER||event==SCRIPT_SOURCES||event==SCRIPT_HIDE||event==SCRIPT_SHOW){
         if(n||value||t->script_io||(event==SCRIPT_TIMER&&!scripts_wait_ms(t->doc)))return;
     }else if(!n||!n->scriptable)return;
     if(value&&strlen(value)>=SCRIPT_VALUE){
@@ -1010,13 +1021,23 @@ static void switched(GtkNotebook *book,GtkWidget *panel,guint pos,gpointer data)
     (void)book;(void)pos;App *a=data;
     Tab *t=g_object_get_data(G_OBJECT(panel),"tab");
     if(a->recording&&(!t||t->record!=a->recording))record_stop(a->recording);
-#ifdef LILT_MEDIA
     for(int i=0;i<gtk_notebook_get_n_pages(book);i++){
         Tab *other=g_object_get_data(G_OBJECT(gtk_notebook_get_nth_page(book,i)),"tab");
-        if(other&&other!=t&&other->stream)stream_pause(other->stream);
-    }
+        if(!other||other==t)continue;
+#ifdef LILT_MEDIA
+        if(other->stream)stream_pause(other->stream);
 #endif
+        schedule_script(other);
+    }
     if(t&&a->alive){sync_tab(t);schedule_script(t);}
+}
+static gboolean window_state(GtkWidget *window,GdkEventWindowState *event,gpointer data){
+    (void)window;App *a=data;
+    if(!a->alive||!(event->changed_mask&GDK_WINDOW_STATE_ICONIFIED))return FALSE;
+    a->minimized=!!(event->new_window_state&GDK_WINDOW_STATE_ICONIFIED);
+    Tab *t=current(a);
+    if(t)schedule_script(t);
+    return FALSE;
 }
 static void open_input(Tab *t,const char *url){
 #ifdef LILT_MEDIA
@@ -1277,6 +1298,7 @@ static int browser_tabs(int argc,char **argv,const char *const *urls,int count,g
     gtk_box_pack_end(GTK_BOX(box),info,FALSE,FALSE,0);
     g_signal_connect(a->window,"destroy",G_CALLBACK(quit_app),a);
     g_signal_connect(a->window,"key-press-event",G_CALLBACK(keys),a);
+    g_signal_connect(a->window,"window-state-event",G_CALLBACK(window_state),a);
     for(int i=0;i<count;i++){
         a->opening=report?i+1:0;new_tab(a,urls[i]);
     }

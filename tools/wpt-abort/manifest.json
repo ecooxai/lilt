@@ -1,0 +1,64 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "utils": {
+    "file": "dom/abort/resources/abort-signal-any-tests.js",
+    "sha256": "2459485339b8f8096e9c39f280cfa9ea6fdf2e62291ad28681fa2b9da00866f2"
+  },
+  "scripts": [
+    {
+      "file": "dom/abort/AbortSignal.any.js",
+      "sha256": "64be009f125bb0111362b70540f752ae5a1b176746f9941380f48d1e66630c81",
+      "name": "static",
+      "lines": [
+        [
+          1,
+          8
+        ]
+      ],
+      "utils": [],
+      "n": 1
+    },
+    {
+      "file": "dom/abort/event.any.js",
+      "sha256": "d67dcb62c7959d541ab6fe9fd3e2bfe1fb9ffcb27290f8c51d37a32074d844c5",
+      "name": "event",
+      "lines": [],
+      "utils": [],
+      "n": 16
+    },
+    {
+      "file": "dom/abort/abort-signal-any.any.js",
+      "sha256": "12e161d042d8cc270663eca7eccb80443dc66fc21ce812ad7f2228f379410665",
+      "name": "any",
+      "lines": [],
+      "utils": [
+        [
+          1,
+          126
+        ],
+        [
+          141,
+          null
+        ]
+      ],
+      "n": 13
+    },
+    {
+      "file": "dom/events/AddEventListenerOptions-signal.any.js",
+      "sha256": "26d439086c069f05f930ee3a3fda181e0034b489a89a7031696106cbdd97bc4c",
+      "name": "signal-option",
+      "lines": [
+        [
+          1,
+          119
+        ],
+        [
+          134,
+          null
+        ]
+      ],
+      "utils": [],
+      "n": 10
+    }
+  ]
+}
