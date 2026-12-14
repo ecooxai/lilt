@@ -627,6 +627,17 @@
       "pacific": "2026-12-14 05:21:19 PST",
       "elapsed_seconds": 15552,
       "elapsed": "04:19:12"
+    },
+    {
+      "commit": "64826f3ade0e975d0031d0d1bbd7fe29df872bf2",
+      "score": 48,
+      "title": "Request, Abort and live body clones",
+      "proof": "Lilt and Chrome 182/183 raw on 12 pinned local Request scripts, including 169 proven with positive assertions. Excluded 13 no-throw cases; both fail the upstream empty FormData assertion. Five extra cache options registered only by Lilt are outside the pair. Cancellable private GETs and stream transfer, not web-site networking. 117.43s smoke, 64.08 CPU-s, 250 MiB sampled PSS, 41.09 MiB writes, +3.90 MiB artifacts. Public JavaScript still off.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 13:29:39 UTC",
+      "pacific": "2026-12-14 05:29:39 PST",
+      "elapsed_seconds": 16052,
+      "elapsed": "04:27:32"
     }
   ],
   "visuals": [

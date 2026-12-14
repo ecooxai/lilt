@@ -340,5 +340,11 @@
     47,
     "First pre-EOF frames on private HTTPS and normal desktop files",
     "Single multiplexed SourceBuffer: visible red after one piece, blue after three of four. Stalled presentation clocks held at 521/506 ms for MP4/WebM. Native clicks on local generated HTML with the ordinary Lilt binary checked window pixels, title timestamps, and endings at 2021/2006 ms. No adaptive playback, pre-seal audio, or public script. Fixed light native button contrast without changing display:contents text inheritance. Build 4.076 s; smoke 109.178 s, 54.93 CPU s, peak sampled PSS 247.46 MiB, 40.12 MiB writes, +3.18 MiB artifacts, no flags. Wide 124/129 and joint 119 restored."
+  ],
+  [
+    "64826f3",
+    48,
+    "Request, Abort and live body clones",
+    "Lilt and Chrome 182/183 raw on 12 pinned local Request scripts, including 169 proven with positive assertions. Excluded 13 no-throw cases; both fail the upstream empty FormData assertion. Five extra cache options registered only by Lilt are outside the pair. Cancellable private GETs and stream transfer, not web-site networking. 117.43s smoke, 64.08 CPU-s, 250 MiB sampled PSS, 41.09 MiB writes, +3.90 MiB artifacts. Public JavaScript still off."
   ]
 ]

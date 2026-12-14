@@ -147,13 +147,16 @@ and BE, Big5, Windows-1252 and x-user-defined, including DataView offsets.
 Big5 uses a pinned, read-only WHATWG lookup table generated once by
 [tools/big5.py](tools/big5.py), not a run-time network or file lookup; see
 [license](src/data/WHATWG-LICENSE). Other bounded C types include Headers,
-Blob, Response (including clones), text-only FormData, and finite byte-stream
-readers. Default ReadableStream sources can start, pull, queue chunks,
-report desired size, close, cancel or return an error. New Response(stream)
-consumes byte chunks asynchronously; cloning open sources and BYOB readers
-are not supported. The local realm caps bodies at 128 KiB, consumer chunks
-at 256 and outstanding read requests per reader at 32. See the
-[stream tests](tools/wpt-stream/README.md). See the [query](tools/wpt-query/README.md),
+Blob, Request, Response, AbortController, AbortSignal, text-only FormData,
+and finite byte-stream readers. Default ReadableStream sources can start,
+pull, queue chunks, report desired size, close, cancel or return an error.
+Request and Response can clone live byte sources and consume them
+asynchronously. BYOB readers are not supported. The local realm caps bodies
+at 128 KiB, consumer chunks at 256 and outstanding read requests per reader
+at 32. Local files use a synthetic virtual address; no system path is exposed.
+The [Request tests](tools/wpt-request/README.md) check object semantics,
+not access to a real server. See also the [stream](tools/wpt-stream/README.md),
+[query](tools/wpt-query/README.md),
 [encoding](tools/wpt-utf8/README.md) and [Response/Body](tools/wpt-body/README.md)
 WPT samples. None is full WPT or a network Fetch conformance result.
 There is no public-page script execution, general fetch, complete browser

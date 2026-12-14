@@ -288,6 +288,14 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   contrast without changing display:contents text inheritance. Build 4.076 s;
   smoke 109.178 s, 54.93 CPU s, peak sampled PSS 247.46 MiB, 40.12 MiB
   writes, +3.18 MiB artifacts, no flags. Wide 124/129 and joint 119 restored.
+- 64826f3 48/100: Request, Abort and live body clones.
+  Lilt and Chrome 182/183 raw on 12 pinned local Request scripts, including
+  169 proven with positive assertions. Excluded 13 no-throw cases; both fail
+  the upstream empty FormData assertion. Five extra cache options registered
+  only by Lilt are outside the pair. Cancellable private GETs and stream
+  transfer, not web-site networking. 117.43s smoke, 64.08 CPU-s, 250 MiB
+  sampled PSS, 41.09 MiB writes, +3.90 MiB artifacts. Public JavaScript still
+  off.
 
 ## Next priorities
 

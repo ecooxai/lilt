@@ -110,6 +110,10 @@ for these checks. Keep the ordinary :100 preview script-free during development.
   Real user clicks drove playback of MP4 and WebM before end-of-stream.
   The clock stops when input runs dry. Separate tracks still wait for all
   data, and pre-seal playback is muted. No general remote script or media.
+* **64826f3:** Request, Abort and live response-body cloning in the isolated
+  realm; support for explicit cancellation in the private origin test runner.
+  Request metadata never grants network permission. The test runner still
+  brokers only validated local same-origin GETs; public pages have no JS.
 * **Next:** advance streaming, task execution and policy-enforced resource
   loaders using controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any
