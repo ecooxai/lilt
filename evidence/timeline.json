@@ -946,6 +946,17 @@
       "pacific": "2026-12-14 09:35:22 PST",
       "elapsed_seconds": 30795,
       "elapsed": "08:33:15"
+    },
+    {
+      "commit": "6159b95b83f211df4303087455c720770d71c171",
+      "score": 65,
+      "title": "First isolated public inline execution, not a player",
+      "proof": "At 17:42:16.827710 UTC (08:40:09.828 elapsed), a one-shot disconnected Lilt realm evaluated forty CSP-approved public watch inline scripts. Search evaluated 32 a second later. Two reported errors on each page; no external scripts, media, UI or actual search result claim. The first watch mutation commit was rejected, while search committed without title or count change. 14 isolated controls and a 2.429 s live pair passed telemetry limits. Evidence: evidence/diagnostics/20261214-isolated-entry/inline.json. Production and preview remain scripts-off.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 17:43:13 UTC",
+      "pacific": "2026-12-14 09:43:13 PST",
+      "elapsed_seconds": 31266,
+      "elapsed": "08:41:06"
     }
   ],
   "visuals": [

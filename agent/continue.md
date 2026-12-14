@@ -523,6 +523,15 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   stayed zero. Separate six failed diagnostics in
   evidence/diagnostics/20261214-watch-retest/. No public JS or playback
   claim.
+- 6159b95 65/100: First isolated public inline execution, not a player.
+  At 17:42:16.827710 UTC (08:40:09.828 elapsed), a one-shot disconnected Lilt
+  realm evaluated forty CSP-approved public watch inline scripts. Search
+  evaluated 32 a second later. Two reported errors on each page; no external
+  scripts, media, UI or actual search result claim. The first watch mutation
+  commit was rejected, while search committed without title or count change.
+  14 isolated controls and a 2.429 s live pair passed telemetry limits.
+  Evidence: evidence/diagnostics/20261214-isolated-entry/inline.json.
+  Production and preview remain scripts-off.
 
 ## Next priorities
 
