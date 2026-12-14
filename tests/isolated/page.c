@@ -86,6 +86,12 @@ static unsigned document_issue(Document *d,const Response *r){
     }
     return 0;
 }
+#if defined(LILT_ADMISSION_ONLY)
+#include "screen/offline/admission.h"
+#else
+#define TRACK(category) ((void)0)
+#define HOLD(category) ((void)0)
+#endif
 #if defined(LILT_SCAN_FRAME)||defined(LILT_BUNDLE_FRAME)
 #include "static.h"
 #endif
@@ -117,6 +123,8 @@ static void discover(Document *d,const char *policy,ObserverResult *out){
 }
 #elif defined(LILT_SOURCE_ONLY_FRAME)
 #include "inventory.h"
+#elif defined(LILT_ADMISSION_ONLY)
+/* Dry-run: no call to run_realm is compiled or linked. */
 #else
 #ifdef LILT_OFFLINE_SURFACE
 static int run_page(Document *d,ObserverResult *out,unsigned states){
@@ -201,6 +209,9 @@ void observe_transcript(const unsigned char *buf,const ObserverInput *in,Observe
     trial_metrics=out;
     guint32 meta[6];
     out->status=OBS_MALFORMED;
+#ifdef LILT_ADMISSION_ONLY
+    if(!compatible(*in)||!envelope(*in,buf)){out->status=OBS_UNPINNED;return;}
+#endif
     if(!in->count||in->count>MAX_ASSETS||in->bytes<sizeof meta)return;
 #ifndef LILT_BUNDLE_FRAME
     if(in->count!=1)return;
@@ -254,14 +265,17 @@ done:
         Node *n=g_ptr_array_index(d->nodes,j);
         if(!tag(n,"script")||template_content(n))continue;
 #ifdef LILT_OFFLINE_SURFACE
-        if(out->candidates+states==SCRIPT_LIMIT)goto done;
+        if(out->candidates+states==SCRIPT_LIMIT){HOLD(A_SLOTS);goto done;}
         if(state_type(attr(n,"type"))){
             /* Raw text, not JS, entities, a URL or an implicit JSON.parse.
              * Preserve invalid JSON too; only the page can interpret it. */
             if(field_has(n,"src")||field_has(n,"nomodule")||!n->raw_offset||
                n->raw_offset>meta[5]||n->raw_length>meta[5]-n->raw_offset||
-               n->raw_length>STATE_ITEM||n->raw_length>STATE_TOTAL-state_bytes)goto done;
+               n->raw_length>STATE_ITEM||n->raw_length>STATE_TOTAL-state_bytes){
+                HOLD(A_BAD_STATE);goto done;
+            }
             n->script=g_strndup((const char *)buf+n->raw_offset,n->raw_length);
+            TRACK(A_STATE);
             states++;state_bytes+=n->raw_length;
             continue;
         }
@@ -270,15 +284,21 @@ done:
 #endif
         out->candidates++;
         if(field_has(n,"nomodule")||(*attr(n,"type")&&!classic_mime(attr(n,"type")))){
+            TRACK(!g_ascii_strcasecmp(attr(n,"type"),"module")?A_MODULE:A_TYPE);
             out->denied++;continue;
         }
         if(field_has(n,"src")){
 #ifdef LILT_BUNDLE_FRAME
             unsigned reason=0;
             g_autofree char *remote=entry_source(d,n,policy,&reason);
-            if(!remote){out->denied++;continue;}
+            if(!remote){
+                TRACK(reason==OMIT_NONCE||reason==OMIT_LAYER||reason==OMIT_META||
+                      reason==OMIT_CREDENTIAL?A_POLICY:A_URL);
+                out->denied++;continue;
+            }
             if(!catalog.remaining){out->missing++;continue;}
             if(!accept_source(d,n,remote,&catalog)){
+                TRACK(A_RESOURCE);HOLD(A_CATALOG);
                 out->denied++;out->status=OBS_REJECTED;goto done;
             }
             out->accepted++;continue;
@@ -287,18 +307,30 @@ done:
             out->missing++;continue;
 #endif
         }
-        if(!entry_policy(policy,attr(n,"nonce"))){out->denied++;continue;}
+        if(!entry_policy(policy,attr(n,"nonce"))){
+            TRACK(n->raw_length?A_POLICY:A_EMPTY);
+            out->denied++;continue;
+        }
         n->script=inline_source(d,&r,n,PROGRAM);
-        if(!n->script)out->denied++;else out->accepted++;
+        if(!n->script){
+            TRACK(!n->raw_length?A_EMPTY:field_has(n,"integrity")?A_INLINE:A_POLICY);
+            out->denied++;
+        }else out->accepted++;
     }
 #ifdef LILT_BUNDLE_FRAME
-    if(catalog.left||catalog.remaining){out->status=OBS_REJECTED;goto done;}
+    if(catalog.left||catalog.remaining){HOLD(A_CATALOG);out->status=OBS_REJECTED;goto done;}
 #endif
     out->status=OBS_OK;
 #ifdef LILT_SOURCE_ONLY_FRAME
     if(!out->accepted||!inventory(d,out))out->status=OBS_REJECTED;
 done:
     (void)0;
+#elif defined(LILT_ADMISSION_ONLY)
+    if(out->missing||out->denied||out->candidates!=out->accepted)HOLD(A_DENIAL);
+    else if(out->accepted&&!admission_wire(d,out,states))HOLD(A_WIRE);
+    else out->marker=A_APPROVED;
+done:
+    if(d)admission_finish(d,out);
 #else
 #ifdef LILT_OFFLINE_SURFACE
     /* Never show a partial acquisition as an accepted document. Keep

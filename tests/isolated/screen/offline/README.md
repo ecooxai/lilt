@@ -118,3 +118,20 @@ copy is presented only after its bytes equal the independent encoder.
 Other cases vary color, width, height and vertical reflow. Output:
 `tmp/present90/report.json` and `tmp/present91/report.json`. No real
 website or desktop is involved.
+
+### Offline admission, not a viewer
+
+The separate `lilt-admission` target performs an internal synthetic static
+layout/paint with no Web JS runtime or HTTP client. This is still confined
+to `https://lilt.invalid/manual`. It emits a fixed 96-byte record, not
+pixels. The host checks binary identity, confinement, counts, category
+consistency, EOF and exit. Missing, disallowed and unrecognized sources
+remain denied. Script eligibility is distinct from style, glyph coverage
+and layout. An eligible script can still throw; there is no event delivery
+or evaluation here.
+
+Use the same monitored build above with an additional
+`-f tests/isolated/screen/offline/admission.mk` and targets
+`lilt-present lilt-admission`, then the same display-free test command
+with `admission.py` in place of `verify.py`. The generated report in
+`tmp/admission92.json` includes only synthetic input hashes and aggregates.

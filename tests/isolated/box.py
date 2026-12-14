@@ -53,6 +53,27 @@ def verify(pid,binary,digest):
     require(len(lines)==1 and lines[0].strip().startswith('lo:') and
             not any(int(x) for x in lines[0].split(':',1)[1].split()),'network isolation')
 
+def admission_fields(a):
+    # There is no realm in this image, and no renderer output channel.
+    require(len(a)==24 and a[0]==iso.DONE and 0<=a[1]<=4 and a[2]<=96 and
+            a[2]==sum(a[3:6]) and a[6]==0 and not any(a[8:14]),'invalid preflight')
+    code,total,allowed,missing,denied=a[1:6]
+    why,layout,nodes=a[7],a[14],a[15]
+    require(why<=16 and layout<=4 and nodes<=256 and total+a[16]<=96 and
+            sum(a[17:])==denied,'invalid preflight counts')
+    if code in (1,2,3):
+        require(not any(a[2:7]) and not any(a[8:]) and
+                (1<=why<=9 if code==3 else why==0),'invalid early decision')
+        return
+    require(10<=why<=16 and 1<=layout<=4 and (code==0)==(why==15),'invalid decision')
+    require(not nodes or (allowed and why in (15,16)),'invalid DOM count')
+    if why in (15,16):
+        require(not missing and not denied and (why==15)==(layout==1) and
+                bool(nodes)==bool(allowed),'invalid dry-run success')
+    if why==10:require(total+a[16]==96,'invalid slot limit')
+    if why==13:require(missing+denied>0,'invalid denial')
+    if why==14:require(allowed and not missing and not denied,'invalid wire refusal')
+
 def probe(binary,cmd,digest,payload,timeout=4.5):
     scan=binary.name=='lilt-scan'
     lookups=binary.name=='lilt-lookup'
@@ -60,7 +81,8 @@ def probe(binary,cmd,digest,payload,timeout=4.5):
     source_only=binary.name=='lilt-inventory'
     lineage=binary.name=='lilt-lineage'
     operand=binary.name=='lilt-operand'
-    bundle=binary.name=='lilt-bundle' or lookups or receivers or source_only or lineage or operand
+    admission=binary.name=='lilt-admission'
+    bundle=binary.name=='lilt-bundle' or lookups or receivers or source_only or lineage or operand or admission
     v2=binary.name=='lilt-page' or scan or bundle
     expected_ready=(iso.READY[0],3 if scan else 2,iso.READY[2],64) if v2 else iso.READY
     if bundle:expected_ready=(iso.READY[0],5,12*1024*1024,96)
@@ -92,6 +114,8 @@ def probe(binary,cmd,digest,payload,timeout=4.5):
             offsets=answer[8:8+n]
             require(n<=7 and tuple(sorted(set(offsets)))==offsets and
                     all(0<x<len(payload) for x in offsets) and not any(answer[8+n:]),'manifest offsets')
+        elif admission:
+            admission_fields(answer)
         elif source_only:
             # Distinct schema on the code-free analyzer only. No dispatched
             # programs, no run output. Each nibble is four fixed flags for

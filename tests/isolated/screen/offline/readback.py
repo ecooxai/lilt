@@ -23,7 +23,7 @@ def runs(mask):
 def ink(image,rect):
     return image.crop(rect).convert('L').point(lambda n:255 if n<165 else 0)
 
-def state_map():
+def state_payload():
     # Reuse the normal bounded discovery and bundle producer. The controller
     # should see exactly the script and state elements already encountered.
     css=('#head{height:65px;padding-top:26px;text-align:center;background:#123042;color:#f5f7e8;font-size:32px}'
@@ -60,6 +60,10 @@ def state_map():
             f'<script {v.JS} src="/assets/route.js" integrity="{v.integrity(second)}"></script>')
     frozen,scanner=v.approved(page(css,markup),[(v.ORIGIN+'/assets/data.js',v.TLS,first),
                                                (v.ORIGIN+'/assets/route.js',v.TLS,second)])
+    return frozen,scanner,len(big.encode())
+
+def state_map():
+    frozen,scanner,size=state_payload()
     def check(img,i,meta,row):
         target=(23,107,98) if i else (118,73,57)
         side=[y for y in range(100,600) if img.getpixel((82,y))==target]
@@ -71,7 +75,7 @@ def state_map():
         require(sum(letters.getprojection()[0])>150,'missing supported scripts')
         meta.update(marker_y=side[0],text_bands=bands,marker_rgb=target,visible_title=True)
     result=v.test('reading',frozen,2,check=check)
-    result.update(discovery_sha=scanner,states=3,largest=len(big.encode()))
+    result.update(discovery_sha=scanner,states=3,largest=size)
     return result
 
 def wrap():

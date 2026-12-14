@@ -8,10 +8,16 @@
 #endif
 #include "../wire.h"
 enum { PAINT_WIDTH=SW, PAINT_HEIGHT=SH };
+#ifndef LILT_ADMISSION_ONLY
 extern guint8 *composed[2];
+#endif
 static int compose_frame(Document *d,unsigned index){
-    if(!d||index>1||composed[index]||(index&&!composed[0])||
-       d->policy_incomplete||d->truncated||d->capture_allowed||d->capture_all)return 0;
+    if(!d||d->policy_incomplete||d->truncated||d->capture_allowed||d->capture_all)return 0;
+#ifdef LILT_ADMISSION_ONLY
+    if(index)return 0;
+#else
+    if(index>1||composed[index]||(index&&!composed[0]))return 0;
+#endif
     cairo_surface_t *surface=cairo_image_surface_create(CAIRO_FORMAT_RGB24,SW,SH);
     cairo_t *context=cairo_create(surface);
     render(d,context,SW,SH);
@@ -20,6 +26,7 @@ static int compose_frame(Document *d,unsigned index){
     int ok=data&&!d->truncated&&cairo_status(context)==CAIRO_STATUS_SUCCESS&&
            cairo_surface_status(surface)==CAIRO_STATUS_SUCCESS&&
            cairo_image_surface_get_stride(surface)==SW*4;
+#ifndef LILT_ADMISSION_ONLY
     if(ok){
         guint8 *out=composed[index]=g_malloc(SN);
         for(size_t n=0;n<SW*SH;n++){
@@ -28,6 +35,7 @@ static int compose_frame(Document *d,unsigned index){
             *out++=(guint8)data[n];
         }
     }
+#endif
     cairo_destroy(context);cairo_surface_destroy(surface);
     return ok;
 }

@@ -21,6 +21,13 @@ static struct {
     unsigned size,characters,lines;
     gboolean failed;
 } font_page;
+#ifdef LILT_ADMISSION_ONLY
+static int text_fault;
+int embedded_text_fault(void){return text_fault;}
+#define TEXT_FAULT(code) do{if(!text_fault)text_fault=(code);}while(0)
+#else
+#define TEXT_FAULT(code) ((void)0)
+#endif
 static int font_size_prepare(unsigned size){
     if(font_page.failed)return 0;
     if(!font_page.library){
@@ -77,7 +84,7 @@ static int shape(const gunichar *u,int length,unsigned size,FriBidiParType *base
         if(script==HB_SCRIPT_COMMON||script==HB_SCRIPT_INHERITED)script=HB_SCRIPT_INVALID;
         if(!nr||levels[i]!=runs[nr-1].level||
            (script&&runs[nr-1].script&&runs[nr-1].script!=script)){
-            if(nr==TEXT_RUNS)return 0;
+            if(nr==TEXT_RUNS){TEXT_FAULT(2);return 0;}
             runs[nr++]=(Sequence){i,i+1,at[i],script,levels[i]};
         }else{
             runs[nr-1].to=i+1;
@@ -108,7 +115,8 @@ static int shape(const gunichar *u,int length,unsigned size,FriBidiParType *base
             unsigned cluster=ids[k].cluster;
             /* An uncovered character is an explicit unsupported surface,
              * not a question mark presented as a successfully drawn glyph. */
-            if(!ids[k].codepoint||cluster>=(unsigned)length)goto done;
+            if(!ids[k].codepoint){TEXT_FAULT(1);goto done;}
+            if(cluster>=(unsigned)length)goto done;
             double step=pos[k].x_advance/64.;
             if(measure){measure[cluster].width+=step;measure[cluster].start=TRUE;}
             if(line){
@@ -125,10 +133,11 @@ done:
     return valid;
 }
 int embedded_width(const Style *style,const char *text,double *result){
-    if(strlen(text)>TEXT_PARAGRAPH*4||!g_utf8_validate(text,-1,NULL))return 0;
+    if(strlen(text)>TEXT_PARAGRAPH*4){TEXT_FAULT(2);return 0;}
+    if(!g_utf8_validate(text,-1,NULL))return 0;
     glong length=0;
     g_autofree gunichar *u=g_utf8_to_ucs4_fast(text,-1,&length);
-    if(length>TEXT_PARAGRAPH)return 0;
+    if(length>TEXT_PARAGRAPH){TEXT_FAULT(2);return 0;}
     *result=0;
     int begin=0;
     for(int i=0;i<=length;i++){
@@ -161,7 +170,7 @@ static void grid_draw(cairo_t *cr,const char *label,double x,double y,unsigned s
 static int wrapped(Flow *f,const gunichar *u,int count,int byte_start,unsigned size,double height,
                    guint *span_start){
     if(count==0){
-        if(++font_page.lines>TEXT_LINES)return 0;
+        if(++font_page.lines>TEXT_LINES){TEXT_FAULT(2);return 0;}
         if(!f->parent->style.zero_line)f->y+=height;
         f->parent->line_used=TRUE;
         return 1;
@@ -183,7 +192,7 @@ static int wrapped(Flow *f,const gunichar *u,int count,int byte_start,unsigned s
     const Style *s=&f->parent->style;
     int start=0;
     while(start<count){
-        if(++font_page.lines>TEXT_LINES)return 0;
+        if(++font_page.lines>TEXT_LINES){TEXT_FAULT(2);return 0;}
         double indent=f->parent->line_used?0:s->indent;
         double limit=MAX(1,f->w-indent);
         int end=count,last=-1;
@@ -238,6 +247,7 @@ static void grid_layout(Flow *f){
     const Style *s=&f->parent->style;
     unsigned size=grid_unit(s);
     double h=s->line>0?s->line:ceil(size*1.2);
+    if(f->text->len>4*TEXT_PARAGRAPH)TEXT_FAULT(2);
     if(font_page.failed||f->text->len>4*TEXT_PARAGRAPH||
        !g_utf8_validate(f->text->str,(gssize)f->text->len,NULL)){
         f->frame->doc->truncated=TRUE;return;
@@ -245,6 +255,7 @@ static void grid_layout(Flow *f){
     glong count;
     g_autofree gunichar *u=g_utf8_to_ucs4_fast(f->text->str,-1,&count);
     if(count>TEXT_PARAGRAPH||count>TEXT_FRAME-font_page.characters){
+        TEXT_FAULT(2);
         f->frame->doc->truncated=TRUE;return;
     }
     font_page.characters+=(unsigned)count;
