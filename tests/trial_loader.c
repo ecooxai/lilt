@@ -2,6 +2,7 @@
  * loopback ports on the same scheme; the optional test CA applies to this
  * one session only. Document and program paths are fixed by the runner. */
 #include "trial_known.h"
+#include "policy_cases.h"
 
 typedef struct {const char *path,*title; int scripts;} Expect;
 static const Expect checks[]={
@@ -144,6 +145,7 @@ int main(int argc,char **argv){
         g_assert_no_error(error);g_assert_nonnull(db);
         soup_session_set_tls_database(session,db);g_object_unref(db);
     }
+    check_resources(base,session);
     guint64 last_id=0;
     for(guint i=0;i<G_N_ELEMENTS(checks);i++){
         const Expect *t=&checks[i];

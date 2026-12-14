@@ -134,6 +134,9 @@ char *form_target(Document *d,Node *which,GError **err){
     if(!http(base)||!same_origin(d->url,base)){
         g_free(base);return problem(err,"This preview can submit only to the current site's origin.");
     }
+    if(!policy_url(d,CSP_FORM,base)){
+        g_free(base);return problem(err,"The page's content security policy blocked this form.");
+    }
     char *hash=strchr(base,'#');if(hash)*hash++='\0';
     char *query=strchr(base,'?');if(query)*query='\0';
     GString *out=g_string_new(base);g_string_append_c(out,'?');gboolean first=TRUE;
@@ -179,6 +182,9 @@ char *video_target(Document *d,Node *n,GError **err){
     char *uri=resolve_url(d->base,src);
     if(!uri||!safe_child(d->url,uri)){
         g_free(uri);return problem(err,"This preview plays only co-located, trusted media.");
+    }
+    if(!policy_url(d,CSP_MEDIA,uri)){
+        g_free(uri);return problem(err,"The page's content security policy blocked this video.");
     }
     if(!clip_source_allowed(d->url)){
         g_free(uri);return problem(err,"Remote video is not enabled. Use local files or loopback fixtures.");

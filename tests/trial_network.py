@@ -3,7 +3,7 @@
 from contextlib import ExitStack
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from threading import Thread
-import base64,hashlib,os,subprocess,tempfile,time,ssl
+import base64,hashlib,os,subprocess,tempfile,time,ssl,struct,zlib
 from pathlib import Path
 
 POLICY="default-src 'none'; script-src 'self'; object-src 'none'; base-uri 'none'"
@@ -84,8 +84,44 @@ def form(n,other):
     if n.startswith("read-"):
         header += "; connect-src 'none'" if n=="read-policy" else "; connect-src 'self'"
         code=f'<script src="/{n}.js"></script>'
-    if n.startswith(("read-media-","read-dual-")):code='<video id="media" controls></video>'+code
+    if n.startswith(("read-media-","read-dual-")):
+        header+="; media-src blob:"
+        code='<video id="media" controls></video>'+code
     return BASE+code.encode()+b"</body>",mime,header
+
+def png():
+    def chunk(name,data):
+        return struct.pack('!I',len(data))+name+data+struct.pack('!I',zlib.crc32(name+data))
+    return (b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('!IIBBBBB',1,1,8,2,0,0,0))+
+            chunk(b'IDAT',zlib.compress(b'\0\x01\x02\x03'))+chunk(b'IEND',b''))
+
+def policy_page(name,host,other):
+    css='#item{height:56px}'
+    attr='width:77px'
+    nonce='Test+42=='
+    digest=sri('sha256',css.encode())
+    inline=sri('sha384',attr.encode())
+    header={
+      'open':None,
+      'base':"default-src 'self'; object-src 'none'",
+      'deny':"default-src 'none'; form-action 'none'; base-uri 'none'",
+      'allow':("default-src 'none'; img-src "+host+"; form-action 'self'; media-src blob:; "
+               "style-src 'none'; style-src-elem 'self' 'nonce-"+nonce+"'; style-src-attr 'unsafe-inline'"),
+      'hash':"default-src 'none'; style-src 'unsafe-hashes' '"+digest+"' '"+inline+"'; media-src 'self'",
+      'changed':"default-src 'none'; style-src 'unsafe-inline' '"+digest+"' '"+inline+"'; img-src "+other,
+      'meta':"default-src *; style-src 'unsafe-inline'; base-uri 'self'",
+      'multi':"default-src 'self'; style-src 'unsafe-inline', img-src 'none'; form-action 'none'",
+      'first':"img-src 'none'; img-src 'self'; style-src-elem 'none'; style-src 'unsafe-inline'",
+      'restrict':"default-src 'none'; script-src 'self'; style-src 'nonce-wrong'; media-src 'none'"
+    }[name]
+    meta='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; form-action \'none\'; base-uri \'none\'">' if name=='meta' else ''
+    if name=='changed':css+=' '
+    body=f"""<!doctype html><html><head>{meta}<base href="/relative/">
+    <link rel=stylesheet href="/theme-{name}.css"><style nonce="{nonce}">{css}</style></head>
+    <body><div id=item style="{attr}">item</div>
+    <img src="/pixel-{name}.png"><video src="/stop.mp4" poster="/poster-{name}.png"></video>
+    <form action="/submit"><button type=submit>send</button></form></body></html>"""
+    return body.encode(),'text/html',header
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
@@ -106,7 +142,10 @@ class Handler(BaseHTTPRequestHandler):
               "same.js":('if(window.origin==="'+host+'")document.title="correct origin";').encode(),
               "denied-media.js":b'navigator.mediaDevices.getUserMedia({video:true}).catch(e=>document.title=e.name);'}
         allow=[]
-        if name.startswith("cors-") and name.endswith(".js"):
+        if name.startswith('policy-'):body,mime,header=policy_page(name[7:],host,other)
+        elif name.startswith(('pixel-','poster-')):body=png();mime='image/png'
+        elif name.startswith('theme-'):body=b'#item{margin-left:19px}';mime='text/css'
+        elif name.startswith("cors-") and name.endswith(".js"):
             kind=name[5:-3]
             options={'same-only':"{mode:'same-origin'}",'nocors':"{mode:'no-cors'}",
                       'credentials':"{credentials:'include'}",'omit':"{credentials:'omit'}",
@@ -322,6 +361,14 @@ def exercise(scheme):
             out=subprocess.run(cmd,env=env,timeout=18,check=False,stdout=subprocess.PIPE,text=True)
             print(out.stdout,flush=True,end='')
             out.check_returncode()
+            assert out.stdout.count('resource policy:')==10
+            images={'open','base','allow'}
+            styles={'open','base','allow'}
+            for case in ('open','base','deny','allow','hash','changed','meta','multi','first','restrict'):
+                for kind,ext,allowed in [('pixel','png',images),('poster','png',images),('theme','css',styles)]:
+                    path=f'/{kind}-{case}.{ext}'
+                    assert primary.requests.count(path)==int(case in allowed),(path,primary.requests.count(path))
+            assert '/stop.mp4' not in primary.requests and '/submit' not in primary.requests
             counts.append(out.stdout.count('trial '))
             if counts[-1]==91:
                 for fmt,tracks in TRACKS.items():

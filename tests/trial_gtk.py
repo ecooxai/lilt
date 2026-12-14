@@ -23,7 +23,7 @@ class Sender(BaseHTTPRequestHandler):
         mime,body=match
         self.send_response(200)
         if mime=='text/html':
-            self.send_header('Content-Security-Policy',POLICY+"; connect-src 'self'")
+            self.send_header('Content-Security-Policy',POLICY+"; connect-src 'self'; media-src blob:; style-src 'unsafe-inline'")
         self.send_header('Content-Type',mime)
         self.send_header('Content-Length',str(len(body)))
         self.send_header('X-Content-Type-Options','nosniff')

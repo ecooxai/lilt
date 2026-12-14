@@ -15,6 +15,11 @@
 
 typedef struct Document Document;
 typedef struct ScriptSession ScriptSession;
+typedef struct DocPolicy DocPolicy;
+typedef enum {
+    CSP_DEFAULT,CSP_IMAGE,CSP_MEDIA,CSP_CONNECT,CSP_STYLE,CSP_STYLE_ELEM,CSP_STYLE_ATTR,
+    CSP_SCRIPT,CSP_SCRIPT_ELEM,CSP_BASE,CSP_FORM,CSP_COUNT
+} PolicyKind;
 typedef enum { FLEX_AUTO,FLEX_START,FLEX_END,FLEX_CENTER,FLEX_STRETCH,FLEX_BETWEEN,FLEX_AROUND,FLEX_EVEN } FlexAlign;
 typedef struct {
     char *url, *mime, *refresh, *csp;
@@ -82,6 +87,7 @@ typedef struct { char *selector,*body,*media; unsigned priority,order,pseudo,lay
 typedef struct { double x,y,w,h; const char *href; } Link;
 struct Document {
     LiltOrigin origin;
+    DocPolicy *policy;
     ScriptSession *session;
     gboolean action_limit;
     guint synthetic_sources;
@@ -114,6 +120,10 @@ const char *attr(const Node *node,const char *key);
 gboolean tag(const Node *node,const char *name);
 Document *parse_document(const char *url,const char *source,size_t size);
 void free_document(Document *d);
+void policy_add(Document *d,const char *raw);
+void policy_clear(Document *d);
+gboolean policy_url(const Document *d,PolicyKind kind,const char *url);
+gboolean policy_inline(const Document *d,PolicyKind kind,const Node *n,const char *text);
 void clear_generated(Node *n);
 Document *document_from_response(Response *r,GError **err);
 gboolean css_color(const char *text,const GdkRGBA *current,GdkRGBA *out);

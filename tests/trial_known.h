@@ -22,7 +22,7 @@ static int acquire_for(Document *d,const Response *r,SoupSession *session,GCance
            (field_has(n,"nomodule")&&!module)||field_has(n,"nonce"))continue;
         if(*attr(n,"type")&&!module&&!classic_mime(attr(n,"type")))continue;
         char *url=resolve_url(d->url,src);
-        if(!url||!origin_allows(&d->origin,url)){g_free(url);continue;}
+        if(!url||!origin_allows(&d->origin,url)||!policy_url(d,CSP_SCRIPT_ELEM,url)){g_free(url);continue;}
         requested++;
         gsize allowance=budget.left;
         Response *js=request_with_origin(url,d->url,allowance,session,parent,NULL,NULL,&budget);

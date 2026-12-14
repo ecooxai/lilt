@@ -175,7 +175,8 @@ static Response *request_with_origin(const char *uri,const char *resource_owner,
         const char *mime=soup_message_headers_get_content_type(headers,NULL);
         r->mime=g_strdup(mime?mime:"text/plain");
         const char *policy=soup_message_headers_get_list(headers,"Content-Security-Policy");
-        if(policy)r->csp=g_strdup(strlen(policy)<=4096?policy:"unsupported");
+        if(policy)r->csp=g_strdup(strlen(policy)<=16384?policy:
+            "default-src 'none'; script-src 'none'; base-uri 'none'; form-action 'none'");
         const char *refresh=soup_message_headers_get_one(headers,"Refresh");
         if(!resource_owner&&refresh&&strlen(refresh)<=LILT_MAX_URI)r->refresh=g_strdup(refresh);
         r->body=read_bounded(is,limit,c,err,budget);g_object_unref(is);g_object_unref(msg);
@@ -229,9 +230,8 @@ static GdkPixbuf *image_decode(Response *r){
     g_object_unref(loader);return p;
 }
 #include "local_script.h"
-void load_resources(Document *doc,GCancellable *c){
+static void resources_with_session(Document *doc,GCancellable *c,SoupSession *session){
     local_programs(doc,c);
-    SoupSession *session=new_session();soup_session_set_timeout(session,4);
     int count=0;size_t pixels=0;ResourceBudget budget={0};
     for(guint i=0;i<doc->nodes->len&&count<16&&pixels<5000000;i++){
         if(g_cancellable_is_cancelled(c)||(budget.cancel&&!budget_open(&budget)))break;
@@ -242,7 +242,8 @@ void load_resources(Document *doc,GCancellable *c){
         const char *rel=attr(n,sheet?"href":video?"poster":"src");
         if(!*rel)continue;
         char *url=resolve_url(doc->base,rel);
-        if(!url||!(web(doc->url)?origin_allows(&doc->origin,url):safe_child(doc->url,url))){
+        if(!url||!(web(doc->url)?origin_allows(&doc->origin,url):safe_child(doc->url,url))||
+           !policy_url(doc,sheet?CSP_STYLE_ELEM:CSP_IMAGE,url)){
             g_free(url);continue;
         }
         if(!budget.cancel)budget_start(&budget,c,5*G_TIME_SPAN_SECOND,8*1024*1024,32);
@@ -260,6 +261,10 @@ void load_resources(Document *doc,GCancellable *c){
         free_response(r);
     }
     if(budget.cancel)budget_finish(&budget);
+}
+void load_resources(Document *doc,GCancellable *c){
+    SoupSession *session=new_session();soup_session_set_timeout(session,4);
+    resources_with_session(doc,c,session);
     g_object_unref(session);
 }
 

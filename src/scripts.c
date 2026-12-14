@@ -81,6 +81,7 @@ static gboolean collect_page(Document *doc,ScriptPage *p){
 #ifdef LILT_TEST_NETWORK
     if(g_str_has_prefix(doc->url,"http://127.0.0.1:")||g_str_has_prefix(doc->url,"https://127.0.0.1:"))p->mse_allowed=1;
 #endif
+    if(p->mse_allowed&&!policy_url(doc,CSP_MEDIA,"blob:"))p->mse_allowed=0;
 #endif
     /* The local lab presents a virtual filesystem root, not the user's
      * private paths. Network fixtures keep their actual URL and origin. */

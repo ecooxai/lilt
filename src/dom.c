@@ -34,7 +34,7 @@ static void drop_rule(gpointer ptr){
 }
 void free_document(Document *d){
     if(!d)return;
-    scripts_close(d);find_clear(d);
+    scripts_close(d);find_clear(d);policy_clear(d);
     g_clear_pointer(&d->buffered_clip,g_bytes_unref);g_free(d->buffered_type);
     g_clear_pointer(&d->buffered_audio,g_bytes_unref);
     g_clear_pointer(&d->feed,feed_release);
@@ -129,9 +129,9 @@ static char *raw_text(const char *start,const char *end,gboolean xml){
     }
     return g_string_free(out,FALSE);
 }
-static Document *parse_mode(const char *url,const char *source,size_t size,gboolean xml){
+static Document *parse_mode(const char *url,const char *source,size_t size,gboolean xml,const char *csp){
     Document *d=g_new0(Document,1);
-    origin_init(&d->origin,url);
+    origin_init(&d->origin,url);policy_add(d,csp);
     d->nodes=g_ptr_array_new_with_free_func(drop_node);
     d->rules=g_ptr_array_new_with_free_func(drop_rule);
     d->controls=g_ptr_array_new();
@@ -222,16 +222,25 @@ static Document *parse_mode(const char *url,const char *source,size_t size,gbool
         }
         if(!closed)d->policy_incomplete=TRUE;
         if(structural)continue;
+        /* Never reconstruct document permissions from mutable DOM after a
+         * script runs. Meta policies narrow, never replace, the response. */
+        if(tag(n,"meta")&&!g_ascii_strcasecmp(attr(n,"http-equiv"),"content-security-policy"))
+            policy_add(d,attr(n,"content"));
         if(tag(n,"base") && *attr(n,"href") && !strcmp(d->base,url)){
             char *base=resolve_url(url,attr(n,"href"));
-            if(base){g_free(d->base);d->base=base;}
+            if(base&&policy_url(d,CSP_BASE,base)){g_free(d->base);d->base=base;}
+            else g_free(base);
         }
         if(among(n->name,"script style title textarea")){
             const char *e=raw_end(p,n->name);
             if(!e){d->policy_incomplete=TRUE;e=p+strlen(p);}
             if(tag(n,"script")&&enable_local_scripts&&g_str_has_prefix(url,"file:///")&&!(n->attr&&g_hash_table_contains(n->attr,"src"))&&e-p<=131072&&
                (!*attr(n,"type")||!g_ascii_strcasecmp(attr(n,"type"),"module")||!g_ascii_strcasecmp(attr(n,"type"),"text/javascript")||!g_ascii_strcasecmp(attr(n,"type"),"application/javascript")))
-                n->script=raw_text(p,e,xml);
+            {
+                char *text=raw_text(p,e,xml);
+                if(policy_inline(d,CSP_SCRIPT_ELEM,n,text))n->script=text;
+                else g_free(text);
+            }
             if(tag(n,"style") && e-p<=262144){
                 char *css=raw_text(p,e,xml);add_sheet(d,n,css);
                 if(enable_local_scripts&&g_str_has_prefix(url,"file:///")&&e-p<2048)n->script=css;
@@ -248,13 +257,13 @@ static Document *parse_mode(const char *url,const char *source,size_t size,gbool
     g_free(buf);return d;
 }
 Document *parse_document(const char *url,const char *source,size_t size){
-    return parse_mode(url,source,size,FALSE);
+    return parse_mode(url,source,size,FALSE,NULL);
 }
 Document *document_from_response(Response *r,GError **err){
     gsize n=0;const char *p=g_bytes_get_data(r->body,&n);
     if(!p)p="";
     if(!g_ascii_strcasecmp(r->mime,"text/html") || !g_ascii_strcasecmp(r->mime,"application/xhtml+xml"))
-        return parse_mode(r->url,p,n,!g_ascii_strcasecmp(r->mime,"application/xhtml+xml"));
+        return parse_mode(r->url,p,n,!g_ascii_strcasecmp(r->mime,"application/xhtml+xml"),r->csp);
     if(g_str_has_prefix(r->mime,"text/") || !strcmp(r->mime,"application/json")){
         char *valid=g_utf8_make_valid(p,MIN(n,LILT_MAX_TEXT/6));
         char *escaped=g_markup_escape_text(valid,-1);char *body=g_strdup_printf("<body><pre>%s</pre></body>",escaped);

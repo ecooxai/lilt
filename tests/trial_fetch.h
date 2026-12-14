@@ -34,8 +34,8 @@ static void start_peer(Document *d,const Response *r,SoupSession *s,const char *
     lease->url=g_strdup(d->url);lease->origin=d->origin;
     lease->agent=g_strdup(ua_current());
     if(g_str_has_prefix(d->url,"https://"))lease->authority=g_object_ref(soup_session_get_tls_database(s));
-    lease->allow_connect=connect_allowed(r->csp,NULL);
-    if(peer&&connect_allowed(r->csp,peer))lease->peer=g_strdup(peer);
+    lease->allow_connect=connect_allowed(r->csp,NULL)&&policy_url(d,CSP_CONNECT,d->url);
+    if(peer&&connect_allowed(r->csp,peer)&&policy_url(d,CSP_CONNECT,peer))lease->peer=g_strdup(peer);
     for(guint i=0;(lease->allow_connect||lease->peer)&&i<d->nodes->len;i++){
         Node *n=g_ptr_array_index(d->nodes,i);
         if(!tag(n,"meta")||g_ascii_strcasecmp(attr(n,"http-equiv"),"content-security-policy"))continue;

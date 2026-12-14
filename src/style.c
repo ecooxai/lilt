@@ -159,6 +159,7 @@ static void add_group(Document *d,const char *text,guint layer,const char *media
 }
 void add_css(Document *d,const char *text){add_group(d,text,0,NULL,0);}
 void add_sheet(Document *d,Node *owner,const char *text){
+    if(tag(owner,"style")&&!policy_inline(d,CSP_STYLE_ELEM,owner,text))return;
     guint first=d->rules->len;
     add_css(d,text);
     for(guint i=first;i<d->rules->len;i++)((Rule *)g_ptr_array_index(d->rules,i))->owner=owner;
@@ -865,11 +866,13 @@ void compute_styles(Document *d,int width,int height){
                 Rule *r=g_ptr_array_index(d->rules,j);
                 if(r->enabled&&matches(d,n,r->selector))selected[count++]=r;
             }
+            const char *inline_css=attr(n,"style");
+            if(*inline_css&&!policy_inline(d,CSP_STYLE_ATTR,n,inline_css))inline_css="";
             /* A later custom property is visible to earlier var() references;
              * computed foreground color is similarly available to backgrounds. */
             for(int phase=0;phase<3&&d->work<3000000;phase++){
                 for(int j=0;j<count;j++)cascade(d,n,selected[j],ref,FALSE,phase);
-                declarations(d,n,attr(n,"style"),ref,FALSE,phase);
+                declarations(d,n,inline_css,ref,FALSE,phase);
                 /* !important reverses layer order, but not specificity. */
                 for(int end=count;end;){
                     int begin=end-1;
@@ -877,7 +880,7 @@ void compute_styles(Document *d,int width,int height){
                     for(int j=begin;j<end;j++)cascade(d,n,selected[j],ref,TRUE,phase);
                     end=begin;
                 }
-                declarations(d,n,attr(n,"style"),ref,TRUE,phase);
+                declarations(d,n,inline_css,ref,TRUE,phase);
             }
         }
         if(d->work>=3000000)d->truncated=TRUE;

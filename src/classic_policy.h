@@ -19,7 +19,8 @@ static gboolean classic_policy(const char *header){
         else if(!g_ascii_strcasecmp(name,"script-src"))at=1;
         else if(!g_ascii_strcasecmp(name,"script-src-elem"))at=2;
         else if(g_ascii_strcasecmp(name,"base-uri")&&g_ascii_strcasecmp(name,"object-src")&&
-                g_ascii_strcasecmp(name,"connect-src"))valid=FALSE;
+                g_ascii_strcasecmp(name,"connect-src")&&g_ascii_strcasecmp(name,"media-src")&&
+                g_ascii_strcasecmp(name,"style-src"))valid=FALSE;
         for(int j=1;parts[j];j++)if(*parts[j]){
             if(token)valid=FALSE;
             token=parts[j];
@@ -31,6 +32,8 @@ static gboolean classic_policy(const char *header){
             char tuple[320];
             if(origin_authority(token,tuple,sizeof tuple)&&!strcmp(token,tuple))mode=2;
         }
+        if(!mode&&token&&!g_ascii_strcasecmp(name,"media-src")&&!g_ascii_strcasecmp(token,"blob:"))mode=3;
+        if(!mode&&token&&!g_ascii_strcasecmp(name,"style-src")&&!g_ascii_strcasecmp(token,"'unsafe-inline'"))mode=3;
         if(!mode)valid=FALSE;
         if(at>=0){if(choice[at])valid=FALSE;choice[at]=mode;}
         g_strfreev(parts);

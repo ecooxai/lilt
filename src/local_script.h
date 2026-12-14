@@ -77,7 +77,7 @@ static void local_programs(Document *d,GCancellable *cancel){
         if(!*src||field_has(n,"integrity")||
            (*type&&!module&&g_ascii_strcasecmp(type,"text/javascript")&&g_ascii_strcasecmp(type,"application/javascript")))continue;
         char *resolved=resolve_url(d->base,src);loads++;
-        if(resolved&&g_str_has_prefix(resolved,folder)){
+        if(resolved&&g_str_has_prefix(resolved,folder)&&policy_url(d,CSP_SCRIPT_ELEM,resolved)){
             n->script=sibling_program(d->url,resolved,remaining,cancel);
             if(n->script)n->script_url=g_strconcat("file:///",resolved+strlen(folder),NULL);
         }

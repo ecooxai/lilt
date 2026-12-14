@@ -5,7 +5,7 @@ SYS_LIBS := $(shell pkg-config --libs $(PKGS))
 CPPFLAGS += -I. $(SYS_CFLAGS)
 CFLAGS ?= -std=c11 -O2 -g -Wall -Wextra -Wpedantic
 LDLIBS += $(SYS_LIBS) -lm -pthread
-ENGINE = src/origin.c src/stream.c src/record.c src/controls.c src/identity.c src/compositor.c src/scripts.c src/dom.c src/net.c src/navigation.c src/find.c src/color.c src/style.c src/render.c src/home.c
+ENGINE = src/origin.c src/policy.c src/stream.c src/record.c src/controls.c src/identity.c src/compositor.c src/scripts.c src/dom.c src/net.c src/navigation.c src/find.c src/color.c src/style.c src/render.c src/home.c
 MEDIA = $(wildcard media/*.c) media/mse/mse.c media/dual/dual.c
 ISOLATION_READY := $(shell test -r media/decoder/build.sh && sh media/decoder/build.sh --available && echo yes)
 ifeq ($(ISOLATION_READY),yes)
