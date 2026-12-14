@@ -61,6 +61,7 @@ typedef struct Node {
     int toggle;
     gboolean scriptable;
     guint8 virtual_frame;
+    guint32 raw_offset,raw_length; /* offsets only, for script policy diagnostics */
     GHashTable *attr;
     struct Node *parent, *first, *last, *next, *prev;
     Style style;

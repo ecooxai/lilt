@@ -182,6 +182,7 @@ smoke-core:
 	sh tests/script.sh
 	/usr/bin/python3 tests/controls_loopback.py
 smoke-bridge:
+	/usr/bin/python3 tests/readiness.py
 	/usr/bin/python3 tests/dom_script.py
 	/usr/bin/python3 tests/trial_network.py
 smoke-ui:
