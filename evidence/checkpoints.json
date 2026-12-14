@@ -694,5 +694,17 @@
     68,
     "Recheck the two anonymous YouTube entries in the isolated QuickJS profile",
     "19:41:13–15 UTC. Watch dispatched 46 of 46 admitted scripts, reported three errors, and changed three DOM rows. Search dispatched 38 of 38, reported two errors, and changed one row. The first issue in both runs was the 7th script reading .prototype on undefined; no causal interface identified. No player, accepted media request, playback or confirmed results. No V8 replay. See evidence/diagnostics/20261214-isolated-entry/script72-quickjs.json."
+  ],
+  [
+    "71d83c9",
+    68,
+    "Share viewport queries between CSS, V8 and QuickJS",
+    "40 media conditions × five viewport sizes with matching script verdicts and actual CSS paint per engine. A private GTK resize and zoom sequence on each verified threshold and DPR changes, paint, no duplicate on redraw and canceled navigation."
+  ],
+  [
+    "4a94603",
+    68,
+    "Refresh the desktop after the 42-stage responsive layout gate",
+    "Both workers and Chrome 156 returned successfully on all 50 selected CSSOM View/media tests (49 directly asserted; one no-throw). 12 separate controls. 22 mixed samples, no newly lost shared cases. Monitored 232 seconds, peak sampled tree PSS 1056.7 MiB during build; no resource flags. See evidence/standards/view73r.json."
   ]
 ]
