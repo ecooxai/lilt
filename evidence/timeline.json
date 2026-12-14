@@ -869,6 +869,17 @@
       "pacific": "2026-12-14 08:13:56 PST",
       "elapsed_seconds": 25909,
       "elapsed": "07:11:49"
+    },
+    {
+      "commit": "7ac17ca49793bdf3f0be18d93ec0699ee9eee237",
+      "score": 60,
+      "title": "Disposable observer for pinned synthetic HTTPS transcripts",
+      "proof": "Two independent 22/22 observer runs. 47/39 generated programs at representative byte lengths changed title, text, class and structure; no external source. Denied file/device/socket, no environment, clean FD pair, validators, catalog misses, 3s watchdog, cancellation and restart. Marker counts only, no graphics. 5.833s build. Repeats 3.378s each, 20.69/20.43 MiB sampled peak PSS, 26540/25992 KiB child maximum RSS, .016/.004 MiB writes; no flags. evidence/standards/observer50.json. No shipping changes, :100 stays f611db4.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 16:20:06 UTC",
+      "pacific": "2026-12-14 08:20:06 PST",
+      "elapsed_seconds": 26279,
+      "elapsed": "07:17:59"
     }
   ],
   "visuals": [

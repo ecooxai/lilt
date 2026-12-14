@@ -458,6 +458,15 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   571.91 MiB, +5.258 MiB artifacts and 68.703 MiB writes, no flags. Paired
   evidence/standards/nav49.json and three static tabs, no public script
   execution.
+- 7ac17ca 60/100: Disposable observer for pinned synthetic HTTPS transcripts.
+  Two independent 22/22 observer runs. 47/39 generated programs at
+  representative byte lengths changed title, text, class and structure; no
+  external source. Denied file/device/socket, no environment, clean FD pair,
+  validators, catalog misses, 3s watchdog, cancellation and restart. Marker
+  counts only, no graphics. 5.833s build. Repeats 3.378s each, 20.69/20.43
+  MiB sampled peak PSS, 26540/25992 KiB child maximum RSS, .016/.004 MiB
+  writes; no flags. evidence/standards/observer50.json. No shipping changes,
+  :100 stays f611db4.
 
 ## Next priorities
 
