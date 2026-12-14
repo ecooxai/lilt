@@ -118,6 +118,9 @@ static unsigned coordinate(const char **p){
     }
     return n;
 }
+#ifdef LILT_LINEAGE_TEST
+#include "lineage.h"
+#endif
 static unsigned frame_api(const char *trace,const ScriptPage *document,const ProgramInfo *info,
                           const char *body,unsigned *frame,int prototype){
     const char *p=strchr(trace,'(');
@@ -154,6 +157,10 @@ static unsigned frame_api(const char *trace,const ScriptPage *document,const Pro
     }
     if(column!=1||cur>end)return 0;
     unsigned api=near_api(s,(size_t)(end-s),(size_t)(cur-s),prototype);
+#ifdef LILT_LINEAGE_TEST
+    if(prototype&&!api&&trial_metrics->issue_kind==0)
+        return binding_origin(document,info,body,idx,cur,trace,frame);
+#endif
 #ifdef LILT_RECEIVER_TEST
     /* No lookup, eval or contents: a fixed syntactic category only when
      * the original classifier cannot identify a standard receiver. */
@@ -204,6 +211,9 @@ static void entry_report(JSContext *c,JSValueConst exception,const char *message
     int prototype=(code==25||code==37||code==39)&&strlen(message)<512&&
                   strstr(message,"'prototype'")!=NULL;
     unsigned api=frame_slot(c,exception,doc,info,body,&frame,prototype);
+#ifdef LILT_LINEAGE_TEST
+    if(frame>=8&&code!=25){api=0;frame=0;}
+#endif
 #ifdef LILT_RECEIVER_TEST
     if(frame>=6&&code!=25){api=0;frame-=5;}
     if(prototype&&code==25&&!api&&trial_current_program<doc->scripts){

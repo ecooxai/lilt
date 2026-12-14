@@ -176,3 +176,37 @@ templates and computed properties may defeat or confuse the heuristic.
   -f tests/isolated/inventory.mk isolated-inventory
 /usr/bin/python3 tests/monitor.py inventory-check /usr/bin/python3 -B -O tests/isolated/inventory.py
 ```
+
+### Locating an unrecognized prototype receiver
+
+A separate **QuickJS synthetic diagnostic**, not an application permission.
+Its mixed inline/external fixtures run in the same disconnected, preflighted
+box as the baseline. The exported 96-byte structure is unchanged. At most
+the first issue can receive a fixed syntactic hint. This uses the same
+native error coordinates as the baseline. No JS value is inspected, no
+getter or function invoked again, and no page-chosen identifier, stack,
+argument, byte offset or source text crosses the boundary.
+
+- Recognizes some simple local assignments, explicit formals and directly
+  called functions, standard-spelling or other global references, members,
+  calls and simple computed keys. Only exact entries in the existing
+  216-name interface table may be reported by name.
+- Looks for direct assignment syntax in the **scheduled** program order.
+  Prior/later/both/none/incomplete describes candidate statements, not
+  observed execution, mutation, dependency ownership or causality.
+- Per invocation: up to 1 MiB lexical input, 512 KiB per source, 130,000
+  tokens per source, five alias steps. Conservative on unsupported forms;
+  regexes, scoping, aliases, conditional logic and templates can confuse
+  the lexical subset. It is not a JS parser or a general debugging API.
+- The fixture driver has no live flag, network input or arguments. It runs
+  the same bytes through both workers and demands equal dispatch, phase,
+  commit, fault family and fault order. In one A/B case only script defer
+  changes; blocking execution must commit the ready state. That example
+  does not diagnose any website.
+
+```sh
+/usr/bin/python3 tests/monitor.py lineage-build make -s -j1 \
+  -f Makefile -f tests/observer/build.mk -f tests/isolated/build.mk \
+  -f tests/isolated/lineage.mk isolated-lineage
+/usr/bin/python3 tests/monitor.py lineage-check /usr/bin/python3 -B -O tests/isolated/lineage.py
+```

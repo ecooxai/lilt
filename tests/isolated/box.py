@@ -58,7 +58,8 @@ def probe(binary,cmd,digest,payload,timeout=4.5):
     lookups=binary.name=='lilt-lookup'
     receivers=binary.name=='lilt-receiver'
     source_only=binary.name=='lilt-inventory'
-    bundle=binary.name=='lilt-bundle' or lookups or receivers or source_only
+    lineage=binary.name=='lilt-lineage'
+    bundle=binary.name=='lilt-bundle' or lookups or receivers or source_only or lineage
     v2=binary.name=='lilt-page' or scan or bundle
     expected_ready=(iso.READY[0],3 if scan else 2,iso.READY[2],64) if v2 else iso.READY
     if bundle:expected_ready=(iso.READY[0],5,12*1024*1024,96)
@@ -114,6 +115,9 @@ def probe(binary,cmd,digest,payload,timeout=4.5):
                     step,why,api,frame=(field>>s & 255 for s in (0,8,16,24))
                     label=(frame<=3 and api<=240) or (lookups and frame in (4,5) and 1<=api<=240 and why==25)
                     if receivers and frame in (6,7) and why==25 and 1<=api<=7:label=True
+                    if lineage and not last and why==25:
+                        if 8<=frame<=13 and 1<=api<=40:label=True
+                        if 14<=frame<=43 and 1<=api<=216:label=True
                     require(not ended and last<=step<=started and 1<=why<=63 and label,'issue vocabulary')
                     if not last:require((step,why)==(idx,kind))
                     last=step
