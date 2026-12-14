@@ -325,6 +325,7 @@ static int emit_event(JSContext *c,JSRuntime *rt,JSValue global,JSValue doc,int 
 #include "web_response.h"
 #include "web_abort.h"
 #include "web_request.h"
+#include "web_xhr.h"
 #ifdef LILT_TEST_NETWORK
 #include "fetch_task.h"
 #endif
@@ -344,7 +345,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     JS_SetPropertyStr(c,global,"navigator",JS_DupValue(c,navigator));
     setstr(c,doc,"title",page.title);setstr(c,doc,"readyState","loading");
     unsigned original=page.count;
-    int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||mo_begin(c,global)||ce_begin(c,global)||visibility_begin(c,doc)||aborts_begin(c,global)||requests_begin(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||shadow_begin(c,global)||timers_begin(c,global)||input_init(c,global,navigator)||permissions_init(c,global,doc,navigator)||mse_begin(c,global);
+    int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||mo_begin(c,global)||ce_begin(c,global)||visibility_begin(c,doc)||aborts_begin(c,global)||requests_begin(c,global,doc)||xhr_begin(c,global)||tokens_start(c,global)||tree_start(c,global,doc)||shadow_begin(c,global)||timers_begin(c,global)||input_init(c,global,navigator)||permissions_init(c,global,doc,navigator)||mse_begin(c,global);
     JS_FreeValue(c,navigator);
 #ifdef LILT_TEST_NETWORK
     if(!status)status=dynamic_begin(c,doc);
@@ -372,7 +373,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
 #ifdef LILT_TEST_NETWORK
     fetch_end(c);
 #endif
-    mse_stop(c);shadow_end(c);ce_end(c);mo_end(c);byte_streams_end(c);blob_end(c);codecs_end(c);urls_end(c);params_end(c);permissions_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
+    xhr_end(c);mse_stop(c);shadow_end(c);ce_end(c);mo_end(c);byte_streams_end(c);blob_end(c);codecs_end(c);urls_end(c);params_end(c);permissions_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
     for(unsigned i=0;i<page.count;i++){JS_FreeValue(c,token_lists[i]);JS_FreeValue(c,elements[i]);}
     if(!interactive&&!status)compact_output(original);
     JS_FreeValue(c,token_proto);

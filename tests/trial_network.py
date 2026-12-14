@@ -202,7 +202,7 @@ def form(n,other):
         code=f'<script src="/{n}.js"></script>'
         if n=="cors-meta":code="""<meta http-equiv="Content-Security-Policy" content="script-src 'self'; connect-src 'none'">"""+code
     if n.startswith("read-"):
-        header += "; connect-src 'none'" if n=="read-policy" else "; connect-src 'self'"
+        header += "; connect-src 'none'" if n in ("read-policy","read-xhr-policy") else "; connect-src 'self'"
         code=f'<script src="/{n}.js"></script>'
     if n.startswith(("read-media-","read-dual-")):
         header+="; media-src blob:"
@@ -385,6 +385,41 @@ class Handler(BaseHTTPRequestHandler):
         elif name=="bytes":mime='application/octet-stream';body=bytes([0,255,128,16])
         elif name.startswith("read-") and name.endswith(".js"):
             js={
+                "read-xhr-events.js":"""const x=new XMLHttpRequest();let states='';
+                    x.onreadystatechange=()=>{states+=x.readyState};
+                    x.onloadend=()=>{document.title=states+':'+x.responseText+':'+x.status+':'+x.getResponseHeader('Content-Type')};
+                    x.open('get','./message');x.send();""",
+                "read-xhr-json.js":"""const x=new XMLHttpRequest();x.open('GET','/data?check=A%20B&k=%2B#drop');x.responseType='json';
+                    x.addEventListener('load',()=>{if(x.response===x.response&&x.responseURL.endsWith('k=%2B'))document.title='ok:'+x.response.test});x.send();""",
+                "read-xhr-bytes.js":"""const x=new XMLHttpRequest();x.open('GET','/bytes');x.responseType='arraybuffer';
+                    x.onload=()=>document.title=new Uint8Array(x.response).join(',');x.send();""",
+                "read-xhr-blob.js":"""const x=new XMLHttpRequest();x.open('GET','/bytes');x.responseType='blob';
+                    x.onload=()=>document.title=x.response.type+':'+x.response.size;x.send();""",
+                "read-xhr-redirect.js":"""const x=new XMLHttpRequest();x.open('GET','/redirect-message');x.onload=()=>{
+                        document.title=(x.responseURL===origin+'/message')+':'+x.response};x.send();""",
+                "read-xhr-missing.js":"""const x=new XMLHttpRequest();x.open('GET','/gone');x.onload=()=>document.title=x.status+':'+x.response;x.send();""",
+                "read-xhr-abort.js":"""const x=new XMLHttpRequest();x.open('GET','/no-request');let log='';
+                    x.onabort=()=>log+='abort';x.onloadend=()=>log+=':end';x.send();x.abort();document.title=log+':'+x.readyState;""",
+                "read-xhr-replace.js":"""const x=new XMLHttpRequest();x.open('GET','/no-request');x.send();x.open('GET','/message');
+                    x.onload=()=>document.title=x.status+':'+x.responseText;x.send();""",
+                "read-xhr-refuse.js":"""let denied=0;
+                    for(let op of ['verb','headers','credentials']){
+                       const x=new XMLHttpRequest();x.onerror=()=>document.title='denied:'+(++denied);
+                       x.open(op==='verb'?'POST':'GET','/no-request');
+                       if(op==='headers')x.setRequestHeader('X-Unsupported','no');
+                       if(op==='credentials')x.withCredentials=true;x.send();
+                    }""",
+                "read-xhr-policy.js":"""const x=new XMLHttpRequest();x.open('GET','/no-request');
+                    x.onerror=()=>document.title='denied:'+x.status;x.send();""",
+                "read-xhr-cancel-headers.js":"""const x=new XMLHttpRequest();let states='';
+                    x.onreadystatechange=()=>{states+=x.readyState;if(x.readyState===2){states+='A';x.abort()}};
+                    x.onabort=()=>document.title=states;x.onload=()=>document.title='wrong';
+                    x.open('GET','/message');x.send();""",
+                "read-xhr-timeout.js":"""const x=new XMLHttpRequest();x.open('GET','/xhr-late');x.timeout=10;
+                     x.ontimeout=()=>document.title='timed-out:'+x.status;x.send();""",
+                "read-xhr-chained.js":"""const x=new XMLHttpRequest();x.open('GET','/message');
+                     x.onload=async()=>{const r=await fetch('/data?check=A%20B&k=%2B');
+                     document.title=x.responseText+' '+(await r.json()).test};x.send();""",
                 "read-request.js":"""const r=new Request('./message#red',{method:'get',credentials:'omit',mode:'same-origin'});
                     const x=await fetch(r),y=await fetch(new URL('/message',location.href));
                     if(x.url===origin+'/message')document.title=r.method+':'+await x.text()+':'+await y.text();""",
@@ -475,6 +510,8 @@ class Handler(BaseHTTPRequestHandler):
             body=(bytes(range(256))*586)[first:last+1]
             if name=='interval/short':body=body[:-1]
         elif name=="message":mime="text/plain";body=b"hello"
+        elif name=="xhr-late":
+            time.sleep(.08);mime="text/plain";body=b"late"
         elif name=="short-wait":
             time.sleep(0.675)
             mime="text/plain";body=b"short"
@@ -599,7 +636,7 @@ def exercise(scheme):
             pos=primary.requests.index('/queue.json')
             assert primary.requests[pos+1]=='/chunk-fixed.js'
             assert [x[10:] for x in primary.requests if x.startswith('/interval/')]==['full','tail','a','b','whole','short']
-            if counts[-1]==142:
+            if counts[-1]==155:
                 for fmt,tracks in TRACKS.items():
                     expect=' '.join(k+'='+hashlib.sha256(v).hexdigest() for k,v in tracks.items())+' ok'
                     assert out.stdout.count(expect)==1
@@ -608,12 +645,13 @@ def exercise(scheme):
                 for fmt,payload in SAMPLES.items():
                     assert out.stdout.count('sha256='+hashlib.sha256(payload).hexdigest()+' ok')==1
                     for i in range(4):assert primary.requests.count(f'/media-{fmt}-{i}')==1
-            else:assert counts[-1]==138
+            else:assert counts[-1]==151
             assert primary.requests.count("/dep.mjs")==1 and primary.requests.count("/main.mjs")==2
             assert "/denied.mjs" not in primary.requests and "/foreign.mjs" not in primary.requests
             allowed="exact star omit not-found follow final absent mismatch opaque duplicate list redirect-deny redirect-leave".split()
             assert secondary.requests[before:]==['/peer/'+key for key in allowed],secondary.requests[before:]
             assert "/other.js" not in primary.requests
+            assert primary.requests.count("/xhr-late")==1
             assert "/no-request" not in primary.requests
             assert 3<=primary.requests.count("/short-wait")<=4
             assert primary.requests.count("/permissions.js")==6

@@ -33,4 +33,6 @@
 "XMLHttpRequestUpload", "URLPattern", "DOMTokenList", "getPrototypeOf", "PerformanceEntry",
 "PerformanceNavigationTiming", "WebKitMutationObserver", "BroadcastChannel", "storage", "CustomElementRegistry",
 "createTreeWalker", "documentFragment", "queueMicrotask", "baseURI", "defaultView",
-"MessagePort", "HTMLCollection",
+"MessagePort", "HTMLCollection", "prototype", "get", "set", "value", "call", "apply", "bind",
+"defineProperty", "getOwnPropertyDescriptor", "create", "assign", "content", "replaceChild",
+"firstElementChild", "nextSibling", "previousSibling", "childNodes", "appendData", "textContent", "nodeValue",
