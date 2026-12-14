@@ -1,0 +1,4 @@
+#ifndef LILT_LAB_LIFECYCLE_H
+#define LILT_LAB_LIFECYCLE_H
+enum { WATCH=40, UNWATCH, CLEARED };
+#endif

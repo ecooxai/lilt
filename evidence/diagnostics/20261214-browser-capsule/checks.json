@@ -1,0 +1,1058 @@
+{
+ "scope": "Same-host x86_64 Linux private profile only, no public sites, QuickJS, generated assets, muted native decoder, detached Xvfb. Samples may miss short processes.",
+ "prior_rejections": [
+  "c/d: reparented namespace helper misclassified on clean exit",
+  "e/f: denial exit-code propagation and clean namespace init adoption",
+  "g: external verifier tried /proc/exe on nondumpable child; now checks already pinned launching parent and child status. No change in containment."
+ ],
+ "runs": [
+  {
+   "name": "capsule88e-lab",
+   "wall_seconds": 5.177,
+   "cpu_s": 3.682,
+   "mean_percent": 71.1,
+   "sampled_pss_MiB": 106.5,
+   "peak_single_rss_KiB": 36992,
+   "write_MiB": 0.262,
+   "artifacts_MiB": 0.162,
+   "samples": 6,
+   "min_ram_free_MiB": 119711.3,
+   "min_disk_free_MiB": 998408.62,
+   "flags": [],
+   "exit": 1
+  },
+  {
+   "name": "capsule88e-build",
+   "wall_seconds": 0.979,
+   "cpu_s": 0.955,
+   "mean_percent": 97.5,
+   "sampled_pss_MiB": 0.52,
+   "peak_single_rss_KiB": 52360,
+   "write_MiB": 0.281,
+   "artifacts_MiB": 0,
+   "samples": 1,
+   "min_ram_free_MiB": 119886.5,
+   "min_disk_free_MiB": 998408.62,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "capsule88d-lab",
+   "wall_seconds": 1.483,
+   "cpu_s": 1.442,
+   "mean_percent": 97.3,
+   "sampled_pss_MiB": 83.9,
+   "peak_single_rss_KiB": 37064,
+   "write_MiB": 0.039,
+   "artifacts_MiB": 0.001,
+   "samples": 2,
+   "min_ram_free_MiB": 119779.7,
+   "min_disk_free_MiB": 998408.64,
+   "flags": [],
+   "exit": 1
+  },
+  {
+   "name": "capsule88d-build",
+   "wall_seconds": 0.979,
+   "cpu_s": 0.945,
+   "mean_percent": 96.5,
+   "sampled_pss_MiB": 0.53,
+   "peak_single_rss_KiB": 52756,
+   "write_MiB": 0.301,
+   "artifacts_MiB": 0,
+   "samples": 1,
+   "min_ram_free_MiB": 119857,
+   "min_disk_free_MiB": 998408.64,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "capsule88c-run",
+   "wall_seconds": 1.533,
+   "cpu_s": 1.461,
+   "mean_percent": 95.3,
+   "sampled_pss_MiB": 82.18,
+   "peak_single_rss_KiB": 36564,
+   "write_MiB": 0.055,
+   "artifacts_MiB": 0.011,
+   "samples": 2,
+   "min_ram_free_MiB": 119849,
+   "min_disk_free_MiB": 998408.62,
+   "flags": [],
+   "exit": 1
+  },
+  {
+   "name": "capsule88b-compile",
+   "wall_seconds": 1.185,
+   "cpu_s": 1.148,
+   "mean_percent": 96.9,
+   "sampled_pss_MiB": 52.01,
+   "peak_single_rss_KiB": 52472,
+   "write_MiB": 0.281,
+   "artifacts_MiB": 0.062,
+   "samples": 2,
+   "min_ram_free_MiB": 119827.9,
+   "min_disk_free_MiB": 998408.7,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "capsule88a-prepare",
+   "wall_seconds": 1.88,
+   "cpu_s": 1.84,
+   "mean_percent": 97.9,
+   "sampled_pss_MiB": 16.66,
+   "peak_single_rss_KiB": 70912,
+   "write_MiB": 4.91,
+   "artifacts_MiB": 4.045,
+   "samples": 2,
+   "min_ram_free_MiB": 119807.6,
+   "min_disk_free_MiB": 998410.71,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "capsule88f-inspect",
+   "wall_seconds": 1.686,
+   "cpu_s": 1.352,
+   "mean_percent": 80.2,
+   "sampled_pss_MiB": 98.48,
+   "peak_single_rss_KiB": 35812,
+   "write_MiB": 0.105,
+   "artifacts_MiB": 0.001,
+   "samples": 2,
+   "min_ram_free_MiB": 119740.7,
+   "min_disk_free_MiB": 998408.4,
+   "flags": [],
+   "exit": 1
+  },
+  {
+   "name": "capsule88f-build",
+   "wall_seconds": 0.98,
+   "cpu_s": 0.977,
+   "mean_percent": 99.7,
+   "sampled_pss_MiB": 0.52,
+   "peak_single_rss_KiB": 52456,
+   "write_MiB": 0.281,
+   "artifacts_MiB": 0,
+   "samples": 1,
+   "min_ram_free_MiB": 119782.4,
+   "min_disk_free_MiB": 998408.4,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "capsule88g-build",
+   "wall_seconds": 1,
+   "cpu_s": 0.992,
+   "mean_percent": 99.2,
+   "sampled_pss_MiB": 0.53,
+   "peak_single_rss_KiB": 52732,
+   "write_MiB": 0.301,
+   "artifacts_MiB": 0.002,
+   "samples": 1,
+   "min_ram_free_MiB": 119830.2,
+   "min_disk_free_MiB": 998408.37,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "capsule88g-lab",
+   "wall_seconds": 5.685,
+   "cpu_s": 4.035,
+   "mean_percent": 71,
+   "sampled_pss_MiB": 106.37,
+   "peak_single_rss_KiB": 36828,
+   "write_MiB": 0.281,
+   "artifacts_MiB": 0.003,
+   "samples": 6,
+   "min_ram_free_MiB": 119756.4,
+   "min_disk_free_MiB": 998408.37,
+   "flags": [],
+   "exit": 1
+  },
+  {
+   "name": "capsule88h-lab",
+   "wall_seconds": 7.045,
+   "cpu_s": 4.545,
+   "mean_percent": 64.5,
+   "sampled_pss_MiB": 106.18,
+   "peak_single_rss_KiB": 33024,
+   "write_MiB": 0.375,
+   "artifacts_MiB": 0.014,
+   "samples": 8,
+   "min_ram_free_MiB": 119726.4,
+   "min_disk_free_MiB": 998408.36,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "capsule88h-relocate",
+   "wall_seconds": 4.937,
+   "cpu_s": 2.549,
+   "mean_percent": 51.6,
+   "sampled_pss_MiB": 122.86,
+   "peak_single_rss_KiB": 33024,
+   "write_MiB": 5.984,
+   "artifacts_MiB": 0,
+   "samples": 5,
+   "min_ram_free_MiB": 119555.6,
+   "min_disk_free_MiB": 998407.1,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "capsule88i-lab",
+   "wall_seconds": 7.045,
+   "cpu_s": 4.569,
+   "mean_percent": 64.9,
+   "sampled_pss_MiB": 101.09,
+   "peak_single_rss_KiB": 33024,
+   "write_MiB": 0.34,
+   "artifacts_MiB": 0.002,
+   "samples": 8,
+   "min_ram_free_MiB": 119674,
+   "min_disk_free_MiB": 998408.06,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "capsule88i-relocate",
+   "wall_seconds": 4.887,
+   "cpu_s": 2.55,
+   "mean_percent": 52.2,
+   "sampled_pss_MiB": 117.47,
+   "peak_single_rss_KiB": 33024,
+   "write_MiB": 5.965,
+   "artifacts_MiB": 0,
+   "samples": 5,
+   "min_ram_free_MiB": 119692.2,
+   "min_disk_free_MiB": 998408.06,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "capsule88i-legacy",
+   "wall_seconds": 0.93,
+   "cpu_s": 0.919,
+   "mean_percent": 98.8,
+   "sampled_pss_MiB": 0.52,
+   "peak_single_rss_KiB": 82680,
+   "write_MiB": 0.496,
+   "artifacts_MiB": 0,
+   "samples": 1,
+   "min_ram_free_MiB": 119766.9,
+   "min_disk_free_MiB": 998408.06,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "capsule88i-stream",
+   "wall_seconds": 9.131,
+   "cpu_s": 5.005,
+   "mean_percent": 54.8,
+   "sampled_pss_MiB": 105.09,
+   "peak_single_rss_KiB": 37932,
+   "write_MiB": 0.418,
+   "artifacts_MiB": 0,
+   "samples": 10,
+   "min_ram_free_MiB": 119691.1,
+   "min_disk_free_MiB": 998407.88,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "capsule88i-json",
+   "wall_seconds": 5.893,
+   "cpu_s": 4.023,
+   "mean_percent": 68.3,
+   "sampled_pss_MiB": 99.42,
+   "peak_single_rss_KiB": 37312,
+   "write_MiB": 0.305,
+   "artifacts_MiB": 0,
+   "samples": 6,
+   "min_ram_free_MiB": 119751.1,
+   "min_disk_free_MiB": 998407.88,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "capsule88i-seal",
+   "wall_seconds": 6.987,
+   "cpu_s": 4.339,
+   "mean_percent": 62.1,
+   "sampled_pss_MiB": 95.82,
+   "peak_single_rss_KiB": 37856,
+   "write_MiB": 0.406,
+   "artifacts_MiB": 0,
+   "samples": 7,
+   "min_ram_free_MiB": 119632.3,
+   "min_disk_free_MiB": 998407.88,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "capsule88i-clip",
+   "wall_seconds": 2.895,
+   "cpu_s": 1.734,
+   "mean_percent": 59.9,
+   "sampled_pss_MiB": 75.35,
+   "peak_single_rss_KiB": 35840,
+   "write_MiB": 0.305,
+   "artifacts_MiB": 0,
+   "samples": 3,
+   "min_ram_free_MiB": 119760.1,
+   "min_disk_free_MiB": 998407.82,
+   "flags": [],
+   "exit": 0
+  }
+ ],
+ "verified": "7/7 profiles x2 (29 native RGB frames and 51 GETs per run); 4 relocated launches and 6 startup rejections x2; regression stream 11/sealed 11/JSON 14 and independent clip (3 frames, 9 denials).",
+ "initial": {
+  "utc": "2026-12-14T22:27:29.734869+00:00",
+  "runs": [
+   {
+    "case": "lesson",
+    "windows": [
+     {
+      "epoch": 1,
+      "xid": "0x200002",
+      "frames": [
+       [
+        0,
+        "ready",
+        "d6103fd5942b50d215f168aae899aaa4d92e593c2dae050f211a02571e87ea99"
+       ],
+       [
+        1,
+        "data",
+        "e71c47cb38a2f8c6d5c2d8de342c8d8b52f7a3fead21dc7cb244bf6e9abdeb73"
+       ]
+      ],
+      "inputs": [
+       [
+        559,
+        509
+       ]
+      ],
+      "isolation": true,
+      "requests": 3
+     }
+    ],
+    "confirmed_shutdown": true
+   },
+   {
+    "case": "gold",
+    "windows": [
+     {
+      "epoch": 1,
+      "xid": "0x200002",
+      "frames": [
+       [
+        0,
+        "ready",
+        "d6103fd5942b50d215f168aae899aaa4d92e593c2dae050f211a02571e87ea99"
+       ],
+       [
+        1,
+        "data",
+        "3b80cdedd217ec7e5a6b039eb3d608dd536ce6645a41ab30f72faba144fb7800"
+       ]
+      ],
+      "inputs": [
+       [
+        559,
+        509
+       ]
+      ],
+      "isolation": true,
+      "requests": 3
+     }
+    ],
+    "confirmed_shutdown": true
+   },
+   {
+    "case": "movie",
+    "windows": [
+     {
+      "epoch": 1,
+      "xid": "0x200002",
+      "frames": [
+       [
+        0,
+        "ready",
+        "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b"
+       ],
+       [
+        1,
+        "playing",
+        "7b05239f367d054e68e4f81eab8f9875e1fe2c261d9a75f27ef3f83dbb159a8f"
+       ],
+       [
+        2,
+        "playing",
+        "913d5a513d25a1cd65e67142b2c104b7be526b4d60ebcbff4cb0cf80b076b951"
+       ],
+       [
+        3,
+        "playing",
+        "7b002193a5bf9faacac8249486237ce898d7dc09d75363580a8ee1b1e7f280fe"
+       ],
+       [
+        4,
+        "playing",
+        "c279fce63c44463afbb6434fc907a54f85ef515f94082ba3cc596a62f2c77e92"
+       ],
+       [
+        5,
+        "ended",
+        "a121b4b879d26e7ea3be096b264b9f906d4768bb9a5aa9662cb0fefe0d77f348"
+       ]
+      ],
+      "inputs": [
+       [
+        400,
+        276
+       ]
+      ],
+      "isolation": true,
+      "requests": 8
+     }
+    ],
+    "confirmed_shutdown": true
+   },
+   {
+    "case": "stream",
+    "windows": [
+     {
+      "epoch": 1,
+      "xid": "0x200002",
+      "frames": [
+       [
+        0,
+        "ready",
+        "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b"
+       ],
+       [
+        1,
+        "playing",
+        "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a"
+       ],
+       [
+        2,
+        "playing",
+        "9057ff69020e11d6c4a58f13186d2f0f6f5dbf8e807114f8015fefdde109ee7b"
+       ],
+       [
+        3,
+        "playing",
+        "e8056e32cd7ed255e83ac317d18941125d960950d1eddd25d6973c5bd357a94c"
+       ],
+       [
+        4,
+        "playing",
+        "94809e8177cd68efee0e2a3e26a0134e76eb3c933e5a35c2a951b841d4c99c65"
+       ],
+       [
+        5,
+        "ended",
+        "c5270902dd5cdbdb9eea26a1a1ce954699fad4bef1fe9193ae89675e3c059e87"
+       ]
+      ],
+      "inputs": [
+       [
+        400,
+        276
+       ]
+      ],
+      "isolation": true,
+      "requests": 8,
+      "muted": [
+       24064,
+       7,
+       6128
+      ]
+     }
+    ],
+    "confirmed_shutdown": true
+   },
+   {
+    "case": "deny",
+    "windows": [
+     {
+      "epoch": 1,
+      "xid": "0x200002",
+      "frames": [
+       [
+        0,
+        "ready",
+        "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b"
+       ],
+       [
+        1,
+        "playing",
+        "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a"
+       ],
+       [
+        2,
+        "blocked",
+        "e3ccb4332ae666f6c4ead8b6b107082791fbb4c096b329a6b2e8c7d9aed9aa06"
+       ]
+      ],
+      "inputs": [
+       [
+        400,
+        276
+       ]
+      ],
+      "isolation": true,
+      "requests": 7,
+      "cancel_us": 4254
+     }
+    ],
+    "confirmed_shutdown": true
+   },
+   {
+    "case": "escape",
+    "windows": [
+     {
+      "epoch": 1,
+      "xid": "0x200002",
+      "frames": [
+       [
+        0,
+        "ready",
+        "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b"
+       ],
+       [
+        1,
+        "playing",
+        "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a"
+       ]
+      ],
+      "inputs": [
+       [
+        400,
+        276
+       ],
+       "Escape"
+      ],
+      "isolation": true,
+      "requests": 7,
+      "cancel_us": 5342
+     }
+    ],
+    "confirmed_shutdown": true
+   },
+   {
+    "case": "reload",
+    "windows": [
+     {
+      "epoch": 1,
+      "xid": "0x200002",
+      "frames": [
+       [
+        0,
+        "ready",
+        "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b"
+       ],
+       [
+        1,
+        "playing",
+        "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a"
+       ]
+      ],
+      "inputs": [
+       [
+        400,
+        276
+       ],
+       "F5"
+      ],
+      "isolation": true,
+      "requests": 7,
+      "cancel_us": 4544
+     },
+     {
+      "epoch": 2,
+      "xid": "0x200002",
+      "frames": [
+       [
+        0,
+        "ready",
+        "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b"
+       ],
+       [
+        1,
+        "playing",
+        "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a"
+       ],
+       [
+        2,
+        "playing",
+        "9057ff69020e11d6c4a58f13186d2f0f6f5dbf8e807114f8015fefdde109ee7b"
+       ],
+       [
+        3,
+        "playing",
+        "e8056e32cd7ed255e83ac317d18941125d960950d1eddd25d6973c5bd357a94c"
+       ],
+       [
+        4,
+        "playing",
+        "94809e8177cd68efee0e2a3e26a0134e76eb3c933e5a35c2a951b841d4c99c65"
+       ],
+       [
+        5,
+        "ended",
+        "c5270902dd5cdbdb9eea26a1a1ce954699fad4bef1fe9193ae89675e3c059e87"
+       ]
+      ],
+      "inputs": [
+       [
+        400,
+        276
+       ]
+      ],
+      "isolation": true,
+      "requests": 8,
+      "muted": [
+       24064,
+       7,
+       6128
+      ]
+     }
+    ],
+    "confirmed_shutdown": true
+   }
+  ],
+  "images": {
+   "lilt-lab-view": "a477adf47bba7042c0247e4f24b6e1dd736dc8aa31642f5b6890e5a668069702",
+   "lilt-origins": "6cd9578ee0ce27c58f1ef44c12223c273b0e423096819daad2ac9a7a0707bc37",
+   "lilt-guest": "e5842755d953855f68c7a804031f1f729a0f5ded7afee990e198a58cd3226213",
+   "lilt-bridge": "e5792ffc754ff89164685f8726dc085e07130ca6a7830e428a025a1c79d92ab0",
+   "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915",
+   "lilt-screen-clock": "72f7b5e13674d8e4845e0bc8fd5afb6b18ea8f694fa7f51576eab8b3a74ddaf2",
+   "lilt-screen-player": "58281ed17a56ae348492b45e0f8915f5325536b7af8ae5689dfd78d7d44912f1",
+   "lilt-progress": "442e63be6cd58791c54c15647e581e7ad99c9d7ebc7489fccfbe00b61a5558c3",
+   "lilt-media": "d46ae9be2f26f55cce02c658e61fe403a3b6723673d0634dbcc6bf1488d257c7",
+   "lilt-lab": "261b509c7ab352ebf3015ae63422091bfdf09d7b1d04dd9e5f1fbd4de19b02bb",
+   "demo.sh": "c8aa268593d1a18dd37d3ed966c5b611f02e79528aacfc7652173e0e943ab1b9"
+  },
+  "bytes": 3452031,
+  "scope": "Lilt experimental Linux C capsule. Private ephemeral loopback HTTPS, pinned local data only. Not live-site use, daily browser, continuous video, A/V sync or hardware."
+ },
+ "repeat": {
+  "utc": "2026-12-14T22:28:54.810587+00:00",
+  "runs": [
+   {
+    "case": "lesson",
+    "windows": [
+     {
+      "epoch": 1,
+      "xid": "0x200002",
+      "frames": [
+       {
+        "sequence": 0,
+        "state": "ready",
+        "pts": 0,
+        "parts": 0,
+        "rgb": "d6103fd5942b50d215f168aae899aaa4d92e593c2dae050f211a02571e87ea99",
+        "captured": "2026-12-14T22:28:48.700344+00:00",
+        "file": "lesson-0.png",
+        "png": "922b40c65c7689a332fe74c0aad9c84e308f9eaa88aeaa36c9103532a20742ef"
+       },
+       {
+        "sequence": 1,
+        "state": "data",
+        "pts": 0,
+        "parts": 1,
+        "rgb": "e71c47cb38a2f8c6d5c2d8de342c8d8b52f7a3fead21dc7cb244bf6e9abdeb73"
+       }
+      ],
+      "inputs": [
+       [
+        559,
+        509
+       ]
+      ],
+      "isolation": true,
+      "requests": 3
+     }
+    ],
+    "confirmed_shutdown": true
+   },
+   {
+    "case": "gold",
+    "windows": [
+     {
+      "epoch": 1,
+      "xid": "0x200002",
+      "frames": [
+       {
+        "sequence": 0,
+        "state": "ready",
+        "pts": 0,
+        "parts": 0,
+        "rgb": "d6103fd5942b50d215f168aae899aaa4d92e593c2dae050f211a02571e87ea99",
+        "captured": "2026-12-14T22:28:49.089703+00:00",
+        "file": "gold-0.png",
+        "png": "922b40c65c7689a332fe74c0aad9c84e308f9eaa88aeaa36c9103532a20742ef"
+       },
+       {
+        "sequence": 1,
+        "state": "data",
+        "pts": 0,
+        "parts": 1,
+        "rgb": "3b80cdedd217ec7e5a6b039eb3d608dd536ce6645a41ab30f72faba144fb7800"
+       }
+      ],
+      "inputs": [
+       [
+        559,
+        509
+       ]
+      ],
+      "isolation": true,
+      "requests": 3
+     }
+    ],
+    "confirmed_shutdown": true
+   },
+   {
+    "case": "movie",
+    "windows": [
+     {
+      "epoch": 1,
+      "xid": "0x200002",
+      "frames": [
+       {
+        "sequence": 0,
+        "state": "ready",
+        "pts": 0,
+        "parts": 6,
+        "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b"
+       },
+       {
+        "sequence": 1,
+        "state": "playing",
+        "pts": 0,
+        "parts": 6,
+        "rgb": "7b05239f367d054e68e4f81eab8f9875e1fe2c261d9a75f27ef3f83dbb159a8f"
+       },
+       {
+        "sequence": 2,
+        "state": "playing",
+        "pts": 250000,
+        "parts": 6,
+        "rgb": "913d5a513d25a1cd65e67142b2c104b7be526b4d60ebcbff4cb0cf80b076b951"
+       },
+       {
+        "sequence": 3,
+        "state": "playing",
+        "pts": 500000,
+        "parts": 6,
+        "rgb": "7b002193a5bf9faacac8249486237ce898d7dc09d75363580a8ee1b1e7f280fe"
+       },
+       {
+        "sequence": 4,
+        "state": "playing",
+        "pts": 750000,
+        "parts": 6,
+        "rgb": "c279fce63c44463afbb6434fc907a54f85ef515f94082ba3cc596a62f2c77e92"
+       },
+       {
+        "sequence": 5,
+        "state": "ended",
+        "pts": 1000000,
+        "parts": 6,
+        "rgb": "a121b4b879d26e7ea3be096b264b9f906d4768bb9a5aa9662cb0fefe0d77f348"
+       }
+      ],
+      "inputs": [
+       [
+        400,
+        276
+       ]
+      ],
+      "isolation": true,
+      "requests": 8
+     }
+    ],
+    "confirmed_shutdown": true
+   },
+   {
+    "case": "stream",
+    "windows": [
+     {
+      "epoch": 1,
+      "xid": "0x200002",
+      "frames": [
+       {
+        "sequence": 0,
+        "state": "ready",
+        "pts": 0,
+        "parts": 4,
+        "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b",
+        "captured": "2026-12-14T22:28:50.832178+00:00",
+        "file": "stream-0.png",
+        "png": "89b89fba16e0447edec240694750ad9202b946ad7f3937990566162719539a7c"
+       },
+       {
+        "sequence": 1,
+        "state": "playing",
+        "pts": 0,
+        "parts": 4,
+        "rgb": "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a",
+        "captured": "2026-12-14T22:28:50.988854+00:00",
+        "file": "stream-1.png",
+        "png": "481c25fe1bcccca561f2d6824436cd2408a479698bdd08c68f18440e66ce682f"
+       },
+       {
+        "sequence": 2,
+        "state": "playing",
+        "pts": 250000,
+        "parts": 6,
+        "rgb": "9057ff69020e11d6c4a58f13186d2f0f6f5dbf8e807114f8015fefdde109ee7b",
+        "captured": "2026-12-14T22:28:51.234256+00:00",
+        "file": "stream-2.png",
+        "png": "e74023eb3368fb34f334f00d70d055709e1c2aad19bab8fb777da3b1ca18ea72"
+       },
+       {
+        "sequence": 3,
+        "state": "playing",
+        "pts": 500000,
+        "parts": 6,
+        "rgb": "e8056e32cd7ed255e83ac317d18941125d960950d1eddd25d6973c5bd357a94c",
+        "captured": "2026-12-14T22:28:51.460048+00:00",
+        "file": "stream-3.png",
+        "png": "80518a04b4a04f73f4229390fbfe2ce3baa498241975b033cc998b8ece158aa3"
+       },
+       {
+        "sequence": 4,
+        "state": "playing",
+        "pts": 750000,
+        "parts": 6,
+        "rgb": "94809e8177cd68efee0e2a3e26a0134e76eb3c933e5a35c2a951b841d4c99c65",
+        "captured": "2026-12-14T22:28:51.709901+00:00",
+        "file": "stream-4.png",
+        "png": "45fa58f5dc25671d52e54fe502d8ae58f044e20f34730763899952c9648e50c9"
+       },
+       {
+        "sequence": 5,
+        "state": "ended",
+        "pts": 1000000,
+        "parts": 6,
+        "rgb": "c5270902dd5cdbdb9eea26a1a1ce954699fad4bef1fe9193ae89675e3c059e87"
+       }
+      ],
+      "inputs": [
+       [
+        400,
+        276
+       ]
+      ],
+      "isolation": true,
+      "requests": 8,
+      "muted": [
+       24064,
+       7,
+       6128
+      ]
+     }
+    ],
+    "confirmed_shutdown": true
+   },
+   {
+    "case": "deny",
+    "windows": [
+     {
+      "epoch": 1,
+      "xid": "0x200002",
+      "frames": [
+       {
+        "sequence": 0,
+        "state": "ready",
+        "pts": 0,
+        "parts": 4,
+        "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b"
+       },
+       {
+        "sequence": 1,
+        "state": "playing",
+        "pts": 0,
+        "parts": 4,
+        "rgb": "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a"
+       },
+       {
+        "sequence": 2,
+        "state": "blocked",
+        "pts": 250000,
+        "parts": 5,
+        "rgb": "e3ccb4332ae666f6c4ead8b6b107082791fbb4c096b329a6b2e8c7d9aed9aa06"
+       }
+      ],
+      "inputs": [
+       [
+        400,
+        276
+       ]
+      ],
+      "isolation": true,
+      "requests": 7,
+      "cancel_us": 5162
+     }
+    ],
+    "confirmed_shutdown": true
+   },
+   {
+    "case": "escape",
+    "windows": [
+     {
+      "epoch": 1,
+      "xid": "0x200002",
+      "frames": [
+       {
+        "sequence": 0,
+        "state": "ready",
+        "pts": 0,
+        "parts": 4,
+        "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b"
+       },
+       {
+        "sequence": 1,
+        "state": "playing",
+        "pts": 0,
+        "parts": 4,
+        "rgb": "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a"
+       }
+      ],
+      "inputs": [
+       [
+        400,
+        276
+       ],
+       "Escape"
+      ],
+      "isolation": true,
+      "requests": 7,
+      "cancel_us": 4247
+     }
+    ],
+    "confirmed_shutdown": true
+   },
+   {
+    "case": "reload",
+    "windows": [
+     {
+      "epoch": 1,
+      "xid": "0x200002",
+      "frames": [
+       {
+        "sequence": 0,
+        "state": "ready",
+        "pts": 0,
+        "parts": 4,
+        "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b"
+       },
+       {
+        "sequence": 1,
+        "state": "playing",
+        "pts": 0,
+        "parts": 4,
+        "rgb": "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a"
+       }
+      ],
+      "inputs": [
+       [
+        400,
+        276
+       ],
+       "F5"
+      ],
+      "isolation": true,
+      "requests": 7,
+      "cancel_us": 4530
+     },
+     {
+      "epoch": 2,
+      "xid": "0x200002",
+      "frames": [
+       {
+        "sequence": 0,
+        "state": "ready",
+        "pts": 0,
+        "parts": 4,
+        "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b"
+       },
+       {
+        "sequence": 1,
+        "state": "playing",
+        "pts": 0,
+        "parts": 4,
+        "rgb": "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a"
+       },
+       {
+        "sequence": 2,
+        "state": "playing",
+        "pts": 250000,
+        "parts": 6,
+        "rgb": "9057ff69020e11d6c4a58f13186d2f0f6f5dbf8e807114f8015fefdde109ee7b"
+       },
+       {
+        "sequence": 3,
+        "state": "playing",
+        "pts": 500000,
+        "parts": 6,
+        "rgb": "e8056e32cd7ed255e83ac317d18941125d960950d1eddd25d6973c5bd357a94c"
+       },
+       {
+        "sequence": 4,
+        "state": "playing",
+        "pts": 750000,
+        "parts": 6,
+        "rgb": "94809e8177cd68efee0e2a3e26a0134e76eb3c933e5a35c2a951b841d4c99c65"
+       },
+       {
+        "sequence": 5,
+        "state": "ended",
+        "pts": 1000000,
+        "parts": 6,
+        "rgb": "c5270902dd5cdbdb9eea26a1a1ce954699fad4bef1fe9193ae89675e3c059e87"
+       }
+      ],
+      "inputs": [
+       [
+        400,
+        276
+       ]
+      ],
+      "isolation": true,
+      "requests": 8,
+      "muted": [
+       24064,
+       7,
+       6128
+      ]
+     }
+    ],
+    "confirmed_shutdown": true
+   }
+  ],
+  "images": {
+   "lilt-lab-view": "a477adf47bba7042c0247e4f24b6e1dd736dc8aa31642f5b6890e5a668069702",
+   "lilt-origins": "6cd9578ee0ce27c58f1ef44c12223c273b0e423096819daad2ac9a7a0707bc37",
+   "lilt-guest": "e5842755d953855f68c7a804031f1f729a0f5ded7afee990e198a58cd3226213",
+   "lilt-bridge": "e5792ffc754ff89164685f8726dc085e07130ca6a7830e428a025a1c79d92ab0",
+   "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915",
+   "lilt-screen-clock": "72f7b5e13674d8e4845e0bc8fd5afb6b18ea8f694fa7f51576eab8b3a74ddaf2",
+   "lilt-screen-player": "58281ed17a56ae348492b45e0f8915f5325536b7af8ae5689dfd78d7d44912f1",
+   "lilt-progress": "442e63be6cd58791c54c15647e581e7ad99c9d7ebc7489fccfbe00b61a5558c3",
+   "lilt-media": "d46ae9be2f26f55cce02c658e61fe403a3b6723673d0634dbcc6bf1488d257c7",
+   "lilt-lab": "261b509c7ab352ebf3015ae63422091bfdf09d7b1d04dd9e5f1fbd4de19b02bb",
+   "demo.sh": "c8aa268593d1a18dd37d3ed966c5b611f02e79528aacfc7652173e0e943ab1b9"
+  },
+  "bytes": 3452031,
+  "scope": "Lilt experimental Linux C capsule. Private ephemeral loopback HTTPS, pinned local data only. Not live-site use, daily browser, continuous video, A/V sync or hardware."
+ }
+}

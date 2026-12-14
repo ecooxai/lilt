@@ -10,6 +10,10 @@
 #include <signal.h>
 #include <sys/resource.h>
 #include "wire.h"
+#ifdef LILT_LAB_WATCH
+#include <glib-unix.h>
+#include "lab/lifecycle.h"
+#endif
 
 /* Host-only actions never go to a document worker or a network peer. */
 enum { RELOAD_SURFACE=4,STOP_SURFACE=5 };
@@ -17,6 +21,9 @@ typedef struct {
     GtkWidget *window;
     GdkPixbuf *surface;
     Record id;
+#ifdef LILT_LAB_WATCH
+    int lifecycle_only;
+#endif
     unsigned phase,drawn,waiting,acted,broken,hidden,reset,rotations;
 } View;
 static int io(void *buf,size_t left,int out){
@@ -44,6 +51,9 @@ static gboolean paint(GtkWidget *w,cairo_t *cr,gpointer data){
 }
 static gboolean send_action(View *s,unsigned kind,unsigned x,unsigned y){
     if(!s->waiting||s->acted||!s->drawn||s->broken)return TRUE;
+    #ifdef LILT_LAB_WATCH
+    if(s->lifecycle_only&&kind!=RELOAD_SURFACE&&kind!=STOP_SURFACE)return TRUE;
+#endif
     Record event=rec(s->id,ACTION,s->phase,kind,x,y,0);
     if(kind==RELOAD_SURFACE||kind==STOP_SURFACE){
         if(s->hidden||s->reset||x||y||(kind==RELOAD_SURFACE&&s->rotations))return TRUE;
@@ -105,6 +115,9 @@ static int next_input(View *s){
     while(!s->acted&&!s->broken)gtk_main_iteration_do(TRUE);
     s->waiting=0;return !s->broken;
 }
+#ifdef LILT_LAB_WATCH
+#include "lab/watch.h"
+#endif
 int main(int argc,char **argv){
     if(argc!=1)return 2;
     alarm(15);
@@ -153,6 +166,13 @@ int main(int argc,char **argv){
             if(!next_input(&state))return 6;
             continue;
         }
+#ifdef LILT_LAB_WATCH
+        if(match(cmd,boot,WATCH,state.phase)&&empty(cmd)&&state.phase==2&&
+           !state.hidden&&!state.acted){
+            if(!watch_for_control(&state))return 6;
+            continue;
+        }
+#endif
         if(!show(&state,cmd,0))return 6;
         state.phase++;
     }
