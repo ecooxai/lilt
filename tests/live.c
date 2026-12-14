@@ -219,6 +219,7 @@ static gboolean drive(gpointer unused){
     case 23:
         g_assert_cmpstr(d->title,==,"Input lab");g_assert_nonnull(d->session);
         g_assert_cmpuint(d->controls->len,==,5);g_assert_cmpuint(checked_sources(t),==,0);
+        expect(d,"permissions","Camera denied · Microphone denied · Screen denied");
         permit(t,0);choose(t,1);break;
     case 24:
         g_assert_cmpstr(d->title,==,"NotAllowedError");
@@ -229,13 +230,16 @@ static gboolean drive(gpointer unused){
     case 26:
         g_assert_cmpstr(d->title,==,"Blue · 320 × 180");
         expect(d,"status","Silent · 480 samples");assert_frame(t,1);
+        expect(d,"permissions","Camera granted · Microphone granted · Screen denied");
         capture(a,"tmp/live-grant-01.png");
         gtk_button_clicked(GTK_BUTTON(a->virtual_badge));break;
     case 27:
         g_assert_cmpstr(d->title,==,"Permission ended");assert_frame(t,0);
         g_assert_cmpuint(checked_sources(t),==,0);expect(d,"sources","No sources allowed");
+        expect(d,"permissions","Camera denied · Microphone denied · Screen denied");
         capture(a,"tmp/live-grant-02.png");permit(t,4);break;
     case 28:
+        expect(d,"permissions","Camera denied · Microphone granted · Screen denied");
         expect(d,"sources","Virtual silence");choose(t,1);break;
     case 29:
         g_assert_cmpstr(d->title,==,"NotAllowedError");choose(t,3);break;
@@ -247,6 +251,7 @@ static gboolean drive(gpointer unused){
         g_assert_cmpstr(d->title,==,"Permission ended");g_assert_cmpuint(checked_sources(t),==,0);
         permit(t,2);break;
     case 32:
+        expect(d,"permissions","Camera granted · Microphone denied · Screen denied");
         expect(d,"sources","Virtual black");choose(t,2);break;
     case 33:
         g_assert_cmpstr(d->title,==,"Black · 320 × 180");assert_frame(t,2);
@@ -285,6 +290,8 @@ static gboolean drive(gpointer unused){
     case 51:
         g_assert_nonnull(d->session);g_assert_cmpstr(d->title,==,"Input lab");
         g_assert_cmpuint(checked_sources(t),==,0);
+        expect(d,"permissions","Camera denied · Microphone denied · Screen denied");
+        g_print("Permissions: deny, combined, audio, video, revoke, new document OK\n");
 #endif
         passed=TRUE;gtk_widget_destroy(a->window);return G_SOURCE_REMOVE;
     }

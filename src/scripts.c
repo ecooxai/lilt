@@ -76,6 +76,9 @@ static unsigned native_control(const Node *n){
 typedef struct { const char *text[SCRIPT_LIMIT]; GArray *info; } ProgramSet;
 static gboolean collect_page(Document *doc,ScriptPage *p,ProgramSet *set){
     p->abi=SCRIPT_ABI;p->hidden=!!doc->script_hidden;
+    p->local_inputs=!!g_str_has_prefix(doc->url,"file:///");
+    p->capture_allowed=p->local_inputs?DEVICE_CAMERA|DEVICE_MIC:doc->capture_allowed;
+    p->capture_all=p->local_inputs?0:doc->capture_all;
 #ifdef LILT_MEDIA_ISOLATED
     p->mse_allowed=g_str_has_prefix(doc->url,"file:///");
 #ifdef LILT_TEST_NETWORK
@@ -181,7 +184,8 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
         if(!valid(line,SCRIPT_WIDTH)||strpbrk(line,"\n\r\t"))return FALSE;
     }
     gboolean prefix=result->prefix_bytes||result->audio_bytes;
-    if(result->mse_allowed!=page->mse_allowed||result->progressive!=page->progressive||
+    if(result->capture_allowed!=page->capture_allowed||result->capture_all!=page->capture_all||
+       result->local_inputs!=page->local_inputs||result->mse_allowed!=page->mse_allowed||result->progressive!=page->progressive||
        !!video!=!!result->clip.bytes||
        !!audio!=!!result->audio.bytes||(audio&&(!video||g_bytes_get_size(audio)!=(prefix?result->audio_bytes:result->audio.bytes))))return FALSE;
     Node *buffered=NULL;
@@ -510,7 +514,7 @@ static gboolean scripts_send(Document *d,Node *which,unsigned event,const char *
                              const ScriptPlayback *playback,GCancellable *cancel,GAsyncReadyCallback cb,gpointer data){
     ScriptSession *s=d?d->session:NULL;
     if((event==SCRIPT_PLAYBACK)!=!!playback||(playback&&(value||!s||!s->before->mse_allowed)))return FALSE;
-    if(!s||s->sequence>=SCRIPT_ACTIONS)return FALSE;
+    if(!s||s->sequence>=SCRIPT_ACTIONS||(!s->before->local_inputs&&d->synthetic_sources))return FALSE;
     guint at=UINT32_MAX;unsigned native=0;
     if(event==SCRIPT_HIDE||event==SCRIPT_SHOW){
         if(which||value||(event==SCRIPT_HIDE)==!!d->script_hidden)return FALSE;

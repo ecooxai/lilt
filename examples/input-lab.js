@@ -68,5 +68,16 @@ $("start").onclick=()=>begin(true,true);
 $("camera").onclick=()=>begin(true,false);
 $("audio").onclick=()=>begin(false,true);
 $("stop").onclick=()=>{revoke();show("Stopped","Tracks ended by page")};
+async function observePermissions(){
+  const names=["camera","microphone","display-capture"];
+  const statuses=await Promise.all(names.map(name=>navigator.permissions.query({name})));
+  const labels=["Camera","Microphone","Screen"];
+  function refresh(){
+    $("permissions").textContent=statuses.map((s,i)=>labels[i]+" "+s.state).join(" · ");
+  }
+  for(const status of statuses)status.addEventListener("change",refresh);
+  refresh();
+}
+observePermissions();
 navigator.mediaDevices.addEventListener("devicechange",sourceList);
 sourceList();

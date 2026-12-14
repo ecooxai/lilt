@@ -157,6 +157,7 @@ def form(n,other):
         if n=="inline-meta":code="""<meta http-equiv="Content-Security-Policy" content="script-src 'self'">"""+code
     if n=="inline":code='<script>document.title="not allowed"</script>'
     if n=="nonclassic":code='<script type="importmap" src="/other.js"></script><script nomodule src="/other.js"></script>'
+    if n.startswith("permission-"):code='<script src="/permissions.js"></script>'
     if n in ("denied-media","fresh-a","fresh-b","same"):code=f'<script src="/{n}.js"></script>'
     if n=="wrong-document":mime="application/xhtml+xml"
     if n=="module":
@@ -238,7 +239,33 @@ class Handler(BaseHTTPRequestHandler):
               "same.js":('if(window.origin==="'+host+'")document.title="correct origin";').encode(),
               "denied-media.js":b'navigator.mediaDevices.getUserMedia({video:true}).catch(e=>document.title=e.name);'}
         allow=[]
-        if name in PARTS:body=PARTS[name]
+        if name=="permissions.js":
+            body=b"""(async()=>{
+            const policy=document.permissionsPolicy, devices=navigator.mediaDevices,
+                  names=['camera','microphone','display-capture'];
+            if(policy!==document.featurePolicy||policy.features().join()!=names.join())throw 'policy';
+            let same='',peer='';
+            for (const name of names) {
+                const status=await navigator.permissions.query({name});
+                if(!(status instanceof PermissionStatus)||!(status instanceof EventTarget)||
+                   status.name!==name||status.state!=='denied'||status.onchange!==null)throw 'status';
+                const here=policy.allowsFeature(name),there=policy.allowsFeature(name,'https://example.org');
+                if(here!==policy.allowedFeatures().includes(name)||
+                    here!==policy.allowsFeature(name,origin)||
+                    (here?policy.getAllowlistForFeature(name)[0]!== (there?'*':origin):
+                           policy.getAllowlistForFeature(name).length!==0))throw 'list';
+                same+=+here;peer+=+there;
+            }
+            let rejected=0;
+            for (const f of [()=>devices.getUserMedia({video:true}),()=>devices.getUserMedia({audio:true}),
+                             ()=>devices.getDisplayMedia({video:true})]) {
+                try {await f()}catch(e){if(e.name==='NotAllowedError')rejected++}
+            }
+            try{await navigator.permissions.query({name:'unknown'})}catch(e){if(e instanceof TypeError)rejected++}
+            if(rejected!==4||(await devices.enumerateDevices()).length)throw 'capture';
+            document.title=same+':'+peer+':denied'
+            })().catch(e=>document.title=String(e))"""
+        elif name in PARTS:body=PARTS[name]
         elif name=='debit.js':status=404;body=b'd'*125000
         elif name=='balance.js':body=b'/*'+b'x'*32768+b'*/'
         elif name=='chunk-mime.js':mime='text/plain';body=PARTS['chunk-b.js']
@@ -420,6 +447,14 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type",mime+"; charset=utf-8")
         self.send_header("X-Content-Type-Options","nosniff")
         if header:self.send_header("Content-Security-Policy",header)
+        permission={
+            'permission-split':'camera=(), microphone=(self), display-capture=()',
+            'permission-public':f'camera=*, microphone=("{other}"), display-capture=("{host}")',
+            'permission-empty':'camera=(), microphone=(), display-capture=()',
+            'permission-conservative':'camera=(unknown), microphone=self, display-capture=()',
+            'permission-repeat':'camera=(), camera=*, microphone=(self), display-capture=(self)'
+        }.get(name)
+        if permission:self.send_header("Permissions-Policy",permission)
         if where:self.send_header("Location",where)
         for value in allow:self.send_header("Access-Control-Allow-Origin",value)
         if name.startswith("peer/"):self.send_header("X-Unlisted","not published")
@@ -493,7 +528,7 @@ def exercise(scheme):
                 assert actual==n,(path,n,actual)
             assert primary.requests.count('/debit.js')==1
             assert primary.requests.count('/balance.js')==2
-            if counts[-1]==120:
+            if counts[-1]==126:
                 for fmt,tracks in TRACKS.items():
                     expect=' '.join(k+'='+hashlib.sha256(v).hexdigest() for k,v in tracks.items())+' ok'
                     assert out.stdout.count(expect)==1
@@ -502,7 +537,7 @@ def exercise(scheme):
                 for fmt,payload in SAMPLES.items():
                     assert out.stdout.count('sha256='+hashlib.sha256(payload).hexdigest()+' ok')==1
                     for i in range(4):assert primary.requests.count(f'/media-{fmt}-{i}')==1
-            else:assert counts[-1]==116
+            else:assert counts[-1]==122
             assert primary.requests.count("/dep.mjs")==1 and primary.requests.count("/main.mjs")==2
             assert "/denied.mjs" not in primary.requests and "/foreign.mjs" not in primary.requests
             allowed="exact star omit not-found follow final absent mismatch opaque duplicate list redirect-deny redirect-leave".split()
@@ -510,6 +545,7 @@ def exercise(scheme):
             assert "/other.js" not in primary.requests
             assert "/no-request" not in primary.requests
             assert 3<=primary.requests.count("/short-wait")<=4
+            assert primary.requests.count("/permissions.js")==6
             assert primary.requests.count("/unit")==8
             assert "/never.js" not in primary.requests
             assert primary.requests.count("/begin.js")==2 and primary.requests.count("/slow.js")==2

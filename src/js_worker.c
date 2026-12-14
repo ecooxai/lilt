@@ -342,7 +342,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     JS_SetPropertyStr(c,global,"navigator",JS_DupValue(c,navigator));
     setstr(c,doc,"title",page.title);setstr(c,doc,"readyState","loading");
     unsigned original=page.count;
-    int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||visibility_begin(c,doc)||aborts_begin(c,global)||requests_begin(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||timers_begin(c,global)||input_init(c,global,navigator)||mse_begin(c,global);
+    int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||visibility_begin(c,doc)||aborts_begin(c,global)||requests_begin(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||timers_begin(c,global)||input_init(c,global,navigator)||permissions_init(c,global,doc,navigator)||mse_begin(c,global);
     JS_FreeValue(c,navigator);
 #ifdef LILT_TEST_NETWORK
     if(!status)status=dynamic_begin(c,doc);
@@ -369,7 +369,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
 #ifdef LILT_TEST_NETWORK
     fetch_end(c);
 #endif
-    mse_stop(c);byte_streams_end(c);blob_end(c);codecs_end(c);urls_end(c);params_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
+    mse_stop(c);byte_streams_end(c);blob_end(c);codecs_end(c);urls_end(c);params_end(c);permissions_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
     for(unsigned i=0;i<page.count;i++){JS_FreeValue(c,token_lists[i]);JS_FreeValue(c,elements[i]);}
     if(!interactive&&!status)compact_output(original);
     JS_FreeValue(c,token_proto);
@@ -404,7 +404,9 @@ int main(int argc,char **argv){
         }
     }
     if(!page.document_id||!memchr(page.origin,0,sizeof page.origin)||!memchr(page.address,0,sizeof page.address))return 2;
-    if(page.log.count||page.faults||page.hidden>1||page.visibility_listener||page.progressive>1||(page.progressive&&(!interactive||!page.mse_allowed))||page.prefix_offset||page.prefix_bytes||page.audio_offset||page.audio_bytes||
+    if(page.local_inputs>1||page.capture_allowed>DEVICE_ALL||(page.capture_all&~page.capture_allowed)||
+       page.local_inputs!=(!strcmp(page.address,"file:///index.html"))||
+       page.log.count||page.faults||page.hidden>1||page.visibility_listener||page.progressive>1||(page.progressive&&(!interactive||!page.mse_allowed))||page.prefix_offset||page.prefix_bytes||page.audio_offset||page.audio_bytes||
        page.mse_allowed>1||page.clip.bytes||page.clip.count||page.audio.bytes||page.audio.count||page.media_action||page.media_seek_us)return 2;
     if(page.title[TITLE-1]||page.agent[512]||page.onload[1023])return 2;
     for(unsigned i=0;i<page.count;i++){

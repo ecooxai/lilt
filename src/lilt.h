@@ -25,6 +25,7 @@ typedef struct {
     char *url, *mime, *refresh, *csp;
     GBytes *body;
     long status;
+    unsigned capture_allowed,capture_all;
 } Response;
 typedef struct {
     GdkRGBA color, bg, edge[4];
@@ -89,6 +90,7 @@ typedef struct { double x,y,w,h; const char *href; } Link;
 struct Document {
     LiltOrigin origin;
     DocPolicy *policy;
+    unsigned capture_allowed,capture_all;
     ScriptSession *session;
     gboolean action_limit;
     guint synthetic_sources;

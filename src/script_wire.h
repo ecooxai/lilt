@@ -16,7 +16,8 @@ static inline int script_presentation(const char *tag,const char *key){
            (!strcmp(key,"width")||!strcmp(key,"height")||!strcmp(key,"controls")||!strcmp(key,"playsinline")));
 }
 #include "script_action.h"
-#define SCRIPT_ABI 0x4c4c001aU
+#include "capture_constants.h"
+#define SCRIPT_ABI 0x4c4c001bU
 /* Explicit pre-document negotiation. This couples our own two executables;
  * it is a version/ordering check, not attestation of an unknown binary. */
 enum { SCRIPT_READY=0x52445931, SCRIPT_INTERACTIVE=1, SCRIPT_FIXTURE=2 };
@@ -53,6 +54,7 @@ typedef struct {
     uint32_t abi,frame_kind,frame_sequence,frame_bytes;
     uint32_t count,scripts,timer_ms,mse_allowed;
     uint32_t hidden,visibility_listener,faults;
+    uint32_t capture_allowed,capture_all,local_inputs;
     uint32_t media_action,progressive,prefix_offset,prefix_bytes,audio_offset,audio_bytes;
     int64_t media_seek_us;
     ScriptClip clip,audio;

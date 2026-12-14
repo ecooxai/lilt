@@ -5,6 +5,7 @@
 #include "resource_budget.h"
 #include "worker_io.h"
 #include "raster_wire.h"
+#include "capture_policy.h"
 #include <libsoup/soup.h>
 #include <stdlib.h>
 #include <string.h>
@@ -179,6 +180,8 @@ static Response *request_with_origin(const char *uri,const char *resource_owner,
         const char *policy=soup_message_headers_get_list(headers,"Content-Security-Policy");
         if(policy)r->csp=g_strdup(strlen(policy)<=16384?policy:
             "default-src 'none'; script-src 'none'; base-uri 'none'; form-action 'none'");
+        if(!g_ascii_strcasecmp(r->mime,"text/html")||!g_ascii_strcasecmp(r->mime,"application/xhtml+xml"))
+            capture_header(r,soup_message_headers_get_list(headers,"Permissions-Policy"));
         const char *refresh=soup_message_headers_get_one(headers,"Refresh");
         if(!resource_owner&&refresh&&strlen(refresh)<=LILT_MAX_URI)r->refresh=g_strdup(refresh);
         r->body=read_bounded(is,limit,c,err,budget);g_object_unref(is);g_object_unref(msg);

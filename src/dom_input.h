@@ -44,6 +44,7 @@ static void media_getset(JSContext *c,JSValue obj,const char *key,JSCFunctionMag
     JS_DefinePropertyGetSet(c,obj,name,get,set,JS_PROP_ENUMERABLE);
     JS_FreeAtom(c,name);
 }
+#include "dom_permissions.h"
 static int media_number(JSContext *c,JSValue object,const char *key,int n){
     return JS_DefinePropertyValueStr(c,object,key,JS_NewInt32(c,n),JS_PROP_ENUMERABLE);
 }
@@ -233,9 +234,12 @@ static void media_properties(JSContext *c,JSValue obj){
     method(c,obj,"pause",video_method,0,3);
 }
 static int media_set_flags(JSContext *c,int flags){
-    if((flags&~SOURCE_ALL)||(flags&SOURCE_VIDEO)==SOURCE_VIDEO)return -1;
+    if((flags&~SOURCE_ALL)||(flags&SOURCE_VIDEO)==SOURCE_VIDEO||(!page.local_inputs&&flags)||
+       ((flags&SOURCE_VIDEO)&&!(page.capture_allowed&DEVICE_CAMERA))||
+       ((flags&SOURCE_SILENCE)&&!(page.capture_allowed&DEVICE_MIC)))return -1;
     if(flags==grant_bits)return 0;
-    grant_bits=flags;
+    int old=grant_bits;grant_bits=flags;
+    if(permissions_changed(c,old))return -1;
     for(int i=0;i<stream_count;i++)for(int k=0;k<2;k++){
         InputTrack *t=&streams[i].tracks[k];
         if(!t->live||(t->source&grant_bits))continue;

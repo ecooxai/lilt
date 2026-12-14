@@ -222,10 +222,13 @@ Document *document_from_response(Response *r,GError **err){
 Document *document_load(Response *r,GCancellable *cancel,GError **err){
     gsize n=0;const char *p=g_bytes_get_data(r->body,&n);
     if(!p)p="";
-    if(!g_ascii_strcasecmp(r->mime,"text/html") || !g_ascii_strcasecmp(r->mime,"application/xhtml+xml"))
-        return parse_mode(r->url,p,n,!g_ascii_strcasecmp(r->mime,"application/xhtml+xml"),r->csp,
-                          !g_ascii_strncasecmp(r->url,"http://",7)||!g_ascii_strncasecmp(r->url,"https://",8),
-                          cancel,err);
+    if(!g_ascii_strcasecmp(r->mime,"text/html") || !g_ascii_strcasecmp(r->mime,"application/xhtml+xml")){
+        gboolean network=!g_ascii_strncasecmp(r->url,"http://",7)||!g_ascii_strncasecmp(r->url,"https://",8);
+        Document *d=parse_mode(r->url,p,n,!g_ascii_strcasecmp(r->mime,"application/xhtml+xml"),r->csp,
+                              network,cancel,err);
+        if(d&&network){d->capture_allowed=r->capture_allowed;d->capture_all=r->capture_all;}
+        return d;
+    }
     if(g_str_has_prefix(r->mime,"text/") || !strcmp(r->mime,"application/json")){
         char *valid=g_utf8_make_valid(p,MIN(n,LILT_MAX_TEXT/6));
         char *escaped=g_markup_escape_text(valid,-1);char *body=g_strdup_printf("<body><pre>%s</pre></body>",escaped);
