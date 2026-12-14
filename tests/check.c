@@ -19,6 +19,16 @@ static void dom(void){
     g_assert_cmpstr(by(d,"y")->first->text,==,"Two");
     free_document(d);
 }
+static void implicit_document(void){
+    Document *d=from("<title>Sample</title>\n<style>body{margin:0}</style><p id=x>A</p><body class='test'><p id=y>B");
+    g_assert_true(d->root->first==d->html&&d->root->last==d->html);
+    g_assert_true(tag(d->html->first,"head")&&d->html->last==d->body);
+    g_assert_true(tag(d->html->first->first,"title"));
+    g_assert_true(by(d,"x")->parent==d->body&&by(d,"y")->parent==d->body);
+    g_assert_cmpstr(attr(d->body,"class"),==,"test");
+    free_document(d);
+    d=from("Plain text");g_assert_cmpstr(d->body->first->text,==,"Plain text");free_document(d);
+}
 static void href(void){
     char *u=navigation_url("https://a.example/a/b","../c?q=a%26b&b=3#f");
     g_assert_cmpstr(u,==,"https://a.example/c?q=a%26b&b=3#f");g_free(u);
@@ -66,7 +76,12 @@ static void limits(void){
     GString *s=g_string_new(NULL);
     for(int i=0;i<1500;i++)g_string_append(s,"<div>");
     Document *d=from(s->str);g_assert_true(d->truncated);
-    g_assert_cmpint(d->nodes->len,<=,LILT_MAX_DEPTH+1);free_document(d);g_string_free(s,TRUE);
+    /* The implicit head is a sibling of body, not part of this nesting path. */
+    Node *last=g_ptr_array_index(d->nodes,d->nodes->len-1);
+    unsigned path=0;
+    for(Node *v=last;v;v=v->parent)path++;
+    g_assert_cmpint(path,<=,LILT_MAX_DEPTH+1);
+    g_assert_cmpint(d->nodes->len,<=,LILT_MAX_DEPTH+2);free_document(d);g_string_free(s,TRUE);
     GError *err=NULL;Response *r=fetch("file:///definitely-not-a-real-lilt-input-0876",NULL,&err);
     g_assert_null(r);g_assert_nonnull(err);g_clear_error(&err);
 }
@@ -91,6 +106,7 @@ static void many(void){
 int main(int argc,char **argv){
     g_test_init(&argc,&argv,NULL);
     g_test_add_func("/lilt/dom",dom);g_test_add_func("/lilt/url",href);g_test_add_func("/lilt/css",css);
+    g_test_add_func("/lilt/implicit-document",implicit_document);
     g_test_add_func("/lilt/layout",layout);g_test_add_func("/lilt/links",links);
     g_test_add_func("/lilt/limits",limits);g_test_add_func("/lilt/malformed",malformed);
     g_test_add_func("/lilt/deterministic-inputs",many);

@@ -172,7 +172,16 @@ static void block(Flow *outer,Node *n,const char *href){
         g_array_index(fr->ops,Item,slot+1).h=n->h;
         emit(fr,END_CLIP,n,0,0,0,0);
     }
-    if(s->position<ABSOLUTE_BOX){outer->y=flow_y+n->h;outer->pending=bottom;}
+    if(s->position<ABSOLUTE_BOX){
+        /* Adjoining margins of an empty flow block collapse through the box.
+         * Do not count both margins as independent content in the parent. */
+        if(n->h==0 && !s->inline_box && !s->floated && !s->clip && !s->minheight &&
+           (s->height<0||s->height==0) && child.y==top){
+            double hi=MAX(MAX(outer->pending,s->margin[T]),MAX(s->margin[B],child.pending));
+            double lo=MIN(MIN(outer->pending,s->margin[T]),MIN(s->margin[B],child.pending));
+            outer->pending=MAX(hi,0)+MIN(lo,0);
+        }else{outer->y=flow_y+n->h;outer->pending=bottom;}
+    }
 }
 static void field_box(Flow *f,Node *n,Field kind){
     if(kind==FIELD_HIDDEN)return;

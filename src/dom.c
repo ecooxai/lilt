@@ -101,12 +101,25 @@ Document *parse_document(const char *url,const char *source,size_t size){
     d->root=child(d,NULL,"#document");
     char *buf=g_utf8_make_valid(source,(gssize)MIN(size,LILT_MAX_BODY));
     const char *p=buf;
-    Node *parent=d->root;
-    unsigned depth=0;
+    /* The structural elements always exist even when their tags are omitted.
+     * Initially route metadata into head. The first flow token starts body;
+     * later html/body tags can supply missing attributes, not nested bodies. */
+    d->html=child(d,d->root,"html");
+    Node *head=child(d,d->html,"head");
+    d->body=child(d,d->html,"body");
+    Node *parent=head;
+    gboolean in_body=FALSE;
+    unsigned depth=2;
     while(*p){
         if(d->nodes->len>=LILT_MAX_NODES || depth>=LILT_MAX_DEPTH || d->truncated){ d->truncated=TRUE;break; }
         if(*p!='<' || (!g_ascii_isalpha(p[1]) && p[1]!='!'&&p[1]!='?'&&p[1]!='/')){
             const char *e=strchr(p+1,'<'); if(!e)e=p+strlen(p);
+            if(parent==head||parent==d->html||parent==d->root){
+                const char *visible=p;
+                while(visible<e&&g_ascii_isspace(*visible))visible++;
+                if(visible==e){p=e;continue;}
+                parent=d->body;depth=2;in_body=TRUE;
+            }
             text_node(d,parent,p,(size_t)(e-p));p=e;continue;
         }
         if(g_str_has_prefix(p,"<!--")){const char *e=strstr(p+4,"-->");if(!e)break;p=e+3;continue;}
@@ -126,9 +139,24 @@ Document *parse_document(const char *url,const char *source,size_t size){
            (tag(parent,"li") && !strcmp(lower,"li")) || (tag(parent,"option")&&!strcmp(lower,"option")) || (tag(parent,"head") && !strcmp(lower,"body"))){
             parent=parent->parent;depth--;
         }
-        Node *n=child(d,parent,lower);g_free(lower);
-        if(tag(n,"body")&&!d->body)d->body=n;
-        if(tag(n,"html")&&!d->html)d->html=n;
+        Node *n=NULL;
+        gboolean structural=TRUE;
+        if(!strcmp(lower,"html"))n=d->html;
+        else if(!strcmp(lower,"head"))n=head;
+        else if(!strcmp(lower,"body")){
+            n=d->body;
+            if(!in_body){parent=d->body;depth=2;in_body=TRUE;}
+        }else{
+            structural=FALSE;
+            if(parent==d->root||parent==d->html||parent==head){
+                if(!in_body&&among(lower,"base basefont bgsound link meta noframes noscript script style template title"))
+                    parent=head;
+                else{parent=d->body;in_body=TRUE;}
+                depth=2;
+            }
+            n=child(d,parent,lower);
+        }
+        g_free(lower);
         unsigned attrs=0;gboolean self=FALSE;
         while(*p){
             p=spaces(p);if(!*p)break;
@@ -150,6 +178,7 @@ Document *parse_document(const char *url,const char *source,size_t size){
             if(g_hash_table_contains(n->attr,k))g_free(k);
             else g_hash_table_insert(n->attr,k,unescape(value,vlen));
         }
+        if(structural)continue;
         if(tag(n,"base") && *attr(n,"href") && !strcmp(d->base,url)){
             char *base=resolve_url(url,attr(n,"href"));
             if(base){g_free(d->base);d->base=base;}

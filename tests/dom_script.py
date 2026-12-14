@@ -5,6 +5,7 @@ from pathlib import Path
 from subprocess import run
 import time,re
 cases=[
+("implicit document",'<title>initial</title><p id=p>A</p><script>document.body.className="page"; document.title=document.documentElement.tagName+" "+document.head.tagName+" "+p.parentNode.className</script>',"HTML HEAD page"),
 ("lifecycle",'<p id="x">old</p><script>let log=[];document.addEventListener("DOMContentLoaded",()=>log.push(document.readyState));window.addEventListener("load",()=>{log.push(document.readyState);document.title=log.join(",")})</script>',"interactive,complete"),
 ("classes",'<div id="intro" class="a b"></div><script>intro.classList.remove("a");intro.classList.add("green","bar");intro.classList.toggle("bar");document.title=intro.className+" "+document.querySelectorAll(".green").length</script>',"b green 1"),
 ("new tree",'<main id=m></main><script>const section=document.createElement("section");section.id="child";section.setAttribute("class","note");section.textContent="body";m.appendChild(section);document.title=document.getElementById("child").getAttribute("class")+" "+m.children.length+" "+m.firstChild.textContent</script>',"note 1 body"),
@@ -22,7 +23,7 @@ with TemporaryDirectory(dir="tmp") as tmp:
     for i,(name,content,expected) in enumerate(cases):
         f=Path(tmp)/("case"+str(i)+".html")
         attrs=' onload="go()"' if name=="body load" else ''
-        f.write_text('<html><head><title>initial</title></head><body'+attrs+'>'+content+'</body></html>')
+        f.write_text(content if name=="implicit document" else '<html><head><title>initial</title></head><body'+attrs+'>'+content+'</body></html>')
         r=run(["./build/lilt","--dump","--enable-local-scripts","--screenshot",str(f.with_suffix(".png")),str(f)],
             capture_output=True,text=True,timeout=5)
         assert r.returncode==0,(name,r.returncode,r.stderr,r.stdout)
