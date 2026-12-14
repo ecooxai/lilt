@@ -337,7 +337,13 @@ static int ce_begin(JSContext *c,JSValue global){
         ce_interface(c,global,key,"HTMLDivElement",&ce_div,ce_html,0)||
         ce_interface(c,global,key,"HTMLParagraphElement",&ce_p,ce_html,0)||
         ce_interface(c,global,key,"HTMLSpanElement",&ce_span,ce_html,0)||
+        ce_interface(c,global,key,"Window",&ce_window,proto_target,0)||
+        ce_interface(c,global,key,"Navigator",&ce_navigator,root,0)||
         ce_interface(c,global,key,"CustomElementRegistry",&ce_registry_proto,root,0);
+    for(unsigned i=0;i<LILT_HTML_COUNT&&!err;i++)
+        err=ce_interface(c,global,key,html_names[i][1],ce_special+i,ce_html,0);
+    if(!err)err=JS_SetPrototype(c,global,ce_window)<0||
+        JS_DefinePropertyValue(c,global,key,JS_NewString(c,"Window"),JS_PROP_CONFIGURABLE)<0;
     JS_FreeValue(c,root);JS_FreeAtom(c,key);if(err)return -1;
     if(attr_node_prototype(c)<0)return -1;
     ce_registry=JS_NewObjectProto(c,ce_registry_proto);
@@ -361,7 +367,8 @@ static void ce_end(JSContext *c){
     for(int i=0;i<CE_AWAIT;i++)if(*ce_wait[i].name){
         JS_FreeValue(c,ce_wait[i].promise);JS_FreeValue(c,ce_wait[i].resolve);
     }
-    JSValue values[]={ce_registry,ce_registry_proto,ce_node,ce_element,ce_html,ce_unknown,
+    for(unsigned i=0;i<LILT_HTML_COUNT;i++)JS_FreeValue(c,ce_special[i]);
+    JSValue values[]={ce_registry,ce_registry_proto,ce_node,ce_element,ce_html,ce_unknown,ce_window,ce_navigator,
         ce_data,ce_text,ce_comment,ce_attr,ce_intrinsic,ce_template,ce_doctype,ce_slot,ce_div,ce_p,ce_span,ce_input,ce_form,ce_button};
     for(unsigned i=0;i<sizeof values/sizeof values[0];i++)JS_FreeValue(c,values[i]);
 }

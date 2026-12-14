@@ -25,6 +25,24 @@ static int ce_size,ce_in_define,ce_depth,ce_queued,ce_callbacks;
 static JSValue ce_registry,ce_registry_proto,ce_node,ce_element,ce_html,ce_unknown;
 static JSValue ce_text,ce_data,ce_comment,ce_attr,ce_intrinsic,ce_template,ce_doctype,ce_slot;
 static JSValue ce_div,ce_p,ce_form,ce_input,ce_button,ce_span;
+static JSValue ce_window,ce_navigator;
+/* Use the same interface for parser, createElement() and cloned nodes.
+ * Interface identity does not grant a browsing context or resource load. */
+static const char *const html_names[][2]={
+    {"html","HTMLHtmlElement"},{"head","HTMLHeadElement"},{"body","HTMLBodyElement"},
+    {"title","HTMLTitleElement"},{"meta","HTMLMetaElement"},{"link","HTMLLinkElement"},
+    {"base","HTMLBaseElement"},{"script","HTMLScriptElement"},{"style","HTMLStyleElement"},
+    {"a","HTMLAnchorElement"},{"img","HTMLImageElement"},{"canvas","HTMLCanvasElement"},
+    {"iframe","HTMLIFrameElement"},{"source","HTMLSourceElement"},{"track","HTMLTrackElement"},
+    {"textarea","HTMLTextAreaElement"},{"select","HTMLSelectElement"},{"option","HTMLOptionElement"},
+    {"label","HTMLLabelElement"},{"ol","HTMLOListElement"},{"ul","HTMLUListElement"},
+    {"li","HTMLLIElement"},{"br","HTMLBRElement"},{"hr","HTMLHRElement"},
+    {"picture","HTMLPictureElement"},{"pre","HTMLPreElement"},{"dialog","HTMLDialogElement"},
+    {"details","HTMLDetailsElement"},{"output","HTMLOutputElement"},{"table","HTMLTableElement"},
+    {"tr","HTMLTableRowElement"},{"td","HTMLTableCellElement"},{"h1","HTMLHeadingElement"}
+};
+#define LILT_HTML_COUNT (sizeof html_names/sizeof *html_names)
+static JSValue ce_special[LILT_HTML_COUNT];
 static int ce_scan(JSContext *c,int root,int kind,int filter);
 static int ce_flush(JSContext *c,int begin);
 static int ce_create(JSContext *c,int id);
@@ -53,6 +71,10 @@ static JSValue ce_proto_for(const char *tag){
     if(!strcmp(tag,"form"))return ce_form;
     if(!strcmp(tag,"input"))return ce_input;
     if(!strcmp(tag,"button"))return ce_button;
+    if(!strcmp(tag,"th"))tag="td";
+    if(*tag=='h'&&tag[1]>='2'&&tag[1]<='6'&&!tag[2])tag="h1";
+    for(unsigned i=0;i<LILT_HTML_COUNT;i++)
+        if(!strcmp(tag,html_names[i][0]))return ce_special[i];
     return ce_html;
 }
 #endif

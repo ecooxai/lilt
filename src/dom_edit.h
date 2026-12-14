@@ -177,8 +177,10 @@ static JSValue tree_text(JSContext *c,int id){
     JSValue result=JS_NewStringLen(c,buf,used);js_free(c,buf);return result;
 }
 static JSValue node_text(JSContext *c,JSValueConst self,int argc,JSValueConst *args,int mode){
-    int id=node_id(self);if(id<0)return JS_ThrowTypeError(c,"Expected node");
-    if(node_kind(page.nodes[id].name)==9||(mode>=2&&!is_data_node(id)))return mode%2?JS_UNDEFINED:JS_NULL;
+    int id=node_id(self);
+    if(id<0&&identical(self,ev_doc))return mode%2?JS_UNDEFINED:JS_NULL;
+    if(id<0)return JS_ThrowTypeError(c,"Expected node");
+    if(node_kind(page.nodes[id].name)==9||node_kind(page.nodes[id].name)==10||(mode>=2&&!is_data_node(id)))return mode%2?JS_UNDEFINED:JS_NULL;
     if(!(mode%2))return tree_text(c,id);
     char text[TEXT]={0};
     if(argc&&!JS_IsNull(args[0])&&!attr_copy(c,text,sizeof text,args[0]))return JS_EXCEPTION;
@@ -195,7 +197,14 @@ static int define_node_text(JSContext *c,JSValue obj,const char *name,int mode){
 }
 static JSValue tree_info(JSContext *c,JSValueConst self,int argc,JSValueConst *args,int mode){
     (void)argc;(void)args;
-    int id=node_id(self);if(id<0)return JS_ThrowTypeError(c,"Expected node");
+    int id=node_id(self);
+    if(id<0&&identical(self,ev_doc)){
+        if(mode>=3)return JS_NULL;
+        int links[NODES];int total=ordered_children(ORIGINAL_ROOT,links);
+        if(mode==2)return mo_nodes(c,links,total);
+        return mo_node(c,total?links[mode?total-1:0]:-1);
+    }
+    if(id<0)return JS_ThrowTypeError(c,"Expected node");
     if(mode>=3){
         unsigned p=page.nodes[id].parent;
         if(p<page.count&&ensure_leaf(c,p))return JS_EXCEPTION;
@@ -359,10 +368,11 @@ static JSValue edit_children(JSContext *c,JSValueConst self,int argc,JSValueCons
     int begin=ce_queued;
     return ce_result(c,begin,edit_children_inner(c,self,argc,args,mode));
 }
-static int edit_methods(JSContext *c,JSValue o,unsigned i){
-    if(define_node_text(c,o,"textContent",0)||define_node_text(c,o,"nodeValue",2))return -1;
-    if(*page.nodes[i].name!='#'&&define_node_text(c,o,"innerText",0))return -1;
-    if(is_data_node((int)i)){
+static int edit_prototypes(JSContext *c){
+    if(define_node_text(c,ce_node,"textContent",0)||define_node_text(c,ce_node,"nodeValue",2)||
+       define_node_text(c,ce_html,"innerText",0))return -1;
+    {
+        JSValue o=ce_data;
         if(define_node_text(c,o,"data",2))return -1;
         const char *methods[]={"appendData","insertData","deleteData","replaceData","substringData"};
         const int arity[]={1,2,2,3,2};
@@ -374,14 +384,24 @@ static int edit_methods(JSContext *c,JSValue o,unsigned i){
     const char *props[]={"firstChild","lastChild","childNodes","previousSibling","nextSibling"};
     for(int j=0;j<5;j++){
         JSAtom x=JS_NewAtom(c,props[j]);
-        int ok=JS_DefinePropertyGetSet(c,o,x,JS_NewCFunctionMagic(c,tree_info,props[j],0,JS_CFUNC_generic_magic,j),
-                                       JS_UNDEFINED,JS_PROP_ENUMERABLE);
+        int ok=JS_DefinePropertyGetSet(c,ce_node,x,JS_NewCFunctionMagic(c,tree_info,props[j],0,JS_CFUNC_generic_magic,j),
+                                       JS_UNDEFINED,JS_PROP_ENUMERABLE|JS_PROP_CONFIGURABLE);
         JS_FreeAtom(c,x);if(ok<0)return -1;
     }
     const char *ops[]={"appendChild","removeChild","remove","append","insertBefore","replaceChildren"};
     const int arities[]={1,1,0,0,2,0};
-    for(int j=0;j<6;j++)method(c,o,ops[j],edit_children,arities[j],j);
-    method(c,o,"normalize",tree_normalize,0,0);
+    for(int j=0;j<6;j++){
+        if(j==2){
+            method(c,ce_element,ops[j],edit_children,0,j);
+            method(c,ce_data,ops[j],edit_children,0,j);
+            method(c,ce_doctype,ops[j],edit_children,0,j);
+        }else if(j==3||j==5){
+            method(c,ce_element,ops[j],edit_children,arities[j],j);
+            method(c,fragment_proto,ops[j],edit_children,arities[j],j);
+        }else method(c,ce_node,ops[j],edit_children,arities[j],j);
+    }
+    method(c,ce_node,"normalize",tree_normalize,0,0);
+    method(c,ce_node,"cloneNode",clone_js,0,0);
     return 0;
 }
 #endif
