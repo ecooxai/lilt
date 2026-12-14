@@ -1,6 +1,7 @@
 #define _XOPEN_SOURCE 700
 #include "lilt.h"
 #include "identity.h"
+#include "controls.h"
 #include <libsoup/soup.h>
 #include <stdlib.h>
 #include <string.h>
@@ -42,12 +43,12 @@ void free_response(Response *r){
     if(!r)return;
     g_free(r->url);g_free(r->mime);g_clear_pointer(&r->body,g_bytes_unref);g_free(r);
 }
-static GBytes *read_bounded(GInputStream *stream,GCancellable *c,GError **err){
+static GBytes *read_bounded(GInputStream *stream,gsize limit,GCancellable *c,GError **err){
     GByteArray *b=g_byte_array_sized_new(8192);
     guint8 buf[16384];gssize n;
     while((n=g_input_stream_read(stream,buf,sizeof buf,c,err))>0){
-        if(b->len+(gsize)n>LILT_MAX_BODY){
-            g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_NO_SPACE,"Document exceeds the 4 MiB limit");
+        if(b->len+(gsize)n>limit){
+            g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_NO_SPACE,limit==LILT_MAX_BODY?"Document exceeds the 4 MiB limit":"Clip exceeds the 16 MiB limit");
             g_byte_array_unref(b);return NULL;
         }
         g_byte_array_append(b,buf,(guint)n);
@@ -55,7 +56,7 @@ static GBytes *read_bounded(GInputStream *stream,GCancellable *c,GError **err){
     if(n<0){g_byte_array_unref(b);return NULL;}
     return g_byte_array_free_to_bytes(b);
 }
-static gboolean same_origin(const char *a,const char *b){
+gboolean same_origin(const char *a,const char *b){
     GUri *x=g_uri_parse(a,G_URI_FLAGS_SCHEME_NORMALIZE|G_URI_FLAGS_ENCODED,NULL);
     GUri *y=g_uri_parse(b,G_URI_FLAGS_SCHEME_NORMALIZE|G_URI_FLAGS_ENCODED,NULL);
     gboolean ok=x&&y && g_uri_get_host(x) && g_uri_get_host(y) &&
@@ -65,7 +66,7 @@ static gboolean same_origin(const char *a,const char *b){
     if(y)g_uri_unref(y);
     return ok;
 }
-static gboolean safe_child(const char *base,const char *url){
+gboolean safe_child(const char *base,const char *url){
     if(web(base))return web(url)&&same_origin(base,url);
     if(!local(base)||!local(url))return FALSE;
     char *a=g_filename_from_uri(base,NULL,NULL),*b=g_filename_from_uri(url,NULL,NULL);
@@ -79,7 +80,7 @@ static gboolean safe_child(const char *base,const char *url){
     g_free(a);g_free(b);free(ra);free(rb);
     return ok;
 }
-static Response *request(const char *uri,const char *resource_owner,SoupSession *session,GCancellable *c,GError **err){
+static Response *request(const char *uri,const char *resource_owner,gsize limit,SoupSession *session,GCancellable *c,GError **err){
     Response *r=g_new0(Response,1);r->url=g_strdup(uri);r->status=200;
     if(!strcmp(uri,"about:home")||!strcmp(uri,"about:blank")){
         const char *p=!strcmp(uri,"about:home")?start_page:"<body></body>";
@@ -93,7 +94,7 @@ static Response *request(const char *uri,const char *resource_owner,SoupSession 
         }
         GFile *f=g_file_new_for_path(filename);GFileInputStream *is=g_file_read(f,c,err);
         g_object_unref(f);
-        if(is){r->body=read_bounded(G_INPUT_STREAM(is),c,err);g_object_unref(is);}
+        if(is){r->body=read_bounded(G_INPUT_STREAM(is),limit,c,err);g_object_unref(is);}
         char *kind=g_content_type_guess(filename,NULL,0,NULL);
         r->mime=g_content_type_get_mime_type(kind);g_free(kind);
         if(g_str_has_suffix(filename,".html")||g_str_has_suffix(filename,".htm")||g_str_has_suffix(filename,".xht")
@@ -125,7 +126,7 @@ static Response *request(const char *uri,const char *resource_owner,SoupSession 
         }
         const char *mime=soup_message_headers_get_content_type(headers,NULL);
         r->mime=g_strdup(mime?mime:"text/plain");
-        r->body=read_bounded(is,c,err);g_object_unref(is);g_object_unref(msg);
+        r->body=read_bounded(is,limit,c,err);g_object_unref(is);g_object_unref(msg);
         if(!r->body)goto fail;
         return r;
     }
@@ -139,7 +140,19 @@ static SoupSession *new_session(void){
 Response *fetch(const char *url,GCancellable *c,GError **err){
     if(!url){g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_INVALID_ARGUMENT,"Unsupported address");return NULL;}
     SoupSession *session=new_session();
-    Response *r=request(url,NULL,session,c,err);g_object_unref(session);return r;
+    Response *r=request(url,NULL,LILT_MAX_BODY,session,c,err);g_object_unref(session);return r;
+}
+Response *fetch_clip(const char *owner,const char *url,GCancellable *cancel,GError **err){
+    if(!owner||!url||!safe_child(owner,url)||!clip_source_allowed(owner)){
+        g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_PERMISSION_DENIED,"Blocked non-local video.");return NULL;
+    }
+    SoupSession *session=new_session();
+    Response *r=request(url,owner,16u*1024*1024,session,cancel,err);g_object_unref(session);
+    if(!r)return NULL;
+    if(r->status!=200||(g_ascii_strcasecmp(r->mime,"video/mp4")&&g_ascii_strcasecmp(r->mime,"video/webm"))){
+        free_response(r);g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_NOT_SUPPORTED,"Expected WebM or MP4 video.");return NULL;
+    }
+    return r;
 }
 static void limit_pix(GdkPixbufLoader *loader,int w,int h,gboolean *deny){
     if(w<=0||h<=0||w>4096||h>4096||(guint64)w*(guint64)h>4000000){
@@ -167,13 +180,14 @@ void load_resources(Document *doc,GCancellable *c){
         if(g_get_monotonic_time()>deadline||g_cancellable_is_cancelled(c))break;
         Node *n=g_ptr_array_index(doc->nodes,i);
         gboolean sheet=tag(n,"link")&&!g_ascii_strcasecmp(attr(n,"rel"),"stylesheet");
-        if(!sheet&&!tag(n,"img"))continue;
-        const char *rel=attr(n,sheet?"href":"src");
+        gboolean video=tag(n,"video");
+        if(!sheet&&!video&&!tag(n,"img"))continue;
+        const char *rel=attr(n,sheet?"href":video?"poster":"src");
         if(!*rel)continue;
         char *url=resolve_url(doc->base,rel);
         if(!url||!safe_child(doc->url,url)){g_free(url);continue;}
         count++;
-        Response *r=request(url,doc->url,session,c,NULL);g_free(url);
+        Response *r=request(url,doc->url,LILT_MAX_BODY,session,c,NULL);g_free(url);
         if(!r)continue;
         gsize len=g_bytes_get_size(r->body);bytes+=len;
         if(sheet&&r->status==200&&len&&len<=262144&&(!web(r->url)||!strcmp(r->mime,"text/css"))){

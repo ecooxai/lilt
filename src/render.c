@@ -1,9 +1,10 @@
 #include "lilt.h"
+#include "controls.h"
 #include <math.h>
 #include <string.h>
 
 enum { T, R, B, L };
-typedef enum { PAINT_BOX, PAINT_TEXT, PAINT_IMAGE, PAINT_CLIP, END_CLIP, PAINT_DOT } Kind;
+typedef enum { PAINT_BOX, PAINT_TEXT, PAINT_IMAGE, PAINT_CLIP, END_CLIP, PAINT_DOT, PAINT_CONTROL } Kind;
 typedef struct { Kind kind; Node *n; PangoLayout *layout; double x,y,w,h; } Item;
 typedef struct { int start,end;const char *href; } Span;
 typedef struct {
@@ -173,6 +174,38 @@ static void block(Flow *outer,Node *n,const char *href){
     }
     if(s->position<ABSOLUTE_BOX){outer->y=flow_y+n->h;outer->pending=bottom;}
 }
+static void field_box(Flow *f,Node *n,Field kind){
+    if(kind==FIELD_HIDDEN)return;
+    Style *s=&n->style;
+    gboolean tick=kind==FIELD_CHECK||kind==FIELD_RADIO;
+    gboolean action=kind==FIELD_SUBMIT||kind==FIELD_RESET||kind==FIELD_UNSUPPORTED;
+    gboolean movie=kind==FIELD_VIDEO;
+    if(f->text->len||s->display==BLOCK||movie)flush(f);
+    double size=CLAMP(s->font,12,32);
+    double w=tick?19:movie?MIN(520.,f->w):size*15,h=tick?19:kind==FIELD_AREA?88:size+17;
+    if(action){
+        char *label=field_label(n);w=MAX(64.,MIN(480.,size*.65*g_utf8_strlen(label,-1)+26));g_free(label);
+    }
+    if(s->width>=0)w=s->width;
+    if(movie)h=w*9.0/16;
+    if(s->height>=0)h=s->height;
+    w=CLAMP(w,s->minwidth,s->maxwidth);h=CLAMP(h,s->minheight,s->maxheight);
+    if(w<=0||h<=0)return;
+    if(s->width<0)w=MIN(w,MAX(1,f->w-s->margin[L]-s->margin[R]));
+    double space=f->line_x>0?6:0;
+    if(f->line_x>0&&f->line_x+space+w+s->margin[L]+s->margin[R]>f->w){flush(f);space=0;}
+    f->y+=f->pending;f->pending=0;f->space=FALSE;
+    n->x=f->x+f->line_x+space+s->margin[L];n->y=f->y+s->margin[T];
+    if((movie||s->display==BLOCK)&&f->parent->style.center)n->x+=MAX(0.,f->w-w)/2;
+    n->w=w;n->h=h;
+    if(!s->invisible){
+        emit(f->frame,PAINT_CONTROL,n,n->x,n->y,w,h);
+        g_ptr_array_add(f->frame->doc->controls,n);
+    }
+    f->line_x+=space+w+s->margin[L]+s->margin[R];
+    f->line_h=MAX(f->line_h,MAX(0.,h+s->margin[T]+s->margin[B]));
+    if(movie||s->display==BLOCK)flush(f);
+}
 static void visit(Flow *f,Node *n,const char *href){
     if(f->y>LILT_MAX_HEIGHT||f->frame->paint_count++>LILT_MAX_NODES*2){f->frame->doc->truncated=TRUE;return;}
     Style *s=&n->style;
@@ -184,6 +217,8 @@ static void visit(Flow *f,Node *n,const char *href){
         }
         inline_text(f,&n->parent->style,n->text,href);return;
     }
+    Field kind=field_kind(n);
+    if(kind!=FIELD_NONE){field_box(f,n,kind);return;}
     if(tag(n,"a")&&*attr(n,"href"))href=attr(n,"href");
     if(s->display==BREAK){g_string_append_c(f->text,'\n');f->space=FALSE;return;}
     if(s->display==IMAGE){
@@ -276,6 +311,76 @@ static void tile(cairo_t *cr,Style *s,double x,double y,double w,double h){
     }
     cairo_restore(cr);
 }
+static void paint_control(cairo_t *cr,Node *n,double x,double y,double w,double h){
+    Field kind=field_kind(n);Style *s=&n->style;
+    gboolean tick=kind==FIELD_CHECK||kind==FIELD_RADIO;
+    gboolean action=kind==FIELD_SUBMIT||kind==FIELD_RESET||kind==FIELD_UNSUPPORTED;
+    gboolean muted=field_disabled(n),movie=kind==FIELD_VIDEO;
+    gboolean selected=tick&&field_checked(n);
+    gboolean accent=!muted&&(selected||kind==FIELD_SUBMIT);
+    double r=kind==FIELD_RADIO?MIN(w,h)*.5:s->radius?s->radius:tick?4:movie?10:7;
+    cairo_save(cr);rounded(cr,x,y,w,h,r);cairo_clip(cr);
+    if(movie)cairo_set_source_rgb(cr,.08,.12,.14);
+    else if(muted)cairo_set_source_rgb(cr,.9,.92,.93);
+    else if(s->bg.alpha)gdk_cairo_set_source_rgba(cr,&s->bg);
+    else if(accent)cairo_set_source_rgb(cr,.07,.33,.29);
+    else if(action)cairo_set_source_rgb(cr,.93,.95,.94);
+    else cairo_set_source_rgb(cr,1,1,1);
+    cairo_paint(cr);
+    if(movie){
+        double cx=x+w*.5,cy=y+h*.5,rad=MIN(30.,MIN(w,h)*.25);
+        if(n->pix){
+            double ww=gdk_pixbuf_get_width(n->pix),hh=gdk_pixbuf_get_height(n->pix);
+            double scale=MIN(w/ww,h/hh);
+            cairo_save(cr);cairo_translate(cr,cx-ww*scale*.5,cy-hh*scale*.5);
+            cairo_scale(cr,scale,scale);gdk_cairo_set_source_pixbuf(cr,n->pix,0,0);cairo_paint(cr);cairo_restore(cr);
+        }
+        cairo_set_source_rgba(cr,.04,.1,.14,.8);cairo_arc(cr,cx,cy,rad,0,2*G_PI);cairo_fill(cr);
+        cairo_set_source_rgb(cr,1,1,1);cairo_move_to(cr,cx-rad*.27,cy-rad*.47);
+        cairo_line_to(cr,cx+rad*.49,cy);cairo_line_to(cr,cx-rad*.27,cy+rad*.47);cairo_close_path(cr);cairo_fill(cr);
+        cairo_restore(cr);return;
+    }
+    if(!accent){
+        rounded(cr,x+.5,y+.5,MAX(w-1,0),MAX(h-1,0),r);
+        cairo_set_source_rgb(cr,.57,.63,.63);cairo_set_line_width(cr,1);cairo_stroke(cr);
+    }
+    if(tick){
+        if(selected){
+            cairo_set_source_rgb(cr,1,1,1);cairo_set_line_width(cr,2);
+            if(kind==FIELD_RADIO){
+                cairo_arc(cr,x+w/2,y+h/2,MIN(w,h)*.21,0,2*G_PI);cairo_fill(cr);
+            }else{
+                cairo_move_to(cr,x+w*.22,y+h*.5);cairo_line_to(cr,x+w*.43,y+h*.72);
+                cairo_line_to(cr,x+w*.8,y+h*.27);cairo_stroke(cr);
+            }
+        }
+        cairo_restore(cr);return;
+    }
+    char *label=field_label(n);
+    PangoLayout *layout=pango_cairo_create_layout(cr);
+    PangoFontDescription *desc=pango_font_description_new();
+    pango_font_description_set_family(desc,"sans-serif");
+    pango_font_description_set_absolute_size(desc,CLAMP(s->font-2,12,28)*PANGO_SCALE);
+    if(action||s->bold)pango_font_description_set_weight(desc,PANGO_WEIGHT_SEMIBOLD);
+    pango_layout_set_font_description(layout,desc);pango_font_description_free(desc);
+    pango_layout_set_text(layout,label,-1);
+    pango_layout_set_width(layout,MAX(1.,w-(kind==FIELD_SELECT?36.:18.))*PANGO_SCALE);
+    pango_layout_set_ellipsize(layout,PANGO_ELLIPSIZE_END);
+    pango_layout_set_single_paragraph_mode(layout,kind!=FIELD_AREA);
+    if(kind==FIELD_AREA)pango_layout_set_height(layout,MAX(1.,h-10)*PANGO_SCALE);
+    if(action)pango_layout_set_alignment(layout,PANGO_ALIGN_CENTER);
+    int text_h=0;pango_layout_get_pixel_size(layout,NULL,&text_h);
+    if(muted||((kind==FIELD_TEXT||kind==FIELD_AREA)&&!*field_value(n)))cairo_set_source_rgb(cr,.42,.46,.49);
+    else if(accent&&!s->bg.alpha)cairo_set_source_rgb(cr,1,1,1);
+    else gdk_cairo_set_source_rgba(cr,&s->color);
+    cairo_move_to(cr,x+9,kind==FIELD_AREA?y+6:y+(h-text_h)/2);pango_cairo_show_layout(cr,layout);
+    g_object_unref(layout);g_free(label);
+    if(kind==FIELD_SELECT){
+        cairo_move_to(cr,x+w-20,y+h*.43);cairo_line_to(cr,x+w-15,y+h*.57);
+        cairo_line_to(cr,x+w-10,y+h*.43);cairo_set_line_width(cr,1.5);cairo_stroke(cr);
+    }
+    cairo_restore(cr);
+}
 static void paint(Frame *f,Item *op){
     Node *n=op->n;Style *s=&n->style;cairo_t *cr=f->cr;
     double x=op->x,y=op->y,w=op->w,h=op->h;
@@ -290,6 +395,7 @@ static void paint(Frame *f,Item *op){
         g_object_unref(op->layout);return;
     }
     if(s->invisible)return;
+    if(op->kind==PAINT_CONTROL){paint_control(cr,n,x,y,w,h);return;}
     if(op->kind==PAINT_DOT){gdk_cairo_set_source_rgba(cr,&s->color);cairo_arc(cr,x,y,w,0,2*G_PI);cairo_fill(cr);return;}
     if(op->kind==PAINT_IMAGE){
         cairo_save(cr);cairo_translate(cr,x,y);
@@ -314,7 +420,7 @@ static void paint(Frame *f,Item *op){
     if(s->radius>0)cairo_restore(cr);
 }
 void render(Document *d,cairo_t *cr,int width,int height){
-    g_array_set_size(d->links,0);
+    g_array_set_size(d->links,0);g_ptr_array_set_size(d->controls,0);
     compute_styles(d,width,height);
     cairo_save(cr);
     cairo_set_source_rgb(cr,1,1,1);cairo_paint(cr);

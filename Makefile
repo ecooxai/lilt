@@ -3,7 +3,7 @@ PKGS = gtk+-3.0 libsoup-3.0 epoxy
 CPPFLAGS += -I. $(shell pkg-config --cflags $(PKGS))
 CFLAGS ?= -std=c11 -O2 -g -Wall -Wextra -Wpedantic
 LDLIBS += $(shell pkg-config --libs $(PKGS)) -lm
-ENGINE = src/identity.c src/compositor.c src/scripts.c src/dom.c src/net.c src/style.c src/render.c src/home.c
+ENGINE = src/controls.c src/identity.c src/compositor.c src/scripts.c src/dom.c src/net.c src/style.c src/render.c src/home.c
 MEDIA = $(wildcard media/*.c)
 ifneq ($(MEDIA),)
 CPPFLAGS += -DLILT_MEDIA
@@ -55,3 +55,14 @@ ua-check: build/ua-test all scripts
 	@mkdir -p tmp
 	/usr/bin/python3 tests/check_ua.py
 
+APP_SUPPORT = $(filter-out build/src/main.o build/src/browser.o,$(OBJECTS))
+build/controls: tests/controls.c $(APP_SUPPORT) src/lilt.h src/controls.h
+	@mkdir -p build
+	$(CC) $(CFLAGS) $(CPPFLAGS) $< $(APP_SUPPORT) $(LDLIBS) -o $@
+build/controls-gui: tests/controls_gui.c src/browser.c $(APP_SUPPORT) src/lilt.h src/controls.h
+	@mkdir -p build
+	$(CC) $(CFLAGS) $(CPPFLAGS) $< $(APP_SUPPORT) $(LDLIBS) -o $@
+.PHONY: controls-check
+controls-check: build/controls build/controls-gui
+	./build/controls
+	/usr/bin/python3 tests/controls_loopback.py

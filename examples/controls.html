@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Field study · Lilt</title>
+<style>
+body{font-family:sans-serif;background:#f0f4ee;color:#203d38;margin:0}
+main{max-width:680px;margin:30px auto;padding:0 32px}
+h1{font-size:38px;margin:0 0 12px} header{font-size:14px;color:#31705f;margin-bottom:16px}
+form{background:#fff;padding:22px;border-radius:16px}
+p{font-size:15px;margin:0 0 12px;color:#45685f}input[type=search]{width:310px}
+small{color:#53756d}video{width:480px;border-radius:16px}
+</style></head><body><main>
+<header>LILT &nbsp; / &nbsp; INTERACTION LAB</header>
+<h1>Field study.</h1><p>Test a search form, choose a format and open a synthetic clip.</p>
+<form action="/results" method="get">
+<p>Search topics</p>
+<input type="search" id="query" name="q" placeholder="Enter a topic" required>
+<select name="format"><option value="all">All formats</option><option value="film">Video</option></select>
+<p></p>
+<input type="checkbox" id="captions" name="cc" value="yes" aria-label="Use captions">
+<button type="submit" name="mode" value="search">Search</button>
+<button type="reset">Reset</button>
+<input type="hidden" name="source" value="lilt">
+</form>
+<h2>From the local test server</h2>
+<video controls width="480" height="270"><source src="fixture.mp4" type="video/mp4"></video>
+<p><small>Check the box to request captions. Test fixtures only. No personal data.</small></p>
+</main></body></html>

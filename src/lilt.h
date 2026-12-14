@@ -35,7 +35,8 @@ typedef struct {
     char family[64];
 } Style;
 typedef struct Node {
-    char *name, *text, *script;
+    char *name, *text, *script, *edited;
+    int toggle;
     GHashTable *attr;
     struct Node *parent, *first, *last, *next, *prev;
     Style style;
@@ -45,7 +46,7 @@ typedef struct Node {
 typedef struct { char *selector, *body; unsigned priority, order; } Rule;
 typedef struct { double x,y,w,h; const char *href; } Link;
 struct Document {
-    GPtrArray *nodes, *rules;
+    GPtrArray *nodes, *rules, *controls;
     GArray *links;
     Node *root,*body, *html;
     char *title,*url,*base;

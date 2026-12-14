@@ -35,6 +35,22 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   samples only the selected process, not its children. tools/wpt/run.py
   includes group sampling and hashes. Runtime outputs under tmp/ are ignored.
 
+## 09:45 UTC checkpoint · 11/100
+
+- Added rendered form controls, native editing overlays, focus navigation, GET
+  query serialization, same-origin validation and a user-triggered HTML video
+  control for trusted local/loopback tests. Four control/source unit groups
+  passed normally and with ASan/UBSan (leak detector disabled). 11 GTK states,
+  exactly five loopback requests in 2.558 s including a 1 s advancing player.
+  Disabled/password controls and external submissions are not silently sent.
+- Local video and bytes: seven playback tests, two audio path tests with dummy
+  SDL at 24 kHz, both regular and sanitizer builds. Defaults to muted.
+- Binary e5767665… remained 42/42 in selected WPT and 16/16 in selected Blink
+  file pairs, 0.347 s / 0.248 s parallel capture only. Not an end-user speed test.
+- Missing: production-grade renderer isolation; most of the scripted DOM and
+  network stack; remote media and adaptive streaming; physical capture,
+  cross-platform builds, and daily website functionality.
+
 ## Next priorities
 
 1. Continue browser interaction and HTML media from controlled fixtures.

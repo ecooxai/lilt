@@ -9,7 +9,7 @@ const char *attr(const Node *n,const char *key) {
 }
 gboolean tag(const Node *n,const char *name){ return n && !strcmp(n->name,name); }
 static void drop_node(gpointer ptr){
-    Node *n=ptr; g_free(n->name);g_free(n->text);g_free(n->script);
+    Node *n=ptr; g_free(n->name);g_free(n->text);g_free(n->script);g_free(n->edited);
     if(n->attr) g_hash_table_unref(n->attr);
     g_clear_object(&n->pix);
     g_free(n);
@@ -20,7 +20,7 @@ static void drop_rule(gpointer ptr){
 void free_document(Document *d){
     if(!d)return;
     g_free(d->url);g_free(d->base);g_free(d->title);
-    g_ptr_array_unref(d->nodes);g_ptr_array_unref(d->rules);
+    g_ptr_array_unref(d->nodes);g_ptr_array_unref(d->rules);g_ptr_array_unref(d->controls);
     g_array_unref(d->links);g_free(d);
 }
 static Node *child(Document *d,Node *parent,const char *name){
@@ -95,6 +95,7 @@ Document *parse_document(const char *url,const char *source,size_t size){
     Document *d=g_new0(Document,1);
     d->nodes=g_ptr_array_new_with_free_func(drop_node);
     d->rules=g_ptr_array_new_with_free_func(drop_rule);
+    d->controls=g_ptr_array_new();
     d->links=g_array_new(FALSE,FALSE,sizeof(Link));
     d->url=g_strdup(url);d->base=g_strdup(url);d->title=g_strdup("");
     d->root=child(d,NULL,"#document");
@@ -122,7 +123,7 @@ Document *parse_document(const char *url,const char *source,size_t size){
             g_free(lower);const char *e=strchr(p,'>');if(!e)break;p=e+1;continue;
         }
         if((tag(parent,"p") && among(lower,"p div h1 h2 h3 h4 h5 h6 section table ul ol pre hr article header footer")) ||
-           (tag(parent,"li") && !strcmp(lower,"li")) || (tag(parent,"head") && !strcmp(lower,"body"))){
+           (tag(parent,"li") && !strcmp(lower,"li")) || (tag(parent,"option")&&!strcmp(lower,"option")) || (tag(parent,"head") && !strcmp(lower,"body"))){
             parent=parent->parent;depth--;
         }
         Node *n=child(d,parent,lower);g_free(lower);

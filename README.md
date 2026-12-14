@@ -48,7 +48,17 @@ throughout. Offscreen screenshots use the same page engine with a CPU surface.
   by default. Solid blue/black, silent audio, and bounded Y4M/WAV clips are
   preview-only. [Media scope](media/README.md) covers formats and limits.
   No camera, microphone or desktop is captured. No page gets a media stream.
-  Local MP4/WebM playback currently displays video without audio.
+  Local MP4/WebM plays in Lilt's own player. Audio starts muted; click
+  Unmute to enable sound with an available SDL2 system library. Synthetic
+  audio tests use only SDL's dummy output.
+- HTML forms: the preview supports simple same-origin GET forms with text,
+  search, single-select, textarea, checkboxes, radios, hidden values, Reset and
+  Submit. Interactive native editors are overlaid on the rendered controls.
+  POST, passwords, file uploads and cross-origin submissions are not supported.
+- HTML video controls accept co-located local files or same-origin numeric
+  loopback clips (16 MiB, WebM or MP4) on explicit click only. No autoplay or
+  preload. The video opens in a player window, not an in-page media pipeline.
+  Only use trusted fixtures. No remote video playback is implied.
 
 ## What works and what does not
 
@@ -80,7 +90,7 @@ GTK, GLib, Cairo, Pango, libsoup and libepoxy are external system libraries,
 not bundled browser engines. GTK, GLib, Pango and libsoup are LGPL libraries;
 Cairo is MPL/LGPL and libepoxy MIT. FFmpeg is a separate executable; its
 licensing depends on the installed build and codecs. Check package licenses
-before distribution. This project's production source is C only; the Python,
+before distribution. SDL2 (zlib license) is dynamically loaded for optional sound. This project's production source is C only; the Python,
 Node and shell files are external testing, fixture and build tools.
 
 ## Verification
@@ -92,6 +102,8 @@ Node and shell files are external testing, fixture and build tools.
     sh tests/script.sh
     sh media/tests/run.sh
     sh media/tests/player.sh
+    sh media/tests/player-audio.sh
+    make -j30 controls-check
     LILT_JOBS=30 /usr/bin/python3 tools/wpt/run.py lilt --file
     LILT_TEST_SUITE=blink LILT_JOBS=30 /usr/bin/python3 tools/wpt/run.py lilt --file
 

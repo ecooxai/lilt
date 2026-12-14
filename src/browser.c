@@ -1,5 +1,6 @@
 #include "lilt.h"
 #include "identity.h"
+#include "controls.h"
 #include "compositor.h"
 #include <math.h>
 #include <string.h>
@@ -15,7 +16,8 @@ typedef struct {
 } App;
 typedef struct {
     App *app;
-    GtkWidget *panel,*view,*caption,*stack,*cpu,*gl;
+    GtkWidget *panel,*view,*caption,*stack,*cpu,*gl,*editor,*overlay;
+    Node *editing,*focused;
     gboolean redraw,softgl;
     char *renderer;
     GtkAdjustment *scroll;
@@ -26,7 +28,7 @@ typedef struct {
     double zoom;
     Document *doc;
     cairo_surface_t *cache;
-    GCancellable *cancel;
+    GCancellable *cancel,*clip;
     gboolean closed,hot;
     int refs;
 } Tab;
@@ -45,7 +47,13 @@ static void unref_tab(Tab *t){
     invalidate(t);free_document(t->doc);g_clear_object(&t->cancel);g_ptr_array_unref(t->history);
     g_free(t->url);g_free(t->message);g_free(t->renderer);g_free(t);
 }
+static void dismiss_field(Tab *t);
+static void cancel_clip(Tab *t){
+    if(t->clip)g_cancellable_cancel(t->clip);
+    g_clear_object(&t->clip);
+}
 static void cancel_tab(Tab *t){
+    cancel_clip(t);
     if(t->cancel)g_cancellable_cancel(t->cancel);
     g_clear_object(&t->cancel);
 }
@@ -120,6 +128,7 @@ static void finish_job(GObject *src,GAsyncResult *res,gpointer data){
 static void navigate(Tab *t,const char *url,gboolean add){
     if(!t||!url||!*url)return;
     Job *j=g_new0(Job,1);j->url=g_strdup(url);j->add=add;
+    dismiss_field(t);t->focused=NULL;
     cancel_tab(t);
     t->cancel=g_cancellable_new();
     g_free(t->url);t->url=g_strdup(j->url);
@@ -157,7 +166,14 @@ static void page_draw(Tab *t,cairo_t *cr,int width,int height){
     }
     cairo_save(cr);cairo_scale(cr,t->zoom,t->zoom);
     cairo_set_source_surface(cr,t->cache,0,-gtk_adjustment_get_value(t->scroll));
-    cairo_paint(cr);cairo_restore(cr);
+    cairo_paint(cr);
+    if(t->focused&&!t->editor){
+        Node *node=t->focused;
+        cairo_set_source_rgb(cr,.04,.48,.37);cairo_set_line_width(cr,2.0);
+        cairo_rectangle(cr,node->x-3,node->y-gtk_adjustment_get_value(t->scroll)-3,node->w+6,node->h+6);
+        cairo_stroke(cr);
+    }
+    cairo_restore(cr);
 }
 static gboolean draw(GtkWidget *view,cairo_t *cr,gpointer ptr){
     Tab *t=ptr;page_draw(t,cr,gtk_widget_get_allocated_width(view),gtk_widget_get_allocated_height(view));
@@ -178,13 +194,167 @@ static gboolean wheel(GtkWidget *view,GdkEventScroll *e,gpointer ptr){
     else scroll_by(t,y*64);
     return TRUE;
 }
+static void dismiss_field(Tab *t){
+    if(!t||!t->editor)return;
+    GtkWidget *widget=t->editor;t->editor=NULL;t->editing=NULL;
+    gtk_widget_destroy(widget);
+    invalidate(t);
+    if(!t->closed)gtk_widget_queue_draw(t->view);
+}
+static gboolean place_field(GtkOverlay *overlay,GtkWidget *widget,GdkRectangle *pos,gpointer ptr){
+    (void)overlay;
+    Tab *t=ptr;Node *n=t->editing;
+    if(!n||widget!=t->editor)return FALSE;
+    int width=gtk_widget_get_allocated_width(t->view),height=gtk_widget_get_allocated_height(t->view);
+    pos->x=(int)CLAMP(floor(n->x*t->zoom),-8192,8192);
+    pos->y=(int)CLAMP(floor((n->y-gtk_adjustment_get_value(t->scroll))*t->zoom),-8192,8192);
+    pos->width=CLAMP((int)ceil(n->w*t->zoom),40,MAX(40,width));
+    pos->height=CLAMP((int)ceil(n->h*t->zoom),32,MAX(32,height));
+    return TRUE;
+}
+static void value_changed(GObject *widget,gpointer data){
+    Tab *t=data;Node *n=t->editing;
+    if(!n||t->closed)return;
+    if(GTK_IS_ENTRY(widget))field_change(n,gtk_entry_get_text(GTK_ENTRY(widget)));
+    if(GTK_IS_TEXT_BUFFER(widget)){
+        GtkTextBuffer *buf=GTK_TEXT_BUFFER(widget);
+        if(gtk_text_buffer_get_char_count(buf)>4096){status(t,"Text preview limit: 4096 characters.");return;}
+        GtkTextIter begin,end;gtk_text_buffer_get_bounds(buf,&begin,&end);
+        char *text=gtk_text_buffer_get_text(buf,&begin,&end,FALSE);
+        field_change(n,text);g_free(text);
+    }
+    if(GTK_IS_COMBO_BOX(widget)){
+        const char *id=gtk_combo_box_get_active_id(GTK_COMBO_BOX(widget));
+        if(id)field_change(n,id);
+    }
+}
+static void submit_field(Tab *t,Node *which){
+    GError *err=NULL;
+    char *target=form_target(t->doc,which,&err);
+    if(target){navigate(t,target,TRUE);g_free(target);}
+    else status(t,err?err->message:"Cannot submit form.");
+    g_clear_error(&err);
+}
+static void submit_entry(GtkEntry *entry,gpointer data){
+    (void)entry;Tab *t=data;Node *n=t->editing;
+    if(!n)return;
+    dismiss_field(t);gtk_widget_grab_focus(t->view);submit_field(t,n);
+}
+static void start_edit(Tab *t,Node *n){
+    dismiss_field(t);Field kind=field_kind(n);
+    GtkWidget *widget=NULL;
+    if(kind==FIELD_SELECT){
+        widget=gtk_combo_box_text_new();guint count=0;
+        for(Node *k=n->first;k&&count<256;k=k->next){
+            if(!tag(k,"option")||field_has(k,"disabled"))continue;
+            char *name=field_label(k);
+            gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(widget),field_has(k,"value")?attr(k,"value"):name,name);
+            g_free(name);count++;
+        }
+        gtk_combo_box_set_active_id(GTK_COMBO_BOX(widget),field_value(n));
+        g_signal_connect(widget,"changed",G_CALLBACK(value_changed),t);
+    }else if(kind==FIELD_AREA){
+        widget=gtk_text_view_new();gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(widget),GTK_WRAP_WORD_CHAR);
+        GtkTextBuffer *buf=gtk_text_view_get_buffer(GTK_TEXT_VIEW(widget));
+        gtk_text_buffer_set_text(buf,field_value(n),-1);
+        gtk_text_view_set_editable(GTK_TEXT_VIEW(widget),!field_readonly(n));
+        g_signal_connect(buf,"changed",G_CALLBACK(value_changed),t);
+    }else{
+        widget=gtk_entry_new();
+        const char *limit=attr(n,"maxlength");
+        int max=*limit?(int)CLAMP(g_ascii_strtoll(limit,NULL,10),1,4096):4096;
+        gtk_entry_set_max_length(GTK_ENTRY(widget),max);
+        gtk_entry_set_placeholder_text(GTK_ENTRY(widget),attr(n,"placeholder"));
+        gtk_entry_set_text(GTK_ENTRY(widget),field_value(n));
+        gtk_editable_set_editable(GTK_EDITABLE(widget),!field_readonly(n));
+        g_signal_connect(widget,"changed",G_CALLBACK(value_changed),t);
+        g_signal_connect(widget,"activate",G_CALLBACK(submit_entry),t);
+    }
+    t->editing=n;t->editor=widget;
+    gtk_overlay_add_overlay(GTK_OVERLAY(t->overlay),widget);gtk_widget_show(widget);gtk_widget_grab_focus(widget);
+    status(t,field_readonly(n)?"Read-only":"Editing · Esc returns to the page");
+}
+#ifdef LILT_MEDIA
+typedef struct {char *owner,*url;} Clip;
+static void drop_clip(gpointer ptr){
+    Clip *clip=ptr;g_free(clip->owner);g_free(clip->url);g_free(clip);
+}
+static void read_clip(GTask *task,gpointer source,gpointer data,GCancellable *cancel){
+    (void)source;Clip *clip=data;GError *error=NULL;
+    ua_begin();Response *r=fetch_clip(clip->owner,clip->url,cancel,&error);ua_end();
+    if(r)g_task_return_pointer(task,r,(GDestroyNotify)free_response);
+    else if(error)g_task_return_error(task,error);
+    else g_task_return_new_error(task,G_IO_ERROR,G_IO_ERROR_FAILED,"Could not load this clip.");
+}
+static void clip_ready(GObject *source,GAsyncResult *result,gpointer ptr){
+    (void)source;Tab *t=ptr;GTask *task=G_TASK(result);
+    if(!t->closed&&t->clip==g_task_get_cancellable(task)){
+        GError *error=NULL;Response *r=g_task_propagate_pointer(task,&error);
+        g_clear_object(&t->clip);
+        if(r&&current(t->app)==t&&lilt_player_open_bytes(GTK_WINDOW(t->app->window),r->body,r->mime,&error))
+            status(t,"Local video opened");
+        else status(t,error?error->message:"Playback cancelled");
+        g_clear_error(&error);free_response(r);
+    }
+    unref_tab(t);
+}
+static void play_clip(Tab *t,Node *n){
+    GError *error=NULL;char *url=video_target(t->doc,n,&error);
+    if(!url){status(t,error?error->message:"No source.");g_clear_error(&error);return;}
+    cancel_clip(t);
+    Clip *clip=g_new0(Clip,1);clip->owner=g_strdup(t->doc->url);clip->url=url;
+    t->refs++;t->clip=g_cancellable_new();
+    GTask *task=g_task_new(NULL,t->clip,clip_ready,t);
+    g_task_set_task_data(task,clip,drop_clip);
+    status(t,"Loading a local video…");g_task_run_in_thread(task,read_clip);g_object_unref(task);
+}
+#endif
+static void activate_field(Tab *t,Node *n){
+    if(!n||field_disabled(n)){status(t,"This control is unavailable.");return;}
+    switch(field_kind(n)){
+    case FIELD_TEXT:case FIELD_AREA:case FIELD_SELECT:start_edit(t,n);return;
+    case FIELD_CHECK:case FIELD_RADIO:field_toggle(t->doc,n);break;
+    case FIELD_SUBMIT:submit_field(t,n);return;
+    case FIELD_RESET:field_reset(t->doc,n);break;
+#ifdef LILT_MEDIA
+    case FIELD_VIDEO:play_clip(t,n);return;
+#endif
+    default:return;
+    }
+    invalidate(t);gtk_widget_queue_draw(t->view);
+}
+static gboolean focus_next(Tab *t,int delta){
+    if(!t->doc||!t->doc->controls->len)return FALSE;
+    GPtrArray *items=t->doc->controls;
+    int count=(int)items->len,at=delta>0?-1:0;
+    for(int i=0;i<count;i++)if(t->focused==g_ptr_array_index(items,i)){at=i;break;}
+    for(int step=1;step<=count;step++){
+        Node *n=g_ptr_array_index(items,(at+step*delta+count)%count);
+        if(field_disabled(n)||!strcmp(attr(n,"tabindex"),"-1"))continue;
+        dismiss_field(t);t->focused=n;
+        gtk_adjustment_clamp_page(t->scroll,n->y,n->y+n->h);
+        Field kind=field_kind(n);
+        if(kind==FIELD_TEXT||kind==FIELD_SELECT||kind==FIELD_AREA)start_edit(t,n);
+        else{
+            gtk_widget_grab_focus(t->view);t->redraw=TRUE;gtk_widget_queue_draw(t->view);
+            const char *label=attr(n,"aria-label");status(t,*label?label:"Press Space or Enter to activate");
+        }
+        return TRUE;
+    }
+    return FALSE;
+}
+static Node *control_at(Tab *t,double x,double y){
+    return field_at(t->doc,x/t->zoom,y/t->zoom+gtk_adjustment_get_value(t->scroll));
+}
 static const char *hit(Tab *t,double x,double y){
     return t&&t->doc?link_at(t->doc,x/t->zoom,y/t->zoom+gtk_adjustment_get_value(t->scroll)):NULL;
 }
 static gboolean move(GtkWidget *view,GdkEventMotion *e,gpointer ptr){
     Tab *t=ptr;const char *href=hit(t,e->x,e->y);
-    if(t->hot!=(href!=NULL)){
-        t->hot=href!=NULL;
+    Node *control=control_at(t,e->x,e->y);
+    gboolean hot=href||(control&&!field_disabled(control));
+    if(t->hot!=hot){
+        t->hot=hot;
         GdkCursor *cursor=t->hot?gdk_cursor_new_from_name(gtk_widget_get_display(view),"pointer"):NULL;
         gdk_window_set_cursor(gtk_widget_get_window(view),cursor);g_clear_object(&cursor);
     }
@@ -195,6 +365,12 @@ static gboolean click(GtkWidget *view,GdkEventButton *e,gpointer ptr){
     Tab *t=ptr;gtk_widget_grab_focus(view);
     if(e->button==8||e->button==9){go(t->app,e->button==8?-1:1);return TRUE;}
     if(e->button!=1&&e->button!=2)return FALSE;
+    Node *control=control_at(t,e->x,e->y);
+    dismiss_field(t);t->focused=control;t->redraw=TRUE;gtk_widget_queue_draw(t->view);
+    if(control){
+        if(e->button==1)activate_field(t,control);
+        return TRUE;
+    }
     const char *href=hit(t,e->x,e->y);
     if(!href)return FALSE;
     if(*href=='#'){
@@ -220,7 +396,7 @@ static void close_tab(GtkWidget *b,gpointer data){
     gtk_notebook_set_show_tabs(GTK_NOTEBOOK(a->book),gtk_notebook_get_n_pages(GTK_NOTEBOOK(a->book))>1);
 }
 static void kill_tab(GtkWidget *panel,gpointer data){
-    (void)panel;Tab *t=data;t->closed=TRUE;cancel_tab(t);unref_tab(t);
+    (void)panel;Tab *t=data;t->closed=TRUE;dismiss_field(t);cancel_tab(t);unref_tab(t);
 }
 static GtkWidget *button(GtkWidget *box,const char *icon,const char *tip,GCallback fn,gpointer data){
     GtkWidget *b=gtk_button_new_from_icon_name(icon,GTK_ICON_SIZE_BUTTON);
@@ -273,6 +449,7 @@ static gboolean render_layer(GtkGLArea *area,GdkGLContext *context,gpointer data
 }
 static void scroll_update(GtkAdjustment *adj,gpointer data){
     (void)adj;Tab *t=data;t->redraw=TRUE;gtk_widget_queue_draw(t->view);
+    if(t->editor)gtk_widget_queue_resize(t->overlay);
 }
 static void configure_input(Tab *t,GtkWidget *widget){
     gtk_widget_set_can_focus(widget,TRUE);
@@ -291,7 +468,9 @@ static void new_tab(App *a,const char *url){
     t->caption=gtk_label_new("New tab");gtk_label_set_ellipsize(GTK_LABEL(t->caption),PANGO_ELLIPSIZE_END);
     gtk_label_set_max_width_chars(GTK_LABEL(t->caption),22);gtk_box_pack_start(GTK_BOX(tab),t->caption,TRUE,TRUE,2);
     button(tab,"window-close-symbolic","Close tab",G_CALLBACK(close_tab),t);
-    t->stack=gtk_stack_new();gtk_box_pack_start(GTK_BOX(p),t->stack,TRUE,TRUE,0);
+    t->overlay=gtk_overlay_new();gtk_box_pack_start(GTK_BOX(p),t->overlay,TRUE,TRUE,0);
+    g_signal_connect(t->overlay,"get-child-position",G_CALLBACK(place_field),t);
+    t->stack=gtk_stack_new();gtk_container_add(GTK_CONTAINER(t->overlay),t->stack);
     t->view=t->cpu=gtk_drawing_area_new();configure_input(t,t->cpu);
     g_signal_connect(t->cpu,"draw",G_CALLBACK(draw),t);
     gtk_stack_add_named(GTK_STACK(t->stack),t->cpu,"cpu");gtk_widget_show(t->cpu);
@@ -412,6 +591,7 @@ static void settings(GtkWidget *button,gpointer data){
     if(a->alive)gtk_widget_destroy(dialog);
 }
 static void focus_entry(App *a){
+    Tab *t=current(a);if(t){dismiss_field(t);t->focused=NULL;}
     gtk_widget_grab_focus(a->address);gtk_editable_select_region(GTK_EDITABLE(a->address),0,-1);
 }
 static void choose_file(App *a){
@@ -446,10 +626,17 @@ static gboolean keys(GtkWidget *widget,GdkEventKey *e,gpointer data){
         if(k==GDK_KEY_Home){home(NULL,a);return TRUE;}
     }
     if(k==GDK_KEY_Escape){
+        if(t->editor||t->focused){dismiss_field(t);t->focused=NULL;t->redraw=TRUE;gtk_widget_queue_draw(t->view);gtk_widget_grab_focus(t->view);status(t,t->message);return TRUE;}
+        if(t->clip){cancel_clip(t);status(t,"Stopped");return TRUE;}
         if(t->cancel){cancel_tab(t);g_free(t->message);t->message=g_strdup("Stopped");}
         sync_tab(t);gtk_widget_grab_focus(t->view);return TRUE;
     }
     if(gtk_widget_has_focus(a->address))return FALSE;
+    if(k==GDK_KEY_Tab||k==GDK_KEY_ISO_Left_Tab)return focus_next(t,(e->state&GDK_SHIFT_MASK)?-1:1);
+    if(t->editor)return FALSE;
+    if(t->focused&&(k==GDK_KEY_space||k==GDK_KEY_Return||k==GDK_KEY_KP_Enter)){
+        activate_field(t,t->focused);return TRUE;
+    }
     switch(k){
     case GDK_KEY_Down:scroll_by(t,48);return TRUE;
     case GDK_KEY_Up:scroll_by(t,-48);return TRUE;
