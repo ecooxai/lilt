@@ -15,6 +15,7 @@ typedef struct { unsigned node,order;const TrialQuery *request; } DynamicEntry;
 static DynamicEntry dynamic_queue[NODES];
 static TrialQuery dynamic_requests[TRIAL_PROGRAMS];
 static unsigned dynamic_started[NODES],dynamic_count,dynamic_bytes,dynamic_head,dynamic_tail;
+static void dynamic_inert(unsigned id){dynamic_started[id]=1;}
 static void dynamic_copy(unsigned target,unsigned from){
     dynamic_started[target]=dynamic_started[from]||page.nodes[from].index!=ORIGINAL_ROOT;
 }

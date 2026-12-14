@@ -17,6 +17,7 @@ static int acquire_for(Document *d,const Response *r,SoupSession *session,GCance
     gboolean overflow=FALSE;
     for(guint i=0;i<d->nodes->len&&budget_open(&budget);i++){
         Node *n=g_ptr_array_index(d->nodes,i);
+        if(template_content(n))continue;
         gboolean hint=tag(n,"link")&&!g_ascii_strcasecmp(attr(n,"rel"),"modulepreload");
         gboolean module=!g_ascii_strcasecmp(attr(n,"type"),"module");
         const char *src=attr(n,hint?"href":"src");

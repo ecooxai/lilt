@@ -968,7 +968,7 @@ static gboolean click(GtkWidget *view,GdkEventButton *e,gpointer ptr){
     if(*href=='#'){
         for(guint i=0;i<t->doc->nodes->len;i++){
             Node *n=g_ptr_array_index(t->doc->nodes,i);
-            if(!strcmp(attr(n,"id"),href+1)){gtk_adjustment_set_value(t->scroll,n->y);break;}
+            if(!template_content(n)&&!strcmp(attr(n,"id"),href+1)){gtk_adjustment_set_value(t->scroll,n->y);break;}
         }
         return TRUE;
     }

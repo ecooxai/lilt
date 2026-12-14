@@ -328,6 +328,7 @@ static void resources_with_session(Document *doc,GCancellable *c,SoupSession *se
     for(guint i=0;i<doc->nodes->len&&count<16&&pixels<5000000;i++){
         if(g_cancellable_is_cancelled(c)||(budget.cancel&&!budget_open(&budget)))break;
         Node *n=g_ptr_array_index(doc->nodes,i);
+        if(template_content(n))continue;
         gboolean sheet=tag(n,"link")&&!g_ascii_strcasecmp(attr(n,"rel"),"stylesheet");
         gboolean video=tag(n,"video");
         if(!sheet&&!video&&!tag(n,"img"))continue;

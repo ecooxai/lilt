@@ -125,6 +125,16 @@ void find_clear(Document *d);
 void find_matches(Document *d,PangoLayout *layout,double y);
 const char *attr(const Node *node,const char *key);
 gboolean tag(const Node *node,const char *name);
+/* A template's contents are inert, even when author CSS overrides the UA
+ * display rule. The tokenizer's immutable ancestry initially represents its
+ * fragment; the JS worker moves the children into a separate owner document. */
+static inline gboolean template_content(const Node *n){
+    unsigned depth=0;
+    for(const Node *p=n?n->parent:NULL;p;p=p->parent){
+        if(++depth>LILT_MAX_DEPTH||tag(p,"template"))return TRUE;
+    }
+    return FALSE;
+}
 Document *parse_document(const char *url,const char *source,size_t size);
 void free_document(Document *d);
 void policy_add(Document *d,const char *raw);

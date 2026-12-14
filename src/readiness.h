@@ -38,7 +38,7 @@ static int readiness(const char *url){
             if(text>=TEXT||strlen(n->name)>=64||strlen(attr(n,"class"))>=256||
                 strlen(attr(n,"style"))>=INLINE_CSS||strlen(attr(n,"id"))>=128)oversize++;
         }
-        if(!tag(n,"script"))continue;
+        if(!tag(n,"script")||template_content(n))continue;
         const char *type=attr(n,"type");
         if(!g_ascii_strcasecmp(type,"module"))modules++;
         else if((!*type||!g_ascii_strcasecmp(type,"text/javascript")||

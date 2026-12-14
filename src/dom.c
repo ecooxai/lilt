@@ -178,11 +178,12 @@ static Document *parse_mode(const char *url,const char *source,size_t size,gbool
             else g_hash_table_insert(n->attr,key,unescape(buf+a->offset,a->length));
         }
         if(structural)continue;
+        gboolean inert=template_content(n);
         /* Never reconstruct document permissions from mutable DOM after a
          * script runs. Meta policies narrow, never replace, the response. */
-        if(tag(n,"meta")&&!g_ascii_strcasecmp(attr(n,"http-equiv"),"content-security-policy"))
+        if(!inert&&tag(n,"meta")&&!g_ascii_strcasecmp(attr(n,"http-equiv"),"content-security-policy"))
             policy_add(d,attr(n,"content"));
-        if(tag(n,"base") && *attr(n,"href") && !strcmp(d->base,url)){
+        if(!inert&&tag(n,"base") && *attr(n,"href") && !strcmp(d->base,url)){
             char *base=resolve_url(url,attr(n,"href"));
             if(base&&policy_url(d,CSP_BASE,base)){g_free(d->base);d->base=base;}
             else g_free(base);
@@ -191,10 +192,10 @@ static Document *parse_mode(const char *url,const char *source,size_t size,gbool
             const char *p=buf+part->after,*e=buf+part->stop;
             /* Keep offsets, never a copy of remote script bodies. Only a
              * valid complete HTML document maps back to the response bytes. */
-            if(tag(n,"script")&&!xml&&(gsize)(e-buf)<=size){
+            if(!inert&&tag(n,"script")&&!xml&&(gsize)(e-buf)<=size){
                 n->raw_offset=(guint32)(p-buf);n->raw_length=(guint32)(e-p);
             }
-            if(tag(n,"script")&&enable_local_scripts&&g_str_has_prefix(url,"file:///")&&!(n->attr&&g_hash_table_contains(n->attr,"src"))&&e-p<PROGRAM&&
+            if(!inert&&tag(n,"script")&&enable_local_scripts&&g_str_has_prefix(url,"file:///")&&!(n->attr&&g_hash_table_contains(n->attr,"src"))&&e-p<PROGRAM&&
                (!*attr(n,"type")||!g_ascii_strcasecmp(attr(n,"type"),"module")||!g_ascii_strcasecmp(attr(n,"type"),"text/javascript")||!g_ascii_strcasecmp(attr(n,"type"),"application/javascript")))
             {
                 char *text=raw_text(p,e,xml);
@@ -202,11 +203,11 @@ static Document *parse_mode(const char *url,const char *source,size_t size,gbool
                 else g_free(text);
             }
             if(tag(n,"style") && e-p<=262144){
-                char *css=raw_text(p,e,xml);add_sheet(d,n,css);
+                char *css=raw_text(p,e,xml);if(!inert)add_sheet(d,n,css);
                 if(enable_local_scripts&&g_str_has_prefix(url,"file:///")&&e-p<2048)n->script=css;
                 else g_free(css);
             }
-            if(tag(n,"title") && !*d->title && e-p<=4096){g_free(d->title);d->title=g_strstrip(unescape(p,e-p));}
+            if(!inert&&tag(n,"title") && !*d->title && e-p<=4096){g_free(d->title);d->title=g_strstrip(unescape(p,e-p));}
             if(tag(n,"textarea"))text_node(d,n,p,(size_t)(e-p));
         }
     }

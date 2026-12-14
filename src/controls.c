@@ -4,7 +4,7 @@
 static gboolean eq(const char *a,const char *b){return !g_ascii_strcasecmp(a,b);}
 gboolean field_has(const Node *n,const char *name){return n&&n->attr&&g_hash_table_contains(n->attr,name);}
 static Node *form_of(const Node *n){
-    for(Node *k=n?n->parent:NULL;k;k=k->parent)if(tag(k,"form"))return k;
+    for(Node *k=n?n->parent:NULL;k;k=k->parent)if(tag(k,"template"))return NULL;else if(tag(k,"form"))return k;
     return NULL;
 }
 Field field_kind(const Node *n){

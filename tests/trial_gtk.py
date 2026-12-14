@@ -67,7 +67,12 @@ def resources(folder,fmt):
     disclosure=' nonce="SW50ZXJuYWw="' if fmt=='mp4' else ''
     if fmt=='webm':
         script=b"if(document.currentScript!==controller)throw Error('unbound script');"+script
-        before=before.replace('<div id=slot></div>','<clip-player id=slot style="display:block"></clip-player>')
+        before=before.replace('<div id=slot></div>',
+           '<template id=blueprint><video id=screen width=448 height=252 controls playsinline></video>'
+           '<button id=start type=button>Prepare clip</button></template>'
+           '<template id=unmounted><img src="/unused.png"><link rel=stylesheet href="/unused.css">'
+           '<script src="/unused.js"></script></template>'
+           '<clip-player id=slot style="display:block"></clip-player>')
         # A generated player must upgrade in place. It deliberately detaches
         # and reconnects its host before the mutation microtask can request
         # the controller. Failure at any link prevents the click from working.
@@ -94,7 +99,18 @@ def resources(folder,fmt):
           connectedCallback(){
             if(++enters!==1)return;
             built++;
-            """+BOOT.decode().replace("globalThis.bootstrapReady=true;","")+"""
+            const blueprint=document.getElementById('blueprint');
+            if(blueprint.firstChild||document.getElementById('screen')||document.getElementById('start')||
+               !(blueprint instanceof HTMLTemplateElement)||blueprint.content.ownerDocument===document)
+                throw Error('blueprint leaked');
+            const part=document.importNode(blueprint.content,true);
+            const video=part.getElementById('screen'),launch=part.getElementById('start');
+            if(part.ownerDocument!==document||video.ownerDocument!==document||video.isConnected||
+               video===blueprint.content.firstElementChild||!video.controls||!video.playsInline||
+               video.width!==448||video.height!==252||launch.type!=='button')throw Error('invalid imported player');
+            this.appendChild(part);
+            if(part.hasChildNodes()||!video.isConnected||!launch.isConnected||!blueprint.content.hasChildNodes()||
+               blueprint.content.firstElementChild.isConnected)throw Error('player commit');
             this.setAttribute('data-player','mounted');
           }
         });
@@ -189,6 +205,7 @@ def check():
         actions(folder,servers,ports)
     print("Bootstrap: nonce and hash, SRI, generated buttons, click and playhead OK")
     print("Dynamic video: two generated players, detached decoy omitted, dimensions and controls reflected")
+    print("Template player: inert source, imported video and button, zero unused script/style/image requests")
     print("Custom player: one upgrade and mount, observed state, two connections, one detach, one controller")
     print("Runtime controller: hash-authorized bootstrap inserted a same-origin SRI script before a WebM click")
     print(f'Private HTTPS GTK: 20 requests, 16 media parts, 13 states, 5 frames, 2 origins in {time.monotonic()-start:.3f}s')

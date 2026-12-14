@@ -1,0 +1,151 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "utils": {
+    "file": "html/resources/common.js",
+    "sha256": "5099709377292cd60778f3db339a22487c83da37be78d20b0985435ec139047f",
+    "lines": [
+      [
+        68,
+        71
+      ]
+    ]
+  },
+  "scripts": [
+    {
+      "file": "dom/nodes/Document-importNode.html",
+      "sha256": "93cb3d344183b2ab2de5077a5bc83ea26d8aff65a7b450a5cc5f7475458ec3ce",
+      "name": "import",
+      "n": 7,
+      "lines": []
+    },
+    {
+      "file": "html/semantics/scripting-1/the-template-element/definitions/template-contents-owner-document-type.html",
+      "sha256": "c11b57167e75a04f07b4a5a6cf1f005194823f1a27c8c4c36fc5a9aceec02d9d",
+      "name": "type",
+      "n": 1,
+      "lines": [
+        [
+          1,
+          14
+        ],
+        [
+          50,
+          66
+        ],
+        [
+          81,
+          83
+        ]
+      ]
+    },
+    {
+      "file": "html/semantics/scripting-1/the-template-element/definitions/template-contents-owner-test-001.html",
+      "sha256": "90c8e1c6a84f88c76a1e8027703ea651820fe7fd4862e3a6386aac96e3378eee",
+      "name": "owner",
+      "n": 1,
+      "lines": [
+        [
+          1,
+          26
+        ],
+        [
+          42,
+          44
+        ]
+      ]
+    },
+    {
+      "file": "html/semantics/scripting-1/the-template-element/definitions/template-contents.html",
+      "sha256": "53818ae2daeb20ce536d7527bceae2de9796c7a80d867f5a987b27b7de523403",
+      "name": "fragment",
+      "n": 1,
+      "lines": [
+        [
+          1,
+          29
+        ],
+        [
+          170,
+          172
+        ]
+      ]
+    },
+    {
+      "file": "html/semantics/scripting-1/the-template-element/template-element/content-attribute.html",
+      "sha256": "5c01a058d2079e406cbbfb5a6cb173ae2b8afacd9aa0e081e41474884cab63c1",
+      "name": "readonly",
+      "n": 2,
+      "lines": [
+        [
+          1,
+          41
+        ],
+        [
+          112,
+          114
+        ]
+      ]
+    },
+    {
+      "file": "html/semantics/scripting-1/the-template-element/template-element/node-document-changes.html",
+      "sha256": "065d61746249546953da5630f0d28634f75141de9e13a8c50825b225fce6119a",
+      "name": "adopt",
+      "n": 1,
+      "lines": [
+        [
+          1,
+          35
+        ],
+        [
+          190,
+          192
+        ]
+      ]
+    },
+    {
+      "file": "html/semantics/scripting-1/the-template-element/template-element/template-content-node-document.html",
+      "sha256": "92db49b41173e67ff3fe981e81ffb68eb50b7dc4f7e62a88ea39c75adaee84a1",
+      "name": "nestedOwner",
+      "n": 1,
+      "lines": [
+        [
+          1,
+          27
+        ],
+        [
+          57,
+          59
+        ]
+      ]
+    },
+    {
+      "file": "html/semantics/scripting-1/the-template-element/additions-to-the-steps-to-clone-a-node/template-clone-children.html",
+      "sha256": "c10c4e891dd391a330eea13e676b76464f47f7cffa6780ee9d6350e85ea06ee5",
+      "name": "clone",
+      "n": 3,
+      "lines": []
+    },
+    {
+      "file": "html/semantics/scripting-1/the-template-element/additions-to-the-steps-to-clone-a-node/templates-copy-document-owner.html",
+      "sha256": "c35e1447131cb1f99c7baeb01b9cb510de50ad461c340bfbc2364b9a8dea4cc3",
+      "name": "cloneOwner",
+      "n": 4,
+      "lines": [
+        [
+          1,
+          109
+        ],
+        [
+          124,
+          126
+        ]
+      ]
+    },
+    {
+      "file": "local.html",
+      "name": "project",
+      "n": 16,
+      "lines": []
+    }
+  ]
+}

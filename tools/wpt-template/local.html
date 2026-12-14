@@ -1,0 +1,117 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Lilt template fixture · project-only checks</title>
+<script src="/resources/testharness.js"></script>
+<script src="/resources/testharnessreport.js"></script>
+<body>
+<template id="outer"><div id="entry">Hello<span>!</span></div><template id="inner"><b>inside</b></template></template>
+<script>
+const outer = document.getElementById('outer');
+test(() => {
+    assert_true(outer instanceof HTMLTemplateElement);
+    assert_equals(outer.content.nodeType, 11);
+    assert_true(outer.content instanceof DocumentFragment);
+    assert_equals(outer.content, outer.content);
+}, 'template and persistent content interfaces');
+test(() => {
+    assert_equals(outer.childNodes.length, 0);
+    assert_equals(outer.content.childNodes.length, 2);
+    assert_equals(outer.textContent, '');
+}, 'inert children are not light tree children');
+test(() => {
+    assert_equals(document.querySelector('#entry'), null);
+    assert_equals(document.getElementById('inner'), null);
+    assert_equals(outer.content.querySelector('#entry').textContent, 'Hello!');
+}, 'document lookup excludes real inert content');
+test(() => {
+    const first = outer.content.firstChild;
+    assert_equals(first.parentNode, outer.content);
+    assert_false(first.isConnected);
+    assert_equals(first.nodeName, 'DIV');
+}, 'fragment child parent and disconnection');
+test(() => {
+    const doc = outer.content.ownerDocument;
+    assert_equals(doc.nodeType, 9);
+    assert_not_equals(doc, document);
+    assert_equals(doc.defaultView, null);
+    assert_equals(outer.content.firstChild.ownerDocument, doc);
+}, 'inert owner document');
+test(() => {
+    const inner = outer.content.lastChild;
+    assert_equals(inner.localName, 'template');
+    assert_equals(inner.content.ownerDocument, outer.content.ownerDocument);
+    assert_equals(inner.content.firstChild.textContent, 'inside');
+}, 'nested template content');
+test(() => {
+    const fresh = document.createElement('template');
+    assert_equals(fresh.content.nodeType, 11);
+    assert_equals(fresh.content.ownerDocument, outer.content.ownerDocument);
+    assert_not_equals(fresh.content, outer.content);
+}, 'same active document shares a template owner');
+test(() => {
+    const fresh = document.createElement('template');
+    const p = document.createElement('p');
+    fresh.content.appendChild(p);
+    assert_equals(p.ownerDocument, fresh.content.ownerDocument);
+    assert_not_equals(p.ownerDocument, document);
+    assert_equals(fresh.childNodes.length, 0);
+}, 'content append adopts the child');
+test(() => {
+    const copy = outer.content.cloneNode(true);
+    assert_not_equals(copy, outer.content);
+    assert_not_equals(copy.firstChild, outer.content.firstChild);
+    assert_equals(copy.firstChild.textContent, 'Hello!');
+    assert_equals(copy.ownerDocument, outer.content.ownerDocument);
+}, 'deep fragment clone has separate children');
+test(() => {
+    const copy = outer.cloneNode(true);
+    assert_not_equals(copy.content, outer.content);
+    assert_equals(copy.content.childNodes.length, 2);
+    assert_equals(copy.content.lastChild.content.firstChild.textContent, 'inside');
+}, 'deep template clone includes nested content');
+test(() => {
+    const copy = outer.cloneNode(false);
+    assert_not_equals(copy.content, outer.content);
+    assert_equals(copy.content.childNodes.length, 0);
+    assert_equals(outer.content.childNodes.length, 2);
+}, 'shallow template clone omits contents');
+test(() => {
+    const copy = document.importNode(outer.content, true);
+    assert_equals(copy.ownerDocument, document);
+    assert_equals(copy.firstChild.ownerDocument, document);
+    assert_not_equals(outer.content.firstChild.ownerDocument, document);
+    assert_equals(copy.firstChild.textContent, 'Hello!');
+}, 'import deep adopts only the copy');
+test(() => {
+    const copy = document.importNode(outer.content);
+    assert_equals(copy.ownerDocument, document);
+    assert_equals(copy.childNodes.length, 0);
+    assert_equals(outer.content.childNodes.length, 2);
+}, 'import default omits descendants');
+test(() => {
+    const copy = document.importNode(outer.content, true);
+    const box = document.createElement('div');
+    box.appendChild(copy);
+    assert_equals(copy.childNodes.length, 0);
+    assert_equals(box.childNodes.length, 2);
+    assert_equals(box.firstChild.textContent, 'Hello!');
+    assert_equals(outer.content.childNodes.length, 2);
+}, 'append imported fragment drains only the copy');
+test(() => {
+    const fresh = document.createElement('template');
+    const span = fresh.appendChild(document.createElement('span'));
+    assert_equals(span.parentNode, fresh);
+    assert_equals(fresh.childNodes.length, 1);
+    assert_equals(fresh.content.childNodes.length, 0);
+}, 'direct append targets the template node itself');
+test(() => {
+    const copy = document.importNode(outer.content, true);
+    const box = document.createElement('div');
+    box.appendChild(copy);
+    document.body.appendChild(box);
+    assert_true(box.firstChild.isConnected);
+    assert_equals(document.getElementById('entry'), box.firstChild);
+    assert_false(outer.content.firstChild.isConnected);
+    box.remove();
+}, 'only the inserted copy becomes connected');
+</script>

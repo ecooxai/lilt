@@ -99,7 +99,7 @@ static gboolean collect_page(Document *doc,ScriptPage *p,ProgramSet *set){
      * resolve to known, approved module entries and preload resources. */
     for(guint i=0;i<doc->nodes->len;i++){
         Node *n=g_ptr_array_index(doc->nodes,i);
-        if(!n->script)continue;
+        if(!n->script||template_content(n))continue;
         gboolean hint=tag(n,"link")&&!g_ascii_strcasecmp(attr(n,"rel"),"modulepreload");
         if(!hint&&!tag(n,"script"))continue;
         gboolean module=!g_ascii_strcasecmp(attr(n,"type"),"module");
@@ -122,7 +122,8 @@ static gboolean collect_page(Document *doc,ScriptPage *p,ProgramSet *set){
     }
     for(guint i=0;i<doc->nodes->len;i++){
         Node *n=g_ptr_array_index(doc->nodes,i);
-        if(n->text||!n->parent||tag(n,"script")||tag(n,"meta"))continue;
+        gboolean inert=template_content(n);
+        if((n->text&&!inert)||!n->parent||tag(n,"script")||tag(n,"meta"))continue;
         if(p->count>=NODES)return FALSE;
         JNode *o=&p->nodes[p->count++];o->index=i;save_attributes(n,o);
         o->parent=ORIGINAL_ROOT;o->order=p->count;
@@ -143,6 +144,10 @@ static gboolean collect_page(Document *doc,ScriptPage *p,ProgramSet *set){
             if(!store_string(o->media,sizeof o->media,attr(n,"media")))return FALSE;
             if(n->script&&!store_string(o->text,TEXT,n->script))return FALSE;
         }
+        /* A blueprint is copied into a new subtree later. Preserve all its
+         * text sibling positions rather than coalescing across child tags. */
+        if(n->text){if(!store_string(o->text,TEXT,n->text))return FALSE;continue;}
+        if(inert||tag(n,"template"))continue;
         size_t len=0;
         for(Node *k=n->first;k;k=k->next)if(tag(k,"#text")){
             if(!store_string(o->text+len,TEXT-len,k->text))return FALSE;
@@ -163,11 +168,20 @@ static void append_node(Node *parent,Node *n){
     parent->last=n;
 }
 #include "custom_name.h"
+/* A prepared node may stay alive in its template, in a detached subtree
+ * or inside a separate document. An app click is allowed only on the
+ * currently published tree; recompute this after every committed frame. */
+static gboolean live_control(Document *doc,Node *n){
+    if(!n||!native_control(n)||template_content(n))return FALSE;
+    const Node *top=n;
+    while(top->parent)top=top->parent;
+    return top==doc->root;
+}
 static gboolean allowed_name(const char *s){
     if(!strcmp(s,"#text")||custom_name(s))return TRUE;
     static const char *names[]={"a","article","aside","b","blockquote","br","button","code","dd","div","dl","dt","em",
         "footer","h1","h2","h3","h4","h5","h6","header","hr","i","li","main","nav","ol","p","pre","section",
-        "style","small","span","strong","sub","sup","table","tbody","td","th","tr","u","ul","video",NULL};
+        "style","small","span","strong","template","sub","sup","table","tbody","td","th","tr","u","ul","video",NULL};
     for(int i=0;names[i];i++)if(!strcmp(s,names[i]))return TRUE;
     return FALSE;
 }
@@ -312,7 +326,7 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
         if(parent<result->count)append_node(nodes[parent],nodes[i]);
     }
     for(guint i=0;i<result->count;i++){
-        Node *style=nodes[i];if(!tag(style,"style")||!style->parent)continue;
+        Node *style=nodes[i];if(!tag(style,"style")||!style->parent||template_content(style))continue;
         if(i<page->count){
             if(!strcmp(page->nodes[i].text,result->nodes[i].text))continue;
             for(guint k=0;k<doc->rules->len;k++){
@@ -536,7 +550,7 @@ static gboolean scripts_send(Document *d,Node *which,unsigned event,const char *
     }else if(event==SCRIPT_TIMER||event==SCRIPT_SOURCES){
         if(which||value||(event==SCRIPT_TIMER&&(d->script_hidden||!s->before->timer_ms)))return FALSE;
     }else{
-        if(!which||!which->scriptable)return FALSE;
+        if(!which||!which->scriptable||!live_control(d,which))return FALSE;
         at=0;while(at<s->before->count&&s->published[at]!=which)at++;
         if(at==s->before->count)return FALSE;
         native=native_control(which);
@@ -576,9 +590,10 @@ gboolean scripts_finish(Document *d,GAsyncResult *res){
        click->frame->hidden!=hidden||!apply_page(d,s->before,click->frame,s->published,click->video,click->audio)){
         scripts_close(d);return FALSE;
     }
-    for(guint i=s->before->count;i<click->frame->count;i++){
+    s->has_controls=FALSE;
+    for(guint i=0;i<click->frame->count;i++){
         Node *node=s->published[i];
-        node->scriptable=native_control(node)!=0;
+        node->scriptable=live_control(d,node);
         if(node->scriptable)s->has_controls=TRUE;
     }
     d->script_hidden=(gboolean)hidden;d->media_action=request;d->media_seek_us=seek;
@@ -603,7 +618,6 @@ static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
     Node *published[NODES]={0};gboolean interactive=gui,has_controls=FALSE;
     for(guint i=0;i<p->count;i++){
         published[i]=g_ptr_array_index(doc->nodes,p->nodes[i].index);
-        if(gui&&native_control(published[i]))has_controls=TRUE;
     }
 #ifdef LILT_TEST_NETWORK
     const char *worker_name="lilt-js-trial";
@@ -625,14 +639,15 @@ static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
     ok=turn_end(&turn,proc,ok);
     if(ok&&result->hidden==p->hidden&&!result->media_action&&!result->media_seek_us&&apply_page(doc,p,result,published,video,audio)){
         doc->script_status=active+!!*p->onload;
-        if(gui)for(guint i=p->count;i<result->count;i++)
-            if(native_control(published[i]))has_controls=TRUE;
+        has_controls=FALSE;
+        if(gui)for(guint i=0;i<result->count;i++)
+            if(live_control(doc,published[i]))has_controls=TRUE;
         if(interactive&&(has_controls||result->timer_ms||result->visibility_listener)){
             ScriptSession *s=doc->session=g_new0(ScriptSession,1);
             s->has_controls=has_controls;
             s->proc=g_object_ref(proc);s->before=g_steal_pointer(&result);
             memcpy(s->published,published,sizeof published);
-            for(guint i=0;i<s->before->count;i++)s->published[i]->scriptable=native_control(s->published[i])!=0;
+            for(guint i=0;i<s->before->count;i++)s->published[i]->scriptable=live_control(doc,s->published[i]);
         }else if(interactive)g_subprocess_force_exit(proc);
     }else if(interactive)g_subprocess_force_exit(proc);
     g_free(result);g_object_unref(proc);g_free(p);

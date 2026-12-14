@@ -320,6 +320,8 @@ static int ce_begin(JSContext *c,JSValue global){
         ce_interface(c,global,key,"Attr",&ce_attr,ce_node,0)||
         ce_interface(c,global,key,"HTMLElement",&ce_html,ce_element,1)||
         ce_interface(c,global,key,"HTMLUnknownElement",&ce_unknown,ce_html,0)||
+        ce_interface(c,global,key,"HTMLTemplateElement",&ce_template,ce_html,0)||
+        ce_interface(c,global,key,"DocumentType",&ce_doctype,ce_node,0)||
         ce_interface(c,global,key,"CharacterData",&ce_data,ce_node,0)||
         ce_interface(c,global,key,"Text",&ce_text,ce_data,0)||
         ce_interface(c,global,key,"Comment",&ce_comment,ce_data,0)||
@@ -354,7 +356,7 @@ static void ce_end(JSContext *c){
         JS_FreeValue(c,ce_wait[i].promise);JS_FreeValue(c,ce_wait[i].resolve);
     }
     JSValue values[]={ce_registry,ce_registry_proto,ce_node,ce_element,ce_html,ce_unknown,
-        ce_data,ce_text,ce_comment,ce_attr,ce_intrinsic,ce_div,ce_p,ce_span,ce_input,ce_form,ce_button};
+        ce_data,ce_text,ce_comment,ce_attr,ce_intrinsic,ce_template,ce_doctype,ce_div,ce_p,ce_span,ce_input,ce_form,ce_button};
     for(unsigned i=0;i<sizeof values/sizeof values[0];i++)JS_FreeValue(c,values[i]);
 }
 #endif

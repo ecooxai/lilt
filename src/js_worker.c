@@ -83,6 +83,7 @@ static void method(JSContext *c,JSValue o,const char *key,JSCFunctionMagic *fn,i
 static void dynamic_prepare(unsigned id);
 static void dynamic_attach(unsigned id);
 static void dynamic_copy(unsigned target,unsigned from);
+static void dynamic_inert(unsigned id);
 #endif
 #include "dom_mutation.h"
 #include "custom.h"
@@ -178,7 +179,7 @@ static int init_node(JSContext *c,unsigned i){
     }
     if(kind==9)document_hooks(c,o,0);
     else{
-        selectors(c,o,0);
+        selectors(c,o,kind==11);
         method(c,o,"cloneNode",clone_js,0,0);
     }
     method(c,o,"click",dispatch_js,0,1);
@@ -321,10 +322,11 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     if(!status)method(c,global,"fetch",fetch_get,1,0);
 #endif
     serial=page.count;
-    for(unsigned i=0;i<page.count&&!status;i++){
-        if(init_node(c,i)<0){status=1;break;}
+    for(unsigned i=0;i<original&&!status;i++)if(init_node(c,i)<0)status=1;
+    if(!status&&template_parse_hosts(c,original)<0)status=1;
+    for(unsigned i=0;i<original&&!status;i++){
         JNode *n=&page.nodes[i];JSValue o=elements[i];
-        if(*n->id){
+        if(*n->id&&connected(i)){
             JSAtom id=JS_NewAtom(c,n->id);
             if(JS_HasProperty(c,global,id)==0)
                 JS_DefinePropertyValue(c,global,id,JS_DupValue(c,o),JS_PROP_CONFIGURABLE|JS_PROP_WRITABLE);

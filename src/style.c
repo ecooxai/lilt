@@ -860,6 +860,7 @@ void compute_styles(Document *d,int width,int height){
         Node *n=g_ptr_array_index(d->nodes,i);
         double ref=n->parent?n->parent->w:width;
         clear_generated(n);defaults(d,n,ref);Style *s=&n->style;
+        if(n->parent&&tag(n->parent,"template")){s->display=HIDDEN;continue;}
         if(!n->text && n->parent && d->work<3000000){
             Rule *selected[LILT_MAX_RULES];int count=0;
             for(guint j=0;j<d->rules->len&&d->work<3000000;j++){

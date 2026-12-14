@@ -1,0 +1,1 @@
+{"status":0,"tests":[["The template contents owner document type is HTML document (case when document has no browsing context and the template is created by createElement())",1,"assert_class_string: Template content owner should be a document expected \"[object Document]\" but got \"[object HTMLDocument]\""]]}

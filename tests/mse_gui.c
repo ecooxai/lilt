@@ -98,9 +98,16 @@ static gboolean drive(gpointer unused){
         g_assert_cmpstr(attr(player,"id"),==,"screen");
         g_assert_cmpstr(attr(player->parent,"id"),==,"slot");
         g_assert_false(field_has(player,"src"));
-        guint players=0;
-        for(guint k=0;k<d->nodes->len;k++)players+=tag(g_ptr_array_index(d->nodes,k),"video");
+        guint players=0,inert=0;
+        for(guint k=0;k<d->nodes->len;k++){
+            Node *n=g_ptr_array_index(d->nodes,k);
+            if(!tag(n,"video"))continue;
+            Node *top=n;while(top->parent)top=top->parent;
+            if(top==d->root){g_assert_true(n==player);players++;}
+            else {g_assert_false(n->scriptable);inert++;}
+        }
         g_assert_cmpuint(players,==,1);
+        g_assert_cmpuint(inert,==,phase==6?1:0);
         if(d->buffered_video)g_assert_true(d->buffered_video==player);
         Node *generated=g_ptr_array_index(d->controls,1);
         g_assert_true(tag(generated,"button")&&generated->scriptable);

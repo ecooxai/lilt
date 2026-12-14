@@ -64,6 +64,7 @@ static void local_programs(Document *d,GCancellable *cancel){
     int loads=0;
     for(unsigned i=0;i<d->nodes->len&&remaining&&loads<SCRIPT_LIMIT;i++){
         Node *n=g_ptr_array_index(d->nodes,i);
+        if(template_content(n))continue;
         gboolean hint=tag(n,"link")&&!g_ascii_strcasecmp(attr(n,"rel"),"modulepreload");
         if(!hint&&!tag(n,"script"))continue;
         const char *type=attr(n,"type");

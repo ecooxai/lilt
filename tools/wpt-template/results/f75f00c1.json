@@ -1,0 +1,528 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "sha256": {
+    "lilt": "58632a8e3ea308107e6186490e4dd2a1fd0231c45c83136b97a7e75753ae3b2e",
+    "lilt-js": "f75f00c12caa9d9f407fdf0a348eda5f0c05850b4cac000275dbf40c414e06ef"
+  },
+  "jobs": 4,
+  "chrome": "Chrome/156.0.8078.47",
+  "controls": "DOM-28c251b1-P1.F1.F1.R0.P0.P1.F1",
+  "guard": "DOM-eae2f72-P1.T0.T0.T0.T0",
+  "overall": {
+    "total": 21,
+    "chrome_original": 20,
+    "chrome_positive_assertions": 20,
+    "lilt_returned": 0,
+    "strict": {
+      "unsupported": 20,
+      "fail": 1
+    }
+  },
+  "core": {
+    "total": 14,
+    "chrome_original": 13,
+    "chrome_positive_assertions": 13,
+    "lilt_returned": 0,
+    "strict": {
+      "unsupported": 13,
+      "fail": 1
+    }
+  },
+  "local_sha256": "25539ac97d1ebf40f80dbf60594df320defdfc0e36b2ce187922326bfd36c8dc",
+  "by_api": {
+    "adopt": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 1
+      }
+    },
+    "clone": {
+      "total": 3,
+      "chrome_original": 3,
+      "chrome_positive_assertions": 3,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 3
+      }
+    },
+    "cloneOwner": {
+      "total": 4,
+      "chrome_original": 4,
+      "chrome_positive_assertions": 4,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 4
+      }
+    },
+    "fragment": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 1
+      }
+    },
+    "import": {
+      "total": 7,
+      "chrome_original": 7,
+      "chrome_positive_assertions": 7,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 7
+      }
+    },
+    "nestedOwner": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 1
+      }
+    },
+    "owner": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 1
+      }
+    },
+    "project": {
+      "total": 16,
+      "chrome_original": 16,
+      "chrome_positive_assertions": 16,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 12,
+        "fail": 4
+      }
+    },
+    "readonly": {
+      "total": 2,
+      "chrome_original": 2,
+      "chrome_positive_assertions": 2,
+      "lilt_returned": 0,
+      "strict": {
+        "fail": 1,
+        "unsupported": 1
+      }
+    },
+    "type": {
+      "total": 1,
+      "chrome_original": 0,
+      "chrome_positive_assertions": 0,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 1
+      }
+    }
+  },
+  "resources": {
+    "chrome": {
+      "wall_seconds": 1.015,
+      "child_cpu_s": 1.435,
+      "max_individual_RSS_native": 204816,
+      "peak_sampled_PSS_MiB": 12.78,
+      "child_block_writes_MiB": 8.387,
+      "artifacts_delta_MiB": 3.31,
+      "flags": [],
+      "disk_MiB": [
+        1002813.41,
+        1002813.41
+      ],
+      "samples": 2
+    },
+    "lilt": {
+      "wall_seconds": 0.227,
+      "child_cpu_s": 0.331,
+      "max_individual_RSS_native": 17920,
+      "peak_sampled_PSS_MiB": 3.47,
+      "child_block_writes_MiB": 0.055,
+      "artifacts_delta_MiB": 0.002,
+      "flags": [],
+      "disk_MiB": [
+        1002813.41,
+        1002813.41
+      ],
+      "samples": 1
+    }
+  },
+  "tests": [
+    {
+      "file": "import",
+      "index": 1,
+      "name": "No 'deep' argument.",
+      "group": "import",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "T2",
+      "strict": "unsupported"
+    },
+    {
+      "file": "import",
+      "index": 2,
+      "name": "Undefined 'deep' argument.",
+      "group": "import",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "T2",
+      "strict": "unsupported"
+    },
+    {
+      "file": "import",
+      "index": 3,
+      "name": "True 'deep' argument.",
+      "group": "import",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "T2",
+      "strict": "unsupported"
+    },
+    {
+      "file": "import",
+      "index": 4,
+      "name": "False 'deep' argument.",
+      "group": "import",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "T2",
+      "strict": "unsupported"
+    },
+    {
+      "file": "import",
+      "index": 5,
+      "name": "Import an Attr node with namespace/prefix correctly.",
+      "group": "import",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "import",
+      "index": 6,
+      "name": "Import a DocumentType node.",
+      "group": "import",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "import",
+      "index": 7,
+      "name": "Import a DocumentType node that has a parent.",
+      "group": "import",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "type",
+      "index": 1,
+      "name": "The template contents owner document type is HTML document (case when document has no browsing context and the template is created by createElement())",
+      "group": "type",
+      "chrome_original": 1,
+      "chrome_adapter": "F1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "owner",
+      "index": 1,
+      "name": "Test the template contents owner document when enclosing document has no browsing content. Template element is created by createElement()",
+      "group": "owner",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "fragment",
+      "index": 1,
+      "name": "The template contents must be a DocumentFragment (empty template)",
+      "group": "fragment",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "readonly",
+      "index": 1,
+      "name": "Content attribute of template element is read-only. Test empty template",
+      "group": "readonly",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "readonly",
+      "index": 2,
+      "name": "Content attribute of template element is read-only. Test not empty template populated by appendchild()",
+      "group": "readonly",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "adopt",
+      "index": 1,
+      "name": "Changing of template element's node document. Test that ownerDocument of an empty template and its content changes",
+      "group": "adopt",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "T1",
+      "strict": "unsupported"
+    },
+    {
+      "file": "nestedOwner",
+      "index": 1,
+      "name": "Node document of the template content attribute must be template contents owner. Nested template element created by createElement",
+      "group": "nestedOwner",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "clone",
+      "index": 1,
+      "name": "Clone template node. Test call to cloneNode(true)",
+      "group": "clone",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "clone",
+      "index": 2,
+      "name": "Clone template node. Test call to cloneNode() with the default parameter (false by default)",
+      "group": "clone",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "clone",
+      "index": 3,
+      "name": "Clone template node. Test call to cloneNode(false)",
+      "group": "clone",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "cloneOwner",
+      "index": 1,
+      "name": "ownerDocument of cloned template content is set to template content owner. Test cloning with children",
+      "group": "cloneOwner",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "cloneOwner",
+      "index": 2,
+      "name": "ownerDocument of cloned template content is set to template content owner. Test cloning without children",
+      "group": "cloneOwner",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "cloneOwner",
+      "index": 3,
+      "name": "ownerDocument of cloned template content is set to template content owner. Test cloneNode() with no arguments (false by default)",
+      "group": "cloneOwner",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "cloneOwner",
+      "index": 4,
+      "name": "ownerDocument of cloned template content is set to template content owner. Test cloning nested template",
+      "group": "cloneOwner",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 1,
+      "name": "template and persistent content interfaces",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 2,
+      "name": "inert children are not light tree children",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "project",
+      "index": 3,
+      "name": "document lookup excludes real inert content",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "project",
+      "index": 4,
+      "name": "fragment child parent and disconnection",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 5,
+      "name": "inert owner document",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 6,
+      "name": "nested template content",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 7,
+      "name": "same active document shares a template owner",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 8,
+      "name": "content append adopts the child",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 9,
+      "name": "deep fragment clone has separate children",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 10,
+      "name": "deep template clone includes nested content",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "project",
+      "index": 11,
+      "name": "shallow template clone omits contents",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "project",
+      "index": 12,
+      "name": "import deep adopts only the copy",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 13,
+      "name": "import default omits descendants",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 14,
+      "name": "append imported fragment drains only the copy",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 15,
+      "name": "direct append targets the template node itself",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "T2",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 16,
+      "name": "only the inserted copy becomes connected",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    }
+  ]
+}

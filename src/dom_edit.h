@@ -52,7 +52,8 @@ static int unparent(JSContext *c,int i){
 }
 static int invalid_child(JSContext *c,int p,int kid){
     if(!editable_parent(p)||node_kind(page.nodes[kid].name)==9||
-       kid==p||descendant((unsigned)p,(unsigned)kid)){
+       (node_kind(page.nodes[kid].name)==10&&node_kind(page.nodes[p].name)!=9)||
+       is_host_ancestor(p,kid)){
         throw_dom(c,"HierarchyRequestError","Invalid document hierarchy");return 1;
     }
     return 0;

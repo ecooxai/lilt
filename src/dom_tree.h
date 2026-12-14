@@ -5,6 +5,21 @@
  * detached worker-only node into the host. No external resource loads. */
 static JSValue doc_proto,fragment_proto,implementation;
 static int owner[NODES];
+/* A fragment is not an ordinary child of its template, but it participates
+ * in host-including hierarchy checks. Zero means no host. */
+static unsigned template_host[NODES],template_fragment[NODES],template_document[NODES+1];
+static int is_host_ancestor(int node,int possible){
+    for(unsigned depth=0;depth<=page.count;depth++){
+        if(node==possible)return 1;
+        if(template_host[node])node=(int)template_host[node]-1;
+        else{
+            unsigned up=page.nodes[node].parent;
+            if(up>=page.count)return 0;
+            node=(int)up;
+        }
+    }
+    return 1;
+}
 static int init_node(JSContext *c,unsigned i);
 static JSValue clone_js(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode);
 static int node_kind(const char *name){
@@ -13,6 +28,7 @@ static int node_kind(const char *name){
     if(!strcmp(name,"#processing-instruction"))return 7;
     if(!strcmp(name,"#comment"))return 8;
     if(!strcmp(name,"#document"))return 9;
+    if(!strcmp(name,"#doctype"))return 10;
     return 11;
 }
 static int child_after(unsigned parent,unsigned order,unsigned end,int elements_only){
@@ -46,11 +62,15 @@ static int make_node(JSContext *c,const char *name,const char *data,int doc){
     if(init_node(c,i)<0)return -1;
     return (int)i;
 }
+#include "dom_template.h"
 static int clone_branch(JSContext *c,int src,int deep,int doc,unsigned end,unsigned depth){
     if(depth>64){JS_ThrowRangeError(c,"Clone depth limit");return -1;}
     JNode *source=page.nodes+src;
     const char *text=deep||is_data_node(src)?source->text:"";
     int copy=make_node(c,source->name,text,doc);if(copy<0)return -1;
+    if(node_kind(source->name)==10){
+        if(copy_doctype(c,src,copy)<0)return -1;
+    }
     attr_maps[copy]=attr_maps[src];
 #ifdef LILT_TEST_NETWORK
     dynamic_copy((unsigned)copy,(unsigned)src);
@@ -60,6 +80,17 @@ static int clone_branch(JSContext *c,int src,int deep,int doc,unsigned end,unsig
         if(JS_IsException(target)||JS_SetPropertyStr(c,elements[copy],"target",target)<0)return -1;
     }
     if(deep){
+        if(template_fragment[src]){
+            int from=(int)template_fragment[src]-1,to=template_get(c,copy);
+            if(to<0)return -1;
+            int nested_doc=owner_of(to);
+            int child;unsigned passed=0;
+            while((child=child_after((unsigned)from,passed,end,0))>=0){
+                passed=page.nodes[child].order;
+                int item=clone_branch(c,child,1,nested_doc,end,depth+1);
+                if(item<0||attach_one(c,to,item))return -1;
+            }
+        }
         unsigned at=0;int kid;
         while((kid=child_after((unsigned)src,at,end,0))>=0){
             at=page.nodes[kid].order;
@@ -71,11 +102,20 @@ static int clone_branch(JSContext *c,int src,int deep,int doc,unsigned end,unsig
     return copy;
 }
 static JSValue clone_js(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
-    (void)mode;
-    int id=node_id(self),deep=argc?JS_ToBool(c,argv[0]):0,copy=-1;
+    int doc=node_id(self),copy=-1;
+    if(mode&&(!argc||!(identical(self,ev_doc)||(doc>=0&&node_kind(page.nodes[doc].name)==9))))
+        return JS_ThrowTypeError(c,"Expected document and node");
+    JSValueConst source=mode?argv[0]:self;
+    int id=node_id(source);
+    int deep=argc>mode?JS_ToBool(c,argv[mode]):0;
     unsigned end=page.count;
-    if(id<0&&!identical(self,ev_doc))return JS_ThrowTypeError(c,"Not a Node");
+    if(mode){
+        AttrHandle *h=attr_receiver(source);
+        if(h)return attr_alloc(c,-1,doc,&h->data);
+    }
+    if(id<0&&!identical(source,ev_doc))return JS_ThrowTypeError(c,"Not a Node");
     if(id<0||node_kind(page.nodes[id].name)==9){
+        if(mode)return throw_dom(c,"NotSupportedError","Cannot import a document");
         copy=make_node(c,"#document","",-1);if(copy<0)return JS_EXCEPTION;
         if(deep){
             int root=child_after(id<0?ORIGINAL_ROOT:(unsigned)id,0,end,1);
@@ -84,7 +124,7 @@ static JSValue clone_js(JSContext *c,JSValueConst self,int argc,JSValueConst *ar
                 if(node<0||attach_one(c,copy,node)<0)return JS_EXCEPTION;
             }
         }
-    }else copy=clone_branch(c,id,deep,owner_of(id),end,0);
+    }else copy=clone_branch(c,id,deep,mode?doc:owner_of(id),end,0);
     if(copy<0)return JS_EXCEPTION;
     if(ce_size&&owner_of(copy)<0){
         int begin=ce_queued;
@@ -95,6 +135,12 @@ static JSValue clone_js(JSContext *c,JSValueConst self,int argc,JSValueConst *ar
 static JSValue doc_child(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
     (void)argc;(void)argv;
     int id=node_id(self);
+    if(mode==3){
+        unsigned p=id<0?ORIGINAL_ROOT:(unsigned)id;
+        for(unsigned j=0;j<page.count;j++)
+            if(page.nodes[j].parent==p&&node_kind(page.nodes[j].name)==10)return JS_DupValue(c,elements[j]);
+        return JS_NULL;
+    }
     int root=child_after(id<0?ORIGINAL_ROOT:(unsigned)id,0,page.count,1);
     if(root<0)return JS_NULL;
     if(!mode)return JS_DupValue(c,elements[root]);
@@ -126,6 +172,8 @@ static JSValue make_doc(JSContext *c,JSValueConst self,int argc,JSValueConst *ar
     (void)self;
     int id=make_node(c,"#document","",-1);if(id<0)return JS_EXCEPTION;
     if(mode){
+        int type=doctype_new(c,id,"html","","");
+        if(type<0||attach_one(c,id,type))return JS_EXCEPTION;
         int html=make_node(c,"html","",id),head=make_node(c,"head","",id),body=make_node(c,"body","",id);
         if(html<0||head<0||body<0||attach_one(c,id,html)||attach_one(c,html,head)||attach_one(c,html,body))return JS_EXCEPTION;
         if(argc){
@@ -139,18 +187,21 @@ static JSValue make_doc(JSContext *c,JSValueConst self,int argc,JSValueConst *ar
 static void document_hooks(JSContext *c,JSValue o,int live){
     JS_SetPropertyStr(c,o,"nodeType",JS_NewInt32(c,9));setstr(c,o,"nodeName","#document");
     JS_SetPropertyStr(c,o,"ownerDocument",JS_NULL);
-    JS_SetPropertyStr(c,o,"implementation",JS_DupValue(c,implementation));
+    JSValue api=JS_NewObjectProto(c,implementation);
+    JSValue index=JS_NewInt32(c,live?-1:node_id(o));
+    JS_SetPropertyStr(c,api,"createDocumentType",JS_NewCFunctionData(c,doctype_create,3,0,1,&index));
+    JS_SetPropertyStr(c,o,"implementation",api);
     JS_SetPropertyStr(c,o,"defaultView",live?JS_DupValue(c,ev_global):JS_NULL);
     if(!live)setstr(c,o,"title","");
     selectors(c,o,1);
-    method(c,o,"cloneNode",clone_js,0,0);
+    method(c,o,"cloneNode",clone_js,0,0);method(c,o,"importNode",clone_js,1,1);
     method(c,o,"createElement",create_element,1,0);method(c,o,"createTextNode",create_element,1,1);
     method(c,o,"createEvent",create_event,1,0);
     method(c,o,"createAttribute",attr_node_create,1,0);method(c,o,"createAttributeNS",attr_node_create,2,1);
     method(c,o,"createDocumentFragment",make_special,0,11);method(c,o,"createComment",make_special,1,8);
     method(c,o,"createProcessingInstruction",make_special,2,7);
-    const char *keys[]={"documentElement","head","body"};
-    for(int k=0;k<3;k++){
+    const char *keys[]={"documentElement","head","body","doctype"};
+    for(int k=0;k<4;k++){
         JSAtom atom=JS_NewAtom(c,keys[k]);
         JS_DefinePropertyGetSet(c,o,atom,JS_NewCFunctionMagic(c,doc_child,keys[k],0,JS_CFUNC_generic_magic,k),
             JS_UNDEFINED,JS_PROP_ENUMERABLE);JS_FreeAtom(c,atom);
@@ -166,6 +217,7 @@ static int tree_start(JSContext *c,JSValue global,JSValue doc){
     ctor=JS_NewCFunctionMagic(c,make_special,"DocumentFragment",0,JS_CFUNC_constructor_magic,11);
     if(JS_IsException(ctor)||JS_SetConstructor(c,ctor,fragment_proto)<0){JS_FreeValue(c,ctor);return -1;}
     JS_SetPropertyStr(c,global,"DocumentFragment",ctor);
+    if(template_interfaces(c,global))return -1;
     JS_SetPrototype(c,doc,doc_proto);document_hooks(c,doc,1);return 0;
 }
 static void tree_finish(JSContext *c){
@@ -174,12 +226,10 @@ static void tree_finish(JSContext *c){
 static int display_node(unsigned i){
     int kind=node_kind(page.nodes[i].name);
     if(packed_leaf[i]||(kind!=1&&kind!=3)||!connected(i))return 0;
-#ifdef LILT_TEST_NETWORK
     /* Runtime script nodes are private to the worker. Their text and source
      * metadata are neither rendered nor interpreted by the parent. */
     for(unsigned n=i;n<page.count;n=page.nodes[n].parent)
         if(!strcmp(page.nodes[n].name,"script"))return 0;
-#endif
     return 1;
 }
 static void compact_output(unsigned original){

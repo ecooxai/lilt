@@ -104,6 +104,7 @@ static gboolean classic_document(const Document *d,const Response *r){
        !classic_policy(r->csp)||g_strcmp0(d->base,d->url)||g_ascii_strcasecmp(r->mime,"text/html"))return FALSE;
     for(guint i=0;i<d->nodes->len;i++){
         Node *n=g_ptr_array_index(d->nodes,i);
+        if(template_content(n))continue;
         if(tag(n,"base"))return FALSE;
         if(tag(n,"meta")&&!g_ascii_strcasecmp(attr(n,"http-equiv"),"content-security-policy")&&
            !classic_policy(attr(n,"content")))return FALSE;
