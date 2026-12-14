@@ -129,6 +129,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("gate",help="Prefix of an already completed series of monitor outputs in tmp/")
     ap.add_argument("out",type=P)
+    ap.add_argument("--walk",action="store_true",help="Require the local 61-case traversal comparison from this gate")
     args = ap.parse_args()
     check(re.fullmatch(r"[a-zA-Z0-9_-]+",args.gate), "invalid gate name")
     stem = ROOT / "tmp" / args.gate
@@ -160,6 +161,13 @@ def main():
         check(SUMMARY[suite]["strict_shared"] == r["overall"]["strict"]["pass"],
               f"{suite}: assertion accounting mismatch")
         SUMMARY[suite]["chrome"] = r["chrome"]
+    if args.walk:
+        r = newest("wpt-walk")
+        check(r.get("js_worker") == worker and r["sha256"] == SHA, "traversal worker mismatch")
+        script("walk",61,r["tests"],r["revision"])
+        check(SUMMARY["walk"]["strict_shared"] == r["overall"]["strict"]["pass"],
+              "walk: assertion accounting mismatch")
+        SUMMARY["walk"]["chrome"] = r["chrome"]
     r = newest("wpt-origin")
     for name,sha in r["lilt_sources"].items():
         check(sha==digest(ROOT / name),f"{name}: source mismatch")

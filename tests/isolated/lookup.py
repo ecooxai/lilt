@@ -14,8 +14,7 @@ BINARY=(ROOT/'lilt-lookup').resolve()
 NAMES=re.findall(r'"([A-Z][A-Za-z0-9]*)"',Path(__file__).with_name('interfaces.inc').read_text())
 require(len(NAMES)<=240 and sorted(set(NAMES))==NAMES)
 
-def main():
-    require(sys.argv[1:] in ([],['--live']))
+def verify():
     fixed=bundle.pin()
     digest=iso.executable_id(BINARY)
     cmd=invocation(bundle.BINARY);scmd=invocation(SCAN);observer=invocation(BINARY)
@@ -69,10 +68,15 @@ def main():
         if name!='present':require(r[9]==25,('fixture error kind',name,r[:10]))
         compare(name,blob,r);require(reports[name]==want,name)
     print('PASS 6 local lookup controls, 20 observer and 14 immutable delivery controls',flush=True)
-    if len(sys.argv)==1:return
     data=dict(classification='Anonymous diagnostic only; missing global hint is not proven causation or site success',
               binaries={**fixed,BINARY.name:digest},controls=controls,catalog_checks=checks_json,
               entries={},lookup=reports)
+    return fixed,digest,cmd,scmd,compare,data
+
+def main():
+    require(sys.argv[1:] in ([],['--live']))
+    fixed,digest,cmd,scmd,compare,data=verify()
+    if len(sys.argv)==1:return
     for target in ('watch','search'):
         data['entries'][target]=bundle.trial(target,cmd,scmd,fixed,compare)
         Path('tmp/isolated-lookup.json').write_text(json.dumps(data,indent=2)+'\n')

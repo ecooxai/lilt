@@ -44,7 +44,7 @@ def show(s):
     if not s or not owned(s):return False
     w=window(s["pid"])
     if not w:return False
-    print("Lilt :100 mapped",w[0],"pid",s["pid"],"revision",s["revision"],"sha256",s["sha"][:12],"title",w[1])
+    print("Lilt :100 mapped",w[0],"pid",s["pid"],"revision",s["revision"],"sha256",s["sha"][:12],"engine",s.get("helper","legacy"),"title",w[1])
     return True
 mode=sys.argv[1] if len(sys.argv)>1 else "status"
 if mode not in ("start","status","restart"):raise SystemExit("Use status, start or restart")
@@ -61,11 +61,14 @@ parser=exe.with_name("lilt-markup")
 parser_sha=hashlib.sha256(parser.read_bytes()).hexdigest() if parser.exists() else None
 raster=exe.with_name("lilt-raster")
 raster_sha=hashlib.sha256(raster.read_bytes()).hexdigest() if raster.exists() else None
-helper=exe.with_name("lilt-js")
-helper_sha=hashlib.sha256(helper.read_bytes()).hexdigest() if helper.exists() else None
+from worker_identity import selected
+# Validate the installed choice before closing the previous verified preview.
+# Local JS preferences do not grant public pages any execution permission.
+helper=selected(exe)
+helper_sha=hashlib.sha256(helper.read_bytes()).hexdigest()
 revision=run("git","rev-parse","--short","HEAD").strip()
 if s and owned(s):
-    if mode=="start" or (sha==s["sha"] and helper_sha==s.get("helper_sha") and parser_sha==s.get("parser_sha") and raster_sha==s.get("raster_sha") and progress_sha==s.get("progress_sha") and decoder_sha==s.get("decoder_sha")):sys.exit(0 if show(s) else 1)
+    if mode=="start" or (sha==s["sha"] and helper.name==s.get("helper") and helper_sha==s.get("helper_sha") and parser_sha==s.get("parser_sha") and raster_sha==s.get("raster_sha") and progress_sha==s.get("progress_sha") and decoder_sha==s.get("decoder_sha")):sys.exit(0 if show(s) else 1)
     matched=window(s["pid"])
     if not matched or not owned(s):raise SystemExit("No matching mapped preview to close")
     # Ask the exact owned X11 client to shut down through WM_DELETE_WINDOW.
@@ -97,7 +100,7 @@ with (out/"lilt.log").open("w") as log:
     child=subprocess.Popen([str(exe),"--preview-sites"],env=env,stdin=subprocess.DEVNULL,stdout=log,stderr=log,start_new_session=True)
 s=process(child.pid)
 if not s or s["token"]!=env["LILT_PREVIEW_ID"]:raise SystemExit("Could not verify new process")
-s.update(revision=revision,sha=sha,progress_sha=progress_sha,helper_sha=helper_sha,decoder_sha=decoder_sha,raster_sha=raster_sha,parser_sha=parser_sha)
+s.update(revision=revision,sha=sha,progress_sha=progress_sha,helper=helper.name,helper_sha=helper_sha,decoder_sha=decoder_sha,raster_sha=raster_sha,parser_sha=parser_sha)
 temp=out/"state.new";temp.write_text(json.dumps(s));temp.replace(state)
 for _ in range(60):
     if child.poll() is not None:raise SystemExit("Lilt exited before mapping")

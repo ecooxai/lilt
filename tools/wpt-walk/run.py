@@ -6,6 +6,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
+sys.path.insert(0,str(HERE.parent))
+import worker_identity
 WORK = HERE/'.work'
 DOM = HERE.parent/'wpt-dom'
 spec=importlib.util.spec_from_file_location('dom',DOM/'run.py')
@@ -186,7 +188,7 @@ def main():
     out=Path(tempfile.mkdtemp(dir=WORK)); print(out,flush=True)
     binary=a.binary.resolve()
     def hashes():
-        return {b.name:dom.digest(b) for b in (binary,binary.with_name('lilt-js'))}
+        return worker_identity.checksums(binary)
     identity=hashes()
     prepare(out)
     # Await our title promise just as we await Chrome's testharness collector.
@@ -201,7 +203,7 @@ def main():
     rows=[r for i,t in enumerate(titles) for r in grade(out,i,t)]
     official=rows
     grouped={g:counts([r for r in rows if r['group']==g]) for g in sorted(set(r['group'] for r in rows))}
-    report=dict(revision=MANIFEST['revision'],sha256=identity,jobs=a.jobs,chrome=(out/'version.txt').read_text(),
+    report=dict(revision=MANIFEST['revision'],sha256=identity,js_worker=worker_identity.selected(binary).name,jobs=a.jobs,chrome=(out/'version.txt').read_text(),
                 controls=json.loads((out/'pair-control.json').read_text()),guard=json.loads((out/'guard.json').read_text()),overall=counts(official),
                 by_api=grouped,resources=stats,tests=rows)
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
