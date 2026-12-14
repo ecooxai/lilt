@@ -27,6 +27,8 @@ class Sender(BaseHTTPRequestHandler):
             if self.path in ('/mp4','/webm') and b'/screen.js' in body:
                 code=body.split(b'<script>',1)[-1].split(b'</script>',1)[0]
                 allow="'nonce-SW50ZXJuYWw='" if self.path=='/mp4' else "'"+sri('sha256',code)+"'"
+                if self.path=='/webm' and getattr(self.server,"scaled",False):
+                    allow+=" 'nonce-SW50ZXJuYWw='"
                 policy=policy.replace("script-src 'self'","script-src 'self' "+allow)
             self.send_header('Content-Security-Policy',policy)
         self.send_header('Content-Type',mime)
@@ -53,7 +55,8 @@ document.getElementById('slot').appendChild(screenNode);
 const launch=document.createElement('button');
 launch.setAttribute('type','button');launch.id='start';launch.textContent='Prepare clip';
 document.body.appendChild(launch);globalThis.bootstrapReady=true;"""
-def resources(folder,fmt):
+def resources(folder,fmt,scaled=False):
+    additions={}
     page,total=make_page(folder,fmt,action=fmt=='webm',dual=True,network=True)
     before,script=page.read_text().split('<script>')
     script,after=script.split('</script>')
@@ -130,13 +133,17 @@ def resources(folder,fmt):
         });
         mount.remove();parent.insertBefore(mount,ref);"""
         assert '<clip-player ' in before and 'bootstrapReady=true' in runtime
+        if scaled:
+            from trial_scale import scale_component
+            extra,runtime,additions=scale_component(runtime)
+            before+=extra
         tag='<script>'+runtime+'</script>'
         assert 'script src=' not in tag
     else:
         tag='<script'+disclosure+'>'+BOOT.decode()+'</script>'
         tag+='<script src="/screen.js" integrity="'+sri('sha256',script)+'"></script>'
     page=(before+tag+after).encode()
-    assert len(page)<8192
+    assert len(page)<(1536*1024 if scaled and fmt=='webm' else 8192)
     files={'/'+fmt:('text/html',page),'/screen.js':('text/javascript',script)}
     for kind in ('video','audio'):
         b=(folder/(kind+'.'+fmt)).read_bytes()
@@ -145,7 +152,7 @@ def resources(folder,fmt):
             assert 1<=len(chunk)<=16384
             files[f'/{kind}/{part}']=(kind+'/'+fmt,chunk)
     print('Fixture:',fmt,total,'bytes; eight requests; script bytes',len(script),flush=True)
-    return files
+    return {**files,**additions}
 
 def actions(folder,servers,ports):
     for i,server in enumerate(servers):
@@ -186,7 +193,7 @@ def actions(folder,servers,ports):
     assert servers[0].paths==['/actions','/actions.js']+['/identity']*8
     assert servers[1].paths==['/actions','/actions.js','/identity','/identity','/hold']
 
-def check():
+def check(scaled=False):
     start=time.monotonic()
     with ExitStack() as stack:
         folder=Path(stack.enter_context(tempfile.TemporaryDirectory(prefix='dual-trial-gui-',dir='tmp')))
@@ -196,7 +203,8 @@ def check():
         servers=[]
         for fmt in ('mp4','webm'):
             server=stack.enter_context(ThreadingHTTPServer(('127.0.0.1',0),Sender))
-            server.files=resources(folder,fmt)
+            server.files=resources(folder,fmt,scaled)
+            server.scaled=scaled
             server.paths=[]
             server.socket=tls.wrap_socket(server.socket,server_side=True)
             Thread(target=server.serve_forever,args=(.05,),daemon=True).start()
@@ -205,7 +213,7 @@ def check():
             ports.append(str(server.server_port))
         env={**os.environ,'no_proxy':'127.0.0.1','NO_PROXY':'127.0.0.1',
              'NO_AT_BRIDGE':'1','SDL_AUDIODRIVER':'dummy','XDG_CONFIG_HOME':str(folder.resolve())}
-        p=subprocess.run(['./build/trial-gtk',*ports,str((folder/'root.pem').resolve())],
+        p=subprocess.run(['./build/trial-gtk',*ports,str((folder/'root.pem').resolve()),*(['scale'] if scaled else [])],
                          timeout=23,env=env,stdout=subprocess.PIPE,text=True)
         print(p.stdout,flush=True)
         for server in servers:
@@ -216,13 +224,22 @@ def check():
         assert p.stdout.count('MSE state ')==13 and p.stdout.count('Visible frame ')==5
         assert p.stdout.count('TLS GUI: ')==2 and p.stdout.count('Pause acknowledged')==1
         assert 'ended:mp4:' in p.stdout and 'playing:webm:' in p.stdout
-        actions(folder,servers,ports)
+        if scaled:
+            assert "Private synthetic page:" in p.stdout
+            assert servers[1].paths[1:8]==[f'/catalog/{i}.js' for i in range(7)]
+            assert servers[1].paths[8]=='/screen.js'
+        else:
+            actions(folder,servers,ports)
     print("Bootstrap: nonce and hash, SRI, generated buttons, click and playhead OK")
     print("Dynamic video: two generated players, detached decoy omitted, dimensions and controls reflected")
     print("Template player: inert source, imported video and button, zero unused script/style/image requests")
     print("Shadow player: scoped screen, assigned light control, composed readiness and frame projection")
     print("Custom player: one upgrade and mount, observed state, two connections, one detach, one controller")
     print("Runtime controller: hash-authorized bootstrap inserted a same-origin SRI script before a WebM click")
-    print(f'Private HTTPS GTK: 20 requests, 16 media parts, 13 states, 5 frames, 2 origins in {time.monotonic()-start:.3f}s')
+    print(f'Private HTTPS GTK: {27 if scaled else 20} requests, 16 media parts, 13 states, 5 frames, 2 origins in {time.monotonic()-start:.3f}s')
 
-if __name__=='__main__':check()
+if __name__=='__main__':
+    import argparse
+    arg=argparse.ArgumentParser()
+    arg.add_argument('--scale',action='store_true',help='larger generated component inventory')
+    check(arg.parse_args().scale)

@@ -1,0 +1,102 @@
+{
+  "commit_base": "6b2b66a2cb76799f4f47ccafc746b80a06d4c8b8",
+  "binary": "518c7f2c48f55edf85ca3e12106149ebcbaa8128d18b4df85f67c92e7c9020cf",
+  "environment": "Public YouTube, isolated Xvfb, no saved session, no remote scripts, CPU Cairo",
+  "urls": {
+    "watch": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+    "search": "https://www.youtube.com/results?search_query=Big+Buck+Bunny"
+  },
+  "query": "Big Buck Bunny",
+  "verified": false,
+  "classification": "diagnostic only",
+  "frames": [
+    {
+      "file": "watch1.png",
+      "phase": "Initial",
+      "utc": "2026-12-14T17:31:40.055+00:00",
+      "pacific": "2026-12-14T09:31:40.055-08:00",
+      "elapsed_sec": 30573.055,
+      "sha256": "bfa2ee5df7bb9a1b8e7b8b8e33c9e5eda59940a2ac91d5b77fa312017816da7d"
+    },
+    {
+      "file": "watch2.png",
+      "phase": "YouTube play shortcut",
+      "utc": "2026-12-14T17:31:41.458+00:00",
+      "pacific": "2026-12-14T09:31:41.458-08:00",
+      "elapsed_sec": 30574.459,
+      "sha256": "bfa2ee5df7bb9a1b8e7b8b8e33c9e5eda59940a2ac91d5b77fa312017816da7d"
+    },
+    {
+      "file": "watch3.png",
+      "phase": "Check player and playhead",
+      "utc": "2026-12-14T17:31:43.730+00:00",
+      "pacific": "2026-12-14T09:31:43.730-08:00",
+      "elapsed_sec": 30576.73,
+      "sha256": "bfa2ee5df7bb9a1b8e7b8b8e33c9e5eda59940a2ac91d5b77fa312017816da7d"
+    },
+    {
+      "file": "search1.png",
+      "phase": "Initial",
+      "utc": "2026-12-14T17:31:48.796+00:00",
+      "pacific": "2026-12-14T09:31:48.796-08:00",
+      "elapsed_sec": 30581.796,
+      "sha256": "4a61bacd56371113760535464b0941e4376e1b01d5ed2a21454e9d121b01bf68"
+    },
+    {
+      "file": "search2.png",
+      "phase": "YouTube search shortcut",
+      "utc": "2026-12-14T17:31:49.297+00:00",
+      "pacific": "2026-12-14T09:31:49.297-08:00",
+      "elapsed_sec": 30582.297,
+      "sha256": "4a61bacd56371113760535464b0941e4376e1b01d5ed2a21454e9d121b01bf68"
+    },
+    {
+      "file": "search3.png",
+      "phase": "Inspect lower results",
+      "utc": "2026-12-14T17:31:49.834+00:00",
+      "pacific": "2026-12-14T09:31:49.834-08:00",
+      "elapsed_sec": 30582.834,
+      "sha256": "4a61bacd56371113760535464b0941e4376e1b01d5ed2a21454e9d121b01bf68"
+    }
+  ],
+  "production_source_commit": "b604c48",
+  "mode": "Ordinary CPU GTK private Xvfb, page scripts OFF; two real public URL loads + passive dump diagnostics + separate instrumented Lilt GTK controls pass",
+  "resources": {
+    "rebuild": {
+      "wall_seconds": 1.731,
+      "child_cpu_s": 1.728,
+      "peak_sampled_PSS_MiB": 94.93,
+      "child_block_writes_MiB": 3.449,
+      "artifacts_delta_MiB": 0.371,
+      "flags": []
+    },
+    "display": {
+      "wall_seconds": 12.631,
+      "child_cpu_s": 1.787,
+      "peak_sampled_PSS_MiB": 94.69,
+      "child_block_writes_MiB": 0.176,
+      "artifacts_delta_MiB": 0.106,
+      "flags": []
+    },
+    "controls": {
+      "wall_seconds": 4.331,
+      "child_cpu_s": 0.316,
+      "peak_sampled_PSS_MiB": 88.15,
+      "child_block_writes_MiB": 0.012,
+      "artifacts_delta_MiB": 0.001,
+      "flags": []
+    }
+  },
+  "aggregate_ui_telemetry": [
+    "watch scripts=0 controls=0 videos=0 play-buttons=0 search-fields=1 visible-watch-links=0 document-links=0",
+    "No linked target. Empty viewport center click handled=0",
+    "phase=0 stream=0 clock_us=0 playing=0",
+    "phase=1 stream=0 clock_us=0 playing=0",
+    "phase=2 stream=0 clock_us=0 playing=0",
+    "phase=3 stream=0 clock_us=0 playing=0",
+    "search scripts=0 controls=0 videos=0 play-buttons=0 search-fields=1 visible-watch-links=0 document-links=0",
+    "phase=4 stream=0 clock_us=0 playing=0",
+    "phase=5 stream=0 clock_us=0 playing=0"
+  ],
+  "observed": "Both HTTP 200; no video node, visible Play or search control, advancing stream, or rendered result links."
+}

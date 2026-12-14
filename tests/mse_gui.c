@@ -87,7 +87,7 @@ static gboolean drive(gpointer unused){
     Document *d=t->doc;
 #ifdef LILT_TRIAL_GTK
     if(phase==0||phase==6){
-        g_assert_cmpint(d->script_status,==,(phase==0?2:1));
+        g_assert_cmpint(d->script_status,==,(phase==0?2:scaled?47:1));
         g_assert_cmpint(d->script_errors,==,0);
         g_assert_cmpuint(d->controls->len,==,2);
         Node *player=g_ptr_array_index(d->controls,0);

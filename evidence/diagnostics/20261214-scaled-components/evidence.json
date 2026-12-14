@@ -1,0 +1,72 @@
+{
+  "title": "Private GTK component player, synthetic inventory",
+  "source": "Lilt C test build. Synthetic HTTPS WebM player, 40 inline sources (1,421,920 bytes), seven SRI sources plus dynamically loaded controller, generated JSON catalog, custom element, shadow root, named slot and a composed event. Captured one test window on isolated Xvfb; dummy audio. Not YouTube or production network execution.",
+  "synthetic_inventory": {
+    "parsed_nodes": 201,
+    "inline_count": 40,
+    "inline_bytes": 1421920,
+    "largest_inline": 859508,
+    "static_external": 7,
+    "dynamic_external": 1,
+    "records": 1371
+  },
+  "test": "tests/trial_gtk.py --scale",
+  "cli_and_test_build_sha256": {
+    "lilt": "518c7f2c48f55edf85ca3e12106149ebcbaa8128d18b4df85f67c92e7c9020cf",
+    "lilt-js": "c7ca6d5aa19b24018170602171a5d2a3e874ef94c3a4012738f70869089efdfe",
+    "trial-gtk": "ed759633c6cb3f14d1077d99cefd4d42cda6c3d3a4c502caa43bf7f171c77900",
+    "lilt-js-trial": "4aa2ad17688a7cb1622f5f7ca3c2b7492108fd9d42a09cff46668447857741f9"
+  },
+  "captures": [
+    {
+      "file": "component-ready.png",
+      "sha256": "9838ebaf9712cb20a7ef6797cfc01ffe82872b44745a30dff0062a28c4bb1b61",
+      "captured_utc": "2026-12-14T17:29:39.450451+00:00",
+      "pacific": "2026-12-14T09:29:39.450451-08:00",
+      "elapsed_seconds": 30452.450451,
+      "playhead_us": 0,
+      "size": [
+        1120,
+        780
+      ],
+      "red_pixels": 0,
+      "blue_pixels": 0
+    },
+    {
+      "file": "component-red.png",
+      "sha256": "a2e23ad7d1b9c1032a4e754675e815ec85a9aea7b5ddf9f1db658b4f323cdb0e",
+      "captured_utc": "2026-12-14T17:29:39.944100+00:00",
+      "pacific": "2026-12-14T09:29:39.944100-08:00",
+      "elapsed_seconds": 30452.9441,
+      "playhead_us": 291666,
+      "size": [
+        1120,
+        780
+      ],
+      "red_pixels": 82342,
+      "blue_pixels": 0
+    },
+    {
+      "file": "component-blue.png",
+      "sha256": "4ae31a2f8ce633961619eb8dfc886c3f4f00c935421941652d37a1e33a6aca34",
+      "captured_utc": "2026-12-14T17:29:40.907498+00:00",
+      "pacific": "2026-12-14T09:29:40.907498-08:00",
+      "elapsed_seconds": 30453.907498,
+      "playhead_us": 1291666,
+      "size": [
+        1120,
+        780
+      ],
+      "red_pixels": 0,
+      "blue_pixels": 82342
+    }
+  ],
+  "resource_monitor": {
+    "wall_seconds": 5.838,
+    "child_cpu_s": 2.006,
+    "peak_sampled_PSS_MiB": 122.94,
+    "child_block_writes_MiB": 0.434,
+    "artifacts_delta_MiB": 0.004,
+    "flags": []
+  }
+}

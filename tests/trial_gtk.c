@@ -4,7 +4,7 @@
 #include "trial_known.h"
 static const char *pages[2];
 static char *receiving,*loading_css;
-static gboolean progressive=FALSE,high_definition=FALSE;
+static gboolean progressive=FALSE,high_definition=FALSE,scaled=FALSE;
 static GTlsDatabase *authority;
 static Response *open_navigation(PageSource *p,const char *url,GCancellable *cancel,GError **err){
     if(!strcmp(url,"about:blank"))return page_open(p,url,cancel,err);
@@ -16,7 +16,9 @@ static Response *open_navigation(PageSource *p,const char *url,GCancellable *can
     soup_session_set_proxy_resolver(p->session,NULL);
     soup_session_set_timeout(p->session,2);
     soup_session_set_tls_database(p->session,authority);
-    Response *r=top_request(p->session,url,url,262144,2*G_TIME_SPAN_SECOND,cancel,err);
+    /* Larger cap only for the exact synthetic inventory document. */
+    gsize limit=scaled&&!strcmp(url,pages[1])?1536u*1024u:262144;
+    Response *r=top_request(p->session,url,url,limit,2*G_TIME_SPAN_SECOND,cancel,err);
     if(r&&(strcmp(r->url,url)||r->status!=200)){
         free_response(r);
         g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_INVALID_DATA,"Unexpected test response");
@@ -30,7 +32,21 @@ static void page_scripts(PageSource *p,Document *d,GCancellable *cancel){
     if(!strcmp(d->url,"about:blank")||!p->response||strcmp(d->url,p->response->url))return;
     int scripts=acquire(d,p->response,p->session,cancel);
     if(!scripts||g_cancellable_is_cancelled(cancel))return;
-    g_assert_cmpint(scripts,==,(receiving||loading_css||progressive||high_definition||g_str_has_suffix(d->url,"/webm"))?1:2);
+    if(scaled&&!strcmp(d->url,pages[1])){
+        g_assert_cmpint(scripts,==,47);
+        guint inlines=0,external=0;gsize largest=0,total=0;
+        for(guint i=0;i<d->nodes->len;i++){
+            const Node *n=g_ptr_array_index(d->nodes,i);
+            if(!tag(n,"script")||!n->script)continue;
+            if(n->script_url){external++;continue;}
+            inlines++;total+=n->raw_length;largest=MAX(largest,n->raw_length);
+        }
+        g_assert_cmpuint(inlines,==,40);g_assert_cmpuint(external,==,7);
+        g_assert_cmpuint(total,==,1421920);g_assert_cmpuint(largest,==,859508);
+        g_assert_cmpuint(d->nodes->len,>=,180);g_assert_cmpuint(d->nodes->len,<=,230);
+        g_print("Private synthetic page: %u nodes, %u inline, %u external, %"G_GSIZE_FORMAT" inline bytes verified\n",
+                d->nodes->len,inlines,external,total);
+    }else g_assert_cmpint(scripts,==,(receiving||loading_css||progressive||high_definition||g_str_has_suffix(d->url,"/webm"))?1:2);
     g_assert_null(g_private_get(&active_grant));
     start_network(d,p->response,p->session);
     run_fixture_scripts(d,TRUE,cancel);
@@ -43,6 +59,7 @@ static void page_scripts(PageSource *p,Document *d,GCancellable *cancel){
 int main(int argc,char **argv){
     if((argc!=4&&argc!=5)||!g_path_is_absolute(argv[3]))return 2;
     if(argc==5&&!strcmp(argv[4],"progressive"))progressive=TRUE;
+    else if(argc==5&&!strcmp(argv[4],"scale"))scaled=TRUE;
     else if(argc==5&&!strcmp(argv[4],"hd"))high_definition=TRUE;
     else if(argc==5&&!strcmp(argv[4],"navigation")){
         char *folder=g_path_get_dirname(argv[3]);loading_css=g_build_filename(folder,"loading-css",NULL);g_free(folder);
