@@ -1364,6 +1364,17 @@
       "pacific": "2026-12-14 12:35:37 PST",
       "elapsed_seconds": 41610,
       "elapsed": "11:33:30"
+    },
+    {
+      "commit": "1391f0dcbca52819823369c85a33e1a8e479c247",
+      "score": 68,
+      "title": "Verify layout-sensitive script paint in a disconnected worker",
+      "proof": "One synthetic transcript, no live code. The layout-free observer stopped before commit. Two independent QuickJS workers matched 960,000 pre/post RGB pixels per pair, 280,000 changed; four altered records refused before parsing. CLI reference images only. See diagnostics/20261214-offline-paint/report.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 20:38:01 UTC",
+      "pacific": "2026-12-14 12:38:01 PST",
+      "elapsed_seconds": 41754,
+      "elapsed": "11:35:54"
     }
   ],
   "visuals": [
@@ -1870,6 +1881,30 @@
       "elapsed_seconds": 33921,
       "elapsed": "09:25:21",
       "sha256": "7f52cb75058f892ed24f2bcbc9c51895a519fc5f7c38e9b6e4efd8721801d9bd"
+    },
+    {
+      "file": "diagnostics/20261214-offline-paint/base.png",
+      "checkpoint": "1391f0d",
+      "title": "Synthetic stage · before layout check",
+      "captured": "2026-12-14T20:37:10.350224+00:00",
+      "description": "No script. Waiting ring. Local CLI reference image only; exact RGB digest matched inside two sealed runs.",
+      "utc": "2026-12-14 20:37:10 UTC",
+      "pacific": "2026-12-14 12:37:10 PST",
+      "elapsed_seconds": 41703,
+      "elapsed": "11:35:03",
+      "sha256": "e083b5a4ec25f422e82b34b8292f34b60ea3b5e84ed251aa212f3b50ec0892a0"
+    },
+    {
+      "file": "diagnostics/20261214-offline-paint/painted.png",
+      "checkpoint": "1391f0d",
+      "title": "Synthetic stage · after layout check",
+      "captured": "2026-12-14T20:37:10.435224+00:00",
+      "description": "One local script. The stage passed its native box and style checks and changed a class. Not media playback. Local CLI reference image only; exact RGB digest matched inside two sealed runs.",
+      "utc": "2026-12-14 20:37:10 UTC",
+      "pacific": "2026-12-14 12:37:10 PST",
+      "elapsed_seconds": 41703,
+      "elapsed": "11:35:03",
+      "sha256": "e619ea38db33f8db2b32fc3a25e057b41cfa01db71302744eaa0eee381c2f28c"
     }
   ],
   "firsts": {

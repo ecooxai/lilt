@@ -292,5 +292,19 @@
     "file": "diagnostics/20261214-webgpu/vulkan-0.png",
     "checkpoint": "00ea67f",
     "captured": "2026-12-14T18:27:28.473176+00:00"
+  },
+  {
+    "file": "diagnostics/20261214-offline-paint/base.png",
+    "checkpoint": "1391f0d",
+    "title": "Synthetic stage · before layout check",
+    "captured": "2026-12-14T20:37:10.350224+00:00",
+    "description": "No script. Waiting ring. Local CLI reference image only; exact RGB digest matched inside two sealed runs."
+  },
+  {
+    "file": "diagnostics/20261214-offline-paint/painted.png",
+    "checkpoint": "1391f0d",
+    "title": "Synthetic stage · after layout check",
+    "captured": "2026-12-14T20:37:10.435224+00:00",
+    "description": "One local script. The stage passed its native box and style checks and changed a class. Not media playback. Local CLI reference image only; exact RGB digest matched inside two sealed runs."
   }
 ]

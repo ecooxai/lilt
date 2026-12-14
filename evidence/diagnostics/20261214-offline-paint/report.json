@@ -1,0 +1,137 @@
+{
+  "utc": "2026-12-14T20:37:10.959714+00:00",
+  "sha256": {
+    "build/isolated/clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915",
+    "build/lilt": "7e2a763e54dddd05bb746fc0b387ee9261b608f74909d663de7a95322b8cce4b",
+    "build/lilt-js": "ed6d10eec87efb8729c815d2f0897cced1bf07856946e044638cb7280b76c97a",
+    "build/isolated/lilt-page": "bc665a1c37e5b50fc6d15a0d553404f5f9caab26d7d191bd0ccf24ebdfe73293",
+    "build/isolated/paint/lilt-page": "05c4012ea221fec4040de3d42ac8a4e680f468986ef22e46678b701601b8880f"
+  },
+  "transcript_sha256": "ff8c4e91b029a2ad598d01ac1ea27ef1fbf77486f4ac0eb38c47f1292556fa75",
+  "viewport": [
+    800,
+    600
+  ],
+  "reference_rgb": [
+    "0a459f46c88512f5c7fe445dae53790d5f1efcd6df2abd86a154db4a1d5a6770",
+    "0527997f27d1f21cbe936dcad517e957a88c1be360a2ef1a39bebce922985d79"
+  ],
+  "changed_pixels": 280000,
+  "negative": {
+    "origin": "refused before parsing",
+    "nonce": "refused before parsing",
+    "style": "refused before parsing",
+    "script": "refused before parsing"
+  },
+  "no_layout": [
+    4,
+    1,
+    1,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    63,
+    0,
+    0,
+    0,
+    0,
+    37
+  ],
+  "matches": [
+    [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      31,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      37
+    ],
+    [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      31,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      37
+    ]
+  ],
+  "scope": "Synthetic offline CLI screenshots checked against in-sandbox RGB pins, not network content or media playback.",
+  "revision": "1391f0d",
+  "resources": {
+    "paint76a-build": {
+      "wall_seconds": 5.933,
+      "child_cpu_s": 5.912,
+      "peak_sampled_PSS_MiB": 121.26,
+      "child_block_writes_MiB": 11.055,
+      "artifacts_delta_MiB": 3.301,
+      "flags": [],
+      "samples": 6
+    },
+    "paint76a-compare": {
+      "wall_seconds": 0.98,
+      "child_cpu_s": 0.735,
+      "peak_sampled_PSS_MiB": 4.44,
+      "child_block_writes_MiB": 0.051,
+      "artifacts_delta_MiB": 0.025,
+      "flags": [],
+      "samples": 1
+    },
+    "paint76b-compare": {
+      "wall_seconds": 0.981,
+      "child_cpu_s": 0.748,
+      "peak_sampled_PSS_MiB": 4.46,
+      "child_block_writes_MiB": 0.035,
+      "artifacts_delta_MiB": 0.0,
+      "flags": [],
+      "samples": 1
+    },
+    "paint76b-bundle-build": {
+      "wall_seconds": 5.078,
+      "child_cpu_s": 5.045,
+      "peak_sampled_PSS_MiB": 118.83,
+      "child_block_writes_MiB": 8.414,
+      "artifacts_delta_MiB": 0.0,
+      "flags": [],
+      "samples": 6
+    },
+    "paint76b-entry": {
+      "wall_seconds": 0.88,
+      "child_cpu_s": 0.399,
+      "peak_sampled_PSS_MiB": 4.46,
+      "child_block_writes_MiB": 0.004,
+      "artifacts_delta_MiB": 0.0,
+      "flags": [],
+      "samples": 1
+    },
+    "paint76b-bundle": {
+      "wall_seconds": 1.884,
+      "child_cpu_s": 0.726,
+      "peak_sampled_PSS_MiB": 16.15,
+      "child_block_writes_MiB": 0.008,
+      "artifacts_delta_MiB": 0.0,
+      "flags": [],
+      "samples": 2
+    }
+  }
+}

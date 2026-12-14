@@ -742,5 +742,11 @@
     68,
     "Refresh the desktop after the 52-stage style gate",
     "24 paired samples. No lost shared case. Prior parallel compiler surge halted; serial rebuild plus all acceptance stages in 422s, peak sampled PSS 534.7 MiB, no flags. See evidence/standards/style75r.json."
+  ],
+  [
+    "1391f0d",
+    68,
+    "Verify layout-sensitive script paint in a disconnected worker",
+    "One synthetic transcript, no live code. The layout-free observer stopped before commit. Two independent QuickJS workers matched 960,000 pre/post RGB pixels per pair, 280,000 changed; four altered records refused before parsing. CLI reference images only. See diagnostics/20261214-offline-paint/report.json."
   ]
 ]
