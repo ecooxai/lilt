@@ -91,13 +91,19 @@ static void sync_tab(Tab *t){
 static void release_job(gpointer p){Job *j=p;free_document(j->doc);g_free(j->url);g_free(j);}
 static void run_job(GTask *task,gpointer origin,gpointer data,GCancellable *cancel){
     (void)origin;Job *j=data;
+    /* Synchronous libsoup HTTP/2 still dispatches through the thread-default
+     * context. Never let GTK dispatch a worker's transport sources. */
+    GMainContext *io=g_main_context_new();
+    g_main_context_push_thread_default(io);
     ua_begin();GError *err=NULL;Response *r=fetch(j->url,cancel,&err);
     if(r){
         j->status=(int)r->status;j->doc=document_from_response(r,&err);
         if(j->doc){load_resources(j->doc,cancel);run_scripts(j->doc,cancel);}
         free_response(r);
     }
-    ua_end();if(err)g_task_return_error(task,err);
+    ua_end();
+    g_main_context_pop_thread_default(io);g_main_context_unref(io);
+    if(err)g_task_return_error(task,err);
     else g_task_return_boolean(task,j->doc!=NULL);
 }
 static void finish_job(GObject *src,GAsyncResult *res,gpointer data){
@@ -364,7 +370,10 @@ static void drop_clip(gpointer ptr){
 }
 static void read_clip(GTask *task,gpointer source,gpointer data,GCancellable *cancel){
     (void)source;Clip *clip=data;GError *error=NULL;
+    GMainContext *io=g_main_context_new();
+    g_main_context_push_thread_default(io);
     ua_begin();Response *r=fetch_clip(clip->owner,clip->url,cancel,&error);ua_end();
+    g_main_context_pop_thread_default(io);g_main_context_unref(io);
     if(r)g_task_return_pointer(task,r,(GDestroyNotify)free_response);
     else if(error)g_task_return_error(task,error);
     else g_task_return_new_error(task,G_IO_ERROR,G_IO_ERROR_FAILED,"Could not load this clip.");
