@@ -4,7 +4,7 @@
 #error fixed reference fixtures only
 #endif
 enum { PAINT_WIDTH=800, PAINT_HEIGHT=600 };
-static int surface_matches(Document *d,const char *expected){
+static int checked_surface(Document *d,const char *expected,unsigned char *pixels){
     cairo_surface_t *surface=cairo_image_surface_create(CAIRO_FORMAT_RGB24,PAINT_WIDTH,PAINT_HEIGHT);
     cairo_t *cr=cairo_create(surface);
     render(d,cr,PAINT_WIDTH,PAINT_HEIGHT);
@@ -26,6 +26,7 @@ static int surface_matches(Document *d,const char *expected){
                     rgb[3*x+1]=(unsigned char)(row[x]>>8);
                     rgb[3*x+2]=(unsigned char)row[x];
                 }
+                if(pixels)memcpy(pixels+(size_t)y*sizeof rgb,rgb,sizeof rgb);
                 g_checksum_update(hash,rgb,sizeof rgb);
             }
             match=!strcmp(g_checksum_get_string(hash),expected);
@@ -34,4 +35,7 @@ static int surface_matches(Document *d,const char *expected){
     }
     cairo_destroy(cr);cairo_surface_destroy(surface);
     return match;
+}
+static int surface_matches(Document *d,const char *expected){
+    return checked_surface(d,expected,NULL);
 }

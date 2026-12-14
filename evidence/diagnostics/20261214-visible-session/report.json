@@ -1,0 +1,184 @@
+{
+  "utc": "2026-12-14T21:33:00.235692+00:00",
+  "packet": "7348064b8799a1664193125a4655b86fbc09894161689d8877bf7b7101627c16",
+  "rejected": [
+    "wrong-packet",
+    "wrong-token",
+    "wrong-step",
+    "close-early",
+    "wrong-size",
+    "wrong-surface"
+  ],
+  "binaries": {
+    "build/isolated/visible/lilt-view": "8067efeaabc8499b72f324dcbb907be49f0c06b0e5226c14c12595e141f1dd40",
+    "build/isolated/visible/lilt-screen": "818e604190c9edbd1f73a976c89a87167697ba0cdd3b8330019a5384ba0085b7",
+    "build/isolated/clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915"
+  },
+  "runs": [
+    {
+      "frames": [
+        {
+          "step": 0,
+          "name": "waiting",
+          "captured": "2026-12-14T21:32:57.865487+00:00",
+          "file": "0-waiting.png",
+          "rgb": "d7d7f816b82e858c9158f40a72fbe992bf77e52627679bff8c75014bdfe4817f",
+          "png": "4b5dbe5da99fe6878ba038e27a76d0324b05ce0f982191345accb277b7e58c23"
+        },
+        {
+          "step": 1,
+          "name": "selected",
+          "captured": "2026-12-14T21:32:58.081890+00:00",
+          "file": "1-selected.png",
+          "rgb": "741bfaca7f018dec7a02d2df7a625ddf8f89addd5ea1a11bf72199bd72ccae3f",
+          "png": "8305b6e5ec60c0bc8c702ab7d1ff5d5fb160801a751276467ae288755cec431d"
+        },
+        {
+          "step": 2,
+          "name": "suspended",
+          "captured": "2026-12-14T21:32:58.226940+00:00",
+          "file": "2-suspended.png",
+          "rgb": "3ba5978cf3895c8336a037043fdce59977939fa84ff7ab9c6ea18bc7679077f4",
+          "png": "ffb82ece0aeffd92ec1d90ec6a85aa7932864ee73e7ef962b8cec8c8b62ff131"
+        },
+        {
+          "step": 3,
+          "name": "resumed",
+          "captured": "2026-12-14T21:32:58.433980+00:00",
+          "file": "3-resumed.png",
+          "rgb": "741bfaca7f018dec7a02d2df7a625ddf8f89addd5ea1a11bf72199bd72ccae3f",
+          "png": "8305b6e5ec60c0bc8c702ab7d1ff5d5fb160801a751276467ae288755cec431d"
+        },
+        {
+          "step": 4,
+          "name": "returned",
+          "captured": "2026-12-14T21:32:58.571130+00:00",
+          "file": "4-returned.png",
+          "rgb": "e0f1f6e7b60ed1065e623b67d22d9c67a789e1833badecce4f8c332d6ddc42db",
+          "png": "489c6f96fec4d08f57e27b93be6e60ee2e6696eba305297afc5f4f126e3e8455"
+        },
+        {
+          "step": 5,
+          "name": "revisited",
+          "captured": "2026-12-14T21:32:58.713427+00:00",
+          "file": "5-revisited.png",
+          "rgb": "741bfaca7f018dec7a02d2df7a625ddf8f89addd5ea1a11bf72199bd72ccae3f",
+          "png": "8305b6e5ec60c0bc8c702ab7d1ff5d5fb160801a751276467ae288755cec431d"
+        }
+      ],
+      "actions": [
+        "checkbox",
+        "F7",
+        "F8",
+        "checkbox",
+        "checkbox"
+      ],
+      "ignored": [
+        "off-target tap"
+      ],
+      "mapped": true,
+      "xid": "0x200002",
+      "reaped": true
+    },
+    {
+      "frames": [
+        {
+          "step": 0,
+          "name": "waiting",
+          "captured": "2026-12-14T21:32:59.335326+00:00",
+          "file": "0-waiting-repeat.png",
+          "rgb": "d7d7f816b82e858c9158f40a72fbe992bf77e52627679bff8c75014bdfe4817f",
+          "png": "4b5dbe5da99fe6878ba038e27a76d0324b05ce0f982191345accb277b7e58c23"
+        },
+        {
+          "step": 1,
+          "name": "selected",
+          "captured": "2026-12-14T21:32:59.510854+00:00",
+          "file": "1-selected-repeat.png",
+          "rgb": "741bfaca7f018dec7a02d2df7a625ddf8f89addd5ea1a11bf72199bd72ccae3f",
+          "png": "8305b6e5ec60c0bc8c702ab7d1ff5d5fb160801a751276467ae288755cec431d"
+        },
+        {
+          "step": 2,
+          "name": "suspended",
+          "captured": "2026-12-14T21:32:59.653537+00:00",
+          "file": "2-suspended-repeat.png",
+          "rgb": "3ba5978cf3895c8336a037043fdce59977939fa84ff7ab9c6ea18bc7679077f4",
+          "png": "ffb82ece0aeffd92ec1d90ec6a85aa7932864ee73e7ef962b8cec8c8b62ff131"
+        },
+        {
+          "step": 3,
+          "name": "resumed",
+          "captured": "2026-12-14T21:32:59.859475+00:00",
+          "file": "3-resumed-repeat.png",
+          "rgb": "741bfaca7f018dec7a02d2df7a625ddf8f89addd5ea1a11bf72199bd72ccae3f",
+          "png": "8305b6e5ec60c0bc8c702ab7d1ff5d5fb160801a751276467ae288755cec431d"
+        },
+        {
+          "step": 4,
+          "name": "returned",
+          "captured": "2026-12-14T21:32:59.996764+00:00",
+          "file": "4-returned-repeat.png",
+          "rgb": "e0f1f6e7b60ed1065e623b67d22d9c67a789e1833badecce4f8c332d6ddc42db",
+          "png": "489c6f96fec4d08f57e27b93be6e60ee2e6696eba305297afc5f4f126e3e8455"
+        },
+        {
+          "step": 5,
+          "name": "revisited",
+          "captured": "2026-12-14T21:33:00.138637+00:00",
+          "file": "5-revisited-repeat.png",
+          "rgb": "741bfaca7f018dec7a02d2df7a625ddf8f89addd5ea1a11bf72199bd72ccae3f",
+          "png": "8305b6e5ec60c0bc8c702ab7d1ff5d5fb160801a751276467ae288755cec431d"
+        }
+      ],
+      "actions": [
+        "checkbox",
+        "F7",
+        "F8",
+        "checkbox",
+        "checkbox"
+      ],
+      "ignored": [
+        "off-target tap"
+      ],
+      "mapped": true,
+      "xid": "0x200002",
+      "reaped": true
+    }
+  ],
+  "pixels_per_run": 2880000,
+  "scope": "Original GTK X11 window captures, pinned offline CSS/DOM app only. QuickJS in a separate disconnected process. No site, media, hardware or network activity.",
+  "monitor": [
+    {
+      "name": "gtk83a-build",
+      "wall_seconds": 5.791,
+      "cpu_s": 5.779,
+      "mean_percent": 99.8,
+      "sampled_pss_MiB": 118.28,
+      "peak_single_rss_KiB": 129856,
+      "write_MiB": 11.012,
+      "artifacts_MiB": 3.189,
+      "samples": 6,
+      "min_ram_free_MiB": 119244.1,
+      "min_disk_free_MiB": 998426.31,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "gtk83b-liveview",
+      "wall_seconds": 3.284,
+      "cpu_s": 2.368,
+      "mean_percent": 72.1,
+      "sampled_pss_MiB": 99.58,
+      "peak_single_rss_KiB": 30160,
+      "write_MiB": 0.281,
+      "artifacts_MiB": 0.134,
+      "samples": 4,
+      "min_ram_free_MiB": 119391.1,
+      "min_disk_free_MiB": 998424.81,
+      "flags": [],
+      "exit": 0
+    }
+  ],
+  "measurement": "One-second process tree snapshots can miss short-lived processes. No speed comparison. Native PNG captures are restricted to the verified private GTK window, with per-image and per-RGB digest validation. The first test setup lacked PIL in its temporary HOME; this corrected run uses the same host test dependency explicitly, outside both workers."
+}

@@ -271,3 +271,42 @@ Eight narrow malformed fixture variants must stop before dispatch.
   -f tests/isolated/paint.mk -f tests/isolated/session.mk isolated-session
 /usr/bin/python3 tests/monitor.py sealed-actions /usr/bin/python3 -B -O tests/isolated/session.py
 ```
+
+### Dedicated GTK display transport for the same fixed fixture
+
+Two separate executables, neither part of the browser package. Only
+`build/isolated/visible/lilt-screen` loads the pinned 6,855-byte response
+payload. Its private root, zero capabilities, no devices, seccomp, disjoint
+network, CPU/address-space/descriptor limits and two-pipe handoff are checked
+before any page data. This executable is separate from the numeric observer.
+It cannot load a URL, choose a file, access X, decode media, request an input
+device, or act on any command line. It does not contain a site switch.
+
+The disposable GTK presenter has no web runtime. It opens a **new private
+Xvfb** with a fresh authority file rather than using a desktop. Its own
+namespace has no host home directory, device nodes, network interfaces
+except disconnected loopback, or outside display sockets. This is not a
+general portal for untrusted RGB. At every frame the C renderer, test driver,
+and GTK side independently verify the exact surface against a reviewed
+sequence of SHA-256 pins. Another independent check reads back the mapped
+window and verifies all 480,000 pixels in each captured PNG.
+
+The fixed handoff uses 32-byte host-order envelopes on the same Linux machine:
+magic, schema, fresh per-session 64-bit token, ordinal, and three fixed
+unsigned fields. Only six contiguous, uncompressed RGB surfaces (800×600,
+1,440,000 bytes each) can be emitted, with at most one pending frame. Three
+native actions can be encoded: hit the declared checkbox, suspend or resume.
+There is no freeform keyboard, wheel, capture, text or file protocol.
+A separate X11 driver supplies the native input rather than a DOM injection.
+The GTK presenter drives the same in-guest control path as the offline
+session; test F7/F8 transitions exercise the page's hidden state, not a
+claim of production tab management. The renderer and GTK processes are
+short-lived. This is not a remote web app, decoder or media playback.
+
+```sh
+/usr/bin/python3 tests/monitor.py visible-build make -s -j1 \
+  -f Makefile -f tests/observer/build.mk -f tests/isolated/build.mk \
+  -f tests/isolated/paint.mk -f tests/isolated/session.mk \
+  -f tests/isolated/view.mk isolated-view
+/usr/bin/python3 tests/monitor.py visible-window /usr/bin/python3 -B -O tests/isolated/view.py
+```
