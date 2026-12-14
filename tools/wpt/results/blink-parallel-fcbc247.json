@@ -1,0 +1,107 @@
+{
+  "suite": "blink",
+  "revision": "a24da0874d7908cf5c45098960b407fb94e9f308",
+  "engine": "lilt",
+  "version_or_sha256": "fcbc2471909e907ba92eb461429f416563512f8c7c9b8f5e88a5b70b75df439f",
+  "jobs": 30,
+  "transport": "file",
+  "capture_time_s": 0.74,
+  "result": [
+    {
+      "test": "third_party/blink/web_tests/fast/backgrounds/background-position-repeat-rendering-2.html",
+      "reference": "third_party/blink/web_tests/fast/backgrounds/background-position-repeat-rendering-2-expected.html",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "third_party/blink/web_tests/fast/backgrounds/background-position-repeat-rendering.html",
+      "reference": "third_party/blink/web_tests/fast/backgrounds/background-position-repeat-rendering-expected.html",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "third_party/blink/web_tests/fast/backgrounds/background-repeat-space-zero-tile-size.html",
+      "reference": "third_party/blink/web_tests/fast/backgrounds/background-repeat-space-zero-tile-size-expected.html",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "third_party/blink/web_tests/fast/block/inline-block-vertical-align-with-trailing-space.html",
+      "reference": "third_party/blink/web_tests/fast/block/inline-block-vertical-align-with-trailing-space-expected.html",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "third_party/blink/web_tests/fast/css/center-align-absolute-position-inline-block.html",
+      "reference": "third_party/blink/web_tests/fast/css/center-align-absolute-position-inline-block-expected.html",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "third_party/blink/web_tests/fast/css/center-align-absolute-position.html",
+      "reference": "third_party/blink/web_tests/fast/css/center-align-absolute-position-expected.html",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "third_party/blink/web_tests/fast/css/display-no-show-hide.html",
+      "reference": "third_party/blink/web_tests/fast/css/display-no-show-hide-expected.html",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "third_party/blink/web_tests/fast/css/font-face-fallback.html",
+      "reference": "third_party/blink/web_tests/fast/css/font-face-fallback-expected.html",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "third_party/blink/web_tests/fast/css/font-family-initial.html",
+      "reference": "third_party/blink/web_tests/fast/css/font-family-initial-expected.html",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "third_party/blink/web_tests/fast/css/inline-block-small-height-baseline.html",
+      "reference": "third_party/blink/web_tests/fast/css/inline-block-small-height-baseline-expected.html",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "third_party/blink/web_tests/fast/css/inline-block-tricky-baselines.html",
+      "reference": "third_party/blink/web_tests/fast/css/inline-block-tricky-baselines-expected.html",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "third_party/blink/web_tests/fast/css/margin-collapse-013-reduction.html",
+      "reference": "third_party/blink/web_tests/fast/css/margin-collapse-013-reduction-expected.html",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "third_party/blink/web_tests/fast/css/margin-collapse-top-margin-clearance-with-sibling.html",
+      "reference": "third_party/blink/web_tests/fast/css/margin-collapse-top-margin-clearance-with-sibling-expected.html",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "third_party/blink/web_tests/fast/css/margin-collapse-top-margin-clearance.html",
+      "reference": "third_party/blink/web_tests/fast/css/margin-collapse-top-margin-clearance-expected.html",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "third_party/blink/web_tests/fast/css/outline-small-visual-overflow.html",
+      "reference": "third_party/blink/web_tests/fast/css/outline-small-visual-overflow-expected.html",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "third_party/blink/web_tests/fast/css/relative-positioned-block-with-inline-parent.html",
+      "reference": "third_party/blink/web_tests/fast/css/relative-positioned-block-with-inline-parent-expected.html",
+      "different_pixels": 0,
+      "status": "MATCH"
+    }
+  ]
+}

@@ -411,8 +411,15 @@ static void defaults(Document *d,Node *n,double ref){
     for(int i=0;i<4;i++)s->edge[i]=s->color;
     if(word("#document html body address section article aside blockquote div dl dd dt fieldset figure figcaption footer form header main nav ol p pre table tr ul summary details h1 h2 h3 h4 h5 h6 center",n->name))s->display=BLOCK;
     if(word("script style title meta link head template source track base object embed iframe svg canvas",n->name))s->display=HIDDEN;
-    if(tag(n,"table"))s->spacing_x=s->spacing_y=2;
-    if(tag(n,"td")||tag(n,"th")){s->display=BLOCK;fill(s->padding,1);}
+    if(tag(n,"table")){
+        double gap=length(attr(n,"cellspacing"),s->font,ref,d,2);
+        s->spacing_x=s->spacing_y=MAX(gap,0);
+    }
+    if(tag(n,"td")||tag(n,"th")){
+        s->display=BLOCK;
+        Node *ancestor=n->parent;while(ancestor&&!tag(ancestor,"table"))ancestor=ancestor->parent;
+        double pad=length(attr(ancestor,"cellpadding"),s->font,ref,d,1);fill(s->padding,MAX(pad,0));
+    }
     if(tag(n,"body"))fill(s->margin,8);
     if(tag(n,"a")&&*attr(n,"href")){s->underline=TRUE;color("#0000ee",&s->color);}
     if(tag(n,"img"))s->display=IMAGE;

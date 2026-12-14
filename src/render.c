@@ -158,7 +158,10 @@ static void block(Flow *outer,Node *n,const char *href){
         }
     }
     flush(&child);
-    double natural=MAX(0,child.y+child.pending-top);
+    gboolean merge_bottom=s->height<0&&!s->border[B]&&!s->padding[B]&&!s->minheight&&
+        !s->clip&&!s->inline_box&&s->position<ABSOLUTE_BOX&&!s->floated&&n->parent;
+    double bottom=merge_bottom?collapse(s->margin[B],child.pending):s->margin[B];
+    double natural=MAX(0,child.y+(merge_bottom?0:child.pending)-top);
     g_string_free(child.text,TRUE);pango_attr_list_unref(child.attrs);g_array_unref(child.spans);
     double content=s->height<0?natural:MAX(0,s->height-(s->border_box?ey:0));
     content=MAX(s->minheight,MIN(content,s->maxheight));
@@ -168,7 +171,7 @@ static void block(Flow *outer,Node *n,const char *href){
         g_array_index(fr->ops,Item,slot+1).h=n->h;
         emit(fr,END_CLIP,n,0,0,0,0);
     }
-    if(s->position<ABSOLUTE_BOX){outer->y=flow_y+n->h;outer->pending=s->margin[B];}
+    if(s->position<ABSOLUTE_BOX){outer->y=flow_y+n->h;outer->pending=bottom;}
 }
 static void visit(Flow *f,Node *n,const char *href){
     if(f->y>LILT_MAX_HEIGHT||f->frame->paint_count++>LILT_MAX_NODES*2){f->frame->doc->truncated=TRUE;return;}
@@ -225,9 +228,9 @@ static void visit(Flow *f,Node *n,const char *href){
         return;
     }
     if(s->display==BLOCK||s->display==RULE||s->display==LIST){block(f,n,href);return;}
-    if(s->position==RELATIVE_BOX){f->x+=s->left;f->y+=s->top;}
+    if(s->position==RELATIVE_BOX){flush(f);f->x+=s->left;f->y+=s->top;}
     for(Node *k=n->first;k;k=k->next)visit(f,k,href);
-    if(s->position==RELATIVE_BOX){f->x-=s->left;f->y-=s->top;}
+    if(s->position==RELATIVE_BOX){flush(f);f->x-=s->left;f->y-=s->top;}
 }
 
 static void rounded(cairo_t *c,double x,double y,double w,double h,double r){

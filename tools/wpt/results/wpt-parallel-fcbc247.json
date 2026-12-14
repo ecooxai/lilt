@@ -1,0 +1,263 @@
+{
+  "suite": "wpt",
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "engine": "lilt",
+  "version_or_sha256": "fcbc2471909e907ba92eb461429f416563512f8c7c9b8f5e88a5b70b75df439f",
+  "jobs": 30,
+  "transport": "file",
+  "capture_time_s": 0.762,
+  "result": [
+    {
+      "test": "css/CSS2/selectors/class-selector-001.xht",
+      "reference": "css/CSS2/reference/no-red-filler-text-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/selectors/class-selector-002.xht",
+      "reference": "css/CSS2/reference/filler-text-below-green.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/selectors/class-selector-003.xht",
+      "reference": "css/CSS2/reference/filler-text-below-green.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/selectors/id-selector-001.xht",
+      "reference": "css/CSS2/reference/filler-text-below-green.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/selectors/id-selector-002.xht",
+      "reference": "css/CSS2/reference/filler-text-below-green.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/selectors/id-selector-004.xht",
+      "reference": "css/CSS2/reference/no-red-filler-text-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/selectors/child-selector-001.xht",
+      "reference": "css/CSS2/selectors/child-selector-001-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/selectors/child-selector-002.xht",
+      "reference": "css/CSS2/selectors/child-selector-002-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/selectors/child-selector-003.xht",
+      "reference": "css/CSS2/selectors/child-selector-003-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/selectors/universal-selector-003.xht",
+      "reference": "css/CSS2/reference/filler-text-below-green.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/selectors/type-selector-001.xht",
+      "reference": "css/CSS2/selectors/type-selector-001-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/selectors/attribute-selector-001.xht",
+      "reference": "css/CSS2/reference/no-red-filler-text-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/selectors/attribute-selector-002.xht",
+      "reference": "css/CSS2/reference/filler-text-below-green.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/selectors/first-child-selector-001.xht",
+      "reference": "css/CSS2/selectors/first-child-selector-001-ref.html",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/selectors/first-child-selector-002.xht",
+      "reference": "css/CSS2/selectors/first-child-selector-002-ref.html",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/selectors/first-child-selector-003.xht",
+      "reference": "css/CSS2/reference/ref-this-text-should-be-green.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/borders/border-top-color-174.xht",
+      "reference": "css/CSS2/reference/ref-filled-green-100px-square.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/borders/border-top-color-175.xht",
+      "reference": "css/CSS2/reference/ref-filled-green-100px-square.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/borders/border-width-001.xht",
+      "reference": "css/CSS2/borders/border-left-width-006-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/borders/border-width-002.xht",
+      "reference": "css/CSS2/borders/border-width-002-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/borders/border-width-003.xht",
+      "reference": "css/CSS2/borders/border-width-003-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/margin-padding-clear/margin-001.xht",
+      "reference": "css/CSS2/margin-padding-clear/margin-001-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/margin-padding-clear/margin-002.xht",
+      "reference": "css/CSS2/margin-padding-clear/margin-002-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/margin-padding-clear/margin-003.xht",
+      "reference": "css/CSS2/margin-padding-clear/margin-003-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/margin-padding-clear/margin-left-004.xht",
+      "reference": "css/CSS2/margin-padding-clear/margin-left-004-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/margin-padding-clear/margin-left-005.xht",
+      "reference": "css/CSS2/margin-padding-clear/margin-left-004-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/margin-padding-clear/margin-left-006.xht",
+      "reference": "css/CSS2/margin-padding-clear/margin-left-004-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/margin-padding-clear/padding-001.xht",
+      "reference": "css/CSS2/margin-padding-clear/margin-001-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/margin-padding-clear/padding-002.xht",
+      "reference": "css/CSS2/margin-padding-clear/margin-002-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/margin-padding-clear/padding-003.xht",
+      "reference": "css/CSS2/margin-padding-clear/margin-003-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/margin-padding-clear/padding-top-001.xht",
+      "reference": "css/CSS2/reference/ref-no-vert-space-between.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/margin-padding-clear/padding-top-002.xht",
+      "reference": "css/CSS2/reference/ref-no-vert-space-between.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/margin-padding-clear/padding-top-003.xht",
+      "reference": "css/CSS2/margin-padding-clear/margin-top-007-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/margin-padding-clear/padding-left-001.xht",
+      "reference": "css/CSS2/margin-padding-clear/margin-left-004-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/margin-padding-clear/padding-left-002.xht",
+      "reference": "css/CSS2/margin-padding-clear/margin-left-004-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/margin-padding-clear/padding-left-003.xht",
+      "reference": "css/CSS2/margin-padding-clear/margin-left-007-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/normal-flow/height-001.xht",
+      "reference": "css/CSS2/normal-flow/height-001-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/normal-flow/height-002.xht",
+      "reference": "css/CSS2/normal-flow/height-001-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/normal-flow/width-001.xht",
+      "reference": "css/CSS2/reference/ref-if-there-is-no-red.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/normal-flow/width-002.xht",
+      "reference": "css/CSS2/reference/ref-if-there-is-no-red.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/CSS2/colors/color-175.xht",
+      "reference": "css/CSS2/colors/color-175-ref.xht",
+      "different_pixels": 0,
+      "status": "MATCH"
+    },
+    {
+      "test": "css/css-color/named-001.html",
+      "reference": "css/css-color/rebeccapurple-ref.html",
+      "different_pixels": 0,
+      "status": "MATCH"
+    }
+  ]
+}
