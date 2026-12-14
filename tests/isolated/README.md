@@ -85,3 +85,37 @@ build, browser preference or regular gate. A missing or malformed frame is
 not a zero-error run. The December 14 watch observation from V8 had no
 validated result; no public V8 retest or larger scale trial is planned.
 Do not infer ordinary web access, media or sign-in from any phase total.
+
+### Exact synthetic pre/post paint
+
+`paint.mk` builds a standalone test target, not a browser setting. Linux,
+QuickJS, 800×600, Cairo CPU. No live mode. The only accepted input is a
+fixed SHA-256 of one local synthetic response (including its origin,
+MIME type, CSP and exact bytes). The process uses the same disconnected
+entry profile as the ordinary observer: check executable identity,
+namespaces, pipe descriptors, denied filesystem/device/socket probes,
+time and memory limits and successful teardown. It renders in memory.
+Neither pixels, logs, titles nor arbitrary strings leave that process.
+No fonts, decoder, GPU broker, player or network requests are involved.
+
+Run from the project root on a clean, provisioned Linux desktop build,
+with no DISPLAY or WAYLAND_DISPLAY set and unique log names:
+
+```sh
+/usr/bin/python3 tests/monitor.py paint-build make -s -j1 \
+  -f Makefile -f tests/observer/build.mk -f tests/isolated/build.mk \
+  -f tests/isolated/paint.mk isolated-paint
+/usr/bin/python3 tests/monitor.py paint-check /usr/bin/python3 -B -O tests/isolated/paint.py
+```
+
+The existing layout-free observer must reject this script before the
+title and class change. The pinned variant verifies a pre-dispatch frame,
+then passes the renderer's box and computed-style snapshot to the same
+script. A Promise after the geometry checks reveals a synthetic scene.
+The post-commit frame and the prior frame must each match its full RGB
+pin; mismatch fails the check. Two fresh workers must agree. Four changed
+response records must stop before parsing. The comparison images under
+`tmp/paint-proof/` are separate offscreen Lilt CLI renders of the **known
+local** fixture (scripts off/on), not screenshots taken from a public site,
+the sealed worker, or any desktop. There is no playback claim. RGB pins
+are environment-sensitive: review a renderer change before re-pinning.

@@ -12,7 +12,11 @@ ObserverResult *trial_metrics;
 #include "src/scripts.c"
 #include "src/classic_policy.h"
 #include "tests/observer/observe.h"
+#ifdef LILT_PINNED_PAINT
+#include "paint.h"
+#else
 #include "targets.h"
+#endif
 
 /* For this standalone test, no script obtained from an untrusted string
  * sink is ever supported. Parser-supplied static scripts require an
@@ -112,7 +116,14 @@ static int run_page(Document *d,ObserverResult *out){
     g_autoptr(GArray) programs=g_array_new(FALSE,TRUE,sizeof(ProgramInfo));
     ProgramSet set={.info=programs};
     g_autofree ScriptPage *p=g_new0(ScriptPage,1);
+#ifdef LILT_PINNED_PAINT
+    d->viewport_w=PAINT_WIDTH;d->viewport_h=PAINT_HEIGHT;
+#endif
     if(!collect_page(d,p,&set)||p->scripts!=out->accepted||!wire_seal(p,FRAME_DOCUMENT,0))return 0;
+#ifdef LILT_PINNED_PAINT
+    if(!pinned_frame(d,PRE_DISPATCH))return 0;
+    save_geometry(d,p);
+#endif
     Node *nodes[NODES]={0};
     for(unsigned i=0;i<p->count;i++)nodes[i]=g_ptr_array_index(d->nodes,p->nodes[i].index);
     ScriptPage *r=NULL;
@@ -145,6 +156,13 @@ static int run_page(Document *d,ObserverResult *out){
     out->commit_stage=0;
     out->marker|=4;
     if(r->count!=p->count||g_strcmp0(r->title,p->title))out->marker|=8;
+#ifdef LILT_PINNED_PAINT
+    /* PRE_DISPATCH and POST_COMMIT verify every RGB pixel independently.
+     * Keep the output ABI: only the success bit can cross this boundary. */
+    if(out->faults||out->mutations!=1||g_strcmp0(d->title,"Paint committed")||
+       !pinned_frame(d,POST_COMMIT))return 0;
+    out->marker|=16;
+#endif
     for(Node *n=d->body?d->body->first:NULL;n;n=n->next){
         if(!tag(n,"div")||strcmp(attr(n,"id"),"marker"))continue;
         if(n->first&&n->first==n->last&&tag(n->first,"#text")&&
@@ -164,6 +182,9 @@ void observe_transcript(const unsigned char *buf,const ObserverInput *in,Observe
 #ifndef LILT_BUNDLE_FRAME
     if(in->count!=1)return;
 #endif
+#ifdef LILT_PINNED_PAINT
+    if(!pinned_input(buf,in->bytes)){out->status=OBS_UNPINNED;return;}
+#endif
     memcpy(meta,buf,sizeof meta);buf+=sizeof meta;
     if(meta[0]!=200||meta[1]!=0||!meta[2]||meta[2]>=128||meta[3]!=9||
        meta[4]>16384||!meta[5]||meta[5]>2u*1024*1024)return;
@@ -182,7 +203,11 @@ void observe_transcript(const unsigned char *buf,const ObserverInput *in,Observe
     g_autofree char *policy=g_strndup((const char *)buf,meta[4]);buf+=meta[4];
     gboolean fixture=!strcmp(url,"https://lilt.invalid/lesson");
     out->status=OBS_UNPINNED;
+#ifdef LILT_PINNED_PAINT
+    if(!fixture)return;
+#else
     if(!fixture&&strcmp("https://lilt.invalid/manual",url)&&strcmp(pages[0],url)&&strcmp(pages[1],url))return;
+#endif
     g_autoptr(GBytes) body=g_bytes_new_static(buf,meta[5]);
     Response r={.url=url,.mime="text/html",.csp=policy,.body=body,.status=200};
     out->status=OBS_POLICY;

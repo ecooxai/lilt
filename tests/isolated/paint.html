@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Paint pending</title>
+<style>
+body{margin:0;background:#09101e}div{position:absolute;left:0;top:0}
+#frame{left:48px;top:56px;width:704px;height:488px;background:#121d30;border-radius:25px;overflow:hidden}
+#stage{left:0;top:0;width:704px;height:396px;background-color:#22304a;overflow:hidden}
+#progress{top:416px;left:28px;width:648px;height:4px;background:#334259;border-radius:2px}
+#amount{width:5px;height:4px;background:#a3f1df;border-radius:2px}
+#knob{width:12px;height:12px;top:-4px;left:0;border-radius:6px;background:#a3f1df}
+#led{top:447px;left:31px;width:14px;height:14px;border-radius:7px;background:#ffd39d}
+#dash{top:452px;left:60px;width:128px;height:4px;border-radius:2px;background:#3b4a63}
+#dots{top:451px;left:647px;width:6px;height:6px;border-radius:3px;background:#8b9ab4}
+#dots div{left:11px;width:6px;height:6px;border-radius:3px;background:#8b9ab4}
+#stage #sky{width:704px;height:396px;background:linear-gradient(#141e3d,#45587a)}
+#sun{left:295px;top:134px;width:114px;height:114px;background:#8194b3;border-radius:57px}
+#ring{left:310px;top:149px;width:84px;height:84px;background:#2e405e;border-radius:42px}
+#wake{display:none;width:704px;height:396px}
+</style>
+<style>
+.ready #stage #sky{background:linear-gradient(#7562ac,#ffc19a)}
+.ready #sun{left:420px;top:82px;background:#fff4b6}
+.ready #ring{display:none}.ready #wake{display:block}
+#cloud{left:175px;top:83px;width:78px;height:6px;background:#fed8bf;border-radius:3px}
+#cloud div{left:22px;top:-10px;width:41px;height:8px;background:#fed8bf;border-radius:4px}
+#dune{left:-72px;top:137px;width:317px;height:317px;background:#63518d;border-radius:159px}
+#isle{left:521px;top:157px;width:223px;height:223px;background:#845d91;border-radius:112px}
+#tide{top:214px;width:704px;height:182px;background:linear-gradient(#744f83,#213165)}
+#shore{top:209px;width:704px;height:5px;background:#ffe0ad}
+#trail{left:414px;top:226px;width:109px;height:5px;background:#ef9e91;border-radius:3px}
+#trail div{left:31px;top:17px;width:95px;height:4px;background:#fba393;border-radius:3px}
+#trail div div{left:-18px;top:20px;width:68px;height:4px;background:#e88794}
+#trail div div div{left:27px;top:15px;width:49px;height:3px;background:#ca7aa2}
+#hull{left:213px;top:266px;width:82px;height:17px;background:#1e244d;border-radius:9px}
+#mast{left:41px;top:-83px;width:4px;height:87px;background:#1e244d}
+#sail{left:5px;top:-77px;width:36px;height:70px;background:#ffeccd;border-radius:20px}
+#jib{left:45px;top:-49px;width:25px;height:42px;background:#ffad89;border-radius:14px}
+</style>
+<style>
+#ripple{left:190px;top:292px;width:118px;height:3px;background:#b088c2;border-radius:2px}
+#ripple div{left:-34px;top:14px;width:80px;height:3px;background:#9270ae;border-radius:2px}
+.ready #amount{width:280px}.ready #knob{left:274px}.ready #led{background:#a3f1df}
+</style></head><body><div id="frame"><div id="stage"><div id="sky"></div><div id="sun"></div><div id="ring"></div><div id="wake"><div id="cloud"><div></div></div><div id="dune"></div><div id="isle"></div><div id="tide"></div><div id="shore"></div><div id="trail"><div><div><div></div></div></div></div><div id="hull"><div id="mast"></div><div id="sail"></div><div id="jib"></div></div><div id="ripple"><div></div></div></div></div><div id="progress"><div id="amount"></div><div id="knob"></div></div><div id="led"></div><div id="dash"></div><div id="dots"><div><div></div></div></div></div><script nonce="Qmx1ZQ==">
+const card=document.getElementById('frame'), stage=document.getElementById('stage');
+const box=stage.getBoundingClientRect(), style=getComputedStyle(stage);
+if(innerWidth!==800||innerHeight!==600||box.width!==704||box.height!==396||
+   box.left!==48||box.top!==56||style.width!=='704px'||style.height!=='396px'||
+   style.display!=='block'||style.backgroundColor!=='rgb(34, 48, 74)')throw Error('layout unavailable');
+Promise.resolve().then(()=>{card.classList.add('ready');document.title='Paint committed'});
+</script></body></html>
