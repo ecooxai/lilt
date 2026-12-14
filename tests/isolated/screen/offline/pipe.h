@@ -1,6 +1,7 @@
-/* Separate v5 consumer, unlike the diagnostic binary this executable
- * accepts only a reserved .invalid origin. No URI, DOM or script fields
- * in the return lane. All fields have native endianness on one machine. */
+/* v5 viewer and synthetic admission: .invalid only. The separate
+ * LILT_WATCH_METADATA build accepts one document identity and cannot
+ * evaluate or paint. No URI, DOM or source leaves the envelope via the
+ * control lane. All fields have native endianness on one machine. */
 #ifndef LILT_PRESENT_PIPE_H
 #define LILT_PRESENT_PIPE_H
 #include "../wire.h"
@@ -8,7 +9,15 @@
 #include <glib.h>
 #include <string.h>
 enum { COUNTS=56, PHASES, REFUSED, DISPLAY_DUE_US=275000 };
+#ifdef LILT_WATCH_METADATA
+#if !defined(LILT_ADMISSION_ONLY) || !defined(LILT_LAYOUT_PROOF) || defined(LILT_TEST_NETWORK)
+#error the watch-only admission target must not support scripts, pixels or subrequests
+#endif
+#include "tests/isolated/targets.h"
+#define INERT_PAGE (pages[0])
+#else
 #define INERT_PAGE "https://lilt.invalid/manual"
+#endif
 #define INERT_BASE "https://lilt.invalid/"
 /* Keep the small presentation gate conservative: the renderer has a
  * separate hard limit on errors as well as this per-program bound. */
@@ -19,6 +28,9 @@ static inline int aggregate_bounds(unsigned scripts,unsigned attempts,unsigned e
         (scripts?(frames==2&&original):(frames==1&&!errors&&!changes&&!original));
 }
 static inline int compatible(ObserverInput h){
+#ifdef LILT_WATCH_METADATA
+    if(h.count!=1||h.bytes>2u*1024*1024)return 0;
+#endif
     return h.magic==OBS_MAGIC&&h.version==OBS_VERSION&&
            h.count&&h.count<=MAX_ASSETS&&h.bytes>=24u*h.count&&h.bytes<=MAX_TRANSCRIPT;
 }
@@ -35,7 +47,7 @@ static inline int envelope(ObserverInput h,const guint8 *body){
         unsigned n=m[2]+m[3]+m[4]+m[5];
         if(n>left)return 0;
         if(!i){
-            if(m[2]!=sizeof INERT_PAGE-1||memcmp(body,INERT_PAGE,m[2])||
+            if(m[2]!=strlen(INERT_PAGE)||memcmp(body,INERT_PAGE,m[2])||
                m[3]!=9||memcmp(body+m[2],"text/html",9)||!m[4])return 0;
         }else{
             if(m[2]<=sizeof INERT_BASE-1||memcmp(body,INERT_BASE,sizeof INERT_BASE-1)||

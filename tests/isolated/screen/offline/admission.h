@@ -38,7 +38,11 @@ static int admission_wire(Document *d,ObserverResult *out,unsigned states){
 static void admission_finish(Document *d,ObserverResult *out){
     if(out->marker<A_SLOTS)return;
     d->viewport_w=PAINT_WIDTH;d->viewport_h=PAINT_HEIGHT;
+#ifdef LILT_LAYOUT_PROOF
+    if(measure_document(d,PAINT_WIDTH,PAINT_HEIGHT))out->commit_stage=A_PAINT_OK;
+#else
     if(compose_frame(d,0))out->commit_stage=A_PAINT_OK;
+#endif
     else{
         int fault=embedded_text_fault();
         out->commit_stage=fault==1?A_GLYPH:fault==2?A_TEXT_LIMIT:A_RENDER;

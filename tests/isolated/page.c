@@ -242,6 +242,8 @@ void observe_transcript(const unsigned char *buf,const ObserverInput *in,Observe
     out->status=OBS_UNPINNED;
 #if defined(LILT_PINNED_PAINT) || defined(LILT_PINNED_SESSION)
     if(!fixture)return;
+#elif defined(LILT_WATCH_METADATA)
+    if(strcmp(url,INERT_PAGE))return;
 #elif defined(LILT_OFFLINE_SURFACE)
     if(strcmp(url,"https://lilt.invalid/manual"))return;
 #else

@@ -81,7 +81,7 @@ def probe(binary,cmd,digest,payload,timeout=4.5):
     source_only=binary.name=='lilt-inventory'
     lineage=binary.name=='lilt-lineage'
     operand=binary.name=='lilt-operand'
-    admission=binary.name=='lilt-admission'
+    admission=binary.name in ('lilt-admission','lilt-watch-admission')
     bundle=binary.name=='lilt-bundle' or lookups or receivers or source_only or lineage or operand or admission
     v2=binary.name=='lilt-page' or scan or bundle
     expected_ready=(iso.READY[0],3 if scan else 2,iso.READY[2],64) if v2 else iso.READY
@@ -116,6 +116,8 @@ def probe(binary,cmd,digest,payload,timeout=4.5):
                     all(0<x<len(payload) for x in offsets) and not any(answer[8+n:]),'manifest offsets')
         elif admission:
             admission_fields(answer)
+            if binary.name=='lilt-watch-admission':
+                require(answer[22]==0,'no asset can be processed by this checker')
         elif source_only:
             # Distinct schema on the code-free analyzer only. No dispatched
             # programs, no run output. Each nibble is four fixed flags for

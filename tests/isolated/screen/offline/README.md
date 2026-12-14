@@ -135,3 +135,27 @@ Use the same monitored build above with an additional
 `lilt-present lilt-admission`, then the same display-free test command
 with `admission.py` in place of `verify.py`. The generated report in
 `tmp/admission92.json` includes only synthetic input hashes and aggregates.
+
+### Geometry-only envelope check (separate executable)
+
+Add `-f tests/isolated/screen/offline/measure.mk` after the two makefiles
+above and use the target `lilt-watch-admission`. The monitored test
+`/usr/bin/python3 -B -O tests/isolated/screen/offline/measure.py`, with
+`DISPLAY`, `WAYLAND_DISPLAY` and `XAUTHORITY` unset, uses only independently
+authored fixtures. It will not acquire anything. The synthetic document
+labels use the single fixed watch address so the control and the
+diagnostic check precisely the same input rules. Search, a second
+authority, assets, redirects and unrecognized envelopes are refused.
+
+The separate C checker handles a maximum 2 MiB primary document,
+including its exact URL, media type and enforced CSP. It is not a
+renderer or a script runtime. No browser session, network client, image
+buffer, Cairo paint routine or display channel is linked into this worker.
+Before delivering bytes the supervisor checks the executable and
+confinement; the worker's socket imports are confined to the inherited
+pre-input refusal checks. It can parse, compute styles, shape text and
+measure boxes. The only output is a validated 96-byte summary. Eligible
+metadata is not a script execution result; a missing asset is not a
+policy rejection. A measured layout is not a visible or complete webpage,
+let alone evidence of playback. Do not replay arbitrary content, enable
+asset fetching or forward this decision to a viewer.

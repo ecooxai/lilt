@@ -36,10 +36,12 @@ static int font_size_prepare(unsigned size){
         /* FreeType's current size is mutable; keep the shaper and raster
          * faces independent even when Cairo holds a scaled-font cache. */
         if(FT_Init_FreeType(&font_page.library)||
-           FT_New_Memory_Face(font_page.library,bytes,amount,0,&font_page.face)||
-           FT_New_Memory_Face(font_page.library,bytes,amount,0,&font_page.raster))goto fail;
+           FT_New_Memory_Face(font_page.library,bytes,amount,0,&font_page.face))goto fail;
+#ifndef LILT_LAYOUT_PROOF
+        if(FT_New_Memory_Face(font_page.library,bytes,amount,0,&font_page.raster))goto fail;
         font_page.cairo=cairo_ft_font_face_create_for_ft_face(font_page.raster,FT_LOAD_NO_HINTING);
         if(cairo_font_face_status(font_page.cairo)!=CAIRO_STATUS_SUCCESS)goto fail;
+#endif
         font_page.font=hb_ft_font_create_referenced(font_page.face);
         if(!font_page.font||font_page.font==hb_font_get_empty())goto fail;
     }
@@ -72,6 +74,9 @@ static int visual_order(const void *a,const void *b){
  * line in visual run order, preserving contextual forms at line endings. */
 static int shape(const gunichar *u,int length,unsigned size,FriBidiParType *base,
                  Advance *measure,GlyphLine **output,double *width){
+#ifdef LILT_LAYOUT_PROOF
+    if(output)return 0;
+#endif
     if(length<1||length>TEXT_PARAGRAPH||!font_size_prepare(size))return 0;
     g_autofree FriBidiLevel *levels=g_new(FriBidiLevel,length);
     g_autofree FriBidiStrIndex *at=g_new(FriBidiStrIndex,length);
@@ -151,6 +156,7 @@ int embedded_width(const Style *style,const char *text,double *result){
     }
     return 1;
 }
+#ifndef LILT_LAYOUT_PROOF
 static void draw_line(cairo_t *cr,const GlyphLine *line,double x,double y,unsigned size){
     cairo_save(cr);
     cairo_set_font_face(cr,font_page.cairo);cairo_set_font_size(cr,size);
@@ -167,6 +173,7 @@ static void grid_draw(cairo_t *cr,const char *label,double x,double y,unsigned s
     if(!shape(u,(int)n,size,&base,NULL,&line,&width)){font_page.failed=TRUE;return;}
     draw_line(cr,line,x,y,size);
 }
+#endif
 static int wrapped(Flow *f,const gunichar *u,int count,int byte_start,unsigned size,double height,
                    guint *span_start){
     if(count==0){
@@ -212,7 +219,11 @@ static int wrapped(Flow *f,const gunichar *u,int count,int byte_start,unsigned s
         if(visible>start){
             GlyphLine *line=NULL;
             FriBidiParType direction=base;
+#ifdef LILT_LAYOUT_PROOF
+            if(!shape(u+start,visible-start,size,&direction,NULL,NULL,&width))return 0;
+#else
             if(!shape(u+start,visible-start,size,&direction,NULL,&line,&width))return 0;
+#endif
             double x=f->x+indent;
             if(s->center)x+=MAX(0,limit-width)/2;
             double top=f->y+(s->zero_line?-height*.5:0);

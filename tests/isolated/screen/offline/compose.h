@@ -8,6 +8,9 @@
 #endif
 #include "../wire.h"
 enum { PAINT_WIDTH=SW, PAINT_HEIGHT=SH };
+#ifdef LILT_LAYOUT_PROOF
+int measure_document(Document *d,int width,int height);
+#else
 #ifndef LILT_ADMISSION_ONLY
 extern guint8 *composed[2];
 #endif
@@ -39,3 +42,4 @@ static int compose_frame(Document *d,unsigned index){
     cairo_destroy(context);cairo_surface_destroy(surface);
     return ok;
 }
+#endif

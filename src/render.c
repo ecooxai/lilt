@@ -452,6 +452,38 @@ static void visit(Flow *f,Node *n,const char *href){
     if(s->position==RELATIVE_BOX){flush(f);f->x-=s->left;f->y-=s->top;}
 }
 
+#ifdef LILT_LAYOUT_PROOF
+/* Pre-dispatch geometry only. No Cairo context, pixel store, rendering
+ * function or snapshot endpoint is compiled into this one-shot checker. */
+#if !defined(LILT_EMBEDDED_TEXT) || !defined(LILT_ADMISSION_ONLY)
+#error document layout proof requires the disconnected measurement backend
+#endif
+int measure_document(Document *d,int width,int height){
+    if(!d||!d->root||d->truncated||d->policy_incomplete||
+       d->capture_allowed||d->capture_all||width!=800||height!=600)return 0;
+    font_page.characters=font_page.lines=0;
+    g_array_set_size(d->links,0);
+    g_ptr_array_set_size(d->controls,0);
+    compute_styles(d,width,height);
+    Frame frame={.doc=d,.ops=g_array_new(FALSE,FALSE,sizeof(Item)),.max_layers=8};
+    Flow outer={&frame,d->root,g_string_new(NULL),pango_attr_list_new(),
+                g_array_new(FALSE,FALSE,sizeof(Span)),FALSE,0,0,width,0,0,0,0,NULL,NULL};
+    if(!d->truncated)block(&outer,d->root,NULL);
+    /* The measurement backend must not generate any glyph/raster payload. */
+    unsigned ok=!d->truncated&&!font_page.failed;
+    for(guint j=0;j<frame.ops->len;j++){
+        Item *op=&g_array_index(frame.ops,Item,j);
+        if(op->grid||op->layout)ok=0;
+        g_free(op->grid);
+        g_clear_object(&op->layout);
+    }
+    g_array_unref(frame.ops);
+    g_array_unref(outer.spans);
+    g_string_free(outer.text,TRUE);
+    pango_attr_list_unref(outer.attrs);
+    return ok;
+}
+#else
 static void rounded(cairo_t *c,double x,double y,double w,double h,double r){
     r=MAX(0,MIN(r,MIN(w,h)/2));
     if(!r){cairo_rectangle(c,x,y,w,h);return;}
@@ -690,4 +722,4 @@ gboolean snapshot(Document *d,const char *path,int width,int height,GError **err
     if(state)g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_FAILED,cairo_status_to_string(state));
     return !state;
 }
-
+#endif
