@@ -79,6 +79,8 @@ extern V v8__Value__ToNumber(V,V);
 extern bool v8__Value__BooleanValue(V,V);
 extern bool v8__Value__StrictEquals(V,V);
 extern bool v8__Value__IsObject(V);
+extern bool v8__Value__IsArray(V);
+extern bool v8__Value__IsNumber(V);
 extern bool v8__Value__IsFunction(V);
 extern bool v8__Value__IsPromise(V);
 extern bool v8__Value__IsNull(V);

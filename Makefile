@@ -281,7 +281,8 @@ $(V8_TEMPORAL): tools/v8_temporal.sh
 $(V8_ICU): tools/v8_icu.sh
 	sh tools/v8_icu.sh
 build/lilt-js-v8-trial: private V8_FLAGS = -DLILT_TEST_NETWORK
-build/lilt-js-v8 build/lilt-js-v8-trial: src/js_worker.c $(V8_HEADERS) $(V8_LIBS)
+build/lilt-js-gpu-v8: private V8_FLAGS = -DLILT_LOCAL_WEBGPU
+build/lilt-js-v8 build/lilt-js-v8-trial build/lilt-js-gpu-v8: src/js_worker.c $(V8_HEADERS) $(V8_LIBS)
 	$(CC) $(JS_CFLAGS) -DLILT_V8 $(V8_FLAGS) src/js_worker.c src/origin.c media/mse/mse.c media/timeline/timeline.c \
 		-Wl,--gc-sections,-z,noexecstack -s $(V8_LIBS) -lstdc++ -lm -ldl -pthread $(shell pkg-config --libs gio-2.0) -o $@.new
 	mv -f $@.new $@

@@ -94,7 +94,10 @@ static int JS_GetOwnProperty(JSContext *c,JSPropertyDescriptor *d,JSValueConst o
         V *dest[]={&d->value,&d->getter,&d->setter};
         for(unsigned j=0;j<3;j++){
             V name=v8_key(keys[j]);
-            if(v8__Object__HasOwnProperty(v,V8CTX,name)==1)*dest[j]=keep(v8__Object__Get(v,V8CTX,name));
+            if(v8__Object__HasOwnProperty(v,V8CTX,name)==1){
+                if(j)d->flags|=JS_PROP_GETSET;
+                *dest[j]=keep(v8__Object__Get(v,V8CTX,name));
+            }
         }
     }
     (void)c;return v8_done(&vs)||!v?-1:present;

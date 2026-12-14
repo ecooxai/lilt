@@ -32,7 +32,7 @@ typedef struct { const char *class_name; void (*finalizer)(JSRuntime *, JSValue)
     void (*gc_mark)(JSRuntime *,JSValueConst,JS_MarkFunc *); } JSClassDef;
 typedef struct { JSValue value,getter,setter; int flags; } JSPropertyDescriptor;
 typedef struct { JSAtom atom; int is_enumerable; } JSPropertyEnum;
-enum { JS_PROP_CONFIGURABLE=1, JS_PROP_WRITABLE=2, JS_PROP_ENUMERABLE=4, JS_PROP_C_W_E=7 };
+enum { JS_PROP_CONFIGURABLE=1, JS_PROP_WRITABLE=2, JS_PROP_ENUMERABLE=4, JS_PROP_C_W_E=7, JS_PROP_GETSET=16 };
 enum { JS_GPN_STRING_MASK=1, JS_GPN_SYMBOL_MASK=2, JS_GPN_ENUM_ONLY=4 };
 enum { JS_CFUNC_generic_magic, JS_CFUNC_constructor_magic };
 enum { JS_PROMISE_FULFILLED=1, JS_EVAL_TYPE_GLOBAL=0, JS_EVAL_TYPE_MODULE=1, JS_EVAL_FLAG_COMPILE_ONLY=2 };
@@ -67,6 +67,7 @@ struct V8Realm {
     V isolate,context,base[4],stringify;
     uintptr_t handles[3];
     JSValue thrown;
+    int exception_pending;
     int pending,checkpoint_failed;
     int (*interrupt)(JSRuntime *,void *);
     void *interrupt_arg;
@@ -107,10 +108,10 @@ static inline void JS_MarkValue(JSRuntime *r,JSValueConst v,JS_MarkFunc *m){
     (void)r;(void)v;(void)m;
 }
 static JSValue JS_Throw(JSContext *c,JSValue exception){
-    JS_FreeValue(c,c->thrown);c->thrown=exception;return JS_EXCEPTION;
+    JS_FreeValue(c,c->thrown);c->thrown=exception;c->exception_pending=1;return JS_EXCEPTION;
 }
 static JSValue JS_GetException(JSContext *c){
-    JSValue result=c->thrown;c->thrown=JS_UNDEFINED;return result;
+    JSValue result=c->thrown;c->thrown=JS_UNDEFINED;c->exception_pending=0;return result;
 }
 static inline void v8_scope(V8Scope *s){
     v8__HandleScope__CONSTRUCT(s->handles,V8ISO);
@@ -163,6 +164,12 @@ static inline void js_free(JSContext *c,void *p){(void)c;free(p);}
 #define js_free_rt js_free
 static inline int JS_IsObject(JSValueConst x){return V8_OWNED(x)&&v8__Value__IsObject(x);}
 static inline int JS_IsBool(JSValueConst x){return x==JS_TRUE||x==JS_FALSE;}
+static inline int JS_HasException(JSContext *c){return c->exception_pending;}
+static inline int JS_IsString(JSValueConst x){return V8_OWNED(x)&&v8__Value__IsString(x);}
+static inline int JS_IsNumber(JSValueConst x){return V8_OWNED(x)&&v8__Value__IsNumber(x);}
+static inline int JS_IsArray(JSContext *c,JSValueConst x){
+    (void)c;return V8_OWNED(x)&&v8__Value__IsArray(x);
+}
 static inline int JS_IsSymbol(JSValueConst x){return V8_OWNED(x)&&v8__Value__IsSymbol(x);}
 static inline int JS_IsConstructor(JSContext *c,JSValueConst x){(void)c;return JS_IsObject(x)&&v8__Object__IsConstructor(x);}
 static inline int JS_IsFunction(JSContext *c,JSValueConst x){(void)c;return JS_IsObject(x)&&v8__Object__IsCallable(x);}
@@ -275,4 +282,5 @@ static inline JSAtom JS_ValueToAtom(JSContext *c,JSValueConst x){
     return JS_IsSymbol(x)?JS_DupValue(c,x):JS_ToString(c,x);
 }
 #define JS_AtomToValue JS_DupValue
+#define JS_AtomToCStringLen JS_ToCStringLen
 #endif

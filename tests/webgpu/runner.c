@@ -36,7 +36,7 @@ static int probe_frame(CanvasLease *lease,ScriptPage *before,ScriptPage *after){
     }
     CHECK(canvas_valid(lease,before,after));return 0;
 }
-static int run(unsigned mode,int fixture,const char *tools){
+static int run(unsigned mode,int fixture,const char *tools,gboolean v8){
     LgCaps caps={0};uint32_t token=g_random_int();
     if(!token)token=1;
     if(mode){
@@ -77,7 +77,7 @@ static int run(unsigned mode,int fixture,const char *tools){
         if(!strcmp(attr(published[i],"id"),"mat"))mat=(int)i;
     }
     CHECK(target>=0&&mat>=0);
-    g_autoptr(GSubprocess) js=local_worker("lilt-js-gpu",NULL);CHECK(js!=NULL);
+    g_autoptr(GSubprocess) js=local_worker(v8?"lilt-js-gpu-v8":"lilt-js-gpu",NULL);CHECK(js!=NULL);
     ScriptTurn turn;GCancellable *cancel=turn_begin(&turn,js,NULL,2500);
     gboolean ok=worker_ready(js,FALSE,cancel)&&send_document(js,before,&set,cancel);
     g_output_stream_close(g_subprocess_get_stdin_pipe(js),NULL,NULL);
@@ -109,7 +109,7 @@ static int run(unsigned mode,int fixture,const char *tools){
     free_document(d);return 0;
 }
 int main(int argc,char **argv){
-    CHECK(argc==3);
+    CHECK(argc==3||(argc==4&&!strcmp(argv[3],"--v8")));
     unsigned mode=!strcmp(argv[1],"hardware")?LG_HARDWARE:!strcmp(argv[1],"cpu")?LG_SOFTWARE:0;
     CHECK(mode||!strcmp(argv[1],"none"));
     CHECK(strlen(argv[2])==1&&argv[2][0]>='0'&&argv[2][0]<='2');
@@ -117,5 +117,5 @@ int main(int argc,char **argv){
     g_autofree char *root=g_path_get_dirname(exe);
     g_autofree char *tools=g_build_filename(root,"gpu",NULL);
     CHECK(g_mkdir_with_parents("tmp/webgpu",0700)==0);
-    return run(mode,argv[2][0]-'0',tools);
+    return run(mode,argv[2][0]-'0',tools,argc==4);
 }
