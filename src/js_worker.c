@@ -113,12 +113,24 @@ static void method(JSContext *c,JSValue o,const char *key,JSCFunctionMagic *fn,i
 #include "dom_events.h"
 #include "dom_attrs.h"
 #include "dom_selector.h"
+#include "dom_tree.h"
 static JSValue child_access(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
     (void)argc;(void)argv;
     int id=node_id(self);if(id<0)return JS_NULL;
     JNode *n=&page.nodes[id];
-    if(mode==0||mode==8)return n->parent<page.count?JS_DupValue(c,elements[n->parent]):JS_NULL;
-    if(mode==1)return JS_NewBool(c,connected((unsigned)id));
+    if(mode==0||mode==8){
+        if(n->parent==ORIGINAL_ROOT&&mode==0)return JS_DupValue(c,ev_doc);
+        if(n->parent>=page.count||(mode==8&&node_kind(page.nodes[n->parent].name)!=1))return JS_NULL;
+        return JS_DupValue(c,elements[n->parent]);
+    }
+    if(mode==9){
+        if(node_kind(n->name)==9)return JS_NULL;
+        int doc=owner_of(id);return JS_DupValue(c,doc<0?ev_doc:elements[doc]);
+    }
+    if(mode==1){
+        int p=id;while(page.nodes[p].parent<page.count)p=(int)page.nodes[p].parent;
+        return JS_NewBool(c,page.nodes[p].parent==ORIGINAL_ROOT||node_kind(page.nodes[p].name)==9);
+    }
     if(mode==2){
         JSValue text=JS_GetPropertyStr(c,self,"textContent");
         const char *s=JS_ToCString(c,text);int nonempty=s&&*s;JS_FreeCString(c,s);JS_FreeValue(c,text);
@@ -148,7 +160,7 @@ static JSValue proxy_text(JSContext *c,JSValueConst self,int argc,JSValueConst *
 static JSValue append_or_remove(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
     int id=node_id(self);
     if(id<0)return JS_ThrowTypeError(c,"Not an element");
-    if(mode==2){page.nodes[id].parent=DETACHED;return JS_UNDEFINED;}
+    if(mode==2){owner[id]=owner_of(id);page.nodes[id].parent=DETACHED;return JS_UNDEFINED;}
     if(mode!=3&&!argc)return JS_ThrowTypeError(c,"Missing child");
     for(int arg=0;arg<(mode==3?argc:1);arg++){
         int kid=node_id(argv[arg]);
@@ -162,11 +174,8 @@ static JSValue append_or_remove(JSContext *c,JSValueConst self,int argc,JSValueC
         JNode *node=&page.nodes[kid];
         if(mode==1){
             if(node->parent!=(unsigned)id)return JS_ThrowTypeError(c,"Not a child");
-            node->parent=DETACHED;
-        }else{
-            if(serial>=100000)return JS_ThrowRangeError(c,"Too many mutations");
-            node->parent=(unsigned)id;node->order=++serial;
-        }
+            owner[kid]=owner_of(kid);node->parent=DETACHED;
+        }else if(attach_one(c,id,kid))return JS_EXCEPTION;
         if(mode!=3)return JS_DupValue(c,elements[kid]);
     }
     return JS_UNDEFINED;
@@ -187,12 +196,14 @@ static JSValue bounding_rect(JSContext *c,JSValueConst self,int argc,JSValueCons
 #include "cssom.h"
 #include "dom_tokens.h"
 static int init_node(JSContext *c,unsigned i){
-    JNode *n=&page.nodes[i];JSValue o=elements[i]=JS_NewObjectProto(c,proto_target);
+    JNode *n=&page.nodes[i];int kind=node_kind(n->name);
+    JSValue o=elements[i]=JS_NewObjectProto(c,kind==9?doc_proto:kind==11?fragment_proto:proto_target);
     if(JS_IsException(o))return -1;
     setstr(c,o,"textContent",n->text);
     char upper[64]={0};for(size_t j=0;j<sizeof upper;j++)upper[j]=n->name[j]>='a'&&n->name[j]<='z'?n->name[j]-32:n->name[j];
-    setstr(c,o,"tagName",upper);setstr(c,o,"nodeName",n->name[0]=='#'?"#text":upper);
-    JS_SetPropertyStr(c,o,"nodeType",JS_NewInt32(c,n->name[0]=='#'?3:1));
+    if(kind==1)setstr(c,o,"tagName",upper);
+    setstr(c,o,"nodeName",kind==1?upper:n->name);
+    JS_SetPropertyStr(c,o,"nodeType",JS_NewInt32(c,kind));
     JSValue style=JS_NewObjectProto(c,style_proto);
     if(JS_IsException(style)||attr_init(c,i,o,style)){JS_FreeValue(c,style);return -1;}
     JS_SetPropertyStr(c,o,"style",style);
@@ -204,13 +215,17 @@ static int init_node(JSContext *c,unsigned i){
        JS_NewCFunctionData(c,proxy_text,1,1,1,&o),JS_PROP_ENUMERABLE);JS_FreeAtom(c,key);
     JS_SetPropertyStr(c,o,"__text",leaf);
     static const char *props[]={"parentNode","isConnected","firstChild","children","firstElementChild","lastElementChild",
-                                "previousElementSibling","nextElementSibling","parentElement"};
-    for(int k=0;k<9;k++){
+                                "previousElementSibling","nextElementSibling","parentElement","ownerDocument"};
+    for(int k=0;k<(kind==9?9:10);k++){
         JSAtom attr=JS_NewAtom(c,props[k]);
         JS_DefinePropertyGetSet(c,o,attr,JS_NewCFunctionMagic(c,child_access,props[k],0,JS_CFUNC_generic_magic,k),JS_UNDEFINED,JS_PROP_ENUMERABLE);
         JS_FreeAtom(c,attr);
     }
-    selectors(c,o,0);
+    if(kind==9)document_hooks(c,o,0);
+    else{
+        selectors(c,o,0);
+        method(c,o,"cloneNode",clone_js,0,0);
+    }
     method(c,o,"click",dispatch_js,0,1);
     method(c,o,"appendChild",append_or_remove,1,0);method(c,o,"removeChild",append_or_remove,1,1);
     method(c,o,"remove",append_or_remove,0,2);method(c,o,"append",append_or_remove,1,3);
@@ -234,6 +249,7 @@ static JSValue create_element(JSContext *c,JSValueConst self,int argc,JSValueCon
     if(mode){memcpy(n->name,"#text",6);memcpy(n->text,s,len);}
     else for(size_t k=0;k<len;k++)n->name[k]=s[k]>='A'&&s[k]<='Z'?s[k]+32:s[k];
     JS_FreeCString(c,s);
+    owner[i]=node_id(self);
     if(init_node(c,i)<0)return JS_EXCEPTION;
     return JS_DupValue(c,elements[i]);
 }
@@ -287,14 +303,12 @@ static int execute(JSContext *c,JSRuntime *rt){
     JS_DefinePropertyValueStr(c,navigator,"userAgent",JS_NewString(c,page.agent),JS_PROP_ENUMERABLE);
     JS_SetPropertyStr(c,global,"navigator",navigator);
     setstr(c,doc,"title",page.title);setstr(c,doc,"readyState","loading");
-    selectors(c,doc,1);method(c,doc,"createElement",create_element,1,0);method(c,doc,"createTextNode",create_element,1,1);
-    int status=style_prototype(c)||events_start(c,global,doc)||tokens_start(c,global);serial=page.count;
+    unsigned original=page.count;
+    int status=style_prototype(c)||events_start(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc);
+    serial=page.count;
     for(unsigned i=0;i<page.count&&!status;i++){
         if(init_node(c,i)<0){status=1;break;}
         JNode *n=&page.nodes[i];JSValue o=elements[i];
-        if(!strcmp(n->name,"body"))JS_SetPropertyStr(c,doc,"body",JS_DupValue(c,o));
-        if(!strcmp(n->name,"html"))JS_SetPropertyStr(c,doc,"documentElement",JS_DupValue(c,o));
-        if(!strcmp(n->name,"head"))JS_SetPropertyStr(c,doc,"head",JS_DupValue(c,o));
         if(*n->id){
             JSAtom id=JS_NewAtom(c,n->id);
             if(JS_HasProperty(c,global,id)==0)
@@ -310,8 +324,9 @@ static int execute(JSContext *c,JSRuntime *rt){
     if(!status){setstr(c,doc,"readyState","interactive");status=emit_event(c,rt,global,doc,1);}
     if(!status){setstr(c,doc,"readyState","complete");status=emit_event(c,rt,global,doc,2);}
     if(!status)status=collect(c,doc);
-    events_finish(c);
+    tree_finish(c);events_finish(c);
     for(unsigned i=0;i<page.count;i++){JS_FreeValue(c,token_lists[i]);JS_FreeValue(c,elements[i]);}
+    if(!status)compact_output(original);
     JS_FreeValue(c,token_proto);
     JS_FreeValue(c,style_proto);JS_FreeValue(c,doc);JS_FreeValue(c,global);return status;
 }

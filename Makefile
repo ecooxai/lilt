@@ -40,7 +40,7 @@ gui-check: build/gui-test
 scripts: build/lilt-js
 build/deps/libqjs-core.a: tools/quickjs.sh
 	sh tools/quickjs.sh
-build/lilt-js: src/js_worker.c src/dom_selector.h src/dom_attrs.h src/dom_events.h src/dom_tokens.h src/cssom.h src/script_wire.h build/deps/libqjs-core.a
+build/lilt-js: src/js_worker.c src/dom_tree.h src/dom_selector.h src/dom_attrs.h src/dom_events.h src/dom_tokens.h src/cssom.h src/script_wire.h build/deps/libqjs-core.a
 	$(CC) -O2 -Wall -std=c11 -isystem build/deps src/js_worker.c build/deps/libqjs-core.a -lm -lpthread -o $@
 
 build/gl-test: tests/gl.c $(APP_SUPPORT) src/lilt.h src/compositor.h

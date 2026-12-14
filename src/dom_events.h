@@ -250,7 +250,7 @@ static JSValue dispatch(JSContext *c,JSValueConst target,JSValue event){
     if(id>=0){
         unsigned p=page.nodes[id].parent;
         while(p<page.count&&e->count<NODES){path[e->count++]=elements[p];p=page.nodes[p].parent;}
-        if(p==ORIGINAL_ROOT){path[e->count++]=ev_doc;path[e->count++]=ev_global;}
+        if(p==ORIGINAL_ROOT){path[e->count++]=ev_doc;if(strcmp(e->name,"load"))path[e->count++]=ev_global;}
     }else if(identical(target,ev_doc))path[e->count++]=ev_global;
     int status=0;
     for(int i=e->count-1;i>0&&!status&&!e->halt;i--)status=call_event(c,e,path[i],1,1);

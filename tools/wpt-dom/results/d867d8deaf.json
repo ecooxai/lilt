@@ -1,0 +1,1181 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "sha256": {
+    "lilt": "c9303e133996a583552aa56d1755c58b88808b5a54ff211c1faa4b575ab2153a",
+    "lilt-js": "d867d8deaf61a2b6395a75a96495be216d9f3f543053001e3485cf59b0b2d4b6"
+  },
+  "chrome": "Chrome/156.0.8078.47",
+  "jobs": 12,
+  "controls": "DOM-2c8e885d-P1.F1.F1.F1.R0.P0",
+  "chrome_two_pass_seconds": 2.272,
+  "lilt_seconds": 0.133,
+  "samples": [
+    {
+      "t": 0.02,
+      "rss_KiB": 53240,
+      "host_cpu_pct": 11.7
+    },
+    {
+      "t": 1.04,
+      "rss_KiB": 1454672,
+      "host_cpu_pct": 22.1
+    },
+    {
+      "t": 2.061,
+      "rss_KiB": 1489340,
+      "host_cpu_pct": 23.0
+    }
+  ],
+  "counts": {
+    "overall": {
+      "total": 123,
+      "chrome_pass": 120,
+      "lilt": {
+        "pass": 120,
+        "inconclusive": 2,
+        "unsupported": 1
+      }
+    },
+    "events": {
+      "total": 40,
+      "chrome_pass": 37,
+      "lilt": {
+        "pass": 37,
+        "inconclusive": 2,
+        "unsupported": 1
+      }
+    },
+    "tokens": {
+      "total": 14,
+      "chrome_pass": 14,
+      "lilt": {
+        "pass": 14
+      }
+    },
+    "attributes": {
+      "total": 8,
+      "chrome_pass": 8,
+      "lilt": {
+        "pass": 8
+      }
+    },
+    "selectors": {
+      "total": 61,
+      "chrome_pass": 61,
+      "lilt": {
+        "pass": 61
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "dom/events/CustomEvent.html",
+      "group": "events",
+      "tests": [
+        {
+          "name": "CustomEvent dispatching.",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "First parameter to initCustomEvent should be mandatory.",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "initCustomEvent's default parameter values.",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P4",
+          "lilt_adapter": "P4",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-74566793-P1.P1.P4",
+      "lilt_output": "DOM-74566793-P1.P1.P4"
+    },
+    {
+      "path": "dom/events/Event-type.html",
+      "group": "events",
+      "tests": [
+        {
+          "name": "Event.type should initially be the empty string",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Event.type should be initialized by initEvent",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Event.type should be initialized by the constructor",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-f7f9e1b0-P1.P1.P1",
+      "lilt_output": "DOM-f7f9e1b0-P1.P1.P1"
+    },
+    {
+      "path": "dom/events/Event-defaultPrevented.html",
+      "group": "events",
+      "tests": [
+        {
+          "name": "When an event is created, defaultPrevented should be initialized to false.",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "initEvent should work correctly (not cancelable).",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P3",
+          "lilt_adapter": "P3",
+          "lilt": "pass"
+        },
+        {
+          "name": "preventDefault() should not change defaultPrevented if cancelable is false.",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P3",
+          "lilt_adapter": "P3",
+          "lilt": "pass"
+        },
+        {
+          "name": "returnValue should not change defaultPrevented if cancelable is false.",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P3",
+          "lilt_adapter": "P3",
+          "lilt": "pass"
+        },
+        {
+          "name": "initEvent should work correctly (cancelable).",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P3",
+          "lilt_adapter": "P3",
+          "lilt": "pass"
+        },
+        {
+          "name": "preventDefault() should change defaultPrevented if cancelable is true.",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P3",
+          "lilt_adapter": "P3",
+          "lilt": "pass"
+        },
+        {
+          "name": "returnValue should change defaultPrevented if cancelable is true.",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P3",
+          "lilt_adapter": "P3",
+          "lilt": "pass"
+        },
+        {
+          "name": "initEvent should unset defaultPrevented.",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P3",
+          "lilt_adapter": "P3",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-aaff0673-P1.P3.P3.P3.P3.P3.P3.P3",
+      "lilt_output": "DOM-aaff0673-P1.P3.P3.P3.P3.P3.P3.P3"
+    },
+    {
+      "path": "dom/events/Event-defaultPrevented-after-dispatch.html",
+      "group": "events",
+      "tests": [
+        {
+          "name": "Default prevention via preventDefault",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P4",
+          "lilt_adapter": "P4",
+          "lilt": "pass"
+        },
+        {
+          "name": "Default prevention via returnValue",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P5",
+          "lilt_adapter": "P5",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-ca1ae00d-P4.P5",
+      "lilt_output": "DOM-ca1ae00d-P4.P5"
+    },
+    {
+      "path": "dom/events/Event-dispatch-bubbles-false.html",
+      "group": "events",
+      "tests": [
+        {
+          "name": "In window.document with click event",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P2",
+          "lilt_adapter": "P2",
+          "lilt": "pass"
+        },
+        {
+          "name": "In window.document with load event",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P2",
+          "lilt_adapter": "P2",
+          "lilt": "pass"
+        },
+        {
+          "name": "In window.document.cloneNode(true)",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P2",
+          "lilt_adapter": "P2",
+          "lilt": "pass"
+        },
+        {
+          "name": "In new Document()",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P2",
+          "lilt_adapter": "P2",
+          "lilt": "pass"
+        },
+        {
+          "name": "In DOMImplementation.createHTMLDocument()",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P2",
+          "lilt_adapter": "P2",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-1c8e3468-P2.P2.P2.P2.P2",
+      "lilt_output": "DOM-1c8e3468-P2.P2.P2.P2.P2"
+    },
+    {
+      "path": "dom/events/Event-dispatch-bubbles-true.html",
+      "group": "events",
+      "tests": [
+        {
+          "name": "In window.document with click event",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P2",
+          "lilt_adapter": "P2",
+          "lilt": "pass"
+        },
+        {
+          "name": "In window.document with load event",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P2",
+          "lilt_adapter": "P2",
+          "lilt": "pass"
+        },
+        {
+          "name": "In window.document.cloneNode(true)",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P2",
+          "lilt_adapter": "P2",
+          "lilt": "pass"
+        },
+        {
+          "name": "In new Document()",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P2",
+          "lilt_adapter": "P2",
+          "lilt": "pass"
+        },
+        {
+          "name": "In DOMImplementation.createHTMLDocument()",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P2",
+          "lilt_adapter": "P2",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-1c8e3468-P2.P2.P2.P2.P2",
+      "lilt_output": "DOM-1c8e3468-P2.P2.P2.P2.P2"
+    },
+    {
+      "path": "dom/events/Event-dispatch-order-at-target.html",
+      "group": "events",
+      "tests": [
+        {
+          "name": "Listeners are invoked in correct order (AT_TARGET phase) on Element",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P6",
+          "lilt_adapter": "P6",
+          "lilt": "pass"
+        },
+        {
+          "name": "Listeners are invoked in correct order (AT_TARGET phase) on EventTarget",
+          "chrome_wpt": 1,
+          "chrome_adapter": "F3",
+          "lilt_adapter": "P6",
+          "lilt": "inconclusive"
+        },
+        {
+          "name": "Listeners are invoked in correct order (AT_TARGET phase) on Window",
+          "chrome_wpt": 1,
+          "chrome_adapter": "F3",
+          "lilt_adapter": "P6",
+          "lilt": "inconclusive"
+        },
+        {
+          "name": "Listeners are invoked in correct order (AT_TARGET phase) on MessagePort",
+          "chrome_wpt": 1,
+          "chrome_adapter": "F3",
+          "lilt_adapter": "R0",
+          "lilt": "unsupported"
+        },
+        {
+          "name": "Listeners are invoked in correct order (AT_TARGET phase) on Document",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P6",
+          "lilt_adapter": "P6",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-1b05a961-P6.F3.F3.F3.P6",
+      "lilt_output": "DOM-1b05a961-P6.P6.P6.R0.P6"
+    },
+    {
+      "path": "dom/events/Event-dispatch-omitted-capture.html",
+      "group": "events",
+      "tests": [
+        {
+          "name": "EventTarget.addEventListener with the capture argument omitted",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P2",
+          "lilt_adapter": "P2",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-9b50ffbd-P2",
+      "lilt_output": "DOM-9b50ffbd-P2"
+    },
+    {
+      "path": "dom/events/EventTarget-dispatchEvent-returnvalue.html",
+      "group": "events",
+      "tests": [
+        {
+          "name": "Return value of EventTarget.dispatchEvent() affected by preventDefault().",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P4",
+          "lilt_adapter": "P4",
+          "lilt": "pass"
+        },
+        {
+          "name": "Return value of EventTarget.dispatchEvent() affected by returnValue.",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P4",
+          "lilt_adapter": "P4",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-4ad17398-P4.P4",
+      "lilt_output": "DOM-4ad17398-P4.P4"
+    },
+    {
+      "path": "dom/events/EventTarget-this-of-listener.html",
+      "group": "events",
+      "tests": [
+        {
+          "name": "the this value inside the event listener callback should be the node",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P6",
+          "lilt_adapter": "P6",
+          "lilt": "pass"
+        },
+        {
+          "name": "the this value inside the event listener object handleEvent should be the object",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P6",
+          "lilt_adapter": "P6",
+          "lilt": "pass"
+        },
+        {
+          "name": "dispatchEvent should invoke the current handleEvent method of the object",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P6",
+          "lilt_adapter": "P6",
+          "lilt": "pass"
+        },
+        {
+          "name": "addEventListener should not require handleEvent to be defined on object listeners",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P6",
+          "lilt_adapter": "P6",
+          "lilt": "pass"
+        },
+        {
+          "name": "handleEvent properties added to a function before addEventListener are not reached",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P6",
+          "lilt_adapter": "P6",
+          "lilt": "pass"
+        },
+        {
+          "name": "handleEvent properties added to a function after addEventListener are not reached",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P6",
+          "lilt_adapter": "P6",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-c53b6534-P6.P6.P6.P6.P6.P6",
+      "lilt_output": "DOM-c53b6534-P6.P6.P6.P6.P6.P6"
+    },
+    {
+      "path": "dom/lists/DOMTokenList-Iterable.html",
+      "group": "tokens",
+      "tests": [
+        {
+          "name": "DOMTokenList has length method.",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "DOMTokenList has values method.",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "DOMTokenList has entries method.",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "DOMTokenList has forEach method.",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "DOMTokenList has Symbol.iterator.",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "DOMTokenList is iterable via for-of loop.",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-ac85df4-P1.P1.P1.P1.P1.P1",
+      "lilt_output": "DOM-ac85df4-P1.P1.P1.P1.P1.P1"
+    },
+    {
+      "path": "dom/lists/DOMTokenList-iteration.html",
+      "group": "tokens",
+      "tests": [
+        {
+          "name": "classList",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "classList.keys",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P2",
+          "lilt_adapter": "P2",
+          "lilt": "pass"
+        },
+        {
+          "name": "classList.values",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P2",
+          "lilt_adapter": "P2",
+          "lilt": "pass"
+        },
+        {
+          "name": "classList.entries",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P5",
+          "lilt_adapter": "P5",
+          "lilt": "pass"
+        },
+        {
+          "name": "classList.forEach",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P9",
+          "lilt_adapter": "P9",
+          "lilt": "pass"
+        },
+        {
+          "name": "classList inheritance from Array.prototype",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P5",
+          "lilt_adapter": "P5",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-ada88244-P1.P2.P2.P5.P9.P5",
+      "lilt_output": "DOM-ada88244-P1.P2.P2.P5.P9.P5"
+    },
+    {
+      "path": "dom/lists/DOMTokenList-stringifier.html",
+      "group": "tokens",
+      "tests": [
+        {
+          "name": "DOMTokenList stringifier",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P6",
+          "lilt_adapter": "P6",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-29f6ef2e-P6",
+      "lilt_output": "DOM-29f6ef2e-P6"
+    },
+    {
+      "path": "dom/lists/DOMTokenList-value.html",
+      "group": "tokens",
+      "tests": [
+        {
+          "name": "DOMTokenList value",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P6",
+          "lilt_adapter": "P6",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-c9c5ab63-P6",
+      "lilt_output": "DOM-c9c5ab63-P6"
+    },
+    {
+      "path": "dom/nodes/Element-hasAttribute.html",
+      "group": "attributes",
+      "tests": [
+        {
+          "name": "hasAttribute should check for attribute presence, irrespective of namespace",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "hasAttribute should work with all attribute casings",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P4",
+          "lilt_adapter": "P4",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-c2125970-P1.P4",
+      "lilt_output": "DOM-c2125970-P1.P4"
+    },
+    {
+      "path": "dom/nodes/Element-hasAttributes.html",
+      "group": "attributes",
+      "tests": [
+        {
+          "name": "element.hasAttributes() must return false when the element does not have attribute.",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P2",
+          "lilt_adapter": "P2",
+          "lilt": "pass"
+        },
+        {
+          "name": "element.hasAttributes() must return true when the element has attribute.",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P4",
+          "lilt_adapter": "P4",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-3665a0ac-P2.P4",
+      "lilt_output": "DOM-3665a0ac-P2.P4"
+    },
+    {
+      "path": "dom/nodes/Element-removeAttribute.html",
+      "group": "attributes",
+      "tests": [
+        {
+          "name": "removeAttribute should remove the first attribute, irrespective of namespace, when the first attribute is not in a namespace",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P8",
+          "lilt_adapter": "P8",
+          "lilt": "pass"
+        },
+        {
+          "name": "removeAttribute should remove the first attribute, irrespective of namespace, when the first attribute is in a namespace",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P8",
+          "lilt_adapter": "P8",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-53c48c14-P8.P8",
+      "lilt_output": "DOM-53c48c14-P8.P8"
+    },
+    {
+      "path": "dom/nodes/Element-setAttribute.html",
+      "group": "attributes",
+      "tests": [
+        {
+          "name": "setAttribute should change the first attribute, irrespective of namespace",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P4",
+          "lilt_adapter": "P4",
+          "lilt": "pass"
+        },
+        {
+          "name": "setAttribute should lowercase before setting",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P4",
+          "lilt_adapter": "P4",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-78d0edff-P4.P4",
+      "lilt_output": "DOM-78d0edff-P4.P4"
+    },
+    {
+      "path": "dom/nodes/Element-closest-null-selectors.html",
+      "group": "selectors",
+      "tests": [
+        {
+          "name": "element.closest('#null') should return null",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "element.closest('.null') should return null",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-b02b8ad2-P1.P1",
+      "lilt_output": "DOM-b02b8ad2-P1.P1"
+    },
+    {
+      "path": "dom/nodes/Element-closest.html",
+      "group": "selectors",
+      "tests": [
+        {
+          "name": "Element.closest with context node 'test12' and selector 'select'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test13' and selector 'fieldset'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test13' and selector 'div'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test3' and selector 'body'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test4' and selector '[default]'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test4' and selector '[selected]'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test11' and selector '[selected]'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test12' and selector '[name=\"form-a\"]'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test13' and selector 'form[name=\"form-a\"]'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test9' and selector 'input[required]'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test9' and selector 'select[required]'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test13' and selector 'div:not(.div1)'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test6' and selector 'div.div3'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test1' and selector 'div#test7'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test12' and selector '.div3 > .div2'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test12' and selector '.div3 > .div1'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test9' and selector 'form > input[required]'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test12' and selector 'fieldset > select[required]'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test6' and selector 'input + fieldset'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test3' and selector 'form + form'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test5' and selector 'form + form'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test10' and selector ':empty'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test11' and selector ':last-child'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test12' and selector ':first-child'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test11' and selector ':invalid'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test4' and selector ':scope'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test4' and selector 'select > :scope'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test4' and selector 'div > :scope'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Element.closest with context node 'test4' and selector ':has(> :scope)'",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-aa677b8a-P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1",
+      "lilt_output": "DOM-aa677b8a-P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1.P1"
+    },
+    {
+      "path": "dom/nodes/Element-querySelectorAll-context-element.html",
+      "group": "selectors",
+      "tests": [
+        {
+          "name": "Query from document",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Query without root class",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Query with root class",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-d97fd9e-P1.P1.P1",
+      "lilt_output": "DOM-d97fd9e-P1.P1.P1"
+    },
+    {
+      "path": "dom/nodes/ParentNode-querySelector-attribute-change.html",
+      "group": "selectors",
+      "tests": [
+        {
+          "name": "id attribute",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P4",
+          "lilt_adapter": "P4",
+          "lilt": "pass"
+        },
+        {
+          "name": "class attribute",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P4",
+          "lilt_adapter": "P4",
+          "lilt": "pass"
+        },
+        {
+          "name": "hidden attribute",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P4",
+          "lilt_adapter": "P4",
+          "lilt": "pass"
+        },
+        {
+          "name": "style attribute",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P4",
+          "lilt_adapter": "P4",
+          "lilt": "pass"
+        },
+        {
+          "name": "readonly attribute",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P4",
+          "lilt_adapter": "P4",
+          "lilt": "pass"
+        },
+        {
+          "name": "width attribute",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P4",
+          "lilt_adapter": "P4",
+          "lilt": "pass"
+        },
+        {
+          "name": "height attribute",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P4",
+          "lilt_adapter": "P4",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-2925dce8-P4.P4.P4.P4.P4.P4.P4",
+      "lilt_output": "DOM-2925dce8-P4.P4.P4.P4.P4.P4.P4"
+    },
+    {
+      "path": "dom/nodes/ParentNode-querySelector-All-comma-selector.html",
+      "group": "selectors",
+      "tests": [
+        {
+          "name": "Basic comma-separated selector",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Repeated identical querySelectorAll calls with repeated selectors should work on empty elements",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P2",
+          "lilt_adapter": "P2",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-3dbe835e-P1.P2",
+      "lilt_output": "DOM-3dbe835e-P1.P2"
+    },
+    {
+      "path": "dom/nodes/ParentNode-querySelector-basic-has.html",
+      "group": "selectors",
+      "tests": [
+        {
+          "name": "Basic :has() support in querySelector",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-a0b8314f-P1",
+      "lilt_output": "DOM-a0b8314f-P1"
+    },
+    {
+      "path": "dom/nodes/ParentNode-querySelector-case-insensitive.html",
+      "group": "selectors",
+      "tests": [
+        {
+          "name": "querySelector",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "querySelectorAll",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-4629805e-P1.P1",
+      "lilt_output": "DOM-4629805e-P1.P1"
+    },
+    {
+      "path": "dom/nodes/ParentNode-querySelector-empty-attribute-value.html",
+      "group": "selectors",
+      "tests": [
+        {
+          "name": "[title=''] matches element with empty title attribute",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Compound [title][title=''] matches element with empty title attribute",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-4b021168-P1.P1",
+      "lilt_output": "DOM-4b021168-P1.P1"
+    },
+    {
+      "path": "dom/nodes/ParentNode-querySelector-matches.html",
+      "group": "selectors",
+      "tests": [
+        {
+          "name": "matches with ancestor ID and descendant type selector",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "matches returns false for non-matching ID selector",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "matches with :not() pseudo-class",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "matches with simple type selector",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-a83528c-P1.P1.P1.P1",
+      "lilt_output": "DOM-a83528c-P1.P1.P1.P1"
+    },
+    {
+      "path": "dom/nodes/ParentNode-querySelector-nested.html",
+      "group": "selectors",
+      "tests": [
+        {
+          "name": "querySelector on multi-level query selecting",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-42d29713-P1",
+      "lilt_output": "DOM-42d29713-P1"
+    },
+    {
+      "path": "dom/nodes/ParentNode-querySelector-scope.html",
+      "group": "selectors",
+      "tests": [
+        {
+          "name": "querySelector with :scope",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P2",
+          "lilt_adapter": "P2",
+          "lilt": "pass"
+        },
+        {
+          "name": "querySelector with id and sibling",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P2",
+          "lilt_adapter": "P2",
+          "lilt": "pass"
+        },
+        {
+          "name": "querySelectorAll with :scope",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P2",
+          "lilt_adapter": "P2",
+          "lilt": "pass"
+        },
+        {
+          "name": "querySelectorAll with id and sibling",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P2",
+          "lilt_adapter": "P2",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-e0bb375d-P2.P2.P2.P2",
+      "lilt_output": "DOM-e0bb375d-P2.P2.P2.P2"
+    },
+    {
+      "path": "dom/nodes/ParentNode-querySelectorAll-case-insensitive-attribute-flag.html",
+      "group": "selectors",
+      "tests": [
+        {
+          "name": "Case-insensitive attribute selector with lowercase flag 'i' should work",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "Case-insensitive attribute selector with uppercase flag 'I' should work",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-c2ff112c-P1.P1",
+      "lilt_output": "DOM-c2ff112c-P1.P1"
+    },
+    {
+      "path": "dom/nodes/ParentNode-querySelectors-space-and-dash-attribute-value.html",
+      "group": "selectors",
+      "tests": [
+        {
+          "name": "querySelector",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        },
+        {
+          "name": "querySelectorAll",
+          "chrome_wpt": 0,
+          "chrome_adapter": "P1",
+          "lilt_adapter": "P1",
+          "lilt": "pass"
+        }
+      ],
+      "chrome_output": "DOM-4629805e-P1.P1",
+      "lilt_output": "DOM-4629805e-P1.P1"
+    }
+  ]
+}
