@@ -957,6 +957,50 @@
       "pacific": "2026-12-14 09:43:13 PST",
       "elapsed_seconds": 31266,
       "elapsed": "08:41:06"
+    },
+    {
+      "commit": "5564ba5621d826731792756752e17be1cd9116ef",
+      "score": 65,
+      "title": "Classify dispatch and validated mutation rejection",
+      "proof": "In isolated watch and search trials, the first type error appeared during the sixth dispatch. The watch page tried to create a metadata node that the rendering wire did not accept. No arbitrary page data leaves the observer. Evidence: evidence/diagnostics/20261214-isolated-entry/dispatch.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 17:47:05 UTC",
+      "pacific": "2026-12-14 09:47:05 PST",
+      "elapsed_seconds": 31498,
+      "elapsed": "08:44:58"
+    },
+    {
+      "commit": "aa9169042e3f8a9fabf584b05c14f18019cd524a",
+      "score": 65,
+      "title": "Commit ordinary non-rendered DOM metadata",
+      "proof": "Metadata created by scripts can remain in the live DOM without crossing the rendering wire. At 17:47:52 UTC the two isolated public entries committed, with two reported errors each. No media or search result was demonstrated. Evidence: evidence/diagnostics/20261214-isolated-entry/metadata.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 17:51:05 UTC",
+      "pacific": "2026-12-14 09:51:05 PST",
+      "elapsed_seconds": 31738,
+      "elapsed": "08:48:58"
+    },
+    {
+      "commit": "b12721977ae60210a3e1b56b5c9a9f4b038a2b9c",
+      "score": 66,
+      "title": "First isolated same-origin external JavaScript",
+      "proof": "17:51:46.087151 UTC, 8h49m39.087s elapsed: the bounded anonymous watch trial dispatched 46 scripts, including 6 ordinary static HTTPS scripts, with 6 errors and 3 changed DOM rows. Search dispatched 36 including 5 static external, 4 errors and one changed row. The first error remained a TypeError at dispatch six. Zero video nodes, media requests, advancing frames or demonstrated results. Controls: 15 entry, 9 catalog, manifest and stale-input preflight. 4.981 s monitored, 58.2 MiB sampled peak tree PSS, no flags. Evidence: evidence/diagnostics/20261214-isolated-entry/external.json. No general profile or live-site functionality claim.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 17:54:19 UTC",
+      "pacific": "2026-12-14 09:54:19 PST",
+      "elapsed_seconds": 31932,
+      "elapsed": "08:52:12"
+    },
+    {
+      "commit": "9eb89c2363d6ebb90dc38543a10424ebb185bb9a",
+      "score": 66,
+      "title": "Verify desktop metadata and restart the three-tab preview",
+      "proof": "All 19 selected standards comparisons remained at the previous baseline, including strict 42/42 shadow, 53/65 directly asserted mutation, and 57/64 media. The Linux parallel smoke took 46.284 s wall, 126.092 CPU s, 581.49 MiB peak sampled tree PSS, +5.259 MiB artifact delta. No resource flags. Mapped dedicated :100 preview c03b762081d0 with YouTube, ChatGPT and Google, each HTTP 200 and scripts off; not evidence of working applications. Details: evidence/standards/live61.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 18:00:05 UTC",
+      "pacific": "2026-12-14 10:00:05 PST",
+      "elapsed_seconds": 32278,
+      "elapsed": "08:57:58"
     }
   ],
   "visuals": [

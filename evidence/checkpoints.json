@@ -520,5 +520,29 @@
     65,
     "First isolated public inline execution, not a player",
     "At 17:42:16.827710 UTC (08:40:09.828 elapsed), a one-shot disconnected Lilt realm evaluated forty CSP-approved public watch inline scripts. Search evaluated 32 a second later. Two reported errors on each page; no external scripts, media, UI or actual search result claim. The first watch mutation commit was rejected, while search committed without title or count change. 14 isolated controls and a 2.429 s live pair passed telemetry limits. Evidence: evidence/diagnostics/20261214-isolated-entry/inline.json. Production and preview remain scripts-off."
+  ],
+  [
+    "5564ba5",
+    65,
+    "Classify dispatch and validated mutation rejection",
+    "In isolated watch and search trials, the first type error appeared during the sixth dispatch. The watch page tried to create a metadata node that the rendering wire did not accept. No arbitrary page data leaves the observer. Evidence: evidence/diagnostics/20261214-isolated-entry/dispatch.json."
+  ],
+  [
+    "aa91690",
+    65,
+    "Commit ordinary non-rendered DOM metadata",
+    "Metadata created by scripts can remain in the live DOM without crossing the rendering wire. At 17:47:52 UTC the two isolated public entries committed, with two reported errors each. No media or search result was demonstrated. Evidence: evidence/diagnostics/20261214-isolated-entry/metadata.json."
+  ],
+  [
+    "b127219",
+    66,
+    "First isolated same-origin external JavaScript",
+    "17:51:46.087151 UTC, 8h49m39.087s elapsed: the bounded anonymous watch trial dispatched 46 scripts, including 6 ordinary static HTTPS scripts, with 6 errors and 3 changed DOM rows. Search dispatched 36 including 5 static external, 4 errors and one changed row. The first error remained a TypeError at dispatch six. Zero video nodes, media requests, advancing frames or demonstrated results. Controls: 15 entry, 9 catalog, manifest and stale-input preflight. 4.981 s monitored, 58.2 MiB sampled peak tree PSS, no flags. Evidence: evidence/diagnostics/20261214-isolated-entry/external.json. No general profile or live-site functionality claim."
+  ],
+  [
+    "9eb89c2",
+    66,
+    "Verify desktop metadata and restart the three-tab preview",
+    "All 19 selected standards comparisons remained at the previous baseline, including strict 42/42 shadow, 53/65 directly asserted mutation, and 57/64 media. The Linux parallel smoke took 46.284 s wall, 126.092 CPU s, 581.49 MiB peak sampled tree PSS, +5.259 MiB artifact delta. No resource flags. Mapped dedicated :100 preview c03b762081d0 with YouTube, ChatGPT and Google, each HTTP 200 and scripts off; not evidence of working applications. Details: evidence/standards/live61.json."
   ]
 ]

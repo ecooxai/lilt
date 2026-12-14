@@ -7,7 +7,11 @@ Chrome appears only in separate test tooling.
 
 **Status: experimental, not suitable for private browsing, logins or sensitive
 data.** This is not daily-browser parity. YouTube's server responds to a page
-request, but Lilt does not yet run its web application or play its streams.
+request, but Lilt does not yet run its complete web application or play its
+streams. The [isolated Linux test](tests/isolated/README.md) has executed
+inline and static, same-origin HTTPS scripts in disposable, disconnected
+realms. Neither a search result list nor a working player was verified.
+The normal application does not run JavaScript from public websites.
 
 ## Run on Linux
 
