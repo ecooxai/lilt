@@ -16,6 +16,8 @@ ObserverResult *trial_metrics;
 #include "session.h"
 #elif defined(LILT_PINNED_PAINT)
 #include "paint.h"
+#elif defined(LILT_OFFLINE_SURFACE)
+#include "screen/offline/compose.h"
 #else
 #include "targets.h"
 #endif
@@ -120,12 +122,15 @@ static int run_page(Document *d,ObserverResult *out){
     g_autoptr(GArray) programs=g_array_new(FALSE,TRUE,sizeof(ProgramInfo));
     ProgramSet set={.info=programs};
     g_autofree ScriptPage *p=g_new0(ScriptPage,1);
-#if defined(LILT_PINNED_PAINT) || defined(LILT_PINNED_SESSION)
+#if defined(LILT_PINNED_PAINT) || defined(LILT_PINNED_SESSION) || defined(LILT_OFFLINE_SURFACE)
     d->viewport_w=PAINT_WIDTH;d->viewport_h=PAINT_HEIGHT;
 #endif
     if(!collect_page(d,p,&set)||p->scripts!=out->accepted||!wire_seal(p,FRAME_DOCUMENT,0))return 0;
 #ifdef LILT_PINNED_PAINT
     if(!pinned_frame(d,PRE_DISPATCH))return 0;
+    save_geometry(d,p);
+#elif defined(LILT_OFFLINE_SURFACE)
+    if(!compose_frame(d,0))return 0;
     save_geometry(d,p);
 #endif
     Node *nodes[NODES]={0};
@@ -169,6 +174,8 @@ static int run_page(Document *d,ObserverResult *out){
     if(out->faults||out->mutations!=1||g_strcmp0(d->title,"Paint committed")||
        !pinned_frame(d,POST_COMMIT))return 0;
     out->marker|=16;
+#elif defined(LILT_OFFLINE_SURFACE)
+    if(!compose_frame(d,1))return 0;
 #endif
     for(Node *n=d->body?d->body->first:NULL;n;n=n->next){
         if(!tag(n,"div")||strcmp(attr(n,"id"),"marker"))continue;
@@ -216,6 +223,8 @@ void observe_transcript(const unsigned char *buf,const ObserverInput *in,Observe
     out->status=OBS_UNPINNED;
 #if defined(LILT_PINNED_PAINT) || defined(LILT_PINNED_SESSION)
     if(!fixture)return;
+#elif defined(LILT_OFFLINE_SURFACE)
+    if(strcmp(url,"https://lilt.invalid/manual"))return;
 #else
     if(!fixture&&strcmp("https://lilt.invalid/manual",url)&&strcmp(pages[0],url)&&strcmp(pages[1],url))return;
 #endif
@@ -266,7 +275,17 @@ done:
 done:
     (void)0;
 #else
+#ifdef LILT_OFFLINE_SURFACE
+    /* Never show a partial acquisition as an accepted document. Keep
+     * static pages, committed JS changes and script faults distinguishable. */
+    if(out->missing||out->denied||out->candidates!=out->accepted)out->status=OBS_REJECTED;
+    else if(!out->accepted){
+        d->viewport_w=PAINT_WIDTH;d->viewport_h=PAINT_HEIGHT;
+        if(!compose_frame(d,0))out->status=OBS_REJECTED;
+    }else if(!run_page(d,out))out->status=OBS_REJECTED;
+#else
     if(out->accepted&&!run_page(d,out))out->status=OBS_REJECTED;
+#endif
 done:
     if(d&&out->status==OBS_OK){
         for(guint j=0;j<d->nodes->len;j++){

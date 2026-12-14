@@ -18,9 +18,15 @@
 #include <inttypes.h>
 
 typedef struct {const char *file,*digest;} Image;
+#ifdef LILT_OFFLINE_SURFACE
+#include "build/isolated/screen/presenter.h"
+enum { VIEWER, RENDERER, CLEANER };
+_Static_assert(G_N_ELEMENTS(images)==3,"disconnected image catalog");
+#else
 #include "build/isolated/screen/package.h"
 enum { VIEWER, FIXTURES, RENDERER, NETWORK, CLEANER, CLOCKED, PLAYER, PROGRESS, DECODER };
 _Static_assert(G_N_ELEMENTS(images)==9,"private image catalog");
+#endif
 typedef struct {pid_t pid,inner;int in,out;pid_t bootstrap;} Link;
 typedef struct {
     char *path[G_N_ELEMENTS(images)];
@@ -69,24 +75,33 @@ static int expect(Link *p,Record m){Record r;return take(p,&r,sizeof r)&&equal_m
 /* This build of bwrap uses a short-lived namespace init which is reparented
  * to the subreaper after the outer launcher exits. Account for its exact PID,
  * captured before document transmission, instead of relying on its name. */
-static int finish_bootstrap(Link *p,int expected,gint64 end){
-    if(!p->bootstrap)return 1;
+static int finish_nested(pid_t *slot,int expected,gint64 end,int bootstrap){
+    if(!*slot)return 1;
+    CHECK(*slot>1);
+    /* The namespace init can still be reaping the inner process at
+     * launcher exit. ECHILD means 'not our child', not 'gone'. A transient
+     * live child, including reparenting, must fit the original deadline.
+     * Accept only a checked exit or kernel-confirmed disappearance. */
     while(now()<end&&!stopped){
         int status;
-        pid_t rc=waitpid(p->bootstrap,&status,WNOHANG);
-        if(rc==p->bootstrap){
-            p->bootstrap=0;
-            if(!WIFEXITED(status)||WEXITSTATUS(status)!=expected)return 0;
-            machine.reaped_bootstraps++;
+        pid_t pid=*slot,rc=waitpid(pid,&status,WNOHANG);
+        if(rc==pid){
+            *slot=0;
+            CHECK(WIFEXITED(status)&&WEXITSTATUS(status)==expected);
+            if(bootstrap)machine.reaped_bootstraps++;
             return 1;
         }
-        if(rc<0&&errno==ECHILD&&kill(p->bootstrap,0)<0&&errno==ESRCH){
-            p->bootstrap=0;return 1;
+        if(rc<0){
+            if(errno==EINTR)continue;
+            CHECK(errno==ECHILD);
+            if(kill(pid,0)<0){
+                CHECK(errno==ESRCH);
+                *slot=0;return 1;
+            }
         }
-        if(rc<0&&errno!=EINTR)return 0;
         g_usleep(1000);
     }
-    return 0;
+    return fail_at(__LINE__);
 }
 static int wait_for(Link *p,int code,gint64 end){
     if(p->pid<=0)return 0;
@@ -100,9 +115,10 @@ static int wait_for(Link *p,int code,gint64 end){
         pid_t r=waitpid(p->pid,&status,WNOHANG);
         if(r==p->pid){
             p->pid=0;
-            if(!WIFEXITED(status)||WEXITSTATUS(status)!=code)return 0;
-            if(p->inner>0&&!(kill(p->inner,0)<0&&errno==ESRCH))return 0;
-            p->inner=0;return finish_bootstrap(p,code,end);
+            CHECK(WIFEXITED(status)&&WEXITSTATUS(status)==code);
+            CHECK(finish_nested(&p->bootstrap,code,end,1));
+            CHECK(finish_nested(&p->inner,code,end,0));
+            return 1;
         }
         if(r<0&&errno!=EINTR)return 0;
         g_usleep(1000);
@@ -281,6 +297,9 @@ static int confined(Link *channel,unsigned id){
  * With a cooperative stop, close and reap before the whole-lab watchdog.
  * Session cleanup cannot signal a process after waitpid has consumed it. */
 static int begin(Link *channel,unsigned id){
+#ifdef LILT_OFFLINE_SURFACE
+    CHECK(id==VIEWER||id==RENDERER);
+#endif
     CHECK(!channel->pid&&id<G_N_ELEMENTS(images)&&installed(id));
     const char *args[1024];int used=0;
 #define ADD(x) do{if(used>=1023)return 0;args[used++]=(x);}while(0)
@@ -319,9 +338,11 @@ static int begin(Link *channel,unsigned id){
 #undef PAIR
 #undef BIND
 #undef SET
+#ifndef LILT_OFFLINE_SURFACE
     char home[96];
     g_snprintf(home,sizeof home,"HOME=%s",machine.root);
     char *env[]={home,"LANG=C.UTF-8","GSETTINGS_BACKEND=memory","PATH=/usr/bin:/bin",NULL};
+#endif
     char *none[]={NULL};
     int rx[2],tx[2];
     CHECK(!pipe2(rx,O_CLOEXEC));
@@ -331,10 +352,15 @@ static int begin(Link *channel,unsigned id){
         int log=open("/dev/null",O_WRONLY|O_CLOEXEC);
         if(log<0||prctl(PR_SET_PDEATHSIG,SIGKILL)||getppid()!=parent||
            dup2(tx[0],0)<0||dup2(rx[1],1)<0||dup2(log,2)<0||
-           close_range(3,~0u,0)||chdir(id==NETWORK||id==FIXTURES?machine.root:"/"))
-            _exit(126);
+           close_range(3,~0u,0))_exit(126);
         signal(SIGPIPE,SIG_DFL);
+#ifdef LILT_OFFLINE_SURFACE
+        if(chdir("/")||!enclosed)_exit(126);
+        execve(args[0],(char *const *)args,none);
+#else
+        if(chdir(id==NETWORK||id==FIXTURES?machine.root:"/"))_exit(126);
         execve(args[0],(char *const *)args,id==NETWORK?env:none);
+#endif
         _exit(127);
     }
     close(rx[1]);close(tx[0]);

@@ -1,0 +1,33 @@
+/* In-memory only, after ordinary v5 source acceptance. No file handles,
+ * display, codec, GPU or network client are available in this process.
+ * No fixture names, object positions, colors or reference hashes here. */
+#if !defined(LILT_BUNDLE_FRAME) || !defined(LILT_ENTRY_FRAME) || defined(LILT_TEST_NETWORK) || \
+    defined(LILT_V8_OBSERVER) || defined(LILT_LOCAL_WEBGPU) || defined(LILT_PINNED_PAINT) || \
+    defined(LILT_PINNED_SESSION) || defined(LILT_SCAN_FRAME) || defined(LILT_SOURCE_ONLY_FRAME)
+#error incompatible disconnected document configuration
+#endif
+#include "../wire.h"
+enum { PAINT_WIDTH=SW, PAINT_HEIGHT=SH };
+extern guint8 *composed[2];
+static int compose_frame(Document *d,unsigned index){
+    if(!d||index>1||composed[index]||(index&&!composed[0])||
+       d->policy_incomplete||d->truncated||d->capture_allowed||d->capture_all)return 0;
+    cairo_surface_t *surface=cairo_image_surface_create(CAIRO_FORMAT_RGB24,SW,SH);
+    cairo_t *context=cairo_create(surface);
+    render(d,context,SW,SH);
+    cairo_surface_flush(surface);
+    const guint32 *data=(const guint32 *)cairo_image_surface_get_data(surface);
+    int ok=data&&!d->truncated&&cairo_status(context)==CAIRO_STATUS_SUCCESS&&
+           cairo_surface_status(surface)==CAIRO_STATUS_SUCCESS&&
+           cairo_image_surface_get_stride(surface)==SW*4;
+    if(ok){
+        guint8 *out=composed[index]=g_malloc(SN);
+        for(size_t n=0;n<SW*SH;n++){
+            *out++=(guint8)(data[n]>>16);
+            *out++=(guint8)(data[n]>>8);
+            *out++=(guint8)data[n];
+        }
+    }
+    cairo_destroy(context);cairo_surface_destroy(surface);
+    return ok;
+}

@@ -2,19 +2,22 @@
 """Build-time only, for the current Linux host's reviewed C binaries."""
 from pathlib import Path
 import sys,subprocess,os,stat,hashlib,json
-root=Path('build/isolated/capsule')
+offline=sys.argv[1:2]==['--offline']
+files=sys.argv[2:] if offline else sys.argv[1:]
+root=Path('build/isolated')/('presenter' if offline else 'capsule')
 root.mkdir(mode=0o700,parents=True,exist_ok=True)
 if root.is_symlink() or (root.stat().st_mode&0o077) or root.stat().st_uid!=os.geteuid():
     raise ValueError('unsafe package directory')
 binaries=('lilt-lab-view','lilt-origins','lilt-guest','lilt-bridge','clean',
           'lilt-screen-clock','lilt-screen-player','lilt-progress','lilt-media')
-if tuple(Path(x).name for x in sys.argv[1:])!=binaries:raise ValueError('unexpected archive member')
+if offline:binaries=('lilt-screen-viewer','lilt-composed','clean')
+if tuple(Path(x).name for x in files)!=binaries:raise ValueError('unexpected archive member')
 def regular(p):
     st=p.stat()
     if not stat.S_ISREG(st.st_mode) or st.st_mode&0o6022 or st.st_uid not in (0,os.geteuid()):
         raise ValueError('unexpected executable ownership')
 rows=[]
-for x in sys.argv[1:]:
+for x in files:
     p=Path(x)
     if p.is_symlink():raise ValueError('unreviewed binary')
     regular(p)
@@ -26,7 +29,7 @@ for x in sys.argv[1:]:
     digest=hashlib.sha256(out.read_bytes()).hexdigest()
     if digest!=hashlib.sha256(p.read_bytes()).hexdigest():raise ValueError('copy mismatch')
     rows.append('    {"'+p.name+'","'+digest+'"}')
-image=root/'lilt-guest'
+image=root/('lilt-composed' if offline else 'lilt-guest')
 libs=subprocess.run(['/usr/bin/ldd',str(image)],env={'PATH':'/usr/bin:/bin'},stdout=subprocess.PIPE,
                     stderr=subprocess.DEVNULL,text=True,check=True,timeout=3).stdout
 paths=set()
@@ -41,5 +44,5 @@ for line in libs.splitlines():
 if not 2<len(paths)<250:raise ValueError('unexpected VM dependencies')
 text='static const Image images[]={\n'+',\n'.join(rows)+'\n};\n'
 text+='static const char *const libs[]={\n'+',\n'.join(json.dumps(x) for x in sorted(paths))+'\n};\n'
-Path('build/isolated/screen/package.h').write_text(text)
+(Path('build/isolated/screen')/('presenter.h' if offline else 'package.h')).write_text(text)
 print('private package:',len(rows),'binary peers,',len(paths),'verified system-library binds')
