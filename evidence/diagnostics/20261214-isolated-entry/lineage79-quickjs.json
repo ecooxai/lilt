@@ -1,0 +1,536 @@
+{
+  "purpose": "One preauthorized signed-out diagnostic. Aggregate hints from the first native error only. No network access by either realm; original receiver spelling never exported except immutable standard vocabulary. Not a JS binding analysis or a session in the desktop UI.",
+  "limits": "Up to 1 MiB total for lexical inspection, 512 KiB per source, no more than 130k tokens each. Direct scheduled writer denotes syntax only. Shadowing, computed paths, conditionals or omissions can give wrong or incomplete hints. No rendered player or real search-result claim.",
+  "ui_gate": "evidence/standards/shell80s.json (f11ab68)",
+  "commit": "b27b7deee71d57c51aa9e45ebb452b23c25c0014",
+  "signed_out": {
+    "classification": "Paired signed-out QuickJS diagnostic only. Approximate bounded syntax; not evidence of API identity, value, writer execution, causation or playback.",
+    "revision": "b27b7deee71d57c51aa9e45ebb452b23c25c0014",
+    "binaries": {
+      "lilt-bundle": "7d194eaa89797951ca60a4a8fa4d7ef9d8ae80e6051ee9434257e87b3d17c66c",
+      "lilt-scan": "02198048db1d9f662d68f265c21bb5aa39d4f19bbec468ae71be35f341a1d39d",
+      "loader": "46a11112d9eb6edf26dbf74b337ecc1d92c98cec29faa4aa8026e4842d858d01",
+      "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915",
+      "lilt-lineage": "576b782d3b2e8d1fd934c7aa4822c678f63ea10602f6ffa56b2add0aece8f5e9"
+    },
+    "entries": {
+      "watch": {
+        "utc": "2026-12-14T21:10:19.336995+00:00",
+        "pacific": "2026-12-14T13:10:19.336995-08:00",
+        "elapsed_seconds": 43692.337,
+        "wall_s": 3.345,
+        "realm_s": 1.668,
+        "status": 0,
+        "http": 200,
+        "layers": 3,
+        "redirect_count": 0,
+        "frame_version": 5,
+        "candidates": 49,
+        "admitted": 47,
+        "external_missing": 0,
+        "denied": 2,
+        "js_dispatched": 47,
+        "first_issue_script": 7,
+        "first_issue_family": 25,
+        "reported_errors": 3,
+        "commit_blocker": 0,
+        "entry_nodes": 203,
+        "changed_rows": 3,
+        "video_tags": 0,
+        "links": 15,
+        "realm_finished": true,
+        "dom_commit": true,
+        "accepted_media_requests": 0,
+        "advancing_frames": 0,
+        "diagnostic": [
+          [
+            7,
+            25,
+            "prototype",
+            "label only"
+          ],
+          [
+            24,
+            63,
+            "n/a",
+            "no frame"
+          ]
+        ],
+        "lineage_categories": [
+          {
+            "dispatch": 7,
+            "role": "opaque",
+            "source_class": "unknown",
+            "candidate_writer": "not observed",
+            "fixed_standard_spelling": null
+          }
+        ]
+      },
+      "search": {
+        "utc": "2026-12-14T21:10:20.851491+00:00",
+        "pacific": "2026-12-14T13:10:20.851491-08:00",
+        "elapsed_seconds": 43693.851,
+        "wall_s": 1.481,
+        "realm_s": 0.312,
+        "status": 0,
+        "http": 200,
+        "layers": 3,
+        "redirect_count": 0,
+        "frame_version": 5,
+        "candidates": 39,
+        "admitted": 38,
+        "external_missing": 0,
+        "denied": 1,
+        "js_dispatched": 38,
+        "first_issue_script": 7,
+        "first_issue_family": 25,
+        "reported_errors": 2,
+        "commit_blocker": 0,
+        "entry_nodes": 165,
+        "changed_rows": 1,
+        "video_tags": 0,
+        "links": 15,
+        "realm_finished": true,
+        "dom_commit": true,
+        "accepted_media_requests": 0,
+        "advancing_frames": 0,
+        "diagnostic": [
+          [
+            7,
+            25,
+            "prototype",
+            "label only"
+          ]
+        ],
+        "lineage_categories": [
+          {
+            "dispatch": 7,
+            "role": "opaque",
+            "source_class": "unknown",
+            "candidate_writer": "not observed",
+            "fixed_standard_spelling": null
+          }
+        ]
+      }
+    }
+  },
+  "synthetic": {
+    "scope": "Paired, independent synthetic controls. Syntax, not causation or site results.",
+    "utc": "2026-12-14T21:09:18.253274+00:00",
+    "sha256": {
+      "lilt-bundle": "7d194eaa89797951ca60a4a8fa4d7ef9d8ae80e6051ee9434257e87b3d17c66c",
+      "lilt-scan": "02198048db1d9f662d68f265c21bb5aa39d4f19bbec468ae71be35f341a1d39d",
+      "loader": "46a11112d9eb6edf26dbf74b337ecc1d92c98cec29faa4aa8026e4842d858d01",
+      "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915",
+      "lilt-lineage": "576b782d3b2e8d1fd934c7aa4822c678f63ea10602f6ffa56b2add0aece8f5e9"
+    },
+    "cases": {
+      "deferred provider": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "alias",
+          "other global spelling",
+          "later"
+        ],
+        "standard": null
+      },
+      "blocking provider": {
+        "scripts": 2,
+        "faults": 0,
+        "ready": true,
+        "hint": null,
+        "standard": null
+      },
+      "prior writer with undefined": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "alias",
+          "other global spelling",
+          "prior"
+        ],
+        "standard": null
+      },
+      "both sides": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "alias",
+          "other global spelling",
+          "both"
+        ],
+        "standard": null
+      },
+      "same source later": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "alias",
+          "other global spelling",
+          "later"
+        ],
+        "standard": null
+      },
+      "same source ready": {
+        "scripts": 2,
+        "faults": 0,
+        "ready": true,
+        "hint": null,
+        "standard": null
+      },
+      "bracket": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "alias",
+          "other global spelling",
+          "later"
+        ],
+        "standard": null
+      },
+      "no writer": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "alias",
+          "other global spelling",
+          "not observed"
+        ],
+        "standard": null
+      },
+      "standard spelling": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "alias",
+          "standard spelling",
+          "not observed"
+        ],
+        "standard": "HTMLAreaElement"
+      },
+      "assignment chain": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "alias",
+          "other global spelling",
+          "later"
+        ],
+        "standard": null
+      },
+      "argument": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "formal",
+          "other global spelling",
+          "not observed"
+        ],
+        "standard": null
+      },
+      "ambiguous calls": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "formal",
+          "unknown",
+          "not observed"
+        ],
+        "standard": null
+      },
+      "anonymous function": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "formal",
+          "local",
+          "not observed"
+        ],
+        "standard": null
+      },
+      "arrow": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "formal",
+          "local",
+          "not observed"
+        ],
+        "standard": null
+      },
+      "immediate argument": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "formal",
+          "other global spelling",
+          "not observed"
+        ],
+        "standard": null
+      },
+      "injected global": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "alias",
+          "other global spelling",
+          "not observed"
+        ],
+        "standard": null
+      },
+      "global alias": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "alias",
+          "other global spelling",
+          "not observed"
+        ],
+        "standard": null
+      },
+      "lexical is not a property": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "alias",
+          "other global spelling",
+          "not observed"
+        ],
+        "standard": null
+      },
+      "global binding": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "unresolved global",
+          "other global spelling",
+          "prior"
+        ],
+        "standard": null
+      },
+      "getter once": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": true,
+        "hint": [
+          "alias",
+          "other global spelling",
+          "not observed"
+        ],
+        "standard": null
+      },
+      "no initializer": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "uninitialized",
+          "local",
+          "not observed"
+        ],
+        "standard": null
+      },
+      "local value": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "alias",
+          "local",
+          "not observed"
+        ],
+        "standard": null
+      },
+      "computed global": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "alias",
+          "computed",
+          "not observed"
+        ],
+        "standard": null
+      },
+      "local member": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "alias",
+          "member",
+          "not observed"
+        ],
+        "standard": null
+      },
+      "indirect chain": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "alias",
+          "member",
+          "not observed"
+        ],
+        "standard": null
+      },
+      "multiple candidates": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "alias",
+          "computed",
+          "not observed"
+        ],
+        "standard": null
+      },
+      "local call": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "alias",
+          "call",
+          "not observed"
+        ],
+        "standard": null
+      },
+      "ignore decoys": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": [
+          "alias",
+          "other global spelling",
+          "not observed"
+        ],
+        "standard": null
+      },
+      "two failures": {
+        "scripts": 2,
+        "faults": 2,
+        "ready": false,
+        "hint": [
+          "alias",
+          "other global spelling",
+          "not observed"
+        ],
+        "standard": null
+      },
+      "recognized directly": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": null,
+        "standard": null
+      },
+      "other failure": {
+        "scripts": 2,
+        "faults": 1,
+        "ready": false,
+        "hint": null,
+        "standard": null
+      },
+      "works": {
+        "scripts": 2,
+        "faults": 0,
+        "ready": false,
+        "hint": null,
+        "standard": null
+      }
+    }
+  },
+  "resources": {
+    "lineage79a-build": {
+      "wall_seconds": 36.331,
+      "child_cpu_s": 36.279,
+      "peak_sampled_PSS_MiB": 256.6,
+      "child_block_writes_MiB": 26.043,
+      "artifacts_delta_MiB": 3.348,
+      "flags": [],
+      "samples": 37
+    },
+    "lineage79a-cases": {
+      "wall_seconds": 4.379,
+      "child_cpu_s": 2.114,
+      "peak_sampled_PSS_MiB": 19.04,
+      "child_block_writes_MiB": 0.062,
+      "artifacts_delta_MiB": 0.011,
+      "flags": [],
+      "samples": 5
+    },
+    "lineage79a-inventory": {
+      "wall_seconds": 1.83,
+      "child_cpu_s": 0.827,
+      "peak_sampled_PSS_MiB": 14.53,
+      "child_block_writes_MiB": 0.043,
+      "artifacts_delta_MiB": 0.0,
+      "flags": [],
+      "samples": 2
+    },
+    "lineage79a-receiver": {
+      "wall_seconds": 1.931,
+      "child_cpu_s": 1.098,
+      "peak_sampled_PSS_MiB": 17.02,
+      "child_block_writes_MiB": 0.043,
+      "artifacts_delta_MiB": 0.001,
+      "flags": [],
+      "samples": 2
+    },
+    "lineage79a-bundle": {
+      "wall_seconds": 1.931,
+      "child_cpu_s": 0.722,
+      "peak_sampled_PSS_MiB": 19.33,
+      "child_block_writes_MiB": 0.004,
+      "artifacts_delta_MiB": 0.0,
+      "flags": [],
+      "samples": 2
+    },
+    "lineage79a-probe": {
+      "wall_seconds": 0.884,
+      "child_cpu_s": 0.422,
+      "peak_sampled_PSS_MiB": 4.67,
+      "child_block_writes_MiB": 0.004,
+      "artifacts_delta_MiB": 0.0,
+      "flags": [],
+      "samples": 1
+    },
+    "lineage79a-paint": {
+      "wall_seconds": 0.981,
+      "child_cpu_s": 0.732,
+      "peak_sampled_PSS_MiB": 4.43,
+      "child_block_writes_MiB": 0.066,
+      "artifacts_delta_MiB": 0.0,
+      "flags": [],
+      "samples": 1
+    },
+    "lineage79-approved": {
+      "wall_seconds": 7.53,
+      "child_cpu_s": 2.07,
+      "peak_sampled_PSS_MiB": 81.34,
+      "child_block_writes_MiB": 0.062,
+      "artifacts_delta_MiB": 0.004,
+      "flags": [],
+      "samples": 8
+    }
+  }
+}
