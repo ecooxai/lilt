@@ -1,0 +1,18 @@
+V8 prebuilt dependency cache (release SHA-256 is a digest, not a detached signature; verify against tools/v8.sh, tools/v8_temporal.sh, tools/v8_icu.sh).
+982619632b78887f1895b063e96e8c3cc7f99283337c8abbd05aa71635de613c  build/deps/v8/icu/icu4c-78.3-data-bin-l.zip
+8a2a1f001e756a9f5f2d175a9965c4c0b3a054f09f30de3a75ab49765f2deb36  build/deps/v8/temporal/temporal_capi-0.2.3.crate
+f122dc10a7007ed2f7473c3f99abef18d728f78b12bbc110ebf3254bd5d21985  build/deps/v8/v158.1.0/aarch64-apple-darwin/librusty_v8_release_aarch64-apple-darwin.a.gz
+cba08428385cbcd7f62e0ebd47646a65656372d6e762356f7212cb0d5dfafbe7  build/deps/v8/v158.1.0/aarch64-unknown-linux-gnu/librusty_v8_release_aarch64-unknown-linux-gnu.a.gz
+7df8397d1e516232b0d773368c346f9d1e242bc6819a1304391d3e565708e603  build/deps/v8/v158.1.0/x86_64-apple-darwin/librusty_v8_release_x86_64-apple-darwin.a.gz
+c5182b69b5530da17d086a99deb595509af439cc26cc3612713087ebd75b7894  build/deps/v8/v158.1.0/x86_64-unknown-linux-gnu/librusty_v8_release_x86_64-unknown-linux-gnu.a.gz
+Locally compiled dependency (do not copy; rebuild from locked Cargo package):
+83e0957444e9ec95ee3ee8b9bc0eae61937f17418ebf2e4938e535b7b5ad6013  build/deps/v8/temporal/libtemporal_capi.a
+03ea142dc39adb71f40fa33b91e22c254e36b65f8082867c891684f629bdafbb  build/deps/v8/temporal/temporal_capi-0.2.3/Cargo.lock
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5

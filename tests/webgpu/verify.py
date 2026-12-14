@@ -1,7 +1,9 @@
 """Inspect real Lilt Cairo PNGs for fixed local WebGPU fixtures. Not WPT."""
 from pathlib import Path
 from PIL import Image
-import hashlib,json,os,re,subprocess,time
+import hashlib,json,os,re,subprocess,time,sys
+if sys.argv[1:] not in ([],["--v8"]):raise SystemExit("usage: verify.py [--v8]")
+v8=bool(sys.argv[1:])
 ROOT=Path('tmp/webgpu');ROOT.mkdir(parents=True,exist_ok=True)
 results=[]
 for selected,mode in [('none','none'),('cpu','lavapipe'),('hardware','vulkan')]:
@@ -9,7 +11,7 @@ for selected,mode in [('none','none'),('cpu','lavapipe'),('hardware','vulkan')]:
         output=ROOT/f'{mode}-{case}.png'
         if output.exists():output.unlink()
         start=time.monotonic()
-        p=subprocess.run(['build/lilt-webgpu',selected,str(case)],text=True,capture_output=True,timeout=10,
+        p=subprocess.run(['build/lilt-webgpu',selected,str(case),*sys.argv[1:]],text=True,capture_output=True,timeout=10,
               env={'PATH':'/usr/bin:/bin','LANG':'C.UTF-8','HOME':str(ROOT.resolve()),'NO_AT_BRIDGE':'1'})
         if p.returncode:raise RuntimeError((selected,case,p.returncode,p.stdout[-150:],p.stderr[-330:]))
         fields=dict(re.findall(r'(\w+)=([^ ]+)',p.stdout.strip()))
@@ -43,5 +45,5 @@ for selected,mode in [('none','none'),('cpu','lavapipe'),('hardware','vulkan')]:
                  checked_pixels=57600,affected_pixels=count,unique_colors=len(colors),
                  elapsed=round(time.monotonic()-start,3),sha256=hashlib.sha256(output.read_bytes()).hexdigest())
         results.append(row);print(mode,case,fields['title'],count,len(colors),row['elapsed'],flush=True)
-(ROOT/'pixels.json').write_text(json.dumps(results,indent=2)+'\n')
+(ROOT/('pixels-v8.json' if v8 else 'pixels.json')).write_text(json.dumps(results,indent=2)+'\n')
 print('PASS 9/9 local WebGPU fixture frames, 518400 inspected panel pixels; synthetic-only, not full WebGPU or FPS')

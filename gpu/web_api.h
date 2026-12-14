@@ -100,7 +100,7 @@ static LgWebSlot *lgw_slot(JSValueConst value,LgWebKind kind) {
     if (JS_IsObject(value)) {
         for (unsigned i=0;i<lgw.used;++i) {
             LgWebSlot *h=&lgw.slots[i];
-            if (h->kind==kind && JS_VALUE_GET_PTR(value)==JS_VALUE_GET_PTR(h->object))
+            if (h->kind==kind && vm_same_object(value,h->object))
                 return h;
         }
     }

@@ -136,7 +136,11 @@ def main():
     for job in "build smoke static blink dynamic wide audit flex sync".split():
         result = load(P(f"{stem}-{job}.json"),job not in ("build","smoke"))
         check(not result["exit_code"] and not result["flags"], f"failed or flagged: {job}")
-    SHA.update({k:digest(ROOT / "build" / k) for k in ("lilt","lilt-js")})
+    dynamic = load(ROOT / "tools" / "dynamic" / ".work" / "lilt.json")
+    worker = dynamic.get("js_worker", "lilt-js")
+    check(worker in ("lilt-js", "lilt-js-v8"), "unexpected worker identity")
+    SHA.update({"lilt":digest(ROOT / "build" / "lilt"),
+                "lilt-js":digest(ROOT / "build" / worker)})
     print("suite both chrome_only lilt_only neither lilt_timeout chrome_timeout")
     images("static",42,"wpt","lilt.json","results/chrome-156.json","result")
     images("blink",16,"wpt","blink-lilt.json","results/blink-chrome-156.json","result")
@@ -165,7 +169,7 @@ def main():
                         for row in r["rows"]],r["revision"],
                "same URL vectors, C probe vs native Chrome URL")
     report = dict(recorded_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                  gate=args.gate,sha256=SHA,source_digest=FILES,
+                  gate=args.gate,js_worker=worker,sha256=SHA,source_digest=FILES,
                   note="Selected samples only. No combined WPT rate. Not page-speed or site proof.",
                   suites=SUMMARY)
     args.out.parent.mkdir(parents=True, exist_ok=True)

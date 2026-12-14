@@ -44,6 +44,27 @@ def take(p,size,deadline):
     return data
 
 
+def verify_v8_layout(status,maps):
+    # This opt-in engine reserves large inaccessible regions before confinement.
+    # Require an independently checked spendable address budget no larger than
+    # the ordinary observer's. Cap writable data separately in the child.
+    mib=1024*1024
+    for key in ("VmData","VmRSS"):
+        kb,unit=status[key].split()
+        require(unit=="kB" and 0<int(kb)<=96*1024,"V8 memory measurement: "+key)
+    inaccessible=0
+    end=0
+    for row in maps.splitlines():
+        cols=row.split(None,5)
+        require(len(cols)>=5,"V8 mapping metadata")
+        lo,hi=(int(t,16) for t in cols[0].split("-"))
+        require(end<=lo<hi and "wx" not in cols[1],"V8 map permissions or range")
+        end=hi
+        if len(cols)==5 and cols[1]=="---p" and cols[3]=="00:00" and cols[4]=="0":
+            inaccessible+=hi-lo
+    require(0<17240*mib-inaccessible<=256*mib,"V8 inaccessible address reservation")
+
+
 def verify(pid,expected_hash):
     root=Path("/proc")/str(pid)
     running=root/"exe"
@@ -57,8 +78,15 @@ def verify(pid,expected_hash):
     require(set(pipes)=={"0","1"} and all(x.startswith("pipe:[") for x in pipes.values()))
     require(pipes["0"]!=pipes["1"])
     limits=(root/"limits").read_text().splitlines()
-    for key,value in (("Max cpu time",2),("Max open files",2),("Max file size",0),
-                      ("Max core file size",0),("Max address space",268435456)):
+    common=(("Max open files",2),("Max file size",0),("Max core file size",0))
+    v8_root=Path("build/isolated/v8").resolve()
+    if BINARY in (v8_root/"lilt-page",v8_root/"lilt-bundle"):
+        verify_v8_layout(status,(root/"maps").read_text())
+        expected=common+(("Max cpu time",1),("Max data size",96*1024**2),
+                         ("Max address space",17240*1024**2))
+    else:
+        expected=common+(("Max cpu time",2),("Max address space",268435456))
+    for key,value in expected:
         line=next(t for t in limits if t.startswith(key))
         require([int(x) for x in line[len(key):].split()[:2]]==[value,value])
 

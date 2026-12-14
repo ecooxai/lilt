@@ -93,11 +93,24 @@ static int write_attr_from(JSContext *c,unsigned i,DomAttr *a,const char *ns,con
 static int write_attr(JSContext *c,unsigned i,DomAttr *a,const char *ns,const char *name,const char *value){
     return write_attr_from(c,i,a,ns,name,value,NULL);
 }
-/* Reflection descriptors keep IDL writes, tokens, style and selectors in sync.
- * The bound numeric node index is created by C, not read from script input. */
-static JSValue attr_reflect(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int op,JSValue *bound){
-    (void)self;
-    int i=JS_VALUE_GET_INT(bound[0]),k=op%4;
+/* Resolve the actual Web IDL receiver, not a JS-supplied index and not the
+ * first owner of a borrowed getter/setter. One copy per realm avoids a pair
+ * of new native functions for every property on every DOM node. CSS text
+ * has its own wrapper; only an exact registered style object can mutate it. */
+static JSValue attr_styles[NODES],attr_hooks[8];
+static unsigned attr_nhooks;
+static void attr_finish(JSContext *c){
+    for(unsigned i=0;i<page.count;i++)JS_FreeValue(c,attr_styles[i]);
+    for(unsigned i=0;i<attr_nhooks;i++)JS_FreeValue(c,attr_hooks[i]);
+    attr_nhooks=0;
+}
+static JSValue attr_reflect(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int op){
+    int k=op%4,i=-1;
+    if(k==2){
+        for(unsigned j=0;j<page.count;j++)if(vm_same_object(self,attr_styles[j])){i=(int)j;break;}
+    }else i=node_id(self);
+    if(i<0||(k==3&&strcmp(page.nodes[i].name,"style")))
+        return JS_ThrowTypeError(c,"Invalid attribute receiver");
     const char *name=core_names[k];
     DomAttr *a=attr_lookup((unsigned)i,"",name);
     if(op<4)return JS_NewString(c,a?a->value:"");
@@ -206,14 +219,21 @@ static int attr_idl_init(JSContext *c,unsigned i,JSValue o){
 }
 static int attr_init(JSContext *c,unsigned i,JSValue o,JSValue style){
     if(attr_idl_init(c,i,o)<0)return -1;
-    JNode *n=&page.nodes[i];JSValue bound=JS_NewInt32(c,(int)i);
+    JNode *n=&page.nodes[i];
+    attr_styles[i]=JS_DupValue(c,style);
+    while(attr_nhooks<8){
+        unsigned j=attr_nhooks;
+        JSValue fn=JS_NewCFunctionMagic(c,attr_reflect,core_fields[j%4],j>=4,JS_CFUNC_generic_magic,(int)j);
+        if(JS_IsException(fn))return -1;
+        attr_hooks[attr_nhooks++]=fn;
+    }
     const char *values[]={n->id,n->classes,n->style,n->media};
     for(int k=0;k<4;k++){
         if((n->present&(1u<<k))&&write_attr(c,i,NULL,"",core_names[k],values[k]))return -1;
         if(k==3&&strcmp(n->name,"style"))continue;
         JSAtom key=JS_NewAtom(c,core_fields[k]);
         int ok=JS_DefinePropertyGetSet(c,k==2?style:o,key,
-            JS_NewCFunctionData(c,attr_reflect,0,k,1,&bound),JS_NewCFunctionData(c,attr_reflect,1,k+4,1,&bound),JS_PROP_ENUMERABLE);
+            JS_DupValue(c,attr_hooks[k]),JS_DupValue(c,attr_hooks[k+4]),JS_PROP_ENUMERABLE);
         JS_FreeAtom(c,key);if(ok<0)return -1;
     }
     for(unsigned j=0;j<EXTRA_ATTRS;j++){

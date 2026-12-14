@@ -8,17 +8,34 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #endif
-static inline GSubprocess *local_worker(const char *name,const char *arg){
+static inline char *local_worker_sibling(const char *name){
 #ifdef __linux__
     /* Only a regular, installed sibling of the host process; never search
      * PATH or the document directory. The installation itself is trusted. */
     g_autofree char *exe=g_file_read_link("/proc/self/exe",NULL);
     if(!exe)return NULL;
     g_autofree char *dir=g_path_get_dirname(exe);
-    g_autofree char *file=g_build_filename(dir,name,NULL);
+    return g_build_filename(dir,name,NULL);
+#else
+    (void)name;return NULL;
+#endif
+}
+static inline char *local_worker_path(const char *name){
+#ifdef __linux__
+    g_autofree char *file=local_worker_sibling(name);
+    if(!file)return NULL;
     struct stat st;
     if(lstat(file,&st)||!S_ISREG(st.st_mode)||!((st.st_uid==geteuid())||st.st_uid==0)||
        st.st_mode&(S_ISUID|S_ISGID|S_IWOTH))return NULL;
+    return g_steal_pointer(&file);
+#else
+    (void)name;return NULL;
+#endif
+}
+static inline GSubprocess *local_worker(const char *name,const char *arg){
+#ifdef __linux__
+    g_autofree char *file=local_worker_path(name);
+    if(!file)return NULL;
     g_autoptr(GSubprocessLauncher) launch=g_subprocess_launcher_new(
         G_SUBPROCESS_FLAGS_STDIN_PIPE|G_SUBPROCESS_FLAGS_STDOUT_PIPE|G_SUBPROCESS_FLAGS_STDERR_SILENCE);
     char *environment[]={"LANG=C","TZ=UTC",NULL};

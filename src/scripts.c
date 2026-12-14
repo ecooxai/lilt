@@ -2,6 +2,7 @@
 #include "lilt.h"
 #include "worker_io.h"
 #include "identity.h"
+#include "js_choice.h"
 #include "controls.h"
 #include "script_wire.h"
 #include "custom_name.h"
@@ -671,7 +672,8 @@ static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
 #ifdef LILT_TEST_NETWORK
     const char *worker_name="lilt-js-trial";
 #else
-    const char *worker_name="lilt-js";
+    const char *worker_name=engine_worker(engine_current());
+    if(!worker_name){g_free(p);return;}
 #endif
     GSubprocess *proc=local_worker(worker_name,interactive?"--local-events":NULL);
     if(!proc){g_free(p);return;}

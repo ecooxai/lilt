@@ -5,7 +5,7 @@ SYS_LIBS := $(shell pkg-config --libs $(PKGS))
 CPPFLAGS += -I. $(SYS_CFLAGS)
 CFLAGS ?= -std=c11 -O2 -g -Wall -Wextra -Wpedantic
 LDLIBS += $(SYS_LIBS) -lm -pthread
-ENGINE = src/origin.c src/policy.c src/stream.c src/record.c src/controls.c src/identity.c src/compositor.c src/scripts.c src/dom.c src/net.c src/navigation.c src/find.c src/color.c src/style.c src/render.c src/home.c
+ENGINE = src/origin.c src/policy.c src/stream.c src/record.c src/controls.c src/identity.c src/js_choice.c src/compositor.c src/scripts.c src/dom.c src/net.c src/navigation.c src/find.c src/color.c src/style.c src/render.c src/home.c
 MEDIA = $(wildcard media/*.c) media/mse/mse.c media/dual/dual.c
 ISOLATION_READY := $(shell test -r media/decoder/build.sh && sh media/decoder/build.sh --available && echo yes)
 ifeq ($(ISOLATION_READY),yes)
@@ -147,6 +147,7 @@ ifneq ($(MEDIA_ISOLATION),)
 SMOKE_LANES += decoder timing stages trial-seek trial-start local-seek local-start
 endif
 LILT_TEST_JOBS ?= 6
+LILT_X_OFFSET ?= 0
 .PHONY: test-build smoke parallel-smoke $(addprefix smoke-,$(SMOKE_LANES))
 ifeq ($(shell uname -s),Linux)
 $(TEST_BINS) build/lilt: | build/lilt-raster build/lilt-markup
@@ -178,7 +179,7 @@ private-local-start: BASE_X=210
 private-local-seek: BASE_X=220
 private-%:
 	+@env NO_AT_BRIDGE=1 SDL_AUDIODRIVER=dummy LP_NUM_THREADS=2 \
-	  xvfb-run -a -n $(BASE_X) -s "-screen 0 1280x900x24 +extension GLX" \
+	  xvfb-run -a -n $$(( $(BASE_X) + $(LILT_X_OFFSET) )) -s "-screen 0 1280x900x24 +extension GLX" \
 	  $(MAKE) --no-print-directory -s smoke-$*
 
 smoke-core:
@@ -257,3 +258,53 @@ build/youtube-controls: tests/youtube_controls.c src/browser.c $(APP_SUPPORT) sr
 build/preview-test: tests/preview.c src/browser.c $(APP_SUPPORT) src/lilt.h
 	@mkdir -p build
 	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< $(APP_SUPPORT) $(LDLIBS) -o $@
+
+# Explicit dual-engine package. The historical "all" and "scripts" builds
+# remain available without fetching V8. The network trial worker is separate.
+V8_ARCH := $(shell uname -m)
+V8_DIR := build/deps/v8
+V8_DIST := $(V8_DIR)/v158.1.0/$(V8_ARCH)-unknown-linux-gnu/v8.a
+V8_TEMPORAL := $(V8_DIR)/temporal/libtemporal_capi.a
+V8_ICU := $(V8_DIR)/icu/icu.o
+V8_LIBS := $(V8_DIST) $(V8_TEMPORAL) $(V8_ICU)
+V8_HEADERS := $(wildcard src/*.h) $(wildcard src/v8/*.h) $(URL_CORE)
+.PHONY: browser v8 v8-archives
+browser: all scripts v8
+v8: build/lilt-js-v8.required
+build/lilt-js-v8.required: build/lilt-js-v8
+	@printf 'v8\n' > $@.new
+	@mv -f $@.new $@
+v8-archives:
+	@for t in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-apple-darwin aarch64-apple-darwin; do \
+		sh tools/v8.sh "$$t" --archive-only || exit 1; done
+$(V8_DIST): tools/v8.sh
+	sh tools/v8.sh $(V8_ARCH)-unknown-linux-gnu
+$(V8_TEMPORAL): tools/v8_temporal.sh
+	sh tools/v8_temporal.sh
+$(V8_ICU): tools/v8_icu.sh
+	sh tools/v8_icu.sh
+build/lilt-js-v8-trial: private V8_FLAGS = -DLILT_TEST_NETWORK
+build/lilt-js-gpu-v8: private V8_FLAGS = -DLILT_LOCAL_WEBGPU
+build/lilt-js-v8 build/lilt-js-v8-trial build/lilt-js-gpu-v8: src/js_worker.c $(V8_HEADERS) $(V8_LIBS)
+	$(CC) $(JS_CFLAGS) -DLILT_V8 $(V8_FLAGS) src/js_worker.c src/origin.c media/mse/mse.c media/timeline/timeline.c \
+		-Wl,--gc-sections,-z,noexecstack -s $(V8_LIBS) -lstdc++ -lm -ldl -pthread $(shell pkg-config --libs gio-2.0) -o $@.new
+	mv -f $@.new $@
+
+build/test-js-choice: tests/js_choice.c src/browser.c $(APP_SUPPORT) src/lilt.h src/js_choice.h
+	@mkdir -p build
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< $(APP_SUPPORT) $(LDLIBS) -o $@
+-include build/test-js-choice.d
+.PHONY: engine-check
+engine-check: browser build/test-js-choice
+	@mkdir -p tmp
+	xvfb-run -a -n 250 -s '-screen 0 1280x900x24' /usr/bin/python3 tests/dual_vm.py
+
+.PHONY: engine-fixture-build engine-fixture-check
+engine-fixture-build: browser build/lilt-js-v8-trial build/trial-loader build/trial-gtk
+engine-fixture-check: engine-fixture-build
+	@mkdir -p tmp
+	/usr/bin/python3 tests/v8_fixture.py network
+ifneq ($(MEDIA_ISOLATION),)
+	/usr/bin/python3 tests/v8_fixture.py gtk
+	/usr/bin/python3 tests/v8_fixture.py scale
+endif

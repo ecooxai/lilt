@@ -15,9 +15,16 @@ static int restricted(void){
     if(fstat(0,&st)||!S_ISFIFO(st.st_mode)||fstat(1,&st)||!S_ISFIFO(st.st_mode))return 0;
     if(syscall(SYS_close_range,2u,UINT_MAX,0u)!=0)return 0;
     if(clearenv()!=0)return 0;
-    const struct rlimit cpu={2,2},mem={256u*1024*1024,256u*1024*1024},zero={0,0},pipes={2,2};
+    const struct rlimit zero={0,0},pipes={2,2};
+#ifdef LILT_V8_OBSERVER
+    extern int isolated_v8_start(void);
+    if(setrlimit(RLIMIT_CORE,&zero)||setrlimit(RLIMIT_FSIZE,&zero)||
+       setrlimit(RLIMIT_NOFILE,&pipes)||!isolated_v8_start())return 0;
+#else
+    const struct rlimit cpu={2,2},mem={256u*1024*1024,256u*1024*1024};
     if(setrlimit(RLIMIT_CORE,&zero)||setrlimit(RLIMIT_FSIZE,&zero)||setrlimit(RLIMIT_NOFILE,&pipes)||
        setrlimit(RLIMIT_CPU,&cpu)||setrlimit(RLIMIT_AS,&mem))return 0;
+#endif
     alarm(3);
     if(protect())return 0;
     /* Harmless probes of our own boundary. No connection to a service.

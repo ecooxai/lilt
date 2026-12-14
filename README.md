@@ -39,10 +39,17 @@ legacy local-only process path. See [decoder setup and licensing](media/decoder/
 Tests can use Xvfb.
 
     cd ~/project/lilt
-    make -j30
+    make -j5 browser
     DISPLAY=:100 ./build/lilt
     ./build/lilt --cpu https://example.org/
     ./build/lilt --dump --width 800 --height 600 --screenshot page.png about:home
+
+The full build defaults to **V8**. Choose **Settings → JavaScript engine**
+to switch to the original **QuickJS** backend; save and reload. The option
+changes the VM, not what scripts are allowed to do. See [engine setup and
+verification](docs/javascript-engines.md) for direct archive pins, the
+third-party Temporal build dependency, a local test and the lightweight
+`make all scripts` variant. Lilt and its engine bridge stay in C11.
 
 Use your own DISPLAY if :100 is not available. The UI auto-selects GPU
 composition when a supported hardware context is available, otherwise Cairo.
@@ -187,10 +194,11 @@ XHTML style and script content decode character references outside CDATA, but
 there is no standalone XML parser. Unicode and accessibility remain incomplete. No full cookie/session, storage, extension or download
 system is implemented.
 
-An **optional Linux-only local JavaScript experiment** builds a standalone C
-QuickJS core (not its OS/std modules) from the official pinned archive checked
+The **Linux-only local JavaScript experiment** uses an isolated
+[V8 worker](docs/javascript-engines.md) by default in the dual package.
+Its alternate engine builds a standalone C QuickJS core (not its OS/std modules) from the official pinned archive checked
 by SHA-256. See tools/quickjs.sh. Its MIT license is copied to
-build/deps/LICENSE.quickjs. The worker runs in its own process on Linux
+build/deps/LICENSE.quickjs. The QuickJS worker runs in its own process on Linux
 x86-64 or AArch64, with a syscall filter, a 16 MiB JS heap, address-space,
 execution-time and stack limits. A small validated message transfers text,
 class and style changes back to Lilt. This is not a security audit or a

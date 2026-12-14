@@ -8,6 +8,17 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 
 ## Verified
 
+- 18:55 UTC, V8 workstream through cae5d22 (integrates primary 834558a).
+  The dual package (`make browser`) defaults to V8; Settings also offers
+  the existing QuickJS backend, not a new independent JS interpreter.
+  [Build and limits](../docs/javascript-engines.md), [paired checks](../evidence/standards/v8-cae5d22.json).
+  On WTDLA Linux x86-64, 937 selected case outcomes plus 76 auxiliary
+  checks agreed between workers; shared failures are not passes. V8
+  exercised 620 private network cases, two GTK media paths and both
+  engines returned identical PNGs for nine synthetic WebGPU frames.
+  Input permissions and ordinary-site script policy did not change.
+  The main checkout owns :100 refresh and any later live-site experiments.
+
 - Linux display :100; never capture other applications. Native CPU GUI,
   page navigation, scrolling and tabs. The GL compositor was checked using
   an isolated framebuffer on :100 llvmpipe and :0 Tesla T4. No physical
