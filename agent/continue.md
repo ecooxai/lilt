@@ -296,6 +296,13 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   transfer, not web-site networking. 117.43s smoke, 64.08 CPU-s, 250 MiB
   sampled PSS, 41.09 MiB writes, +3.90 MiB artifacts. Public JavaScript still
   off.
+- edeaeb4 49/100: Progressive playback of independent SourceBuffers.
+  Two-track MP4 and WebM opened before the last byte. Real local pointer
+  tests and 20 controlled HTTPS requests checked four visible frames, two
+  stalls and two endings. PCM consumed by a clocked in-memory sink only:
+  48,640 and 48,000 samples. Smoke 133.98s, 70.58 CPU-s, 247.5 MiB sampled
+  PSS, 43.75 MiB writes, +6.07 MiB artifacts. Prior standards subsets held.
+  No public streaming.
 
 ## Next priorities
 

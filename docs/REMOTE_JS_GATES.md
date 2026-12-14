@@ -114,6 +114,10 @@ for these checks. Keep the ordinary :100 preview script-free during development.
   realm; support for explicit cancellation in the private origin test runner.
   Request metadata never grants network permission. The test runner still
   brokers only validated local same-origin GETs; public pages have no JS.
+* **edeaeb4:** separate audio/video SourceBuffers now advance before the last
+  segment in private GTK and ordinary local-script trials. Independent bounded
+  queues stop the presentation clock while either active track waits. Audio
+  samples are consumed in memory; no real speaker or web player is involved.
 * **Next:** advance streaming, task execution and policy-enforced resource
   loaders using controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any

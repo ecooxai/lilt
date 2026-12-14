@@ -638,6 +638,17 @@
       "pacific": "2026-12-14 05:29:39 PST",
       "elapsed_seconds": 16052,
       "elapsed": "04:27:32"
+    },
+    {
+      "commit": "edeaeb4ac00e73267d20adb26e13c3829afe1ae1",
+      "score": 49,
+      "title": "Progressive playback of independent SourceBuffers",
+      "proof": "Two-track MP4 and WebM opened before the last byte. Real local pointer tests and 20 controlled HTTPS requests checked four visible frames, two stalls and two endings. PCM consumed by a clocked in-memory sink only: 48,640 and 48,000 samples. Smoke 133.98s, 70.58 CPU-s, 247.5 MiB sampled PSS, 43.75 MiB writes, +6.07 MiB artifacts. Prior standards subsets held. No public streaming.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 13:37:19 UTC",
+      "pacific": "2026-12-14 05:37:19 PST",
+      "elapsed_seconds": 16512,
+      "elapsed": "04:35:12"
     }
   ],
   "visuals": [
@@ -904,6 +915,42 @@
       "elapsed_seconds": 15153,
       "elapsed": "04:12:33",
       "sha256": "2bd0570369bcaf33a040b034d64c1d2648d6a031ab9368a4045ee434c56bd73d"
+    },
+    {
+      "title": "Split sources · First piece",
+      "description": "Re-created with pre-commit c038626e / worker b694376c, private GTK on loopback HTTPS. Synthetic independent MP4 sources. Muted, pre-EOF. No public site.",
+      "file": "visuals/split-lab-1.png",
+      "checkpoint": "edeaeb4",
+      "captured": "2026-12-14T13:39:53.621455+00:00",
+      "utc": "2026-12-14 13:39:53 UTC",
+      "pacific": "2026-12-14 05:39:53 PST",
+      "elapsed_seconds": 16666,
+      "elapsed": "04:37:46",
+      "sha256": "02c8f39456224069cd861831e796e8293e25281fdf280b25bc080bd51831aee1"
+    },
+    {
+      "title": "Split sources · Waiting for input",
+      "description": "Re-created with pre-commit c038626e / worker b694376c, private GTK on loopback HTTPS. Synthetic independent MP4 sources. Muted, pre-EOF. No public site.",
+      "file": "visuals/split-lab-2.png",
+      "checkpoint": "edeaeb4",
+      "captured": "2026-12-14T13:39:54.333459+00:00",
+      "utc": "2026-12-14 13:39:54 UTC",
+      "pacific": "2026-12-14 05:39:54 PST",
+      "elapsed_seconds": 16667,
+      "elapsed": "04:37:47",
+      "sha256": "c6cf0f9e6bc3f8ce7d0bff8791b0ac4e6d12ece0b41f90ebb1ad945d990b9e73"
+    },
+    {
+      "title": "Split sources · Three pieces",
+      "description": "Re-created with pre-commit c038626e / worker b694376c, private GTK on loopback HTTPS. Synthetic independent MP4 sources. Muted, pre-EOF. No public site.",
+      "file": "visuals/split-lab-3.png",
+      "checkpoint": "edeaeb4",
+      "captured": "2026-12-14T13:39:55.224463+00:00",
+      "utc": "2026-12-14 13:39:55 UTC",
+      "pacific": "2026-12-14 05:39:55 PST",
+      "elapsed_seconds": 16668,
+      "elapsed": "04:37:48",
+      "sha256": "548581d667b98a56f677052133d384149033b3a952b676835fdbf00bbf5bc72f"
     }
   ],
   "firsts": {

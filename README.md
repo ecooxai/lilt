@@ -233,14 +233,14 @@ One combined SourceBuffer, or separate video and audio SourceBuffers, accept
 up to 64 nonempty pieces and 4 MiB total per document. The supported pairs
 are fragmented MP4 with H.264 and AAC, or WebM with VP9 and Opus. Calls
 copy their input; update and abort events run as queued jobs. In the
-Linux isolated build, a user gesture can start a **muted** muxed clip
-with just its initial bytes available. Complete segments are reparsed in
-the host and queued to an isolated decoder. When the input queue empties,
-the presentation clock holds until more decoded data is available. At
-endOfStream the final seal must match previously accepted prefixes. The
-separate-track path still waits for the full clip. After a deliberate click,
-the [restricted packet worker](media/dual/README.md) joins separate tracks
-without transcoding. Play promises resolve on decoded playback, not on
+Linux isolated build, a user gesture can start **muted** playback with
+only the initial bytes of a combined clip or both tracks. The host validates
+each append and queues it to a restricted decoder. [Split playback](media/splitprogress/README.md)
+uses independent queues and clocks real decoded PCM to memory, not speakers.
+When either active track runs out, the presentation clock holds until more
+data arrives. At endOfStream the final seal must match every prior prefix.
+For already complete clips the [packet worker](media/dual/README.md) can
+also join separate tracks without transcoding. Play promises resolve on decoded playback, not on
 enqueue. Synthetic UI checks observe metadata, the media clock, pause,
 resume, end, replay, seek, volume changes and navigation cleanup.
 
@@ -278,8 +278,9 @@ separate track assembly, replay, frame colors and a dummy audio sink.
 The MP4 page loads its pieces immediately; the WebM page requests them
 after a button click. These two buffer fully before playback. Separate
 `tests/trial_prefix.py` fixtures exercise pre-EOF playback, starvation and
-recovery with multiplexed streams. `tests/local_prefix.py` repeats the color
-and time checks using real clicks on the ordinary desktop binary. Two additional
+recovery. `tests/local_prefix.py` repeats the color and time checks using
+real clicks on the ordinary desktop binary. Both support `--split` for
+independent SourceBuffers, including `--write-demo --split`. Two additional
 pages verify that switching tabs preserves the correct identity and that a
 late reply cannot update a replacement document. This does not show public
 streaming. The worker never controls network sockets, and these fixtures
