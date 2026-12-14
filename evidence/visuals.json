@@ -19,5 +19,12 @@
     "checkpoint": "accbf42",
     "file": "visuals/ua-controls.png",
     "captured": "2026-12-14T09:57:39.457195+00:00"
+  },
+  {
+    "title": "Playing inside the page",
+    "description": "Original local GTK smoke using synthetic media. Captured page surface, not an online player.",
+    "checkpoint": "1bef94f",
+    "file": "visuals/inline-video.png",
+    "captured": "2026-12-14T10:12:27.213701+00:00"
   }
 ]

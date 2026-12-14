@@ -209,6 +209,50 @@
       "pacific": "2026-12-14 01:58:58 PST",
       "elapsed_seconds": 3411,
       "elapsed": "00:56:51"
+    },
+    {
+      "commit": "e36205c3a82fff54925d467dc449df0ab0928682",
+      "score": 13,
+      "title": "Independent network dispatch",
+      "proof": "HTTP/2 callbacks stay on the navigation worker context, not GTK. Public Google form reached a redirect prompt, not a real results list.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 10:08:28 UTC",
+      "pacific": "2026-12-14 02:08:28 PST",
+      "elapsed_seconds": 3981,
+      "elapsed": "01:06:21"
+    },
+    {
+      "commit": "df9d2cd432e133694dfdc665ce00be760f0e5438",
+      "score": 13,
+      "title": "Bounded byte-only video decoder",
+      "proof": "MP4/WebM frame read, seek, EOF, invalid input and cancellation: four checks normally and four with sanitizers. 24 fps normalized, not adaptive streaming.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 10:10:05 UTC",
+      "pacific": "2026-12-14 02:10:05 PST",
+      "elapsed_seconds": 4078,
+      "elapsed": "01:07:58"
+    },
+    {
+      "commit": "ecca59362432f8d699e51ef55eaf25f4c669249b",
+      "score": 14,
+      "title": "Implied DOM and empty boxes",
+      "proof": "Dynamic CSS 2 → 7 qualifying matches of 22, 12 → 2 script errors. Static WPT 42/42 and Blink 16/16. 34.657 s isolated smoke. [Report](../tools/dynamic/results/ce27c5e141.json).",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 10:10:26 UTC",
+      "pacific": "2026-12-14 02:10:26 PST",
+      "elapsed_seconds": 4099,
+      "elapsed": "01:08:19"
+    },
+    {
+      "commit": "1bef94f3f63cfa041ca835c2f92f3a970fb0e7a2",
+      "score": 15,
+      "title": "Video inside an HTML page",
+      "proof": "18 GTK states; seven synthetic loopback requests, double-buffered playback, pause, seek, tab switch and detached player. 2.283 s build, 3.920 s control test, 40.798 s full smoke. Static 42/42 and 16/16; scripted 7/22. Not YouTube.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 10:13:02 UTC",
+      "pacific": "2026-12-14 02:13:02 PST",
+      "elapsed_seconds": 4255,
+      "elapsed": "01:10:55"
     }
   ],
   "visuals": [
@@ -247,6 +291,18 @@
       "elapsed_seconds": 3332,
       "elapsed": "00:55:32",
       "sha256": "b475074c51b06d45e91de58421582d92dd20e5255486c7037f6b7b39c72b19de"
+    },
+    {
+      "title": "Playing inside the page",
+      "description": "Original local GTK smoke using synthetic media. Captured page surface, not an online player.",
+      "checkpoint": "1bef94f",
+      "file": "visuals/inline-video.png",
+      "captured": "2026-12-14T10:12:27.213701+00:00",
+      "utc": "2026-12-14 10:12:27 UTC",
+      "pacific": "2026-12-14 02:12:27 PST",
+      "elapsed_seconds": 4220,
+      "elapsed": "01:10:20",
+      "sha256": "db2d3633b2cde7d9c69eefd43dd40a0f391b56811ab42007593b17067de5a92a"
     }
   ],
   "firsts": {

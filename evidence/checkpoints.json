@@ -112,5 +112,29 @@
     13,
     "Multiline search activation",
     "12 synthetic GTK states and six exact local requests, Ctrl+Enter and UTF-8 form submission verified. Not a Google result."
+  ],
+  [
+    "e36205c",
+    13,
+    "Independent network dispatch",
+    "HTTP/2 callbacks stay on the navigation worker context, not GTK. Public Google form reached a redirect prompt, not a real results list."
+  ],
+  [
+    "df9d2cd",
+    13,
+    "Bounded byte-only video decoder",
+    "MP4/WebM frame read, seek, EOF, invalid input and cancellation: four checks normally and four with sanitizers. 24 fps normalized, not adaptive streaming."
+  ],
+  [
+    "ecca593",
+    14,
+    "Implied DOM and empty boxes",
+    "Dynamic CSS 2 → 7 qualifying matches of 22, 12 → 2 script errors. Static WPT 42/42 and Blink 16/16. 34.657 s isolated smoke. [Report](../tools/dynamic/results/ce27c5e141.json)."
+  ],
+  [
+    "1bef94f",
+    15,
+    "Video inside an HTML page",
+    "18 GTK states; seven synthetic loopback requests, double-buffered playback, pause, seek, tab switch and detached player. 2.283 s build, 3.920 s control test, 40.798 s full smoke. Static 42/42 and 16/16; scripted 7/22. Not YouTube."
   ]
 ]

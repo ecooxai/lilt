@@ -64,6 +64,31 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   Cold command exit studies are not daily browsing measurements. Chrome
   creates a fresh complete profile for each command, unlike Lilt's CLI.
 
+## 10:13 UTC · 15/100 (1bef94f)
+
+- The current preview on :100 is managed **only** by tools/preview.py. Do not
+  run pkill or capture a shared display. After an important verified change,
+  restart the marked instance and verify mapped status plus the three entries
+  in tmp/preview/lilt.log. Preview sites in order: YouTube, ChatGPT, Google.
+  Remote scripts are disabled. A title or HTTP 200 is not site success.
+- ecca593: implied html/head/body plus empty-block margin collapse; 42/42
+  static WPT and 16/16 Blink, seven changed and matching dynamic pairs of
+  22, two script errors. Chrome is 22/22 raw, 19 changed. First-letter cases
+  do not demonstrate correct initial pseudo-element styling. Smoke 34.657 s.
+- 1bef94f: byte-only decoder, 24 fps inline click play/pause, seek, hidden-tab
+  pause, Shift+click pop-out. 2.283 s build, 3.920 s GTK test, 40.798 s full
+  smoke. 18 GTK states, seven loopback requests, red/blue/green frame checks.
+- evidence/index.md and timeline.json are based on Git record timestamps and
+  reviewed safe captures. Only promote three independent app-window captures
+  for each real site workflow after the actual requested behavior is observed.
+  Start = 2026-12-14 09:02:07 UTC. All three unpassed. The public Google form
+  submitted a benign query, then displayed a redirect prompt. Do not present
+  the prompt as results or preserve session-bearing addresses in public docs.
+- C application only. Third-party standalone QuickJS used only in an opt-in
+  local worker with seccomp; no page access to prompt actions or devices.
+  Media code in media/ uses internal bounded input and restricted FFmpeg CLI.
+  Browser tests use external automation only, never an embedded web engine.
+
 ## Next priorities
 
 1. Continue browser interaction and HTML media from controlled fixtures.
@@ -76,4 +101,3 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 4. Run native macOS when connected and repeat Linux on every change. Android
    and daily-site workflows remain open. Do not mistake HTTP status or basic
    static equality for YouTube, security or standards parity.
-

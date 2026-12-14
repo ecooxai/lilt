@@ -73,8 +73,12 @@ Preview startup never enables page scripts.
   POST, passwords, file uploads and cross-origin submissions are not supported.
 - HTML video controls accept co-located local files or same-origin numeric
   loopback clips (16 MiB, WebM or MP4) on explicit click only. No autoplay or
-  preload. The video opens in a player window, not an in-page media pipeline.
-  Only use trusted fixtures. No remote video playback is implied.
+  preload. Click the video to play inline (muted), then click or use Space to
+  pause/resume. Click the seek track or use left/right for a five-second seek.
+  Tabs pause when hidden. Shift+click opens a detached player with optional
+  audio. Inline frames are paced at 24 fps, double-buffered, max 1280×720 and
+  five minutes. [Decoder limits](media/INLINE_VIDEO.md). Trusted fixtures only;
+  this is not remote playback, adaptive streaming or a YouTube implementation.
 
 ### Record a visible page
 
@@ -151,10 +155,15 @@ isolated test Chrome profile: node tests/reference_ua.mjs. Lilt's UA tests
 use a synthetic loopback server and temporary profile. The [reftest
 guide](tools/wpt/README.md) explains pinned revisions, repeat commands, the
 same-engine comparison rule and why a matching pair is not Chrome parity.
+Chronological Git milestones, original safe engineering stills and criteria
+for real-site interactions are in [evidence/index.md](evidence/index.md).
+Update after reviewed milestones with `/usr/bin/python3 tools/timeline.py`.
+Run the CSS/DOM dynamic subset from tools/dynamic with
+`/usr/bin/python3 run.py lilt --jobs 12`. Raw test/ref equality and a
+script-dependent visual difference are separate checks.
 See [current handoff](agent/continue.md) for platform and measurement gaps.
 
 macOS is the first requested native port; the Mac was offline. Linux/X11 is
 the only verified runtime. Android has not been built or tested. A native
 Mac build must replace the Linux-only optional script sandbox with a reviewed
 platform equivalent, and Android still needs a native presentation/input port.
-

@@ -44,6 +44,10 @@ Timestamps are exact Git commit records, not claims about first frame or exact t
 | 2026-12-14 09:54:35 | 2026-12-14 01:54:35 | 00:52:28 | 76027d67 | 12/100 | **Managed preview**. Private marker + owner, PID and start-time checks, graceful replacement on :100. |
 | 2026-12-14 09:58:13 | 2026-12-14 01:58:13 | 00:56:06 | 7150365c | 13/100 | **Local scripted DOM lifecycle**. 17 local checks and 37.148 s integrated smoke pass. Dynamic reftests 2/22 qualifying final matches, not proof of first-letter rendering. Chrome 22 raw, 19 changed vs script-off. [Reports](../tools/dynamic/results/). |
 | 2026-12-14 09:58:58 | 2026-12-14 01:58:58 | 00:56:51 | 53744bb1 | 13/100 | **Multiline search activation**. 12 synthetic GTK states and six exact local requests, Ctrl+Enter and UTF-8 form submission verified. Not a Google result. |
+| 2026-12-14 10:08:28 | 2026-12-14 02:08:28 | 01:06:21 | e36205c3 | 13/100 | **Independent network dispatch**. HTTP/2 callbacks stay on the navigation worker context, not GTK. Public Google form reached a redirect prompt, not a real results list. |
+| 2026-12-14 10:10:05 | 2026-12-14 02:10:05 | 01:07:58 | df9d2cd4 | 13/100 | **Bounded byte-only video decoder**. MP4/WebM frame read, seek, EOF, invalid input and cancellation: four checks normally and four with sanitizers. 24 fps normalized, not adaptive streaming. |
+| 2026-12-14 10:10:26 | 2026-12-14 02:10:26 | 01:08:19 | ecca5936 | 14/100 | **Implied DOM and empty boxes**. Dynamic CSS 2 → 7 qualifying matches of 22, 12 → 2 script errors. Static WPT 42/42 and Blink 16/16. 34.657 s isolated smoke. [Report](../tools/dynamic/results/ce27c5e141.json). |
+| 2026-12-14 10:13:02 | 2026-12-14 02:13:02 | 01:10:55 | 1bef94f3 | 15/100 | **Video inside an HTML page**. 18 GTK states; seven synthetic loopback requests, double-buffered playback, pause, seek, tab switch and detached player. 2.283 s build, 3.920 s control test, 40.798 s full smoke. Static 42/42 and 16/16; scripted 7/22. Not YouTube. |
 
 ## Original safe visuals
 
@@ -52,5 +56,6 @@ Approximate capture times for archived images are original file modification tim
 - [First native window](visuals/first-window.png) · Isolated local home, before initial engine commit · 2026-12-14 09:14:11 UTC / 2026-12-14 01:14:11 PST · +00:12:04 · related f881bc6
 - [Native form rendering](visuals/forms.png) · Synthetic local form fixture · 2026-12-14 09:41:52 UTC / 2026-12-14 01:41:52 PST · +00:39:45 · related 7ed8445
 - [User-Agent settings](visuals/ua-controls.png) · Reproduced during later synthetic GTK smoke testing; actual capture time recorded below · 2026-12-14 09:57:39 UTC / 2026-12-14 01:57:39 PST · +00:55:32 · related accbf42
+- [Playing inside the page](visuals/inline-video.png) · Original local GTK smoke using synthetic media. Captured page surface, not an online player. · 2026-12-14 10:12:27 UTC / 2026-12-14 02:12:27 PST · +01:10:20 · related 1bef94f
 
 Full hashes, UTC timestamps and proofs: [timeline.json](timeline.json). Refresh after review with `/usr/bin/python3 tools/timeline.py`.
