@@ -334,6 +334,14 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   documents and full regression gate passed. Monitored smoke: 184.485 s wall,
   92.482 s child CPU, 245.85 MiB sampled peak PSS, 47.855 MiB writes, +3.86
   MiB artifacts, no flags. Public JavaScript remains disabled.
+- 224a04e 53/100: Bind interpreter replies to the document and action.
+  Each reply now carries a checked document ID, step, type and byte count. A
+  five-node example transfers 42,321 + 41,232 bytes instead of two whole
+  records. Private tests deny eval string compilation in classic and module
+  programs, preserve approved code and decline incomplete parses. 234 bridge
+  checks, 336 controlled HTTP/TLS documents. Linux smoke 181.585 s wall,
+  87.081 child CPU s, 237.39 MiB peak sampled PSS, 51.52 MiB writes, +3.992
+  MiB artifacts. No alerts. Public JavaScript remains disabled.
 
 ## Next priorities
 

@@ -112,6 +112,15 @@ the saved files and inspect viewport colors and video-only stream metadata.
 
 ## What works and what does not
 
+The local script worker and the host must be rebuilt together. They exchange
+only the active DOM records and source bytes, with document and action IDs.
+The separate synthetic test target compiles a restricted copy of QuickJS
+(2026-06-04, MIT; see build/deps/LICENSE.quickjs). tools/quickjs_policy.sh
+verifies the extracted source digest, preserves the original file and license,
+and replaces its internal string-eval entry point in a generated build file.
+The ordinary local worker still uses the unchanged library. A dependency
+upgrade must review this hook and rerun the trial, not just change a digest.
+
 HTTP(S) navigation uses default TLS verification. The current loader reads up
 to 4 MiB per body, limits redirects and only loads bounded same-origin PNG/JPEG
 and CSS resources. Local HTML subresources must stay beneath the document's

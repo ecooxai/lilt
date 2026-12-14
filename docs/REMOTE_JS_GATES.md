@@ -140,6 +140,12 @@ for these checks. Keep the ordinary :100 preview script-free during development.
 * **354eb9e:** 230 local bridge contracts; bounded page error reporting,
   listener / timer / microtask isolation, and GTK log reset on navigation.
   Errors stay as untrusted per-page text; not a remote-script grant.
+* **224a04e:** The worker checks ABI, document ID, kind, sequence, byte length
+  and bounds before reading active nodes or attached media. The private test
+  runner withholds scripts after dropped attributes, truncation or incomplete
+  input. It preserves externally accepted source bytes, including whitespace.
+  In its separate pinned VM build the string compiler refuses eval and all four
+  function constructors. This is only part of CSP, not a general policy engine.
 * **Next:** advance streaming, task execution and policy-enforced resource
   loaders using controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any
