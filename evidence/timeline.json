@@ -319,6 +319,50 @@
       "pacific": "2026-12-14 02:26:54 PST",
       "elapsed_seconds": 5087,
       "elapsed": "01:24:47"
+    },
+    {
+      "commit": "ac3495a790a22e20a05e2bcc4ca8c79be3def478",
+      "score": 19,
+      "title": "Color spaces and group opacity",
+      "proof": "2.392 s build, 35.187 s smoke. Additional CSS 101/129 vs Chrome 123; 100 shared raw matches but only 2 identical whole-page outputs against Chrome. [Audit](../tools/wpt-wide/results/4d1948a2f5-cross-engine.json).",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 10:32:37 UTC",
+      "pacific": "2026-12-14 02:32:37 PST",
+      "elapsed_seconds": 5430,
+      "elapsed": "01:30:30"
+    },
+    {
+      "commit": "89aca6408c4bad42e7abd51ef860b1c37ad1cda8",
+      "score": 20,
+      "title": "Native Find and navigation",
+      "proof": "Find in page, explicit search, scroll restoration and bounded Refresh. 3.287 s build, 6.247 s focused controls, 35.145 s smoke. Google search reached a JavaScript-required page, not results.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 10:36:00 UTC",
+      "pacific": "2026-12-14 02:36:00 PST",
+      "elapsed_seconds": 5633,
+      "elapsed": "01:33:53"
+    },
+    {
+      "commit": "77c8e4869b162362c105ac0d0770f8bb97b6fbba",
+      "score": 21,
+      "title": "Inline audio and DOM events",
+      "proof": "Muted by default, SDL dummy output tested. 46.660 s smoke, 37 bridge checks and 19 GUI control states. Synchronous DOM 42/123 strict vs 120/123 Chrome on the adapter. [Method](../tools/wpt-dom/README.md).",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 10:44:12 UTC",
+      "pacific": "2026-12-14 02:44:12 PST",
+      "elapsed_seconds": 6125,
+      "elapsed": "01:42:05"
+    },
+    {
+      "commit": "ce2bf669fe0a951901572e60ffea1d65a57a8314",
+      "score": 22,
+      "title": "Scoped DOM matching and attributes",
+      "proof": "54 script bridge checks. Strict DOM 108/123 vs Chrome 120, including 61/61 selector and 8/8 attribute cases. 39.235 s smoke, 218.2 MiB harness peak PSS. [Detailed results](../tools/wpt-dom/results/6a3b039ec6.json).",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 10:49:21 UTC",
+      "pacific": "2026-12-14 02:49:21 PST",
+      "elapsed_seconds": 6434,
+      "elapsed": "01:47:14"
     }
   ],
   "visuals": [

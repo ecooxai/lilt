@@ -172,5 +172,29 @@
     18,
     "Cascade layers and media queries",
     "19/22 controlled matches with 3 unchanged pairs. Both engines matched 22/22 raw. Zero script errors here. Wider CSS 89/129; 42/42 and 16/16 earlier static samples. Build 2.967 s, core 1.693 s, smoke 34.797 s, 214.7 MiB sampled harness peak PSS. [Dynamic report](../tools/dynamic/results/f3bacf5dc5.json)."
+  ],
+  [
+    "ac3495a",
+    19,
+    "Color spaces and group opacity",
+    "2.392 s build, 35.187 s smoke. Additional CSS 101/129 vs Chrome 123; 100 shared raw matches but only 2 identical whole-page outputs against Chrome. [Audit](../tools/wpt-wide/results/4d1948a2f5-cross-engine.json)."
+  ],
+  [
+    "89aca64",
+    20,
+    "Native Find and navigation",
+    "Find in page, explicit search, scroll restoration and bounded Refresh. 3.287 s build, 6.247 s focused controls, 35.145 s smoke. Google search reached a JavaScript-required page, not results."
+  ],
+  [
+    "77c8e48",
+    21,
+    "Inline audio and DOM events",
+    "Muted by default, SDL dummy output tested. 46.660 s smoke, 37 bridge checks and 19 GUI control states. Synchronous DOM 42/123 strict vs 120/123 Chrome on the adapter. [Method](../tools/wpt-dom/README.md)."
+  ],
+  [
+    "ce2bf66",
+    22,
+    "Scoped DOM matching and attributes",
+    "54 script bridge checks. Strict DOM 108/123 vs Chrome 120, including 61/61 selector and 8/8 attribute cases. 39.235 s smoke, 218.2 MiB harness peak PSS. [Detailed results](../tools/wpt-dom/results/6a3b039ec6.json)."
   ]
 ]

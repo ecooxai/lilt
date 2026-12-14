@@ -76,3 +76,10 @@ passes, Lilt met 42 (35.0%). Breakdown: events 25/40 vs 37/40, token list
 14/14 vs 14/14, attributes 1/8 vs 8/8, selectors 2/61 vs 61/61.
 Lilt's two additional AT_TARGET returns on EventTarget and Window are not
 counted. Earlier outcomes are preserved in `results/progression.json`.
+
+## Scoped selectors and attribute maps
+
+[6a3b039ec6.json](results/6a3b039ec6.json): Lilt CLI c9303e13 and worker
+6a3b039e, **108/123** strict shared passes, 13 unsupported, 2 inconclusive;
+Chrome 120/123. Selectors 61/61, attributes 8/8, tokens 14/14, events 25/40.
+This is the same bounded synchronous cohort, not the full DOM suite.

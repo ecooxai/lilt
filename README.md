@@ -50,6 +50,11 @@ Preview startup never enables page scripts.
 - Ctrl+Tab switches tabs; Ctrl+W closes the current one. Alt+Left/Right goes
   back/forward, Alt+Home opens Start. Ctrl+R or F5 reloads; Esc stops loading.
 - Ctrl++/−/0 adjusts or resets zoom. Page Up/Down and scrolling move the page.
+- Ctrl+F finds rendered text. Use Enter or F3 to move forward, Shift+Enter or
+  Shift+F3 to go back, Escape to close. Find stores up to 500 hits.
+- Ctrl+K adds an explicit `? ` search prompt. Submitting the query sends it
+  to Google. Ordinary non-URLs are not silently forwarded. Same-origin HTTP
+  Refresh and HTML meta refresh are limited to four hops; Escape cancels.
 - **Settings → User-Agent** edits the browser's compatibility string. Save and
   reload to apply it. Reset to Chrome default, then Save, removes the override.
   The Linux default matches the installed Chrome 156 test browser's measured
@@ -75,8 +80,9 @@ Preview startup never enables page scripts.
   loopback clips (16 MiB, WebM or MP4) on explicit click only. No autoplay or
   preload. Click the video to play inline (muted), then click or use Space to
   pause/resume. Click the seek track or use left/right for a five-second seek.
-  Tabs pause when hidden. Shift+click opens a detached player with optional
-  audio. Inline frames are paced at 24 fps, double-buffered, max 1280×720 and
+  With the video focused, press M or use the sound button to toggle optional
+  SDL2 output. The default is muted. Background tabs pause; Shift+click
+  opens a detached player. Inline frames are paced at 24 fps, double-buffered, max 1280×720 and
   five minutes. [Decoder limits](media/INLINE_VIDEO.md). Trusted fixtures only;
   this is not remote playback, adaptive streaming or a YouTube implementation.
 
@@ -111,8 +117,14 @@ x86-64 or AArch64, with a syscall filter, a 16 MiB JS heap, address-space,
 execution-time and stack limits. A small validated message transfers text,
 class and style changes back to Lilt. This is not a security audit or a
 production sandbox. Inline classic scripts run on **explicitly enabled local
-files only**, with a small DOM subset; no remote execution, fetch, browser
-event loop, WebRTC, MSE, EME or DRM.
+files only**. The single load-time frame includes a small event system,
+bounded microtasks, class lists, basic attribute reflection, selector lists,
+combinators, a subset of relational selectors and an initial geometry snapshot.
+Selectors support escaped names, attribute flags and a bounded subset of
+:is, :not, :where, :has, :scope and :nth-child. This is **not** a live
+document: static list snapshots are arrays, attribute snapshots are not live
+NamedNodeMaps, and no full form or namespace semantics are promised.
+No remote execution, fetch, browser event loop, WebRTC, MSE, EME or DRM.
 
     make scripts
     ./build/lilt --enable-local-scripts examples/script.html
@@ -134,6 +146,9 @@ Node and shell files are external testing, fixture and build tools.
     sh media/tests/run.sh
     sh media/tests/player.sh
     sh media/tests/player-audio.sh
+    SDL_AUDIODRIVER=dummy sh media/tests/stream-audio.sh
+    /usr/bin/python3 tests/dom_script.py
+    /usr/bin/python3 tools/wpt-dom/run.py --jobs 8
     make -j30 controls-check record-check
     LILT_JOBS=30 /usr/bin/python3 tools/wpt/run.py lilt --file
     LILT_TEST_SUITE=blink LILT_JOBS=30 /usr/bin/python3 tools/wpt/run.py lilt --file
@@ -163,6 +178,9 @@ Run the CSS/DOM dynamic subset from tools/dynamic with
 script-dependent visual difference are separate checks. The [wider sample](tools/wpt-wide/README.md)
 adds 129 distinct CSS reftests and a matching Chrome baseline. From that
 folder, use `LILT_JOBS=30 /usr/bin/python3 run.py lilt --binary ../../build/lilt`.
+The [synchronous DOM sample](tools/wpt-dom/README.md) checks a separate
+123 subtests in 31 pinned upstream files, using a reporting adapter with
+unchanged upstream assertion predicates and Chrome testharness cross-checks.
 The custom runners do not implement all of wptrunner, and a same-engine
 comparison may match even if both pages are wrong.
 See [current handoff](agent/continue.md) for platform and measurement gaps.

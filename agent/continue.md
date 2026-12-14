@@ -111,6 +111,37 @@ The user's daily browser target is at least 99/100 relative to Chromium at
       cd tools/wpt-wide
       LILT_JOBS=30 /usr/bin/python3 run.py lilt --binary ../../build/lilt
 
+## 10:49 UTC · 22/100
+
+- ac3495a 19/100: bounded CSS color parsing and conversion (Display P3,
+  Lab/LCH, OKLab/OKLCH, HWB, color-mix, contrast-color), group opacity and
+  variable precedence. 2.392 s build, 35.187 s smoke. Wider WPT 101/129 vs
+  Chrome 123/129. Of 100 shared raw matches just 2 whole-page captures are
+  identical pixel by pixel against Chrome; type and box differences remain,
+  including stretched inline-table, missing small caps and flex alignment.
+- 89aca64 20/100: rendered-text Find, explicit Ctrl+K query, history scroll,
+  cancellable same-origin refresh. 3.287 s build, 6.247 s controls, 35.145 s
+  smoke. A real Google query reached the site's JavaScript requirement, **not**
+  a results page. Do not publish any intermediate query URLs.
+- 77c8e48 21/100: M or speaker toggles default-muted inline sound. Tested
+  bounded synthetic A/V via SDL dummy only. Legacy and modern DOM events,
+  class lists and promise microtasks. Smoke 46.660 s. See tools/wpt-dom/ for
+  the 31-file, 123-subtest synchronous DOM benchmark. First event/token
+  checkpoint 42 strict passes (Chrome 120). All website milestones pending.
+- ce2bf66 22/100: scoped DOM matching, relational selectors, namespaces,
+  positional and attribute matching. Tests against original local fixtures:
+  54 bridge checks. Independent synchronous adapter 108/123 strict vs Chrome
+  120, 13 unsupported, two inconclusive. Selector 61/61, attributes 8/8, token
+  lists 14/14, events 25/40. File tools/wpt-dom/results/6a3b039ec6.json.
+  2.240 s script build, 4.437 s focused checks, 39.235 s private-X smoke,
+  218.2 MiB peak sampled harness PSS. 19 states/10 requests. 42 + 16 static
+  matching pairs, 101/129 wide, 19 controlled + 3 unchanged dynamic.
+  Preview PID 2540897 on :100 with three public shell titles, scripts off.
+- Preview is now a shared display; use a new private Xvfb for interaction
+  tests. Never capture the desktop. Use only safe Lilt window IDs and verify
+  the process owner before any capture. Record real website firsts only in
+  evidence/firsts.json as described in evidence/index.md.
+
 ## Next priorities
 
 1. Continue browser interaction and HTML media from controlled fixtures.
