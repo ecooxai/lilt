@@ -850,5 +850,11 @@
     68,
     "Show prior responses in a separate, confined native window",
     "[Disconnected response tests](diagnostics/20261214-offline-presentation/checks.json) · 17/17 twice, generated reflow, native reads; not live-site use"
+  ],
+  [
+    "768d433",
+    68,
+    "Read inert JSON without evaluating it and reflow multilingual text",
+    "[Sealed C text and data gate](diagnostics/20261214-state-and-text/checks.json) · 15/15 twice, 11 native readbacks each; synthetic only"
   ]
 ]

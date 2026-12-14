@@ -565,5 +565,33 @@
     "captured": "2026-12-14T22:58:48.590110+00:00",
     "title": "Offline journal · after scripts",
     "description": "Synthetic data, detached Xvfb, no live visit"
+  },
+  {
+    "file": "diagnostics/20261214-state-and-text/reading-0.png",
+    "captured": "2026-12-14T23:13:26.542716+00:00",
+    "checkpoint": "768d433",
+    "title": "Private journal before data",
+    "description": "Controlled offline C presentation, synthetic content only"
+  },
+  {
+    "file": "diagnostics/20261214-state-and-text/reading-1.png",
+    "captured": "2026-12-14T23:13:26.829828+00:00",
+    "checkpoint": "768d433",
+    "title": "Private journal after data",
+    "description": "Controlled offline C presentation, synthetic content only"
+  },
+  {
+    "file": "diagnostics/20261214-state-and-text/wrap-0.png",
+    "captured": "2026-12-14T23:13:27.324353+00:00",
+    "checkpoint": "768d433",
+    "title": "Narrow layout · three lines",
+    "description": "Controlled offline C presentation, synthetic content only"
+  },
+  {
+    "file": "diagnostics/20261214-state-and-text/wrap-1.png",
+    "captured": "2026-12-14T23:13:27.611136+00:00",
+    "checkpoint": "768d433",
+    "title": "Wider layout · one line",
+    "description": "Controlled offline C presentation, synthetic content only"
   }
 ]

@@ -1562,6 +1562,17 @@
       "pacific": "2026-12-14 15:00:16 PST",
       "elapsed_seconds": 50289,
       "elapsed": "13:58:09"
+    },
+    {
+      "commit": "768d43399b05d84e6ccc93d1476fc8286388935f",
+      "score": 68,
+      "title": "Read inert JSON without evaluating it and reflow multilingual text",
+      "proof": "[Sealed C text and data gate](diagnostics/20261214-state-and-text/checks.json) · 15/15 twice, 11 native readbacks each; synthetic only",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 23:16:24 UTC",
+      "pacific": "2026-12-14 15:16:24 PST",
+      "elapsed_seconds": 51257,
+      "elapsed": "14:14:17"
     }
   ],
   "visuals": [
@@ -2536,6 +2547,54 @@
       "elapsed_seconds": 50201,
       "elapsed": "13:56:41",
       "sha256": "fdbd479909e1ff92c598bb5b8ea93c08a54d70ead8e9fd1fe840ea1f24588b6f"
+    },
+    {
+      "file": "diagnostics/20261214-state-and-text/reading-0.png",
+      "captured": "2026-12-14T23:13:26.542716+00:00",
+      "checkpoint": "768d433",
+      "title": "Private journal before data",
+      "description": "Controlled offline C presentation, synthetic content only",
+      "utc": "2026-12-14 23:13:26 UTC",
+      "pacific": "2026-12-14 15:13:26 PST",
+      "elapsed_seconds": 51079,
+      "elapsed": "14:11:19",
+      "sha256": "4d33dfaf5d13bea7af25451a072e0250afd0ad81c7acc97f617c5c686d20c234"
+    },
+    {
+      "file": "diagnostics/20261214-state-and-text/reading-1.png",
+      "captured": "2026-12-14T23:13:26.829828+00:00",
+      "checkpoint": "768d433",
+      "title": "Private journal after data",
+      "description": "Controlled offline C presentation, synthetic content only",
+      "utc": "2026-12-14 23:13:26 UTC",
+      "pacific": "2026-12-14 15:13:26 PST",
+      "elapsed_seconds": 51079,
+      "elapsed": "14:11:19",
+      "sha256": "4426a70eecba30caa7e08aa73182730cf696a58de9cb262de56cb638b7399067"
+    },
+    {
+      "file": "diagnostics/20261214-state-and-text/wrap-0.png",
+      "captured": "2026-12-14T23:13:27.324353+00:00",
+      "checkpoint": "768d433",
+      "title": "Narrow layout · three lines",
+      "description": "Controlled offline C presentation, synthetic content only",
+      "utc": "2026-12-14 23:13:27 UTC",
+      "pacific": "2026-12-14 15:13:27 PST",
+      "elapsed_seconds": 51080,
+      "elapsed": "14:11:20",
+      "sha256": "99fb46cf2abd97ed73e8bf800df90e197e85bb6dd8ae3da6b51a14502aed1464"
+    },
+    {
+      "file": "diagnostics/20261214-state-and-text/wrap-1.png",
+      "captured": "2026-12-14T23:13:27.611136+00:00",
+      "checkpoint": "768d433",
+      "title": "Wider layout · one line",
+      "description": "Controlled offline C presentation, synthetic content only",
+      "utc": "2026-12-14 23:13:27 UTC",
+      "pacific": "2026-12-14 15:13:27 PST",
+      "elapsed_seconds": 51080,
+      "elapsed": "14:11:20",
+      "sha256": "18ee88dc5cf84fc6ec522d1c4791b35210ef82d58d5c026e49fc5fe44f774217"
     }
   ],
   "firsts": {

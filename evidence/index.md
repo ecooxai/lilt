@@ -167,6 +167,7 @@ Timestamps are exact Git commit records, not claims about first frame or exact t
 | 2026-12-14 22:31:45 | 2026-12-14 14:31:45 | 13:29:38 | 8065bba7 | 68/100 | **Run a relocated C-only private browser capsule**. diagnostics/20261214-browser-capsule/checks.json |
 | 2026-12-14 22:46:34 | 2026-12-14 14:46:34 | 13:44:27 | 56147739 | 68/100 | **Navigate from native search input to an advancing private player**. diagnostics/20261214-search-watch/checks.json |
 | 2026-12-14 23:00:16 | 2026-12-14 15:00:16 | 13:58:09 | 35f5e5f8 | 68/100 | **Show prior responses in a separate, confined native window**. [Disconnected response tests](diagnostics/20261214-offline-presentation/checks.json) · 17/17 twice, generated reflow, native reads; not live-site use |
+| 2026-12-14 23:16:24 | 2026-12-14 15:16:24 | 14:14:17 | 768d4339 | 68/100 | **Read inert JSON without evaluating it and reflow multilingual text**. [Sealed C text and data gate](diagnostics/20261214-state-and-text/checks.json) · 15/15 twice, 11 native readbacks each; synthetic only |
 
 ## Original safe visuals
 
@@ -253,5 +254,9 @@ Approximate capture times for archived images are original file modification tim
 - [Private search · playing at 750 ms](diagnostics/20261214-search-watch/search-3-4.png) · Controlled three-document workflow, synthetic content only · 2026-12-14 22:42:48 UTC / 2026-12-14 14:42:48 PST · +13:40:41 · related 5614773
 - [Offline journal · before scripts](diagnostics/20261214-offline-presentation/journal-0.png) · Synthetic data, detached Xvfb, no live visit · 2026-12-14 22:58:48 UTC / 2026-12-14 14:58:48 PST · +13:56:41 · related 35f5e5f
 - [Offline journal · after scripts](diagnostics/20261214-offline-presentation/journal-1.png) · Synthetic data, detached Xvfb, no live visit · 2026-12-14 22:58:48 UTC / 2026-12-14 14:58:48 PST · +13:56:41 · related 35f5e5f
+- [Private journal before data](diagnostics/20261214-state-and-text/reading-0.png) · Controlled offline C presentation, synthetic content only · 2026-12-14 23:13:26 UTC / 2026-12-14 15:13:26 PST · +14:11:19 · related 768d433
+- [Private journal after data](diagnostics/20261214-state-and-text/reading-1.png) · Controlled offline C presentation, synthetic content only · 2026-12-14 23:13:26 UTC / 2026-12-14 15:13:26 PST · +14:11:19 · related 768d433
+- [Narrow layout · three lines](diagnostics/20261214-state-and-text/wrap-0.png) · Controlled offline C presentation, synthetic content only · 2026-12-14 23:13:27 UTC / 2026-12-14 15:13:27 PST · +14:11:20 · related 768d433
+- [Wider layout · one line](diagnostics/20261214-state-and-text/wrap-1.png) · Controlled offline C presentation, synthetic content only · 2026-12-14 23:13:27 UTC / 2026-12-14 15:13:27 PST · +14:11:20 · related 768d433
 
 Full hashes, UTC timestamps and proofs: [timeline.json](timeline.json). Refresh after review with `/usr/bin/python3 tools/timeline.py`.

@@ -7,7 +7,9 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 100. This record is a development checkpoint, **not completion**.
 
 ## Verified
-- 22:59 UTC · 35f5e5f **68/100**. [Disconnected v5 response
+- 23:16 UTC · 768d433 **68/100**. [Inert data and Unicode](../evidence/diagnostics/20261214-state-and-text/checks.json). The isolated viewer preserves inline JSON/LD+JSON only, uses a memory-backed pinned font and performs bounded line wrapping including flex text. Two 15/15 passes, 17/17 previous profiles, 8/8 private C lab, 34 isolated delivery/policy gates, 11-lane smoke. No live site attempt, no :100 replacement. Next scoped check: classify why unsupported content refuses, without starting a script or opening a site. Previously denied candidate classes were not recorded, so JSON as the cause is unknown. [Archive](archive/continue-20261214-2316-state-text.md).
+
+- 23:00 UTC · 35f5e5f **68/100**. [Disconnected v5 response
   delivery](../evidence/diagnostics/20261214-offline-presentation/checks.json)
   and [scope](../tests/isolated/screen/offline/README.md). Controlled
   synthetic .invalid origin only. The standalone C consumer accepts
