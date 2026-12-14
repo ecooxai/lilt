@@ -19,15 +19,30 @@ the corresponding file. No path is written by this module to a preference file.
   source frame rate. Solid colors have no periodic redraw.
 - Microphone: 48 kHz digital silence or .wav, RIFF PCM16 mono/stereo,
   8–96 kHz, ≤16 MiB of sample data. Stereo is downmixed to mono.
-- The native chooser accepts local, regular files. Arbitrary playlists, URLs,
-  symlinks and devices are not accepted. The decoder runs on a worker thread
-  and closes the file after reading it. It never launches an external player.
-  The decoded video and audio are bounded to about 22.3 MiB + 16 MiB retained
-  at the largest supported clip sizes, excluding temporary decode buffers.
+- **Open video…** also accepts MP4 or WebM. **Open audio…** also accepts MP3,
+  Ogg (including Opus), FLAC, M4A or the first audio track of MP4/WebM. Choose
+  each source independently; an audio-only clip cannot drive the camera. No
+  sound plays: the level meter shows the decoded samples. Codec availability
+  depends on a trusted local FFmpeg executable. WAV and Y4M do not need it.
+- Compressed inputs up to 16 MiB loop their first **8 seconds** at 320 × 180,
+  15 fps (120 frames max) or 48 kHz mono PCM16 (384,000 samples max).
+  Decoding happens once on a worker, never on the GTK thread. A failed choice
+  leaves the previous track selected; closing or disabling cancels the job.
+- The chooser accepts only regular local files. No URLs, symlinks, devices
+  or playlists. For compressed sources the decoder receives an anonymous
+  snapshot on stdin, not a filename. File signatures select a fixed demuxer.
+  The allowlist is pipe only, plus the local cache wrapper for seeking in MP4;
+  MOV external data references remain disabled. Output is an anonymous file
+  with a fixed frame/sample limit. The child has an 8 s deadline, 2,073,600
+  pixel decode limit, and on Linux 768 MiB address-space, 24 MiB file-size
+  and 6 CPU-second ceilings. This is resource bounding, **not** a codec sandbox.
+  Select trusted local clips only.
+- Across all formats, retained tracks are at most about 22.3 MiB of video
+  and 16 MiB of audio, excluding temporary decode buffers.
 
 ## Build and verify
 
-Compile media.c and source.c with GTK 3 and call lilt_media_show(parent) from
+Compile media.c, source.c and clip.c with GTK 3 and call lilt_media_show(parent) from
 the GTK main thread. A future page-facing adapter must gate access separately
 on secure-context checks and explicit, origin-scoped permission. The settings
 switch itself never grants permission.
@@ -37,7 +52,13 @@ Run these from the repository root, with an isolated X display for the GUI test:
     media/tests/run.sh
     LILT_CORE_ONLY=1 media/tests/run.sh -fsanitize=address,undefined -fno-omit-frame-pointer
 
-The runner builds under build/. Set LILT_TEST_SCREENSHOT to an absolute PNG path
+The compressed-clip tests also need FFmpeg with MPEG-4, VP8, AAC, Opus,
+MP3, Vorbis and FLAC encoders. They generate synthetic inputs under tmp/:
+
+    xvfb-run -a -n 110 sh media/tests/clips.sh
+    LILT_CORE_ONLY=1 sh media/tests/clips.sh -fsanitize=address,undefined -fno-omit-frame-pointer
+
+The original run.sh runner builds under build/. Set LILT_TEST_SCREENSHOT to an absolute PNG path
 to capture only the native test dialog on a private test display. Input fixtures
 are generated in C; no external media or real devices are required. The tests
 inspect synthetic byte output, clip looping, actual dialog pixels, meter

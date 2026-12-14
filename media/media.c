@@ -1,11 +1,12 @@
 #include "media.h"
-#include "source.h"
+#include "clip.h"
 
 /* Private, application-lifetime state. No web content can mutate these fields.
  * A worker decodes picked files; all GTK and track access stays on the UI thread. */
 typedef struct {
     GtkWidget *dialog, *switcher, *controls, *preview, *meter, *status, *camera, *mic;
     guint timer, generation;
+    GCancellable *pending;
     gboolean enabled;
     LiltTrack video, audio;
     GdkPixbuf *frame;
@@ -28,10 +29,15 @@ static void release_pick(gpointer data) {
 }
 
 static void decode(GTask *task, gpointer object, gpointer data, GCancellable *cancel) {
-    (void)object; (void)cancel;
+    (void)object;
+    /* Only one decoder can allocate a clip, even during rapid cancel/reopen. */
+    static GMutex serial;
     Pick *job = data;
     GError *error = NULL;
-    if (!lilt_track_file(&job->track, job->kind, job->path, &error))
+    g_mutex_lock(&serial);
+    gboolean ok = lilt_track_load(&job->track, job->kind, job->path, cancel, &error);
+    g_mutex_unlock(&serial);
+    if (!ok)
         g_task_return_error(task, error);
     else
         g_task_return_boolean(task, TRUE);
@@ -87,7 +93,7 @@ static void refresh(Studio *s) {
     if (has_video || has_audio) s->timer = g_timeout_add(50, preview, s);
     gtk_label_set_text(GTK_LABEL(s->status), !s->enabled ?
         "Off. No virtual input is active." :
-        "Private preview only. Nothing is shared with sites.");
+        "Private preview only. Compressed clips loop the first 8 seconds. Nothing is shared with sites.");
 }
 
 static void finished(GObject *source, GAsyncResult *result, gpointer data) {
@@ -98,6 +104,7 @@ static void finished(GObject *source, GAsyncResult *result, gpointer data) {
     GError *err = NULL;
     gboolean ok = g_task_propagate_boolean(task, &err);
     if (s->dialog && s->generation == job->generation && s->enabled) {
+        g_clear_object(&s->pending);
         if (ok) {
             gboolean cam = job->kind == LILT_Y4M;
             LiltTrack *dest = cam ? &s->video : &s->audio;
@@ -116,14 +123,22 @@ static void finished(GObject *source, GAsyncResult *result, gpointer data) {
     g_clear_error(&err);
 }
 
+static void cancel_load(Studio *s) {
+    s->generation++;
+    if (s->pending) g_cancellable_cancel(s->pending);
+    g_clear_object(&s->pending);
+}
+
 static void load_path(Studio *s, LiltKind kind, char *path) {
+    cancel_load(s);
+    s->pending = g_cancellable_new();
     Pick *job = g_new0(Pick, 1);
     job->path = path;
     job->kind = kind;
-    job->generation = ++s->generation;
+    job->generation = s->generation;
     gtk_widget_set_sensitive(s->controls, FALSE);
     gtk_label_set_text(GTK_LABEL(s->status), "Preparing your preview…");
-    GTask *task = g_task_new(NULL, NULL, finished, s);
+    GTask *task = g_task_new(NULL, s->pending, finished, s);
     g_task_set_task_data(task, job, release_pick);
     g_task_run_in_thread(task, decode);
     g_object_unref(task);
@@ -142,15 +157,27 @@ static void pick_file(GtkButton *button, gpointer data) {
     (void)button;
     gboolean cam = GPOINTER_TO_INT(data) == LILT_Y4M;
     GtkWidget *dlg = gtk_file_chooser_dialog_new(
-        cam ? "Choose video · Y4M, up to 135 frames" : "Choose audio · 16-bit PCM WAV",
+        cam ? "Choose a camera clip" : "Choose microphone audio",
         GTK_WINDOW(studio.dialog), GTK_FILE_CHOOSER_ACTION_OPEN, "_Cancel",
         GTK_RESPONSE_CANCEL, "_Select", GTK_RESPONSE_ACCEPT, NULL);
     gtk_window_set_modal(GTK_WINDOW(dlg), TRUE);
     gtk_window_set_destroy_with_parent(GTK_WINDOW(dlg), TRUE);
     gtk_file_chooser_set_local_only(GTK_FILE_CHOOSER(dlg), TRUE);
     GtkFileFilter *filter = gtk_file_filter_new();
-    gtk_file_filter_set_name(filter, cam ? "Y4M · 4:2:0, 8-bit" : "WAV · PCM16, mono or stereo");
-    gtk_file_filter_add_pattern(filter, cam ? "*.[yY]4[mM]" : "*.[wW][aA][vV]");
+    gtk_file_filter_set_name(filter, cam ? "MP4 · WebM · Y4M" :
+                             "MP3 · Ogg · FLAC · WAV · M4A · MP4 · WebM");
+    gtk_file_filter_add_pattern(filter, "*.[mM][pP]4");
+    gtk_file_filter_add_pattern(filter, "*.[wW][eE][bB][mM]");
+    if (cam) {
+        gtk_file_filter_add_pattern(filter, "*.[yY]4[mM]");
+    } else {
+        gtk_file_filter_add_pattern(filter, "*.[wW][aA][vV]");
+        gtk_file_filter_add_pattern(filter, "*.[mM][pP]3");
+        gtk_file_filter_add_pattern(filter, "*.[oO][gG][gG]");
+        gtk_file_filter_add_pattern(filter, "*.[oO][pP][uU][sS]");
+        gtk_file_filter_add_pattern(filter, "*.[fF][lL][aA][cC]");
+        gtk_file_filter_add_pattern(filter, "*.[mM]4[aA]");
+    }
     gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(dlg), filter);
     g_signal_connect(dlg, "response", G_CALLBACK(chosen), data);
     gtk_widget_show(dlg);
@@ -174,7 +201,7 @@ static void changed(GtkComboBox *combo, gpointer data) {
 static void toggle(GObject *obj, GParamSpec *ps, gpointer data) {
     (void)ps;
     Studio *s = data;
-    s->generation++;
+    cancel_load(s);
     s->enabled = gtk_switch_get_active(GTK_SWITCH(obj));
     if (s->enabled) {
         lilt_track_set(&s->video, LILT_BLUE);
@@ -191,7 +218,7 @@ static void toggle(GObject *obj, GParamSpec *ps, gpointer data) {
 static void close_studio(GtkWidget *dialog, gpointer data) {
     (void)dialog;
     Studio *s = data;
-    s->generation++;
+    cancel_load(s);
     stop_timer(s);
     g_clear_object(&s->frame);
     s->dialog = NULL;
@@ -218,7 +245,10 @@ static GtkWidget *row(GtkWidget *box, const char *caption, LiltKind kind,
     gtk_widget_set_size_request(combo, 128, -1);
     g_signal_connect(combo, "changed", G_CALLBACK(changed), &studio);
     gtk_box_pack_start(GTK_BOX(line), combo, TRUE, TRUE, 0);
-    GtkWidget *open = gtk_button_new_with_label(cam ? "Open Y4M…" : "Open WAV…");
+    GtkWidget *open = gtk_button_new_with_label(cam ? "Open video…" : "Open audio…");
+    gtk_widget_set_tooltip_text(open, cam ?
+        "MP4/WebM: loop up to 8 s (16 MiB). Y4M: up to 135 frames." :
+        "MP3, Ogg, FLAC, M4A, MP4 or WebM: loop up to 8 s (16 MiB). Also PCM16 WAV.");
     g_signal_connect(open, "clicked", G_CALLBACK(pick_file), GINT_TO_POINTER(kind));
     gtk_box_pack_start(GTK_BOX(line), open, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(box), line, FALSE, FALSE, 0);

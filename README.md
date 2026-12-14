@@ -66,8 +66,11 @@ Preview startup never enables page scripts.
   characters are rejected. They persist in a private user configuration file,
   normally ~/.config/lilt/user-agent, not the project. Never enter secrets.
 - **Settings → Virtual camera and microphone** opens a preview studio, disabled
-  by default. Solid blue/black, silent audio, and bounded Y4M/WAV clips are
-  preview-only. [Media scope](media/README.md) covers formats and limits.
+  by default. Solid blue/black, silent audio and bounded local clips are
+  preview-only. MP4/WebM video and MP3/Ogg/FLAC/M4A or video soundtracks
+  can now loop the first eight seconds in addition to Y4M and WAV sources.
+  [Media scope](media/README.md) covers the 16 MiB compressed input limit,
+  fixed local-file decoder and format-specific restrictions.
   No camera, microphone or desktop is captured. No page gets a media stream.
   Local MP4/WebM plays in Lilt's own player. Audio starts muted; click
   Unmute to enable sound with an available SDL2 system library. Synthetic
@@ -159,6 +162,7 @@ Node and shell files are external testing, fixture and build tools.
     make check gui-check gl-check ua-check
     sh tests/script.sh
     sh media/tests/run.sh
+    xvfb-run -a -n 110 sh media/tests/clips.sh
     sh media/tests/player.sh
     sh media/tests/player-audio.sh
     SDL_AUDIODRIVER=dummy sh media/tests/stream-audio.sh

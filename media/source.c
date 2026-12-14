@@ -2,7 +2,7 @@
 #define _DARWIN_C_SOURCE 1
 #endif
 #define _POSIX_C_SOURCE 200809L
-#include "source.h"
+#include "clip.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <stdint.h>
@@ -169,7 +169,9 @@ static gboolean parse_y4m(FILE *f, LiltTrack *t, guint64 size, GError **err) {
     return TRUE;
 }
 
-gboolean lilt_track_file(LiltTrack *t, LiltKind kind, const char *path, GError **err) {
+gboolean lilt_track_load(LiltTrack *t, LiltKind kind, const char *path,
+                         GCancellable *cancel, GError **err) {
+    if (g_cancellable_set_error_if_cancelled(cancel, err)) return FALSE;
     if (!path || !g_path_is_absolute(path) || (kind != LILT_WAV && kind != LILT_Y4M))
         return fail(err, "Choose a local media file.");
     struct stat s;
@@ -186,15 +188,31 @@ gboolean lilt_track_file(LiltTrack *t, LiltKind kind, const char *path, GError *
     FILE *f = fdopen(fd, "rb");
     if (!f) { close(fd); return fail(err, "File cannot be read."); }
     LiltTrack candidate = {.kind = kind};
-    gboolean ok = kind == LILT_WAV ? parse_wav(f,&candidate,actual.st_size,err)
-                                   : parse_y4m(f,&candidate,actual.st_size,err);
+    guint8 h[12];
+    gboolean ok;
+    if (fread(h,1,sizeof h,f) != sizeof h || fseek(f,0,SEEK_SET))
+        ok = fail(err, "Cannot read a complete clip.");
+    else if (kind == LILT_WAV && !memcmp(h, "RIFF", 4))
+        ok = parse_wav(f,&candidate,actual.st_size,err);
+    else if (kind == LILT_Y4M && !memcmp(h, "YUV4MPEG2 ", 10))
+        ok = parse_y4m(f,&candidate,actual.st_size,err);
+    else
+        ok = lilt_clip_decode(f,actual.st_size,&candidate,cancel,err);
     fclose(f);
+    if (ok && g_cancellable_set_error_if_cancelled(cancel, err)) {
+        lilt_track_clear(&candidate);
+        return FALSE;
+    }
     if (ok) {
         candidate.name = g_filename_display_basename(path);
         lilt_track_clear(t);
         *t = candidate;
     }
     return ok;
+}
+
+gboolean lilt_track_file(LiltTrack *t, LiltKind kind, const char *path, GError **err) {
+    return lilt_track_load(t, kind, path, NULL, err);
 }
 
 gboolean lilt_video_read(const LiltTrack *t, guint64 us, guint8 rgb[LILT_RGB_BYTES]) {

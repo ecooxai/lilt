@@ -96,6 +96,7 @@ smoke: test-build
 	./build/controls
 	/usr/bin/python3 tests/record_page.py
 	sh media/tests/run.sh
+	sh media/tests/clips.sh
 	sh media/tests/player.sh
 	sh media/tests/player-audio.sh
 	sh media/tests/inline-video.sh
