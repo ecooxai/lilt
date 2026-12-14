@@ -1,0 +1,943 @@
+{
+  "kind": "private synthetic TLS acquisition and observer, no website or WPT",
+  "parent_commit": "f611db4",
+  "platform": "Linux x86-64",
+  "binary_sha256": "e62f00be38faa3ada5ac4b7f966d10d52049a7d3ebdc4ea5b8a8a3b783658d36",
+  "production_sha256": "3678372154b04417f731e3f5becc50b4da0ce471354080db204e246a5632f7a3",
+  "sources": {
+    "tests/broker/broker.c": "bf3f8e55984443fc7307c611398245ee733397fe87e1855550ad117760dc6b58",
+    "tests/broker/build.mk": "2b2016492c9109160f2c51a0c5b5a36b902c4d20e38b1dd6c34d615e0bc72d97",
+    "tests/broker/pinned.h": "237947e524be0185c680cec0ba8770c94b5a6059ae0d37bcfc4c85151e7229bd",
+    "tests/broker/probe.py": "e9f2d642d90ace9939cc471ef74781da72955d36e38bb73732572559c07daf55",
+    "tests/observer/build.mk": "d26c933f638015c45ee5b04a341d0ece450c1c330656d0171cd983405f517097",
+    "tests/observer/check.py": "9d0516807db2f675f874547c830c4fbeeab2400dc1d7ff14ddb890064e928321",
+    "tests/observer/host.c": "05c4b528e8a444ff6262ba94d8feab0946cfea647c929d279aa8d9651f50c08f",
+    "tests/observer/main.c": "034feef56189cede8bb9b63ded6fff84814376cf93988306c3b2be392b70a30c",
+    "tests/observer/observe.h": "eafb39b798bc3a8088a9cdcbff55a362aba9c57bc474dd3f2ac88965940afa06",
+    "tests/observer/pins.h": "821f623470e088def569d79d8324ef04ee8386288ae6a45005e062ba49ac527e",
+    "tests/observer/realm.c": "7816b47ab29b05d31a1531aeb89acba0736332c42be0a5a07997ae6b65811596",
+    "tests/observer/synthetic.py": "9ff3fb9f8b7f677714594a2954973a5b04ac2471e02909ab8f496175ad027c92"
+  },
+  "limits": {
+    "memory_bytes": 268435456,
+    "cpu_seconds": 2,
+    "wall_seconds": 3,
+    "file_descriptors": 2,
+    "vm_heap_bytes": 16777216
+  },
+  "scope": "Marker bits: title=1, text=2, class=4, appended span=8, untouched control=16. No graphics. Not third-party code.",
+  "counts": "status, candidates, staged, missing, denied, faults, DOM marker",
+  "runs": {
+    "obs51b-build": {
+      "name": "obs51b-build",
+      "wall_seconds": 2.077,
+      "child_cpu_s": 2.075,
+      "peak_sampled_PSS_MiB": 94.1,
+      "max_individual_RSS_native": 114116,
+      "child_block_writes_MiB": 4.145,
+      "artifacts_delta_MiB": 0.011,
+      "flags": [],
+      "utc_end": "2026-12-14T16:23:08.590207+00:00",
+      "available_ram_MiB": 119752.9,
+      "free_disk_MiB": 1003998.95
+    },
+    "obs51b-test": {
+      "name": "obs51b-test",
+      "wall_seconds": 3.579,
+      "child_cpu_s": 0.519,
+      "peak_sampled_PSS_MiB": 20.96,
+      "max_individual_RSS_native": 26640,
+      "child_block_writes_MiB": 0.016,
+      "artifacts_delta_MiB": 0.001,
+      "flags": [],
+      "utc_end": "2026-12-14T16:23:14.190346+00:00",
+      "available_ram_MiB": 119897.1,
+      "free_disk_MiB": 1003998.95,
+      "cases": {
+        "apply": {
+          "bytes": 757,
+          "counts": [
+            0,
+            2,
+            2,
+            0,
+            0,
+            0,
+            15
+          ],
+          "seconds": 0.019
+        },
+        "transfer": {
+          "bytes": 790,
+          "counts": [
+            0,
+            2,
+            2,
+            0,
+            0,
+            0,
+            31
+          ],
+          "seconds": 0.018
+        },
+        "touched": {
+          "bytes": 878,
+          "counts": [
+            0,
+            3,
+            3,
+            0,
+            0,
+            0,
+            15
+          ],
+          "seconds": 0.018
+        },
+        "duplicate": {
+          "bytes": 818,
+          "counts": [
+            0,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "seconds": 0.018
+        },
+        "off": {
+          "bytes": 272,
+          "counts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "seconds": 0.015
+        },
+        "load-a": {
+          "bytes": 1424876,
+          "counts": [
+            0,
+            47,
+            47,
+            0,
+            0,
+            0,
+            15
+          ],
+          "seconds": 0.042
+        },
+        "load-b": {
+          "bytes": 1214470,
+          "counts": [
+            0,
+            39,
+            39,
+            0,
+            0,
+            0,
+            15
+          ],
+          "seconds": 0.04
+        },
+        "denied": {
+          "bytes": 410,
+          "counts": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "seconds": 0.018
+        },
+        "missing": {
+          "bytes": 510,
+          "counts": [
+            0,
+            2,
+            1,
+            1,
+            0,
+            0,
+            3
+          ],
+          "seconds": 0.018
+        },
+        "wrong-mime": {
+          "bytes": 752,
+          "counts": [
+            0,
+            2,
+            1,
+            0,
+            1,
+            0,
+            3
+          ],
+          "seconds": 0.017
+        },
+        "integrity": {
+          "bytes": 758,
+          "counts": [
+            0,
+            2,
+            1,
+            0,
+            1,
+            0,
+            3
+          ],
+          "seconds": 0.016
+        },
+        "policy": {
+          "bytes": 342,
+          "counts": [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "seconds": 0.016
+        },
+        "hop": {
+          "bytes": 414,
+          "counts": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "seconds": 0.014
+        },
+        "inputs": {
+          "bytes": 701,
+          "counts": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            3
+          ],
+          "seconds": 0.016
+        },
+        "fault": {
+          "bytes": 476,
+          "counts": [
+            0,
+            2,
+            2,
+            0,
+            0,
+            1,
+            3
+          ],
+          "seconds": 0.016
+        },
+        "environment": {
+          "bytes": 619,
+          "counts": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            3
+          ],
+          "seconds": 0.016
+        },
+        "changed-byte": {
+          "bytes": 757,
+          "counts": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "seconds": 0.016
+        },
+        "changed-metadata": {
+          "bytes": 757,
+          "counts": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "seconds": 0.016
+        },
+        "trailing": {
+          "bytes": 758,
+          "counts": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "seconds": 0.013
+        },
+        "truncated": {
+          "bytes": 738,
+          "counts": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "seconds": 0.015
+        },
+        "oversize": {
+          "bytes": 16,
+          "counts": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "seconds": 0.014
+        },
+        "too-many": {
+          "bytes": 16,
+          "counts": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "seconds": 0.015
+        },
+        "cancel": {
+          "bytes": 20,
+          "counts": null,
+          "seconds": 0.014
+        },
+        "watchdog": {
+          "bytes": 20,
+          "counts": null,
+          "seconds": 3.009
+        },
+        "restart": {
+          "bytes": 757,
+          "counts": [
+            0,
+            2,
+            2,
+            0,
+            0,
+            0,
+            15
+          ],
+          "seconds": 0.019
+        }
+      }
+    },
+    "obs51b-optimized": {
+      "name": "obs51b-optimized",
+      "wall_seconds": 3.632,
+      "child_cpu_s": 0.608,
+      "peak_sampled_PSS_MiB": 23.84,
+      "max_individual_RSS_native": 29388,
+      "child_block_writes_MiB": 0.047,
+      "artifacts_delta_MiB": 0.001,
+      "flags": [],
+      "utc_end": "2026-12-14T16:23:20.089779+00:00",
+      "available_ram_MiB": 119944.4,
+      "free_disk_MiB": 1003998.95,
+      "cases": {
+        "apply": {
+          "bytes": 757,
+          "counts": [
+            0,
+            2,
+            2,
+            0,
+            0,
+            0,
+            15
+          ],
+          "seconds": 0.018
+        },
+        "transfer": {
+          "bytes": 790,
+          "counts": [
+            0,
+            2,
+            2,
+            0,
+            0,
+            0,
+            31
+          ],
+          "seconds": 0.017
+        },
+        "touched": {
+          "bytes": 878,
+          "counts": [
+            0,
+            3,
+            3,
+            0,
+            0,
+            0,
+            15
+          ],
+          "seconds": 0.017
+        },
+        "duplicate": {
+          "bytes": 818,
+          "counts": [
+            0,
+            2,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "seconds": 0.016
+        },
+        "off": {
+          "bytes": 272,
+          "counts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "seconds": 0.015
+        },
+        "load-a": {
+          "bytes": 1424876,
+          "counts": [
+            0,
+            47,
+            47,
+            0,
+            0,
+            0,
+            15
+          ],
+          "seconds": 0.04
+        },
+        "load-b": {
+          "bytes": 1214470,
+          "counts": [
+            0,
+            39,
+            39,
+            0,
+            0,
+            0,
+            15
+          ],
+          "seconds": 0.038
+        },
+        "denied": {
+          "bytes": 410,
+          "counts": [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "seconds": 0.016
+        },
+        "missing": {
+          "bytes": 510,
+          "counts": [
+            0,
+            2,
+            1,
+            1,
+            0,
+            0,
+            3
+          ],
+          "seconds": 0.017
+        },
+        "wrong-mime": {
+          "bytes": 752,
+          "counts": [
+            0,
+            2,
+            1,
+            0,
+            1,
+            0,
+            3
+          ],
+          "seconds": 0.016
+        },
+        "integrity": {
+          "bytes": 758,
+          "counts": [
+            0,
+            2,
+            1,
+            0,
+            1,
+            0,
+            3
+          ],
+          "seconds": 0.016
+        },
+        "policy": {
+          "bytes": 342,
+          "counts": [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "seconds": 0.015
+        },
+        "hop": {
+          "bytes": 414,
+          "counts": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "seconds": 0.015
+        },
+        "inputs": {
+          "bytes": 701,
+          "counts": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            3
+          ],
+          "seconds": 0.016
+        },
+        "fault": {
+          "bytes": 476,
+          "counts": [
+            0,
+            2,
+            2,
+            0,
+            0,
+            1,
+            3
+          ],
+          "seconds": 0.016
+        },
+        "environment": {
+          "bytes": 619,
+          "counts": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            3
+          ],
+          "seconds": 0.016
+        },
+        "changed-byte": {
+          "bytes": 757,
+          "counts": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "seconds": 0.015
+        },
+        "changed-metadata": {
+          "bytes": 757,
+          "counts": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "seconds": 0.015
+        },
+        "trailing": {
+          "bytes": 758,
+          "counts": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "seconds": 0.014
+        },
+        "truncated": {
+          "bytes": 738,
+          "counts": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "seconds": 0.015
+        },
+        "oversize": {
+          "bytes": 16,
+          "counts": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "seconds": 0.014
+        },
+        "too-many": {
+          "bytes": 16,
+          "counts": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "seconds": 0.014
+        },
+        "cancel": {
+          "bytes": 20,
+          "counts": null,
+          "seconds": 0.015
+        },
+        "watchdog": {
+          "bytes": 20,
+          "counts": null,
+          "seconds": 3.008
+        },
+        "restart": {
+          "bytes": 757,
+          "counts": [
+            0,
+            2,
+            2,
+            0,
+            0,
+            0,
+            15
+          ],
+          "seconds": 0.019
+        }
+      }
+    },
+    "broker51c-build": {
+      "name": "broker51c-build",
+      "wall_seconds": 0.226,
+      "child_cpu_s": 0.191,
+      "peak_sampled_PSS_MiB": 0.52,
+      "max_individual_RSS_native": 15360,
+      "child_block_writes_MiB": 0.0,
+      "artifacts_delta_MiB": 0.0,
+      "flags": [],
+      "utc_end": "2026-12-14T16:27:13.412628+00:00",
+      "available_ram_MiB": 120182.0,
+      "free_disk_MiB": 1003987.69
+    },
+    "broker51c-test": {
+      "name": "broker51c-test",
+      "wall_seconds": 3.629,
+      "child_cpu_s": 0.949,
+      "peak_sampled_PSS_MiB": 23.63,
+      "max_individual_RSS_native": 30380,
+      "child_block_writes_MiB": 0.098,
+      "artifacts_delta_MiB": 3.068,
+      "flags": [],
+      "utc_end": "2026-12-14T16:27:19.069001+00:00",
+      "available_ram_MiB": 120287.9,
+      "free_disk_MiB": 1003987.69,
+      "cases": {
+        "positive": {
+          "status": 0,
+          "requests": 2,
+          "bytes": 790,
+          "seconds": 0.152
+        },
+        "untrusted": {
+          "status": 21,
+          "requests": 0,
+          "bytes": 0,
+          "seconds": 0.039
+        },
+        "wrong-name": {
+          "status": 21,
+          "requests": 0,
+          "bytes": 0,
+          "seconds": 0.039
+        },
+        "redirect": {
+          "status": 22,
+          "requests": 1,
+          "bytes": 0,
+          "seconds": 0.085
+        },
+        "policy": {
+          "status": 23,
+          "requests": 1,
+          "bytes": 0,
+          "seconds": 0.085
+        },
+        "cookies": {
+          "status": 23,
+          "requests": 1,
+          "bytes": 0,
+          "seconds": 0.085
+        },
+        "encoding": {
+          "status": 23,
+          "requests": 1,
+          "bytes": 0,
+          "seconds": 0.086
+        },
+        "large": {
+          "status": 24,
+          "requests": 1,
+          "bytes": 0,
+          "seconds": 0.085
+        },
+        "headers": {
+          "status": 24,
+          "requests": 1,
+          "bytes": 0,
+          "seconds": 0.085
+        },
+        "refresh": {
+          "status": 23,
+          "requests": 1,
+          "bytes": 0,
+          "seconds": 0.086
+        },
+        "scope": {
+          "status": 25,
+          "requests": 1,
+          "bytes": 0,
+          "seconds": 0.087
+        },
+        "mime": {
+          "status": 23,
+          "requests": 2,
+          "bytes": 0,
+          "seconds": 0.132
+        },
+        "changed": {
+          "status": 25,
+          "requests": 2,
+          "bytes": 0,
+          "seconds": 0.131
+        },
+        "short": {
+          "status": 24,
+          "requests": 2,
+          "bytes": 0,
+          "seconds": 0.132
+        },
+        "cancel": {
+          "status": 26,
+          "requests": 2,
+          "bytes": 0,
+          "seconds": 0.124
+        },
+        "deadline": {
+          "status": 27,
+          "requests": 2,
+          "bytes": 0,
+          "seconds": 1.523
+        },
+        "fresh": {
+          "status": 0,
+          "requests": 2,
+          "bytes": 790,
+          "seconds": 0.151
+        }
+      }
+    },
+    "broker51c-optimized": {
+      "name": "broker51c-optimized",
+      "wall_seconds": 3.88,
+      "child_cpu_s": 1.163,
+      "peak_sampled_PSS_MiB": 25.5,
+      "max_individual_RSS_native": 32632,
+      "child_block_writes_MiB": 0.289,
+      "artifacts_delta_MiB": 0.001,
+      "flags": [],
+      "utc_end": "2026-12-14T16:27:24.940597+00:00",
+      "available_ram_MiB": 120305.6,
+      "free_disk_MiB": 1003986.08,
+      "cases": {
+        "positive": {
+          "status": 0,
+          "requests": 2,
+          "bytes": 790,
+          "seconds": 0.16
+        },
+        "untrusted": {
+          "status": 21,
+          "requests": 0,
+          "bytes": 0,
+          "seconds": 0.041
+        },
+        "wrong-name": {
+          "status": 21,
+          "requests": 0,
+          "bytes": 0,
+          "seconds": 0.04
+        },
+        "redirect": {
+          "status": 22,
+          "requests": 1,
+          "bytes": 0,
+          "seconds": 0.085
+        },
+        "policy": {
+          "status": 23,
+          "requests": 1,
+          "bytes": 0,
+          "seconds": 0.086
+        },
+        "cookies": {
+          "status": 23,
+          "requests": 1,
+          "bytes": 0,
+          "seconds": 0.085
+        },
+        "encoding": {
+          "status": 23,
+          "requests": 1,
+          "bytes": 0,
+          "seconds": 0.085
+        },
+        "large": {
+          "status": 24,
+          "requests": 1,
+          "bytes": 0,
+          "seconds": 0.086
+        },
+        "headers": {
+          "status": 24,
+          "requests": 1,
+          "bytes": 0,
+          "seconds": 0.086
+        },
+        "refresh": {
+          "status": 23,
+          "requests": 1,
+          "bytes": 0,
+          "seconds": 0.086
+        },
+        "scope": {
+          "status": 25,
+          "requests": 1,
+          "bytes": 0,
+          "seconds": 0.087
+        },
+        "mime": {
+          "status": 23,
+          "requests": 2,
+          "bytes": 0,
+          "seconds": 0.132
+        },
+        "changed": {
+          "status": 25,
+          "requests": 2,
+          "bytes": 0,
+          "seconds": 0.131
+        },
+        "short": {
+          "status": 24,
+          "requests": 2,
+          "bytes": 0,
+          "seconds": 0.132
+        },
+        "cancel": {
+          "status": 26,
+          "requests": 2,
+          "bytes": 0,
+          "seconds": 0.123
+        },
+        "deadline": {
+          "status": 27,
+          "requests": 2,
+          "bytes": 0,
+          "seconds": 1.526
+        },
+        "fresh": {
+          "status": 0,
+          "requests": 2,
+          "bytes": 790,
+          "seconds": 0.151
+        }
+      }
+    }
+  },
+  "broker_sha256": "4d8ba42f9641531a43c009e3cc7e7bb8ab89f4dee07e9ef80c1cbd642a0746a1",
+  "acquisition": "C, two fixed pinned loopback-only synthetic responses, 1500ms cancellation deadline. No site interaction, graphics or capture.",
+  "cancellation": "Partial input to observer, partial second body to broker; not interruption after dispatch."
+}

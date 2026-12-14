@@ -80,7 +80,27 @@ static void stage(Document *d,Asset a[],unsigned count,ObserverResult *out){
         if(classic_source(d,n,&a[j].response,PROGRAM))out->accepted++;else out->denied++;
     }
 }
+/* A marker is meaningful only if it is the unique original connected
+ * element. Never combine fragments of a match across detached duplicates. */
+static Node *unique_marker(Document *d,const char *id){
+    Node *found=NULL;
+    for(guint i=0;i<d->nodes->len;i++){
+        Node *n=g_ptr_array_index(d->nodes,i);
+        if(strcmp(attr(n,"id"),id))continue;
+        if(found)return NULL;
+        found=n;
+    }
+    return found&&found->parent==d->body&&d->body->parent==d->html&&d->html->parent==d->root?found:NULL;
+}
+static int single_text(Node *node,const char *value){
+    return node&&node->first&&node->first==node->last&&tag(node->first,"#text")&&
+           !g_strcmp0(node->first->text,value);
+}
 static int apply_scripts(Document *d,ObserverResult *out){
+    Node *marker=unique_marker(d,"marker");
+    if(!tag(marker,"div")||!single_text(marker,"Waiting")||*attr(marker,"class"))marker=NULL;
+    Node *inert=unique_marker(d,"inert");
+    if(!tag(inert,"span")||!single_text(inert,"Untouched"))inert=NULL;
     g_autoptr(GArray) programs=g_array_new(FALSE,TRUE,sizeof(ProgramInfo));
     ProgramSet set={.info=programs};
     g_autofree ScriptPage *p=g_new0(ScriptPage,1);
@@ -92,14 +112,13 @@ static int apply_scripts(Document *d,ObserverResult *out){
        !wire_identify(r,FRAME_INITIAL,p->document_id,0)||r->media_action||r->media_seek_us||
        !apply_page(d,p,r,nodes,NULL,NULL))return 0;
     out->faults=d->script_errors;
+    if(!marker||unique_marker(d,"marker")!=marker)return 1;
     if(!strcmp(d->title,"Rendered"))out->marker|=1;
-    for(guint i=0;i<d->nodes->len;i++){
-        Node *n=g_ptr_array_index(d->nodes,i);
-        if(!n->parent||!tag(n,"div")||strcmp(attr(n,"id"),"marker"))continue;
-        if(n->first&&!g_strcmp0(n->first->text,"Ready"))out->marker|=2;
-        if(!strcmp(attr(n,"class"),"verified"))out->marker|=4;
-        if(n->last&&tag(n->last,"span")&&!strcmp(attr(n->last,"id"),"tail"))out->marker|=8;
-    }
+    if(marker->first&&tag(marker->first,"#text")&&!g_strcmp0(marker->first->text,"Ready"))out->marker|=2;
+    if(!strcmp(attr(marker,"class"),"verified"))out->marker|=4;
+    if(marker->first&&marker->first->next==marker->last&&tag(marker->last,"span")&&
+       !strcmp(attr(marker->last,"id"),"tail"))out->marker|=8;
+    if(inert&&unique_marker(d,"inert")==inert&&single_text(inert,"Untouched"))out->marker|=16;
     return 1;
 }
 void observe_transcript(const unsigned char *buf,const ObserverInput *in,ObserverResult *out){

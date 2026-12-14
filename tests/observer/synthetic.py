@@ -52,9 +52,14 @@ def large(blocks,total,largest):
 
 def examples():
     script=response("next.js",BODY,"text/javascript")
+    guard='<span id="inert">Untouched</span>'
+    commit=guard+GOOD+EXTERNAL
     # Expected: status, candidates, accepted, catalog misses, denied, JS faults, DOM mask.
     return {
         "apply":(transcript(GOOD+EXTERNAL,script),(0,2,2,0,0,0,15)),
+        "transfer":(transcript(commit,script),(0,2,2,0,0,0,31)),
+        "touched":(transcript(commit+'<script nonce="Qmx1ZQ==">document.getElementById("inert").textContent="Changed"</script>',script),(0,3,3,0,0,0,15)),
+        "duplicate":(transcript(commit+'<div id="marker">Other</div>',script),(0,2,2,0,0,0,0)),
         "off":(transcript(""),(0,0,0,0,0,0,0)),
         "load-a":(large(40,1421920,859508),(0,47,47,0,0,0,15)),
         "load-b":(large(32,1211786,861500),(0,39,39,0,0,0,15)),

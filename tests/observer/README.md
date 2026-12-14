@@ -32,7 +32,8 @@ before applying changes; no page-defined output text is handed to the caller.
    The program checks denial of a directory, the null device and creation of
    local/IPv4 sockets. The launcher verifies the child's own descriptor list,
    empty environment, CPU/memory/FD limits, thread count, capabilities,
-   no-new-privileges and seccomp state before writing a single payload byte.
+   no-new-privileges and seccomp state, along with the executable digest and
+   identity, before writing a single payload byte.
 3. Input uses native byte order in a local pipe, never a listening socket.
    The header has four uint32 values: magic, version, payload bytes, record
    count. At most 2 MiB and eight records. Every record carries status,
@@ -44,8 +45,10 @@ before applying changes; no page-defined output text is handed to the caller.
 4. Output is one 32-byte result: magic, outcome, candidate count, staged
    count, missing catalog count, denied count, script errors, and marker
    mask. Marker bits inspect **committed C DOM state**, not JS return values:
-   1 title, 2 text, 4 class, 8 appended span. Cancellation or alarm must
-   leave no result. The parent reads at most one extra byte, checks exact
+   1 title, 2 text, 4 class, 8 appended span, 16 untouched control. A
+   duplicate or detached marker cannot count as the original connected
+   target. Cancellation or alarm while transferring input must leave no
+   result. This does not test interruption after script dispatch. The parent reads at most one extra byte, checks exact
    expected fields plus EOF and exit status, waits for the PID to disappear
    and force-stops the one trial on a breached deadline.
 5. `load-a` and `load-b` use generated strings sized to an earlier
@@ -54,6 +57,11 @@ before applying changes; no page-defined output text is handed to the caller.
    source transfer, order and memory; they do not exercise public player
    complexity. The largest synthetic inline bodies are 859,508 and 861,500
    bytes. The inputs check exercises synthetic denial code only.
+
+The checks use unconditional predicates under normal and optimized Python.
+See ../broker/ for the distinct loopback-only acquisition test. A
+marked-up transfer there must show a committed edit, exact counters and an
+unchanged inert sibling, not just the absence of a fatal status.
 
 Output proves neither external script safety nor rendering or playback.
 Missing are independently reviewed external-origin acquisition, complete

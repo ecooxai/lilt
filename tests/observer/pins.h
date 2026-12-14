@@ -13,4 +13,7 @@ static const char *const approved[]={
     "e8296b9d90ac58fac4a3ecef3f16df779e051eeaaa74ba630393d08298c605ed", /* load-a */
     "be7f28903ce8d97e7ab9629fc8fef1dd1663e3fb3992f26345eb509ab635b64c", /* load-b */
     "cd5d9f3cfa85efd61e060d20ae0d2f005362984493b00d781ab80fbc9a53c4d3", /* inputs */
+    "78ea769469403641c26550206f6da00f0244032d515d036f9ede84de5559f2ba", /* transfer */
+    "cea1acc0a06161a534e14d7a0239af61f6c420c2a8bd9180a2351434561579e3", /* touched */
+    "f4dde23b0572deafe756039fceea1ebab00fa0191699d42562f7d6abade7949d", /* duplicate */
 };
