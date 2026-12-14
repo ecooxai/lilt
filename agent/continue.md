@@ -8,6 +8,16 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 
 ## Verified
 
+- 20:09 UTC · Linux desktop 92e31c1 **68/100**. Geometry and observer
+  snapshots from the last GTK layout in both engines. Real private
+  HTTPS players stayed unloaded at 0% and 25%, loaded at full visibility;
+  five rendered frames per engine and no early requests. No public
+  playback. Both returned all 79 selected cases, 78 asserted.
+  49 monitored stages in 273s; no flags. No synchronous layout
+  on same-turn edits, inline text fragments or visibility occlusion yet.
+  [Paired gate and resources](../evidence/standards/lens74r.json).
+  [Previous handoff](archive/continue-20261214-2009-geometry.md).
+
 - 19:53 UTC · Linux desktop 4a94603 **68/100**, viewport and media queries
   in both isolated JavaScript workers and the native GTK renderer. New
   selected CSSOM subset: 50/50 normal returns in both VMs and Chrome,
@@ -39,8 +49,8 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   failure as a crash reproducer. Isolated QuickJS produced no actual
   playback or proven search result.
 
-- 71d83c9 68/100: Share viewport queries between CSS, V8 and QuickJS.
-- 4a94603 68/100: Refresh the desktop after the 42-stage responsive layout gate.
+- 8d6750d 68/100: Drive lazy loading from real layout and scroll in both JS engines.
+- 92e31c1 68/100: Refresh the desktop after the 49-stage geometry gate.
 
 ## Next priorities
 

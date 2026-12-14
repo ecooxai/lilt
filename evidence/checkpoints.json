@@ -706,5 +706,17 @@
     68,
     "Refresh the desktop after the 42-stage responsive layout gate",
     "Both workers and Chrome 156 returned successfully on all 50 selected CSSOM View/media tests (49 directly asserted; one no-throw). 12 separate controls. 22 mixed samples, no newly lost shared cases. Monitored 232 seconds, peak sampled tree PSS 1056.7 MiB during build; no resource flags. See evidence/standards/view73r.json."
+  ],
+  [
+    "8d6750d",
+    68,
+    "Drive lazy loading from real layout and scroll in both JS engines",
+    "Observer readback held the synthetic MP4 at zero media requests when 0% and 25% visible. Crossing 50% triggered just one eight-part load. Both engines then verified five painted MP4/WebM frames, pause/seek/replay and navigation over two private HTTPS origins with dummy audio. Not a live site."
+  ],
+  [
+    "92e31c1",
+    68,
+    "Refresh the desktop after the 49-stage geometry gate",
+    "Selected 79 synchronous geometry and observer checks: Chrome, V8 and QuickJS returned 79; 78 directly asserted. Both engines passed a separate ten-step GTK scroll and relayout sequence with six pixel checks. 23 mixed samples, no lost shared cases. Monitored 273s, peak sampled tree PSS 937.03 MiB; no flags. See evidence/standards/lens74r.json."
   ]
 ]
