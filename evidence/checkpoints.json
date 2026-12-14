@@ -136,5 +136,41 @@
     15,
     "Video inside an HTML page",
     "18 GTK states; seven synthetic loopback requests, double-buffered playback, pause, seek, tab switch and detached player. 2.283 s build, 3.920 s control test, 40.798 s full smoke. Static 42/42 and 16/16; scripted 7/22. Not YouTube."
+  ],
+  [
+    "cf0ded4",
+    16,
+    "Inline CSSOM and transformed containers",
+    "11/22 changed and matching scripted pairs; 42/42 static and 16/16 Blink. Isolated full smoke: 41.186 s."
+  ],
+  [
+    "d03fb85",
+    16,
+    "Portable media descriptor fallback",
+    "Linux fallback, 2.403 s regular and 2.667 s sanitizers. No macOS runtime test."
+  ],
+  [
+    "0f0c4fa",
+    16,
+    "Broader CSS comparison",
+    "Pinned, independently selected 129 additional WPT references. 63/129 nominal matches vs 123 for Chrome; at least six visually misleading matches. [Review](../tools/wpt-wide/README.md)."
+  ],
+  [
+    "e9d9d6c",
+    17,
+    "Generated CSS boxes and initial DOM geometry",
+    "Wider static CSS 68/129, dynamic 17 controlled matches with one script error. Isolated smoke: 37.504 s."
+  ],
+  [
+    "686b2f0",
+    18,
+    "Unicode punctuation, case transforms and indents",
+    "First letter and line styling, text transform and indentation. Additional CSS 89/129 nominal vs Chrome 123. Dynamic 17 changed, 21 raw. 34.894 s isolated smoke. [Static](../tools/wpt-wide/results/f5e9504b13.json), [dynamic](../tools/dynamic/results/f5e9504b13.json)."
+  ],
+  [
+    "74d8a40",
+    18,
+    "Cascade layers and media queries",
+    "19/22 controlled matches with 3 unchanged pairs. Both engines matched 22/22 raw. Zero script errors here. Wider CSS 89/129; 42/42 and 16/16 earlier static samples. Build 2.967 s, core 1.693 s, smoke 34.797 s, 214.7 MiB sampled harness peak PSS. [Dynamic report](../tools/dynamic/results/f3bacf5dc5.json)."
   ]
 ]

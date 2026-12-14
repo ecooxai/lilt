@@ -89,6 +89,28 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   Media code in media/ uses internal bounded input and restricted FFmpeg CLI.
   Browser tests use external automation only, never an embedded web engine.
 
+## 10:26 UTC · 18/100
+
+- cf0ded4 + e9d9d6c: inline CSSOM, element attributes, generated content and
+  initial one-shot geometry for local scripts. Tests 11 then 17 changed matches.
+  d03fb85 added media portability checks, still not a macOS runtime test.
+- 0f0c4fa: wider 129-case static WPT CSS sample initially 63 nominal matches;
+  visual audit flagged six. e9d9d6c increased nominal count to 68, 686b2f0 to
+  89 after text and selector work. Chrome 123. Never count exact own-engine
+  test/ref equality as cross-engine visual fidelity.
+- 74d8a40: CSS layer order including important declarations, bounded screen
+  media queries, style element media mutation and first-child margin changes.
+  19/22 controlled dynamic matches, 22/22 raw. Like Chrome on this subset,
+  three are inconclusive because output also matches with scripts disabled.
+  No script errors in this sample. Wider sample unchanged 89/129. Selected
+  static 42/42 and Blink 16/16. 2.967 s build, 1.693 s core check, 34.797 s
+  smoke on isolated X, 214.7 MiB sampled peak PSS across harness processes.
+  Raw reports: tools/{dynamic,wpt-wide}/results/f3bacf5dc5.json.
+- Do not generalize these counts to WPT, YouTube, or Chrome-level readiness.
+  Example independent wide recheck:
+      cd tools/wpt-wide
+      LILT_JOBS=30 /usr/bin/python3 run.py lilt --binary ../../build/lilt
+
 ## Next priorities
 
 1. Continue browser interaction and HTML media from controlled fixtures.

@@ -253,6 +253,72 @@
       "pacific": "2026-12-14 02:13:02 PST",
       "elapsed_seconds": 4255,
       "elapsed": "01:10:55"
+    },
+    {
+      "commit": "cf0ded421e7679943468045534268400035e4e2f",
+      "score": 16,
+      "title": "Inline CSSOM and transformed containers",
+      "proof": "11/22 changed and matching scripted pairs; 42/42 static and 16/16 Blink. Isolated full smoke: 41.186 s.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 10:16:17 UTC",
+      "pacific": "2026-12-14 02:16:17 PST",
+      "elapsed_seconds": 4450,
+      "elapsed": "01:14:10"
+    },
+    {
+      "commit": "d03fb85aec5a02b72705d309515f269cd53c6bb1",
+      "score": 16,
+      "title": "Portable media descriptor fallback",
+      "proof": "Linux fallback, 2.403 s regular and 2.667 s sanitizers. No macOS runtime test.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 10:17:56 UTC",
+      "pacific": "2026-12-14 02:17:56 PST",
+      "elapsed_seconds": 4549,
+      "elapsed": "01:15:49"
+    },
+    {
+      "commit": "0f0c4fa98f44f9cf6c12d2249e659ca3a9e8c22f",
+      "score": 16,
+      "title": "Broader CSS comparison",
+      "proof": "Pinned, independently selected 129 additional WPT references. 63/129 nominal matches vs 123 for Chrome; at least six visually misleading matches. [Review](../tools/wpt-wide/README.md).",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 10:19:38 UTC",
+      "pacific": "2026-12-14 02:19:38 PST",
+      "elapsed_seconds": 4651,
+      "elapsed": "01:17:31"
+    },
+    {
+      "commit": "e9d9d6c9d0e88a0ba15b23c20d199aa60390d9b3",
+      "score": 17,
+      "title": "Generated CSS boxes and initial DOM geometry",
+      "proof": "Wider static CSS 68/129, dynamic 17 controlled matches with one script error. Isolated smoke: 37.504 s.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 10:19:38 UTC",
+      "pacific": "2026-12-14 02:19:38 PST",
+      "elapsed_seconds": 4651,
+      "elapsed": "01:17:31"
+    },
+    {
+      "commit": "686b2f09f15e11d33fc55efa6d32e02676593414",
+      "score": 18,
+      "title": "Unicode punctuation, case transforms and indents",
+      "proof": "First letter and line styling, text transform and indentation. Additional CSS 89/129 nominal vs Chrome 123. Dynamic 17 changed, 21 raw. 34.894 s isolated smoke. [Static](../tools/wpt-wide/results/f5e9504b13.json), [dynamic](../tools/dynamic/results/f5e9504b13.json).",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 10:22:36 UTC",
+      "pacific": "2026-12-14 02:22:36 PST",
+      "elapsed_seconds": 4829,
+      "elapsed": "01:20:29"
+    },
+    {
+      "commit": "74d8a40546aa8e21e98f77273323277dd05292ee",
+      "score": 18,
+      "title": "Cascade layers and media queries",
+      "proof": "19/22 controlled matches with 3 unchanged pairs. Both engines matched 22/22 raw. Zero script errors here. Wider CSS 89/129; 42/42 and 16/16 earlier static samples. Build 2.967 s, core 1.693 s, smoke 34.797 s, 214.7 MiB sampled harness peak PSS. [Dynamic report](../tools/dynamic/results/f3bacf5dc5.json).",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 10:26:54 UTC",
+      "pacific": "2026-12-14 02:26:54 PST",
+      "elapsed_seconds": 5087,
+      "elapsed": "01:24:47"
     }
   ],
   "visuals": [

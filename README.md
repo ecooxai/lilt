@@ -160,7 +160,11 @@ for real-site interactions are in [evidence/index.md](evidence/index.md).
 Update after reviewed milestones with `/usr/bin/python3 tools/timeline.py`.
 Run the CSS/DOM dynamic subset from tools/dynamic with
 `/usr/bin/python3 run.py lilt --jobs 12`. Raw test/ref equality and a
-script-dependent visual difference are separate checks.
+script-dependent visual difference are separate checks. The [wider sample](tools/wpt-wide/README.md)
+adds 129 distinct CSS reftests and a matching Chrome baseline. From that
+folder, use `LILT_JOBS=30 /usr/bin/python3 run.py lilt --binary ../../build/lilt`.
+The custom runners do not implement all of wptrunner, and a same-engine
+comparison may match even if both pages are wrong.
 See [current handoff](agent/continue.md) for platform and measurement gaps.
 
 macOS is the first requested native port; the Mac was offline. Linux/X11 is
