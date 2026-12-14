@@ -1,0 +1,220 @@
+{
+  "classification": "Paired signed-out QuickJS diagnostic only. Syntactic hint, not authority, confirmed API owner or playback.",
+  "revision": "de55308e179bedf34ef8d1b362d4fec2537c52d2",
+  "binaries": {
+    "lilt-bundle": "3ec50c10eb2f78da443b0585745952fde58effce735703f8742e103552bcb4a9",
+    "lilt-scan": "a30b019cef0f834e270ec61025f27f759da97ae2dbfdae777784c8eefb4706b4",
+    "loader": "46a11112d9eb6edf26dbf74b337ecc1d92c98cec29faa4aa8026e4842d858d01",
+    "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915",
+    "lilt-receiver": "75b72eed85bf25d36e9a4477507de24a8e00b2129903bc1f1813e352a1dccdff"
+  },
+  "entries": {
+    "watch": {
+      "utc": "2026-12-14T20:43:31.161897+00:00",
+      "pacific": "2026-12-14T12:43:31.161897-08:00",
+      "elapsed_seconds": 42084.162,
+      "wall_s": 3.31,
+      "realm_s": 1.814,
+      "status": 0,
+      "http": 200,
+      "layers": 3,
+      "redirect_count": 0,
+      "frame_version": 5,
+      "candidates": 49,
+      "admitted": 47,
+      "external_missing": 0,
+      "denied": 2,
+      "js_dispatched": 47,
+      "first_issue_script": 7,
+      "first_issue_family": 25,
+      "reported_errors": 3,
+      "commit_blocker": 0,
+      "entry_nodes": 204,
+      "changed_rows": 3,
+      "video_tags": 0,
+      "links": 15,
+      "realm_finished": true,
+      "dom_commit": true,
+      "accepted_media_requests": 0,
+      "advancing_frames": 0,
+      "diagnostic": [
+        [
+          7,
+          25,
+          "prototype",
+          "label only"
+        ],
+        [
+          24,
+          63,
+          "n/a",
+          "no frame"
+        ]
+      ],
+      "receiver_categories": [
+        {
+          "dispatch": 7,
+          "context": "lexical frame",
+          "source": "external",
+          "category": "identifier"
+        }
+      ]
+    },
+    "search": {
+      "utc": "2026-12-14T20:43:32.660230+00:00",
+      "pacific": "2026-12-14T12:43:32.660230-08:00",
+      "elapsed_seconds": 42085.66,
+      "wall_s": 1.468,
+      "realm_s": 0.341,
+      "status": 0,
+      "http": 200,
+      "layers": 3,
+      "redirect_count": 0,
+      "frame_version": 5,
+      "candidates": 39,
+      "admitted": 38,
+      "external_missing": 0,
+      "denied": 1,
+      "js_dispatched": 38,
+      "first_issue_script": 7,
+      "first_issue_family": 25,
+      "reported_errors": 2,
+      "commit_blocker": 0,
+      "entry_nodes": 167,
+      "changed_rows": 1,
+      "video_tags": 0,
+      "links": 15,
+      "realm_finished": true,
+      "dom_commit": true,
+      "accepted_media_requests": 0,
+      "advancing_frames": 0,
+      "diagnostic": [
+        [
+          7,
+          25,
+          "prototype",
+          "label only"
+        ]
+      ],
+      "receiver_categories": [
+        {
+          "dispatch": 7,
+          "context": "lexical frame",
+          "source": "external",
+          "category": "identifier"
+        }
+      ]
+    }
+  },
+  "synthetic": {
+    "name": {
+      "scripts": 2,
+      "faults": 2,
+      "hint": "identifier"
+    },
+    "alias": {
+      "scripts": 2,
+      "faults": 2,
+      "hint": "identifier"
+    },
+    "member": {
+      "scripts": 2,
+      "faults": 2,
+      "hint": "member"
+    },
+    "member side effects": {
+      "scripts": 2,
+      "faults": 2,
+      "hint": "member"
+    },
+    "global": {
+      "scripts": 2,
+      "faults": 2,
+      "hint": "named global"
+    },
+    "globalThis": {
+      "scripts": 2,
+      "faults": 2,
+      "hint": "named global"
+    },
+    "subscript": {
+      "scripts": 2,
+      "faults": 2,
+      "hint": "bracket"
+    },
+    "global subscript": {
+      "scripts": 2,
+      "faults": 2,
+      "hint": "named global bracket"
+    },
+    "call": {
+      "scripts": 2,
+      "faults": 2,
+      "hint": "parenthesized or call"
+    },
+    "computed prototype": {
+      "scripts": 2,
+      "faults": 2,
+      "hint": "unchanged"
+    },
+    "line and unicode": {
+      "scripts": 2,
+      "faults": 2,
+      "hint": "member"
+    },
+    "known label": {
+      "scripts": 2,
+      "faults": 2,
+      "hint": "unchanged"
+    },
+    "unrelated failure": {
+      "scripts": 2,
+      "faults": 2,
+      "hint": "unchanged"
+    },
+    "no error": {
+      "scripts": 2,
+      "faults": 0,
+      "hint": "unchanged"
+    },
+    "unmapped": {
+      "scripts": 2,
+      "faults": 2,
+      "hint": "unmapped dispatch"
+    },
+    "good standard": {
+      "scripts": 2,
+      "faults": 0,
+      "hint": "unchanged"
+    }
+  },
+  "jobs": {
+    "receiver77c-build": {
+      "wall_seconds": 21.335,
+      "child_cpu_s": 21.308,
+      "peak_sampled_PSS_MiB": 249.12,
+      "child_block_writes_MiB": 11.453,
+      "artifacts_delta_MiB": 0.003,
+      "flags": [],
+      "samples": 22
+    },
+    "receiver77c-controls": {
+      "wall_seconds": 1.929,
+      "child_cpu_s": 1.117,
+      "peak_sampled_PSS_MiB": 16.62,
+      "child_block_writes_MiB": 0.008,
+      "artifacts_delta_MiB": 0.001,
+      "flags": [],
+      "samples": 2
+    },
+    "receiver77-anonymous": {
+      "wall_seconds": 7.431,
+      "child_cpu_s": 2.037,
+      "peak_sampled_PSS_MiB": 50.54,
+      "child_block_writes_MiB": 0.078,
+      "artifacts_delta_MiB": 0.004,
+      "flags": [],
+      "samples": 8
+    }
+  }
+}
