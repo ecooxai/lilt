@@ -12,7 +12,7 @@ static int send_frame(void){
         if((kind!=1&&kind!=3)||!connected(i))continue;
         wire_ids[i]=sent_count;source_ids[sent_count++]=i;
     }
-    memcpy(&frame,&page,offsetof(ScriptPage,nodes));frame.count=sent_count;
+    memcpy(&frame,&page,offsetof(ScriptPage,nodes));frame.count=sent_count;frame.timer_ms=timers_delay();
     for(unsigned j=0;j<sent_count;j++){
         JNode *out=&frame.nodes[j];*out=page.nodes[source_ids[j]];
         if(out->parent<page.count)out->parent=wire_ids[out->parent];
@@ -57,14 +57,16 @@ static int run_local_events(JSContext *c,JSRuntime *rt,JSValue doc,unsigned orig
     for(unsigned step=1;step<=SCRIPT_ACTIONS;step++){
         ScriptAction act;
         if(transfer(&act,sizeof act,0))return 0;
-        if(act.abi!=SCRIPT_ABI||act.sequence!=step||act.target>=sent_count||!memchr(act.value,0,sizeof act.value))return -1;
-        unsigned i=source_ids[act.target];
-        if(!page.nodes[i].field)return -1;
+        if(act.abi!=SCRIPT_ABI||act.sequence!=step||!memchr(act.value,0,sizeof act.value))return -1;
         if(clock_gettime(CLOCK_MONOTONIC,&start))return -1;
-        if(connected(i)){
-            if(control_action(c,i,&act))return -1;
-            if(jobs(c,rt)||collect(c,doc)||interrupt(rt,NULL))return -1;
+        if(act.event==SCRIPT_TIMER){
+            if(act.target!=UINT32_MAX||*act.value||!frame.timer_ms||timers_fire(c,rt))return -1;
+        }else{
+            if(act.target>=sent_count)return -1;
+            unsigned i=source_ids[act.target];
+            if(!page.nodes[i].field||(connected(i)&&control_action(c,i,&act)))return -1;
         }
+        if(jobs(c,rt)||collect(c,doc)||interrupt(rt,NULL))return -1;
         if(send_frame())return -1;
     }
     return 0;

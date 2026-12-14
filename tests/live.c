@@ -12,7 +12,7 @@ static void choose(Tab *t,int id){
     GdkEventButton e={.type=GDK_BUTTON_PRESS,.button=1,.x=(n->x+2)*t->zoom,.y=(n->y+2-gtk_adjustment_get_value(t->scroll))*t->zoom};
     g_assert_true(click(t->view,&e,t));
 }
-static char *guide,*stress,*reading;
+static char *guide,*stress,*reading,*timers,*delayed;
 static Node *by_id(Document *d,const char *id){
     for(guint i=0;i<d->nodes->len;i++){
         Node *n=g_ptr_array_index(d->nodes,i);
@@ -142,6 +142,20 @@ static gboolean drive(gpointer unused){
         expect(d,"count","3 titles");
         g_assert_cmpuint(t->action_count,==,0);g_assert_null(t->editor);
         g_assert_cmpstr(field_value(by_id(d,"query")),==,"");
+        navigate(t,timers,TRUE);break;
+    case 20:
+        if(d->session){phase--;break;}
+        g_assert_cmpstr(d->title,==,"All timers settled");
+        g_assert_false(d->action_limit);g_assert_cmpuint(t->script_timer,==,0);
+        expect(d,"check","3 ticks; callback args; microtask; frame");
+        navigate(t,delayed,TRUE);break;
+    case 21:
+        g_assert_cmpstr(d->title,==,"Pending");g_assert_nonnull(d->session);
+        g_assert_cmpuint(t->script_timer,>,0);navigate(t,guide,TRUE);
+        g_assert_cmpuint(t->script_timer,==,0);break;
+    case 22:
+        g_assert_cmpstr(d->title,==,"Tidal pools | Field Atlas");g_assert_nonnull(d->session);
+        g_assert_cmpuint(t->script_timer,==,0);g_assert_false(d->action_limit);
         passed=TRUE;gtk_widget_destroy(a->window);return G_SOURCE_REMOVE;
     }
     return G_SOURCE_CONTINUE;
@@ -151,7 +165,9 @@ int main(int argc,char **argv){
     guide=navigation_url(NULL,"examples/field-guide.html");stress=navigation_url(NULL,"tests/live-fixture.html");
     g_assert_true(g_str_has_prefix(guide,"file:///"));g_assert_true(g_str_has_prefix(stress,"file:///"));
     reading=navigation_url(NULL,"examples/reading-room.html");
+    timers=navigation_url(NULL,"tests/live-timers.html");
+    delayed=navigation_url(NULL,"tests/live-delayed.html");
     lilt_backend=FORCE_CPU;enable_local_scripts=TRUE;
-    g_timeout_add(90,drive,NULL);browser(1,argv,guide);g_free(guide);g_free(stress);g_free(reading);
+    g_timeout_add(90,drive,NULL);browser(1,argv,guide);g_free(guide);g_free(stress);g_free(reading);g_free(timers);g_free(delayed);
     return passed?0:1;
 }

@@ -80,6 +80,7 @@ typedef struct { char *selector,*body,*media; unsigned priority,order,pseudo,lay
 typedef struct { double x,y,w,h; const char *href; } Link;
 struct Document {
     ScriptSession *session;
+    gboolean action_limit;
     GPtrArray *nodes, *rules, *controls;
     GArray *links;
     GRegex *find_pattern;
@@ -124,6 +125,7 @@ extern gboolean enable_local_scripts;
 void run_scripts(Document *doc,GCancellable *cancel);
 void run_gui_scripts(Document *doc,GCancellable *cancel);
 void scripts_close(Document *doc);
+guint scripts_wait_ms(const Document *doc);
 gboolean scripts_control(Document *d,Node *which,unsigned event,const char *value,
                          GCancellable *cancel,GAsyncReadyCallback cb,gpointer data);
 gboolean scripts_finish(Document *d,GAsyncResult *res);

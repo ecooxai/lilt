@@ -1,0 +1,30 @@
+<!doctype html>
+<html><head><title>Timers scheduled</title></head>
+<body><p id="check">Waiting</p>
+<script>
+let ticks=0, micro=false, frame=false, result="", wrong=0;
+const epoch=performance.now();
+const canceled=()=>wrong++;
+clearTimeout(setTimeout(canceled,4));
+clearInterval(setTimeout(canceled,4));
+clearTimeout(setInterval(canceled,4));
+cancelAnimationFrame(requestAnimationFrame(canceled));
+function settle(){
+  if(ticks===3 && frame && micro && result==="callback args" && !wrong){
+    document.getElementById("check").textContent=ticks+" ticks; "+result+"; microtask; frame";
+    document.title="All timers settled";
+  }
+}
+setTimeout(function(first,last){
+    if(this!==window)return;
+    result=first+" "+last;
+    Promise.resolve().then(()=>{micro=true;settle()});
+},8,"callback","args");
+const repeated=setInterval(function(){
+    if(++ticks===3){clearInterval(repeated);settle();}
+},14);
+requestAnimationFrame(t=>{
+    if(t>=epoch && performance.now()>=t)frame=true;
+    settle();
+});
+</script></body></html>

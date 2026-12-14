@@ -50,7 +50,7 @@ typedef struct {
 #endif
     gboolean closed,hot;
     int refs,opening;
-    guint refresh_hook,redirects;
+    guint refresh_hook,redirects,script_timer;
     char *automatic_target;
 } Tab;
 typedef struct {char *url,*automatic_target;guint delay;gboolean add;Document *doc;int status,width,height;} Job;
@@ -86,8 +86,13 @@ static void stop_refresh(Tab *t){
     if(t->refresh_hook)g_source_remove(t->refresh_hook);
     t->refresh_hook=0;g_clear_pointer(&t->automatic_target,g_free);
 }
+static void schedule_script(Tab *t);
+static void cancel_script_timer(Tab *t){
+    if(t->script_timer){guint id=t->script_timer;t->script_timer=0;g_source_remove(id);}
+}
 static void cancel_tab(Tab *t){
     stop_refresh(t);
+    cancel_script_timer(t);
     if(t->script_io)g_cancellable_cancel(t->script_io);
     g_clear_object(&t->script_io);clear_actions(t);
     if(t->record)record_stop(t->record);
@@ -247,6 +252,7 @@ static void finish_job(GObject *src,GAsyncResult *res,gpointer data){
             g_free(t->message);t->message=msg;
         }
         sync_tab(t);
+        schedule_script(t);
         if(t->opening){
             const char *expected[]={"YouTube","ChatGPT","Google"};
             const char *label=gtk_label_get_text(GTK_LABEL(t->caption));
@@ -561,6 +567,21 @@ static void play_clip(Tab *t,Node *n,gboolean popup){
 /* Dispatch only explicit local action buttons, never form submission.
  * Serialize rapid clicks on one document. Navigation cancels outstanding I/O
  * and drops queued node pointers before the current page is released. */
+/* The private worker has no access to GTK or OS timer APIs. A tab owns
+ * at most one one-shot source; hidden tabs pause until selected again. */
+static gboolean script_tick(gpointer data){
+    Tab *t=data;t->script_timer=0;
+    if(!t->closed&&t->app->alive&&current(t->app)==t&&!t->cancel&&!t->script_io)
+        send_action(t,NULL,SCRIPT_TIMER,NULL);
+    return G_SOURCE_REMOVE;
+}
+static void timer_unref(gpointer data){unref_tab(data);}
+static void schedule_script(Tab *t){
+    if(t->closed||t->cancel||t->script_io||t->script_timer||!t->app->alive||current(t->app)!=t)return;
+    guint delay=scripts_wait_ms(t->doc);if(!delay)return;
+    t->refs++;
+    t->script_timer=g_timeout_add_full(G_PRIORITY_DEFAULT,MAX(4u,delay),script_tick,t,timer_unref);
+}
 static void action_done(GObject *src,GAsyncResult *result,gpointer data){
     (void)src;
     Tab *t=data;
@@ -569,7 +590,8 @@ static void action_done(GObject *src,GAsyncResult *result,gpointer data){
         gboolean ok=scripts_finish(t->doc,result);
         if(!ok||!t->doc||!t->doc->session){
             clear_actions(t);
-            status(t,ok?"Local event limit reached. Reload to resume.":"Local page script stopped. Reload to retry.");
+            if(!ok)status(t,"Local page script stopped. Reload to retry.");
+            else if(t->doc&&t->doc->action_limit)status(t,"Local event limit reached. Reload to resume.");
         }
         if(ok&&t->doc){
             const char *title=*t->doc->title?t->doc->title:t->url;
@@ -585,12 +607,15 @@ static void action_done(GObject *src,GAsyncResult *result,gpointer data){
             PendingAction next=t->actions[0];t->action_count--;
             memmove(t->actions,t->actions+1,t->action_count*sizeof t->actions[0]);
             send_action(t,next.node,next.event,next.value);g_free(next.value);
-        }
+        }else schedule_script(t);
     }
     unref_tab(t);
 }
 static void send_action(Tab *t,Node *n,unsigned event,const char *value){
-    if(!t->doc||!t->doc->session||!n->scriptable)return;
+    if(!t->doc||!t->doc->session||t->closed||t->cancel)return;
+    if(event==SCRIPT_TIMER){
+        if(n||value||t->script_io||!scripts_wait_ms(t->doc))return;
+    }else if(!n||!n->scriptable)return;
     if(value&&strlen(value)>=SCRIPT_VALUE){
         status(t,"Edited value too long for the local script preview.");return;
     }
@@ -606,6 +631,7 @@ static void send_action(Tab *t,Node *n,unsigned event,const char *value){
         else status(t,"Waiting for the previous page updates…");
         return;
     }
+    cancel_script_timer(t);
     t->script_io=g_cancellable_new();t->refs++;
     if(!scripts_control(t->doc,n,event,value,t->script_io,action_done,t)){
         clear_actions(t);g_clear_object(&t->script_io);
@@ -850,7 +876,7 @@ static void switched(GtkNotebook *book,GtkWidget *panel,guint pos,gpointer data)
         if(other&&other!=t&&other->stream)stream_pause(other->stream);
     }
 #endif
-    if(t&&a->alive)sync_tab(t);
+    if(t&&a->alive){sync_tab(t);schedule_script(t);}
 }
 static void open_input(Tab *t,const char *url){
 #ifdef LILT_MEDIA

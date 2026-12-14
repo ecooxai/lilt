@@ -288,7 +288,7 @@ static int collect(JSContext *c,JSValue doc){
     }
     return 0;
 }
-/* One deterministic load lifecycle. No background timers or external fetch. */
+/* Drain microtasks after each lifecycle call, input dispatch or timer. */
 static int jobs(JSContext *c,JSRuntime *rt){
     (void)c;
     for(int steps=0;JS_IsJobPending(rt);steps++){
@@ -309,6 +309,7 @@ static int emit_event(JSContext *c,JSRuntime *rt,JSValue global,JSValue doc,int 
     }
     return failed;
 }
+#include "dom_timer.h"
 #include "dom_session.h"
 static int execute(JSContext *c,JSRuntime *rt,int interactive){
     JSValue global=JS_GetGlobalObject(c),doc=JS_NewObject(c);
@@ -321,7 +322,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     JS_SetPropertyStr(c,global,"navigator",navigator);
     setstr(c,doc,"title",page.title);setstr(c,doc,"readyState","loading");
     unsigned original=page.count;
-    int status=style_prototype(c)||events_start(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc);
+    int status=style_prototype(c)||events_start(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||timers_begin(c,global);
     serial=page.count;
     for(unsigned i=0;i<page.count&&!status;i++){
         if(init_node(c,i)<0){status=1;break;}
@@ -342,7 +343,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     if(!status){setstr(c,doc,"readyState","complete");status=emit_event(c,rt,global,doc,2);}
     if(!status)status=collect(c,doc);
     if(interactive&&!status)status=run_local_events(c,rt,doc,original);
-    tree_finish(c);events_finish(c);
+    timers_end(c);tree_finish(c);events_finish(c);
     for(unsigned i=0;i<page.count;i++){JS_FreeValue(c,token_lists[i]);JS_FreeValue(c,elements[i]);}
     if(!interactive&&!status)compact_output(original);
     JS_FreeValue(c,token_proto);
@@ -354,7 +355,7 @@ int main(int argc,char **argv){
     const struct rlimit cpu={1,1},mem={96u*1024*1024,96u*1024*1024},core={0,0};
     if(setrlimit(RLIMIT_CPU,&cpu)||setrlimit(RLIMIT_AS,&mem)||setrlimit(RLIMIT_CORE,&core))return 9;
     alarm(interactive?900:2);
-    if(transfer(&page,sizeof page,0)||page.abi!=SCRIPT_ABI||page.count>NODES||page.scripts>SCRIPT_LIMIT||page.offsets[0]!=0)return 2;
+    if(transfer(&page,sizeof page,0)||page.abi!=SCRIPT_ABI||page.timer_ms!=0||page.count>NODES||page.scripts>SCRIPT_LIMIT||page.offsets[0]!=0)return 2;
     for(unsigned i=0;i<page.scripts;i++)if(page.offsets[i+1]<=page.offsets[i]||page.offsets[i+1]>PROGRAM||
         page.code[page.offsets[i+1]-1]!=0)return 2;
     if(page.title[TITLE-1]||page.agent[512]||page.onload[1023])return 2;

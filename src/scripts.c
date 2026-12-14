@@ -142,7 +142,7 @@ static gboolean allowed_name(const char *s){
     return FALSE;
 }
 static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage *result,Node **published){
-    if(result->abi!=SCRIPT_ABI||result->count<page->count||result->count>NODES||!valid(result->title,TITLE))return FALSE;
+    if(result->abi!=SCRIPT_ABI||result->timer_ms>SCRIPT_MAX_WAIT||result->count<page->count||result->count>NODES||!valid(result->title,TITLE))return FALSE;
     Node *nodes[NODES]={NULL};
     guint order[NODES]={0},pending=0;
     size_t bytes=doc->text_bytes;
@@ -243,6 +243,7 @@ struct ScriptSession {
     ScriptPage *before;
     Node *published[NODES];
     guint sequence;
+    gboolean has_controls;
 };
 typedef struct {
     ScriptAction action;
@@ -308,15 +309,24 @@ void scripts_close(Document *d){
     g_subprocess_force_exit(s->proc);g_object_unref(s->proc);
     g_free(s->before);g_free(s);
 }
+guint scripts_wait_ms(const Document *d){
+    return d&&d->session?d->session->before->timer_ms:0;
+}
 gboolean scripts_control(Document *d,Node *which,unsigned event,const char *value,
                          GCancellable *cancel,GAsyncReadyCallback cb,gpointer data){
     ScriptSession *s=d?d->session:NULL;
-    if(!s||!which||!which->scriptable||s->sequence>=SCRIPT_ACTIONS)return FALSE;
-    guint at=0;while(at<s->before->count&&s->published[at]!=which)at++;
-    if(at==s->before->count)return FALSE;
-    unsigned native=native_control(which);
-    if(!native||!(native==event||(native==SCRIPT_INPUT&&event==SCRIPT_CHANGE)||
-                   (native==SCRIPT_CHECK&&event==SCRIPT_UNCHECK)))return FALSE;
+    if(!s||s->sequence>=SCRIPT_ACTIONS)return FALSE;
+    guint at=UINT32_MAX;unsigned native=0;
+    if(event==SCRIPT_TIMER){
+        if(which||value||!s->before->timer_ms)return FALSE;
+    }else{
+        if(!which||!which->scriptable)return FALSE;
+        at=0;while(at<s->before->count&&s->published[at]!=which)at++;
+        if(at==s->before->count)return FALSE;
+        native=native_control(which);
+        if(!native||!(native==event||(native==SCRIPT_INPUT&&event==SCRIPT_CHANGE)||
+                       (native==SCRIPT_CHECK&&event==SCRIPT_UNCHECK)))return FALSE;
+    }
     if(value&&(strlen(value)>=SCRIPT_VALUE||!g_utf8_validate(value,-1,NULL)))return FALSE;
     GTask *task=g_task_new(s->proc,cancel,cb,data);
     ClickState *click=g_new0(ClickState,1);
@@ -335,7 +345,8 @@ gboolean scripts_finish(Document *d,GAsyncResult *res){
         scripts_close(d);return FALSE;
     }
     g_free(s->before);s->before=g_steal_pointer(&click->frame);
-    if(s->sequence>=SCRIPT_ACTIONS)scripts_close(d);
+    d->action_limit=s->sequence>=SCRIPT_ACTIONS;
+    if(d->action_limit||(!s->has_controls&&!s->before->timer_ms))scripts_close(d);
     return TRUE;
 }
 static void run_with_mode(Document *doc,GCancellable *cancel,gboolean gui){
@@ -345,10 +356,10 @@ static void run_with_mode(Document *doc,GCancellable *cancel,gboolean gui){
     if(!p->scripts&&!*p->onload){g_free(p);return;}
     doc->script_status=-1;
     save_geometry(doc,p);
-    Node *published[NODES]={0};gboolean interactive=FALSE;
+    Node *published[NODES]={0};gboolean interactive=gui,has_controls=FALSE;
     for(guint i=0;i<p->count;i++){
         published[i]=g_ptr_array_index(doc->nodes,p->nodes[i].index);
-        if(gui&&native_control(published[i]))interactive=TRUE;
+        if(gui&&native_control(published[i]))has_controls=TRUE;
     }
     char *exe=g_file_read_link("/proc/self/exe",NULL);
     if(!exe){g_free(p);return;}
@@ -371,12 +382,13 @@ static void run_with_mode(Document *doc,GCancellable *cancel,gboolean gui){
     if(!interactive)ok=g_subprocess_wait_check(proc,NULL,NULL)&&ok;
     if(ok&&apply_page(doc,p,result,published)){
         doc->script_status=(int)p->scripts+!!*p->onload;
-        if(interactive){
+        if(interactive&&(has_controls||result->timer_ms)){
             ScriptSession *s=doc->session=g_new0(ScriptSession,1);
+            s->has_controls=has_controls;
             s->proc=g_object_ref(proc);s->before=g_steal_pointer(&result);
             memcpy(s->published,published,sizeof published);
             for(guint i=0;i<s->before->count;i++)s->published[i]->scriptable=native_control(s->published[i])!=0;
-        }
+        }else if(interactive)g_subprocess_force_exit(proc);
     }else if(interactive)g_subprocess_force_exit(proc);
     g_free(result);g_object_unref(proc);g_free(p);
 }

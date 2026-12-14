@@ -9,12 +9,12 @@ static inline int script_data_name(const char *key){
     return 1;
 }
 #include "script_action.h"
-#define SCRIPT_ABI 0x4c4c0007U
+#define SCRIPT_ABI 0x4c4c0008U
 typedef struct {uint32_t abi,sequence,target,event;char value[SCRIPT_VALUE];} ScriptAction;
 #define ORIGINAL_ROOT UINT32_MAX
 #define DETACHED (UINT32_MAX-1)
 enum { NODES=256, PROGRAM=131072, SCRIPT_LIMIT=24, TITLE=1024, TEXT=2048, INLINE_CSS=1024 };
-enum { EXTRA_ATTRS=6 };
+enum { EXTRA_ATTRS=6, SCRIPT_MAX_WAIT=60000 };
 typedef struct {char name[48],value[192];uint8_t present;} JAttr;
 typedef struct {
     uint32_t index,parent,order,present;
@@ -26,7 +26,7 @@ typedef struct {
     char initial[256];
 } JNode;
 typedef struct {
-    uint32_t abi,count, scripts;
+    uint32_t abi,count,scripts,timer_ms;
     uint32_t offsets[SCRIPT_LIMIT+1];
     char title[TITLE],agent[513],onload[1024];
     JNode nodes[NODES];

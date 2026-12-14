@@ -5,6 +5,11 @@ from pathlib import Path
 from subprocess import run
 import time,re
 cases=[
+("deferred snapshot",'<script>setTimeout(()=>document.title="late",1);document.title="now"</script>',"now"),
+("timer safety",'<script>try{setTimeout("x",1)}catch(e){document.title=e.name}</script>',"TypeError"),
+("timer argument bound",'<script>try{setTimeout(()=>{},1,1,2,3,4,5)}catch(e){document.title=e.name}</script>',"RangeError"),
+("timer capacity",'<script>let ids=[];for(let i=0;i<32;i++)ids.push(setInterval(()=>{},5));try{setTimeout(()=>{},5)}catch(e){ids.forEach(clearTimeout);document.title=e.name+":"+typeof setInterval(()=>{},5)}</script>',"RangeError:number"),
+("performance clock",'<script>document.title=typeof performance.now()+":"+String(performance.now()>=0)</script>',"number:true"),
 ("sibling classic","<script src='logic/init.js?rev=2'></script><script>document.title=token+':body'</script>","first:body"),
 ("deferred order","<script defer src='logic/end.js'></script><script>document.title='markup'</script><script defer src='logic/tail.js'></script>","markup:end:tail"),
 ("unsupported script types","<script>document.title='kept'</script><script type=module src='logic/end.js'></script><script async src='logic/end.js'></script>","kept"),
