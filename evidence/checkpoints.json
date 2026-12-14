@@ -880,5 +880,11 @@
     68,
     "Dispatch only the admitted sibling scripts in a disconnected synthetic page",
     "[22/22 checks, twice](diagnostics/20261214-partial-source/checks.json) · 16 exact native RGB readbacks per run; 14 denied inputs. No public or service access."
+  ],
+  [
+    "8aa2b21",
+    68,
+    "Bind a complete approved script set to two sealed display frames",
+    "[52/52 synthetic checks twice](diagnostics/20261214-bound/checks.json) · 7 paired sessions, 45 refusals. No public site or media evidence."
   ]
 ]

@@ -172,6 +172,7 @@ Timestamps are exact Git commit records, not claims about first frame or exact t
 | 2026-12-14 23:28:12 | 2026-12-14 15:28:12 | 14:26:05 | 1918f429 | 68/100 | **Measure one anonymous watch document without executing or painting it**. [One-response assessment](diagnostics/20261214-geometry/checks.json) · 800×600 box sizing completed. Active admission rejected. No viewer, media, assets or site milestone. |
 | 2026-12-14 23:38:03 | 2026-12-14 15:38:03 | 14:35:56 | 4bb97901 | 68/100 | **Deliver one static signed-out page to a separate native window**. [Watch diagnostic](diagnostics/20261214-still-channel/checks.json) · 25/25 synthetic profiles twice. Three gray placeholders only, not playback. No JS or media. |
 | 2026-12-14 23:47:36 | 2026-12-14 15:47:36 | 14:45:29 | ba9c8521 | 68/100 | **Dispatch only the admitted sibling scripts in a disconnected synthetic page**. [22/22 checks, twice](diagnostics/20261214-partial-source/checks.json) · 16 exact native RGB readbacks per run; 14 denied inputs. No public or service access. |
+| 2026-12-14 23:55:56 | 2026-12-14 15:55:56 | 14:53:49 | 8aa2b21f | 68/100 | **Bind a complete approved script set to two sealed display frames**. [52/52 synthetic checks twice](diagnostics/20261214-bound/checks.json) · 7 paired sessions, 45 refusals. No public site or media evidence. |
 
 ## Original safe visuals
 

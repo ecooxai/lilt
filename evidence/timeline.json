@@ -1617,6 +1617,17 @@
       "pacific": "2026-12-14 15:47:36 PST",
       "elapsed_seconds": 53129,
       "elapsed": "14:45:29"
+    },
+    {
+      "commit": "8aa2b21ff0f7c60661cb01f98cbf0e939209a888",
+      "score": 68,
+      "title": "Bind a complete approved script set to two sealed display frames",
+      "proof": "[52/52 synthetic checks twice](diagnostics/20261214-bound/checks.json) · 7 paired sessions, 45 refusals. No public site or media evidence.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 23:55:56 UTC",
+      "pacific": "2026-12-14 15:55:56 PST",
+      "elapsed_seconds": 53629,
+      "elapsed": "14:53:49"
     }
   ],
   "visuals": [

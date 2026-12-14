@@ -1,0 +1,776 @@
+{
+  "source": "8aa2b21",
+  "score": 68,
+  "scope": "Hand-authored offline v5 only. No acquisition, login, remote code or media.",
+  "at": "2026-12-14T23:54:28.615006+00:00",
+  "limit": "Single test identity, 1-7 same-origin script records; no public transport, requests, media or production changes. Record digests prove only internal consistency.",
+  "summary": {
+    "producer_refusals": 20,
+    "profiles": 32,
+    "post_assembly_refusals": 25,
+    "paired_displays": 7,
+    "verified_rgb_readbacks": 14,
+    "same_hash_pins_times_two": true,
+    "same_rgb_png_decisions_times_two": true
+  },
+  "first": {
+    "start": "2026-12-14T23:53:09.731200+00:00",
+    "end": "2026-12-14T23:53:17.632251+00:00"
+  },
+  "repeat": {
+    "start": "2026-12-14T23:54:20.658068+00:00",
+    "end": "2026-12-14T23:54:28.615006+00:00",
+    "pins": {
+      "LICENSE-DejaVu": "63d3ba759d12804c5b31a9d5940d855c1820d1f5999e6b0872eb1c7ff045fbc9",
+      "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915",
+      "lilt-bound": "43250cafb07c3c2b4c96272a2dc096f95841fc112a0d5b8568e827a11e1a36c9",
+      "lilt-bound-guest": "cc6a1a2de767c39dd16d3bf8f8191f2e1de0bf3bf97856d7866551443206c6b3",
+      "lilt-screen-viewer": "10016201312c78001922808d857c4e89f52714a2b2df3655f64e615df1c03c61"
+    },
+    "scanner": "3f67704459b0485c82ca0d73e8544b319acb1e24e49c94ed485e71cac1d7477b",
+    "producer": [
+      "identity",
+      "extra-parameter",
+      "private-label",
+      "no-authority",
+      "cross-policy",
+      "more-than-seven",
+      "expired",
+      "excess-window",
+      "changed-policy",
+      "changed-markup",
+      "changed-tag",
+      "mismatched-asset",
+      "wrong-order",
+      "missing",
+      "extra",
+      "redirect",
+      "mime",
+      "no-body",
+      "range",
+      "field-borders"
+    ],
+    "profiles": [
+      {
+        "name": "approved",
+        "mapped": true,
+        "rc": 0,
+        "closed": true,
+        "attempted": 2,
+        "selection": [
+          2,
+          2,
+          0,
+          0
+        ],
+        "changed": 1,
+        "decision": [
+          0,
+          2,
+          0,
+          0
+        ],
+        "errors": 0,
+        "processes": 6,
+        "frames": [
+          {
+            "captured": "2026-12-14T23:54:20.920256+00:00",
+            "rgb": "28fbfaa4d648c3b840737a570831581ec03cbb37a2a6d0b8c741eef2a16bc2aa",
+            "png": "5d5449d53ad38d6d3a7710366a680e326ed5c34ddba0eaa3751676f0b7c44371",
+            "matched": true
+          },
+          {
+            "captured": "2026-12-14T23:54:21.214957+00:00",
+            "rgb": "894a3dce813bc4dd392a14731b5994a053750b6b18a10dac0582c0deae2da0e4",
+            "png": "7eaea5d55d4ab83bbe3df2c76b1cd26e68c6eac4c36174608abb81e8e9c61cb3",
+            "matched": true
+          }
+        ]
+      },
+      {
+        "name": "separate-denials",
+        "mapped": true,
+        "rc": 0,
+        "closed": true,
+        "attempted": 2,
+        "selection": [
+          4,
+          2,
+          0,
+          2
+        ],
+        "changed": 1,
+        "decision": [
+          0,
+          2,
+          0,
+          0
+        ],
+        "errors": 0,
+        "processes": 6,
+        "frames": [
+          {
+            "captured": "2026-12-14T23:54:21.740100+00:00",
+            "rgb": "28fbfaa4d648c3b840737a570831581ec03cbb37a2a6d0b8c741eef2a16bc2aa",
+            "png": "5d5449d53ad38d6d3a7710366a680e326ed5c34ddba0eaa3751676f0b7c44371",
+            "matched": true
+          },
+          {
+            "captured": "2026-12-14T23:54:22.033549+00:00",
+            "rgb": "894a3dce813bc4dd392a14731b5994a053750b6b18a10dac0582c0deae2da0e4",
+            "png": "7eaea5d55d4ab83bbe3df2c76b1cd26e68c6eac4c36174608abb81e8e9c61cb3",
+            "matched": true
+          }
+        ]
+      },
+      {
+        "name": "ordered",
+        "mapped": true,
+        "rc": 0,
+        "closed": true,
+        "attempted": 47,
+        "selection": [
+          48,
+          47,
+          0,
+          1
+        ],
+        "changed": 1,
+        "decision": [
+          0,
+          47,
+          0,
+          0
+        ],
+        "errors": 0,
+        "processes": 6,
+        "frames": [
+          {
+            "captured": "2026-12-14T23:54:22.589475+00:00",
+            "rgb": "28fbfaa4d648c3b840737a570831581ec03cbb37a2a6d0b8c741eef2a16bc2aa",
+            "png": "5d5449d53ad38d6d3a7710366a680e326ed5c34ddba0eaa3751676f0b7c44371",
+            "matched": true
+          },
+          {
+            "captured": "2026-12-14T23:54:22.882967+00:00",
+            "rgb": "894a3dce813bc4dd392a14731b5994a053750b6b18a10dac0582c0deae2da0e4",
+            "png": "7eaea5d55d4ab83bbe3df2c76b1cd26e68c6eac4c36174608abb81e8e9c61cb3",
+            "matched": true
+          }
+        ]
+      },
+      {
+        "name": "ordinary-script-error",
+        "mapped": true,
+        "rc": 0,
+        "closed": true,
+        "attempted": 47,
+        "selection": [
+          48,
+          47,
+          0,
+          1
+        ],
+        "changed": 1,
+        "decision": [
+          0,
+          47,
+          7,
+          25
+        ],
+        "errors": 1,
+        "processes": 6,
+        "frames": [
+          {
+            "captured": "2026-12-14T23:54:23.426390+00:00",
+            "rgb": "28fbfaa4d648c3b840737a570831581ec03cbb37a2a6d0b8c741eef2a16bc2aa",
+            "png": "5d5449d53ad38d6d3a7710366a680e326ed5c34ddba0eaa3751676f0b7c44371",
+            "matched": true
+          },
+          {
+            "captured": "2026-12-14T23:54:23.720878+00:00",
+            "rgb": "894a3dce813bc4dd392a14731b5994a053750b6b18a10dac0582c0deae2da0e4",
+            "png": "7eaea5d55d4ab83bbe3df2c76b1cd26e68c6eac4c36174608abb81e8e9c61cb3",
+            "matched": true
+          }
+        ]
+      },
+      {
+        "name": "same-pixels",
+        "mapped": true,
+        "rc": 0,
+        "closed": true,
+        "attempted": 2,
+        "selection": [
+          2,
+          2,
+          0,
+          0
+        ],
+        "changed": 0,
+        "decision": [
+          0,
+          2,
+          0,
+          0
+        ],
+        "errors": 0,
+        "processes": 6,
+        "frames": [
+          {
+            "captured": "2026-12-14T23:54:24.249416+00:00",
+            "rgb": "28fbfaa4d648c3b840737a570831581ec03cbb37a2a6d0b8c741eef2a16bc2aa",
+            "png": "5d5449d53ad38d6d3a7710366a680e326ed5c34ddba0eaa3751676f0b7c44371",
+            "matched": true
+          },
+          {
+            "captured": "2026-12-14T23:54:24.541580+00:00",
+            "rgb": "28fbfaa4d648c3b840737a570831581ec03cbb37a2a6d0b8c741eef2a16bc2aa",
+            "png": "5d5449d53ad38d6d3a7710366a680e326ed5c34ddba0eaa3751676f0b7c44371",
+            "matched": true
+          }
+        ]
+      },
+      {
+        "name": "blind-errors",
+        "mapped": true,
+        "rc": 0,
+        "closed": true,
+        "attempted": 47,
+        "selection": [
+          48,
+          47,
+          0,
+          1
+        ],
+        "changed": 1,
+        "decision": [
+          0,
+          47,
+          7,
+          25
+        ],
+        "errors": 1,
+        "processes": 6,
+        "frames": [
+          {
+            "captured": "2026-12-14T23:54:25.080130+00:00",
+            "rgb": "28fbfaa4d648c3b840737a570831581ec03cbb37a2a6d0b8c741eef2a16bc2aa",
+            "png": "5d5449d53ad38d6d3a7710366a680e326ed5c34ddba0eaa3751676f0b7c44371",
+            "matched": true
+          },
+          {
+            "captured": "2026-12-14T23:54:25.373805+00:00",
+            "rgb": "894a3dce813bc4dd392a14731b5994a053750b6b18a10dac0582c0deae2da0e4",
+            "png": "7eaea5d55d4ab83bbe3df2c76b1cd26e68c6eac4c36174608abb81e8e9c61cb3",
+            "matched": true
+          }
+        ]
+      },
+      {
+        "name": "blind-noop",
+        "mapped": true,
+        "rc": 0,
+        "closed": true,
+        "attempted": 2,
+        "selection": [
+          2,
+          2,
+          0,
+          0
+        ],
+        "changed": 0,
+        "decision": [
+          0,
+          2,
+          0,
+          0
+        ],
+        "errors": 0,
+        "processes": 6,
+        "frames": [
+          {
+            "captured": "2026-12-14T23:54:25.908258+00:00",
+            "rgb": "28fbfaa4d648c3b840737a570831581ec03cbb37a2a6d0b8c741eef2a16bc2aa",
+            "png": "5d5449d53ad38d6d3a7710366a680e326ed5c34ddba0eaa3751676f0b7c44371",
+            "matched": true
+          },
+          {
+            "captured": "2026-12-14T23:54:26.202323+00:00",
+            "rgb": "28fbfaa4d648c3b840737a570831581ec03cbb37a2a6d0b8c741eef2a16bc2aa",
+            "png": "5d5449d53ad38d6d3a7710366a680e326ed5c34ddba0eaa3751676f0b7c44371",
+            "matched": true
+          }
+        ]
+      },
+      {
+        "name": "blind-decline",
+        "mapped": false,
+        "rc": 4,
+        "closed": true,
+        "decision": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "processes": 3,
+        "frames": []
+      },
+      {
+        "name": "unavailable-before",
+        "mapped": false,
+        "rc": 4,
+        "closed": true,
+        "decision": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "processes": 3,
+        "frames": []
+      },
+      {
+        "name": "unavailable-after",
+        "mapped": false,
+        "rc": 4,
+        "closed": true,
+        "decision": [
+          8,
+          2,
+          0,
+          0
+        ],
+        "processes": 3,
+        "frames": []
+      },
+      {
+        "name": "missing-descriptor",
+        "mapped": false,
+        "rc": 3,
+        "closed": true,
+        "frames": []
+      },
+      {
+        "name": "expired-at-receiver",
+        "mapped": false,
+        "rc": 3,
+        "closed": true,
+        "frames": []
+      },
+      {
+        "name": "excess-at-receiver",
+        "mapped": false,
+        "rc": 3,
+        "closed": true,
+        "frames": []
+      },
+      {
+        "name": "extra-input",
+        "mapped": false,
+        "rc": 3,
+        "closed": true,
+        "frames": []
+      },
+      {
+        "name": "modified-document",
+        "mapped": false,
+        "rc": 3,
+        "closed": true,
+        "frames": []
+      },
+      {
+        "name": "different-authority",
+        "mapped": false,
+        "rc": 3,
+        "closed": true,
+        "frames": []
+      },
+      {
+        "name": "mismatched-source",
+        "mapped": false,
+        "rc": 3,
+        "closed": true,
+        "frames": []
+      },
+      {
+        "name": "version",
+        "mapped": false,
+        "rc": 3,
+        "closed": true,
+        "frames": []
+      },
+      {
+        "name": "count",
+        "mapped": false,
+        "rc": 3,
+        "closed": true,
+        "frames": []
+      },
+      {
+        "name": "total",
+        "mapped": false,
+        "rc": 3,
+        "closed": true,
+        "frames": []
+      },
+      {
+        "name": "doc-hash",
+        "mapped": false,
+        "rc": 3,
+        "closed": true,
+        "frames": []
+      },
+      {
+        "name": "bundle-hash",
+        "mapped": false,
+        "rc": 3,
+        "closed": true,
+        "frames": []
+      },
+      {
+        "name": "ordinal",
+        "mapped": false,
+        "rc": 3,
+        "closed": true,
+        "frames": []
+      },
+      {
+        "name": "begin",
+        "mapped": false,
+        "rc": 3,
+        "closed": true,
+        "frames": []
+      },
+      {
+        "name": "end",
+        "mapped": false,
+        "rc": 3,
+        "closed": true,
+        "frames": []
+      },
+      {
+        "name": "reference-hash",
+        "mapped": false,
+        "rc": 3,
+        "closed": true,
+        "frames": []
+      },
+      {
+        "name": "asset-hash",
+        "mapped": false,
+        "rc": 3,
+        "closed": true,
+        "frames": []
+      },
+      {
+        "name": "unused-entry",
+        "mapped": false,
+        "rc": 3,
+        "closed": true,
+        "frames": []
+      },
+      {
+        "name": "sri-independent",
+        "mapped": false,
+        "rc": 4,
+        "closed": true,
+        "decision": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "processes": 3,
+        "frames": []
+      },
+      {
+        "name": "malformed-state",
+        "mapped": false,
+        "rc": 4,
+        "closed": true,
+        "decision": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "processes": 3,
+        "frames": []
+      },
+      {
+        "name": "wrong-span",
+        "mapped": false,
+        "rc": 4,
+        "closed": true,
+        "decision": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "processes": 3,
+        "frames": []
+      },
+      {
+        "name": "wrong-declared-denials",
+        "mapped": false,
+        "rc": 4,
+        "closed": true,
+        "decision": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "processes": 3,
+        "frames": []
+      }
+    ]
+  },
+  "matching_images": "Identical PNG bytes for blind-errors and the earlier archived ../20261214-partial-source/source-order-0.png and source-order-1.png. Those images are synthetic, not live results.",
+  "regressions": {
+    "partial": 22,
+    "sealed_still": 25,
+    "geometry": 15,
+    "admission": 23,
+    "aggregate": 10,
+    "data": 15,
+    "strict": 17,
+    "bundle": 34,
+    "private_tls_lab": {
+      "flavors": 8,
+      "documents": 11,
+      "paints": 45,
+      "requests": 65
+    }
+  },
+  "monitors": [
+    {
+      "name": "bound96a-build",
+      "wall_seconds": 5.931,
+      "cpu_s": 5.897,
+      "mean_percent": 99.4,
+      "sampled_pss_MiB": 114.61,
+      "peak_single_rss_KiB": 129220,
+      "write_MiB": 13.094,
+      "artifacts_MiB": 7.221,
+      "samples": 6,
+      "min_ram_free_MiB": 119593.2,
+      "min_disk_free_MiB": 998267.83,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "bound96b-build",
+      "wall_seconds": 3.628,
+      "cpu_s": 3.553,
+      "mean_percent": 97.9,
+      "sampled_pss_MiB": 114.21,
+      "peak_single_rss_KiB": 129260,
+      "write_MiB": 9.777,
+      "artifacts_MiB": 0.006,
+      "samples": 4,
+      "min_ram_free_MiB": 119762,
+      "min_disk_free_MiB": 998264.37,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "bound96c-verify",
+      "wall_seconds": 7.784,
+      "cpu_s": 5.476,
+      "mean_percent": 70.3,
+      "sampled_pss_MiB": 78.33,
+      "peak_single_rss_KiB": 57088,
+      "write_MiB": 0.324,
+      "artifacts_MiB": 0.222,
+      "samples": 8,
+      "min_ram_free_MiB": 119369.2,
+      "min_disk_free_MiB": 998264.34,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "bound96f-build",
+      "wall_seconds": 6.126,
+      "cpu_s": 6.003,
+      "mean_percent": 98,
+      "sampled_pss_MiB": 112.17,
+      "peak_single_rss_KiB": 129308,
+      "write_MiB": 13.172,
+      "artifacts_MiB": 0.005,
+      "samples": 7,
+      "min_ram_free_MiB": 119634.8,
+      "min_disk_free_MiB": 998264.09,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "bound96f-verify",
+      "wall_seconds": 8.731,
+      "cpu_s": 5.466,
+      "mean_percent": 62.6,
+      "sampled_pss_MiB": 95.73,
+      "peak_single_rss_KiB": 57088,
+      "write_MiB": 0.469,
+      "artifacts_MiB": 0.088,
+      "samples": 9,
+      "min_ram_free_MiB": 119678.4,
+      "min_disk_free_MiB": 998264.08,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "bound96g-build",
+      "wall_seconds": 17.43,
+      "cpu_s": 17.159,
+      "mean_percent": 98.4,
+      "sampled_pss_MiB": 128.77,
+      "peak_single_rss_KiB": 131724,
+      "write_MiB": 41.82,
+      "artifacts_MiB": 0.002,
+      "samples": 18,
+      "min_ram_free_MiB": 119596.4,
+      "min_disk_free_MiB": 998263.98,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "bound96g-verify",
+      "wall_seconds": 8.781,
+      "cpu_s": 5.505,
+      "mean_percent": 62.7,
+      "sampled_pss_MiB": 95.98,
+      "peak_single_rss_KiB": 57088,
+      "write_MiB": 0.449,
+      "artifacts_MiB": 0.003,
+      "samples": 9,
+      "min_ram_free_MiB": 119617.3,
+      "min_disk_free_MiB": 998266.82,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "bound96g-partial",
+      "wall_seconds": 8.731,
+      "cpu_s": 5.473,
+      "mean_percent": 62.7,
+      "sampled_pss_MiB": 89.09,
+      "peak_single_rss_KiB": 57088,
+      "write_MiB": 0.5,
+      "artifacts_MiB": 0.002,
+      "samples": 9,
+      "min_ram_free_MiB": 119520.2,
+      "min_disk_free_MiB": 998266.82,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "bound96g-still",
+      "wall_seconds": 5.581,
+      "cpu_s": 3.309,
+      "mean_percent": 59.3,
+      "sampled_pss_MiB": 92,
+      "peak_single_rss_KiB": 57088,
+      "write_MiB": 0.16,
+      "artifacts_MiB": 0.002,
+      "samples": 6,
+      "min_ram_free_MiB": 119575.8,
+      "min_disk_free_MiB": 998263.96,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "bound96g-geometry",
+      "wall_seconds": 1.126,
+      "cpu_s": 0.758,
+      "mean_percent": 67.3,
+      "sampled_pss_MiB": 20.32,
+      "peak_single_rss_KiB": 57088,
+      "write_MiB": 0.062,
+      "artifacts_MiB": 0,
+      "samples": 2,
+      "min_ram_free_MiB": 119755.4,
+      "min_disk_free_MiB": 998263.96,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "bound96g-preflight",
+      "wall_seconds": 1.378,
+      "cpu_s": 0.774,
+      "mean_percent": 56.1,
+      "sampled_pss_MiB": 20.6,
+      "peak_single_rss_KiB": 57344,
+      "write_MiB": 0.035,
+      "artifacts_MiB": 0.001,
+      "samples": 2,
+      "min_ram_free_MiB": 119654.4,
+      "min_disk_free_MiB": 998263.96,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "bound96g-data",
+      "wall_seconds": 6.48,
+      "cpu_s": 3.817,
+      "mean_percent": 58.9,
+      "sampled_pss_MiB": 94.3,
+      "peak_single_rss_KiB": 33068,
+      "write_MiB": 0.223,
+      "artifacts_MiB": 0.002,
+      "samples": 7,
+      "min_ram_free_MiB": 119569.4,
+      "min_disk_free_MiB": 998263.96,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "bound96g-screen",
+      "wall_seconds": 6.23,
+      "cpu_s": 3.893,
+      "mean_percent": 62.5,
+      "sampled_pss_MiB": 95.06,
+      "peak_single_rss_KiB": 33720,
+      "write_MiB": 0.305,
+      "artifacts_MiB": 0.003,
+      "samples": 7,
+      "min_ram_free_MiB": 119465.8,
+      "min_disk_free_MiB": 998263.91,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "bound96g-bundle",
+      "wall_seconds": 1.829,
+      "cpu_s": 0.71,
+      "mean_percent": 38.8,
+      "sampled_pss_MiB": 19.29,
+      "peak_single_rss_KiB": 24604,
+      "write_MiB": 0.004,
+      "artifacts_MiB": 0,
+      "samples": 2,
+      "min_ram_free_MiB": 119556.5,
+      "min_disk_free_MiB": 998263.91,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "bound96g-lab",
+      "wall_seconds": 9.283,
+      "cpu_s": 6.424,
+      "mean_percent": 69.2,
+      "sampled_pss_MiB": 97.24,
+      "peak_single_rss_KiB": 33024,
+      "write_MiB": 0.543,
+      "artifacts_MiB": 0.003,
+      "samples": 10,
+      "min_ram_free_MiB": 119559,
+      "min_disk_free_MiB": 998263.91,
+      "flags": [],
+      "exit": 0
+    }
+  ]
+}
