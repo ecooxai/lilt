@@ -1,0 +1,1096 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "sha256": {
+    "lilt": "8dede1d0cb8350c1ece35ef47f9df5beec1fe7f581fd5b7a8eaf65ac91d60d27",
+    "lilt-js": "f6afd9a6bab67ed383302cb44fbf679e4bb51033d7e8cb6f2894107c424f841b",
+    "lilt-js-v8": "51651d70fddb29b0742c56ef9cb6424b4881f7500fe506f90c8ce3e93be50797",
+    "lilt-js-v8.required": "8260e407ae8e0e29db823a3603eeab154fbae1ae8bfb138f869c1bb031eb6aac",
+    "lilt-markup": "d904786b5bc8c330a5a1950d308563fd8443742ebbf02cf918cfb332eae1e981",
+    "lilt-raster": "d69717587d99534e824b148d79db25f2730a1860533c59d3a93fe042161900b4"
+  },
+  "js_worker": {
+    "lilt-js-v8": "51651d70fddb29b0742c56ef9cb6424b4881f7500fe506f90c8ce3e93be50797"
+  },
+  "jobs": 4,
+  "chrome": "Chrome/156.0.8078.47",
+  "controls": "DOM-28c251b1-P1.F1.F1.R0.P0.P1.F1",
+  "guard": "DOM-c203797a-F1.P1.P1.F1.P1",
+  "overall": {
+    "total": 62,
+    "chrome_original": 62,
+    "chrome_positive_assertions": 62,
+    "lilt_returned": 8,
+    "strict": {
+      "fail": 16,
+      "unsupported": 38,
+      "pass": 8
+    }
+  },
+  "local_sha256": "7bfac492d172256b8d592931921d789d78c55f8b554de87456d4519c6a1c05a3",
+  "by_api": {
+    "CSSStyleDeclaration-indexed-properties": {
+      "total": 6,
+      "chrome_original": 6,
+      "chrome_positive_assertions": 6,
+      "lilt_returned": 0,
+      "strict": {
+        "fail": 6
+      }
+    },
+    "CSSStyleDeclaration-iterator": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 1
+      }
+    },
+    "css-style-attribute-modifications": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    },
+    "cssom-cssstyledeclaration-set": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    },
+    "cssstyledeclaration-csstext-final-delimiter": {
+      "total": 3,
+      "chrome_original": 3,
+      "chrome_positive_assertions": 3,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1,
+        "fail": 2
+      }
+    },
+    "cssstyledeclaration-csstext-important": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 0,
+      "strict": {
+        "fail": 1
+      }
+    },
+    "cssstyledeclaration-mutability": {
+      "total": 3,
+      "chrome_original": 3,
+      "chrome_positive_assertions": 3,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1,
+        "unsupported": 2
+      }
+    },
+    "cssstyledeclaration-setter-attr": {
+      "total": 2,
+      "chrome_original": 2,
+      "chrome_positive_assertions": 2,
+      "lilt_returned": 0,
+      "strict": {
+        "fail": 2
+      }
+    },
+    "getComputedStyle-basic": {
+      "total": 4,
+      "chrome_original": 4,
+      "chrome_positive_assertions": 4,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 4
+      }
+    },
+    "getComputedStyle-display-none-001": {
+      "total": 2,
+      "chrome_original": 2,
+      "chrome_positive_assertions": 2,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 2
+      }
+    },
+    "getComputedStyle-display-none-002": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 1
+      }
+    },
+    "getComputedStyle-display-none-003": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 1
+      }
+    },
+    "getComputedStyle-important": {
+      "total": 2,
+      "chrome_original": 2,
+      "chrome_positive_assertions": 2,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 2
+      }
+    },
+    "getComputedStyle-line-height": {
+      "total": 4,
+      "chrome_original": 4,
+      "chrome_positive_assertions": 4,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 4
+      }
+    },
+    "getComputedStyle-live": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 1
+      }
+    },
+    "getComputedStyle-mutations": {
+      "total": 9,
+      "chrome_original": 9,
+      "chrome_positive_assertions": 9,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 9
+      }
+    },
+    "getComputedStyle-root": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 1
+      }
+    },
+    "getComputedStyle-style-element-updates": {
+      "total": 4,
+      "chrome_original": 4,
+      "chrome_positive_assertions": 4,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 4
+      }
+    },
+    "getComputedStyle-visibility-nominal-case": {
+      "total": 2,
+      "chrome_original": 2,
+      "chrome_positive_assertions": 2,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 2
+      }
+    },
+    "getComputedStyle-visibility-override": {
+      "total": 2,
+      "chrome_original": 2,
+      "chrome_positive_assertions": 2,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 2
+      }
+    },
+    "getComputedStyle-visibility-unset": {
+      "total": 2,
+      "chrome_original": 2,
+      "chrome_positive_assertions": 2,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 2
+      }
+    },
+    "project": {
+      "total": 15,
+      "chrome_original": 15,
+      "chrome_positive_assertions": 15,
+      "lilt_returned": 4,
+      "strict": {
+        "unsupported": 11,
+        "pass": 4
+      }
+    },
+    "setproperty-null-undefined": {
+      "total": 4,
+      "chrome_original": 4,
+      "chrome_positive_assertions": 4,
+      "lilt_returned": 2,
+      "strict": {
+        "fail": 2,
+        "pass": 2
+      }
+    },
+    "style-color": {
+      "total": 4,
+      "chrome_original": 4,
+      "chrome_positive_assertions": 4,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1,
+        "fail": 3
+      }
+    },
+    "style-element-inline-important": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    }
+  },
+  "resources": {
+    "chrome": {
+      "wall_seconds": 1.866,
+      "child_cpu_s": 2.497,
+      "max_individual_RSS_native": 210060,
+      "peak_sampled_PSS_MiB": 364.7,
+      "child_block_writes_MiB": 8.008,
+      "artifacts_delta_MiB": 3.383,
+      "flags": [],
+      "disk_MiB": [
+        998763.81,
+        998763.81
+      ],
+      "samples": 2
+    },
+    "lilt": {
+      "wall_seconds": 0.781,
+      "child_cpu_s": 1.337,
+      "max_individual_RSS_native": 99328,
+      "peak_sampled_PSS_MiB": 3.61,
+      "child_block_writes_MiB": 0.133,
+      "artifacts_delta_MiB": 0.021,
+      "flags": [],
+      "disk_MiB": [
+        998763.81,
+        998763.81
+      ],
+      "samples": 1
+    }
+  },
+  "tests": [
+    {
+      "file": "CSSStyleDeclaration-indexed-properties",
+      "index": 1,
+      "name": "indexed access returns property names in insertion order",
+      "group": "CSSStyleDeclaration-indexed-properties",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "CSSStyleDeclaration-indexed-properties",
+      "index": 2,
+      "name": "indexed access works after setting cssText",
+      "group": "CSSStyleDeclaration-indexed-properties",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "CSSStyleDeclaration-indexed-properties",
+      "index": 3,
+      "name": "indexed access updates after removeProperty",
+      "group": "CSSStyleDeclaration-indexed-properties",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "CSSStyleDeclaration-indexed-properties",
+      "index": 4,
+      "name": "indexed access on empty style returns undefined",
+      "group": "CSSStyleDeclaration-indexed-properties",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "CSSStyleDeclaration-indexed-properties",
+      "index": 5,
+      "name": "in operator works for indexed properties",
+      "group": "CSSStyleDeclaration-indexed-properties",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "F2",
+      "strict": "fail"
+    },
+    {
+      "file": "CSSStyleDeclaration-indexed-properties",
+      "index": 6,
+      "name": "indexed properties are enumerable",
+      "group": "CSSStyleDeclaration-indexed-properties",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "CSSStyleDeclaration-iterator",
+      "index": 1,
+      "name": "CSSStyleDeclaration should expose Symbol.iterator",
+      "group": "CSSStyleDeclaration-iterator",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "css-style-attribute-modifications",
+      "index": 1,
+      "name": "Mutating the style declaration doesn't remove the style attribute",
+      "group": "css-style-attribute-modifications",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "cssom-cssstyledeclaration-set",
+      "index": 1,
+      "name": "CSSStyleDeclaration on HTMLElement represents inline style changes",
+      "group": "cssom-cssstyledeclaration-set",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "cssstyledeclaration-csstext-final-delimiter",
+      "index": 1,
+      "name": "inline style - text - delimiters - zero declarations",
+      "group": "cssstyledeclaration-csstext-final-delimiter",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "cssstyledeclaration-csstext-final-delimiter",
+      "index": 2,
+      "name": "inline style - text - delimiters - one declaration",
+      "group": "cssstyledeclaration-csstext-final-delimiter",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "cssstyledeclaration-csstext-final-delimiter",
+      "index": 3,
+      "name": "inline style - text - delimiters - two declarations",
+      "group": "cssstyledeclaration-csstext-final-delimiter",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "cssstyledeclaration-csstext-important",
+      "index": 1,
+      "name": "padding-left should be taken from the !important property",
+      "group": "cssstyledeclaration-csstext-important",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "cssstyledeclaration-mutability",
+      "index": 1,
+      "name": "HTMLElement's CSSStyleDeclaration is mutable",
+      "group": "cssstyledeclaration-mutability",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "cssstyledeclaration-mutability",
+      "index": 2,
+      "name": "getComputedStyle's CSSStyleDeclaration is not mutable",
+      "group": "cssstyledeclaration-mutability",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "cssstyledeclaration-mutability",
+      "index": 3,
+      "name": "StyleSheet's CSSStyleDeclaration is mutable",
+      "group": "cssstyledeclaration-mutability",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "cssstyledeclaration-setter-attr",
+      "index": 1,
+      "name": "Setting an invalid property via the declaration setter doesn't create a declaration",
+      "group": "cssstyledeclaration-setter-attr",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "cssstyledeclaration-setter-attr",
+      "index": 2,
+      "name": "Setting an invalid value via the declaration setter doesn't create a declaration",
+      "group": "cssstyledeclaration-setter-attr",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "setproperty-null-undefined",
+      "index": 1,
+      "name": "Verify that setting a CSS property to undefined has no effect.",
+      "group": "setproperty-null-undefined",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "F2",
+      "strict": "fail"
+    },
+    {
+      "file": "setproperty-null-undefined",
+      "index": 2,
+      "name": "Verify that setting a CSS property priority to undefined is accepted.",
+      "group": "setproperty-null-undefined",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "F3",
+      "strict": "fail"
+    },
+    {
+      "file": "setproperty-null-undefined",
+      "index": 3,
+      "name": "Verify that setting a CSS property to null is treated like empty string.",
+      "group": "setproperty-null-undefined",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "setproperty-null-undefined",
+      "index": 4,
+      "name": "Verify that setting a CSS property priority to null is treated like empty string.",
+      "group": "setproperty-null-undefined",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "style-color",
+      "index": 1,
+      "name": "Setting a color with a decimal transparency should update the style",
+      "group": "style-color",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "style-color",
+      "index": 2,
+      "name": "Setting a color with a nil value and percentages should update the style",
+      "group": "style-color",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "style-color",
+      "index": 3,
+      "name": "Setting a mixed percent and value color should NOT update the style",
+      "group": "style-color",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "style-color",
+      "index": 4,
+      "name": "Setting an hsl color should update the style",
+      "group": "style-color",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "style-element-inline-important",
+      "index": 1,
+      "name": "Element CSS inline style with !important",
+      "group": "style-element-inline-important",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "getComputedStyle-basic",
+      "index": 1,
+      "name": "Sanity check",
+      "group": "getComputedStyle-basic",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-basic",
+      "index": 2,
+      "name": "cssText",
+      "group": "getComputedStyle-basic",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-basic",
+      "index": 3,
+      "name": "setProperty",
+      "group": "getComputedStyle-basic",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-basic",
+      "index": 4,
+      "name": "removeProperty",
+      "group": "getComputedStyle-basic",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "U",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-display-none-001",
+      "index": 1,
+      "name": "getComputedStyle gets invalidated in display: none subtrees due to inherited changes to an ancestor",
+      "group": "getComputedStyle-display-none-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-display-none-001",
+      "index": 2,
+      "name": "getComputedStyle gets invalidated in display: none subtrees due to inherited changes to an ancestor shadow host",
+      "group": "getComputedStyle-display-none-001",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-display-none-002",
+      "index": 1,
+      "name": "getComputedStyle gets invalidated in display: none subtrees due to rule matching changes",
+      "group": "getComputedStyle-display-none-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-display-none-003",
+      "index": 1,
+      "name": "getComputedStyle gets invalidated in display: none subtrees due to attribute mutations",
+      "group": "getComputedStyle-display-none-003",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-important",
+      "index": 1,
+      "name": "getComputedStyle should return !important stylesheet value over inline style",
+      "group": "getComputedStyle-important",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-important",
+      "index": 2,
+      "name": "getComputedStyle should return !important stylesheet value rather than the subsequent stylesheet value",
+      "group": "getComputedStyle-important",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-line-height",
+      "index": 1,
+      "name": "line-height: normal",
+      "group": "getComputedStyle-line-height",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-line-height",
+      "index": 2,
+      "name": "line-height: 1",
+      "group": "getComputedStyle-line-height",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-line-height",
+      "index": 3,
+      "name": "line-height: 10px",
+      "group": "getComputedStyle-line-height",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-line-height",
+      "index": 4,
+      "name": "line-height: 10%",
+      "group": "getComputedStyle-line-height",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-live",
+      "index": 1,
+      "name": "getComputedStyle() returns live values",
+      "group": "getComputedStyle-live",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-mutations",
+      "index": 1,
+      "name": "Initial style value",
+      "group": "getComputedStyle-mutations",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-mutations",
+      "index": 2,
+      "name": "Assigning to attribute updates the computed style",
+      "group": "getComputedStyle-mutations",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-mutations",
+      "index": 3,
+      "name": "Setting an attribute updates the computed style",
+      "group": "getComputedStyle-mutations",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-mutations",
+      "index": 4,
+      "name": "Replacing an attribute updates the computed style",
+      "group": "getComputedStyle-mutations",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-mutations",
+      "index": 5,
+      "name": "Removing an attribute updates the computed style",
+      "group": "getComputedStyle-mutations",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-mutations",
+      "index": 6,
+      "name": "Inserting an element updates the computed style",
+      "group": "getComputedStyle-mutations",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-mutations",
+      "index": 7,
+      "name": "Replacing an element updates the computed style",
+      "group": "getComputedStyle-mutations",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-mutations",
+      "index": 8,
+      "name": "Removing an element updates the computed style",
+      "group": "getComputedStyle-mutations",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-mutations",
+      "index": 9,
+      "name": "Emptying an element updates the computed style",
+      "group": "getComputedStyle-mutations",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-root",
+      "index": 1,
+      "name": "Accessing variables in :root pseudo-selector",
+      "group": "getComputedStyle-root",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-style-element-updates",
+      "index": 1,
+      "name": "Sanity check: getComputedStyle works as expected",
+      "group": "getComputedStyle-style-element-updates",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-style-element-updates",
+      "index": 2,
+      "name": "Inserting a new CSS element that overrides the old one updates the computed style",
+      "group": "getComputedStyle-style-element-updates",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-style-element-updates",
+      "index": 3,
+      "name": "Updating the inserted CSS element changes the computed style",
+      "group": "getComputedStyle-style-element-updates",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-style-element-updates",
+      "index": 4,
+      "name": "Removing the inserted CSS element updates the computed style back to original value",
+      "group": "getComputedStyle-style-element-updates",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-visibility-nominal-case",
+      "index": 1,
+      "name": "Sanity check: getComputedStyle returns apparent visibility",
+      "group": "getComputedStyle-visibility-nominal-case",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-visibility-nominal-case",
+      "index": 2,
+      "name": "Real check: getComputedStyle returns hidden visibility",
+      "group": "getComputedStyle-visibility-nominal-case",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-visibility-override",
+      "index": 1,
+      "name": "Sanity check: Parent is actually visibly hidden",
+      "group": "getComputedStyle-visibility-override",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-visibility-override",
+      "index": 2,
+      "name": "computed visibility can be visible even if the parent is not",
+      "group": "getComputedStyle-visibility-override",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-visibility-unset",
+      "index": 1,
+      "name": "Sanity check: Parent is actually visibly hidden",
+      "group": "getComputedStyle-visibility-unset",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "getComputedStyle-visibility-unset",
+      "index": 2,
+      "name": "computed visibility gets unset and inherits from parent",
+      "group": "getComputedStyle-visibility-unset",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 1,
+      "name": "class display",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 2,
+      "name": "display none",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 3,
+      "name": "inherited color",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 4,
+      "name": "inline color",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 5,
+      "name": "inherited font size",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 6,
+      "name": "descendant selector",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 7,
+      "name": "inline width",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 8,
+      "name": "inline padding",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 9,
+      "name": "visibility",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 10,
+      "name": "important rule over normal inline style",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 11,
+      "name": "inline priority",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 12,
+      "name": "inline declaration",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 13,
+      "name": "setProperty",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 14,
+      "name": "removeProperty",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 15,
+      "name": "same-turn live style readback",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    }
+  ],
+  "cohorts": {
+    "Declaration API": {
+      "total": 27,
+      "chrome_original": 27,
+      "chrome_positive_assertions": 27,
+      "lilt_returned": 8,
+      "strict": {
+        "fail": 16,
+        "unsupported": 3,
+        "pass": 8
+      }
+    },
+    "Computed presentation": {
+      "total": 35,
+      "chrome_original": 35,
+      "chrome_positive_assertions": 35,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 35
+      }
+    },
+    "Project controls": {
+      "total": 15,
+      "chrome_original": 15,
+      "chrome_positive_assertions": 15,
+      "lilt_returned": 4,
+      "strict": {
+        "unsupported": 11,
+        "pass": 4
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Project controls, not WPT</title>
+<script src="/resources/testharness.js"></script>
+<script src="/resources/testharnessreport.js"></script>
+<style>
+#parent { color: rgb(21, 33, 96); font-size: 18px }
+#parent .pair {margin-left: 12px; visibility: visible; display: block}
+#hidden { display:none }
+#strong { color: blue !important }
+</style>
+<div id="parent">
+  <div id="first" class="pair" style="width: 123px; padding-top: 3px">A</div>
+  <div id="second" class="pair" style="color: rgb(110, 39, 58); visibility: hidden">B</div>
+</div>
+<div id="hidden"></div>
+<div id="strong" style="color: red"></div>
+<div id="inl" style="opacity: 0.5; margin-left: 17px !important"></div>
+<script>
+const el = id => document.getElementById(id);
+const css = id => window.getComputedStyle(el(id));
+test(()=>assert_equals(css('first').display, 'block'),'class display');
+test(()=>assert_equals(css('hidden').display,'none'),'display none');
+test(()=>assert_equals(css('first').color,'rgb(21, 33, 96)'),'inherited color');
+test(()=>assert_equals(css('second').getPropertyValue('color'),'rgb(110, 39, 58)'),'inline color');
+test(()=>assert_equals(css('first').fontSize,'18px'),'inherited font size');
+test(()=>assert_equals(css('first').getPropertyValue('margin-left'),'12px'),'descendant selector');
+test(()=>assert_equals(css('first').width,'123px'),'inline width');
+test(()=>assert_equals(css('first').paddingTop,'3px'),'inline padding');
+test(()=>assert_equals(css('second').visibility,'hidden'),'visibility');
+test(()=>assert_equals(css('strong').color,'rgb(0, 0, 255)'),'important rule over normal inline style');
+test(()=>assert_equals(el('inl').style.getPropertyPriority('margin-left'),'important'),'inline priority');
+test(()=>assert_equals(el('inl').style.getPropertyValue('opacity'),'0.5'),'inline declaration');
+test(()=>{const d=el('inl').style;d.setProperty('height','27px','important');assert_equals(d.height,'27px');assert_equals(d.getPropertyPriority('height'),'important')},'setProperty');
+test(()=>{let d=el('inl').style;d.width='51px';assert_equals(d.removeProperty('width'),'51px');assert_equals(d.width,'')},'removeProperty');
+test(()=>{const s=css('second');assert_equals(s.visibility,'hidden');el('second').style.visibility='visible';assert_equals(s.visibility,'visible')},'same-turn live style readback');
+</script>

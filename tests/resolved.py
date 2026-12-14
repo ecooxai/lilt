@@ -83,6 +83,35 @@ CASES={
  decl.backgroundColor='red';eq(decl.length,3);eq(decl['background-color'],'red');
  eq(decl.removeProperty('background-color'),'red');eq(decl.length,2);decl.width=null;eq(decl.length,1);
 """,
+'declaration-list':"""
+ const d=leaf.style;
+ eq([...d].join(' '),'color width');eq(d[0],'color');eq(d.item(1),d[1]);
+ leaf.setAttribute('style','padding: 10px 17px; color:green');
+ eq(d.length,5);eq(d[4],'color');eq(d.paddingLeft,'17px');eq(d.padding,'10px 17px');
+ eq(d.removeProperty('padding'),'10px 17px');eq(d[0],'color');eq(1 in d,false);
+ leaf.removeAttribute('style');eq(0 in d,false);eq([...d].length,0);
+""",
+'declaration-write':"""
+ const d=leaf.style;
+ leaf.style='padding: 3px 4px !important; padding-left: 9px; left: 1px';
+ eq(leaf.style,d);eq(d.getPropertyPriority('padding-left'),'important');eq(d.paddingLeft,'4px');
+ eq(d.cssText,'padding: 3px 4px !important; left: 1px;');
+ d.paddingRight='6px';eq(d.getPropertyPriority('padding'),'');eq(d.padding,'');eq(d.paddingRight,'6px');
+ d.cssText='';eq(d.length,0);eq(leaf.hasAttribute('style'),true);
+""",
+'declaration-noop':"""
+ const d=unit.style;eq(unit.hasAttribute('style'),false);
+ d.removeProperty('width');d.setProperty('not-real','10px');d.width=-2;d.height='10';d.color=undefined;
+ eq(unit.hasAttribute('style'),false);d.color='black';d.setProperty('color','gold','bogus');eq(d.color,'black');
+ d.setProperty('color','red',undefined);eq(d.color,'red');d.setProperty('color',null);eq(d.color,'');
+""",
+'declaration-color':"""
+ const d=leaf.style;
+ d.color='hsl(120, 100%, 50%)';eq(d.color,'rgb(0, 255, 0)');
+ d.color='rgb(0, 50%, 50%)';eq(d.color,'rgb(0, 255, 0)');
+ d.backgroundColor='#aabbcc80';eq(d.backgroundColor,'rgba(170, 187, 204, 0.5)');
+ d.color='rgba(100%,0%,100%,.25)';eq(d.color,'rgba(255, 0, 255, 0.25)');
+""",
 'viewport':"""
  eq(innerWidth,640);eq(css.width,'204px');eq(css.opacity,'0.25');eq(css.backgroundColor,'rgb(0, 255, 0)');
 """

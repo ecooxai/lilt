@@ -48,6 +48,7 @@ static int add_css_text(char *out,const char *k,const char *v,const char *priori
     int added=snprintf(out+used,INLINE_CSS-used,"%s%s: %s%s;",used?" ":"",k,v,priority);
     return added<0||(size_t)added>=INLINE_CSS-used?-1:0;
 }
+#include "dom_declarations.h"
 enum { CSS_GET, CSS_SET, CSS_REMOVE, CSS_PRIORITY };
 static JSValue declaration(JSContext *c,JSValueConst self,const char *name,int op,const char *value,const char *priority){
     int id=style_handle(c,self);
@@ -56,38 +57,40 @@ static JSValue declaration(JSContext *c,JSValueConst self,const char *name,int o
         if(op==CSS_SET||op==CSS_REMOVE)return readonly_style(c);
         return op==CSS_PRIORITY?JS_NewString(c,""):resolved_value(c,id,name);
     }
-    char raw[INLINE_CSS]={0},out[INLINE_CSS]={0};
-    if(property(c,self,"cssText",raw,sizeof raw)<0)return JS_ThrowRangeError(c,"Invalid inline style");
-    const char *read="";
-    if(!name||!*name||strlen(name)>128||strspn(name,"0123456789_abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-")!=strlen(name))
+    char key[129];
+    if(!name||!decl_key(key,name)||!decl_recognized(key))
         return op==CSS_SET?JS_UNDEFINED:JS_NewString(c,"");
-    if(op==CSS_SET&&value&&*value&&priority&&*priority&&strcasecmp(priority,"important"))return JS_UNDEFINED;
-    int important=0;
-    for(char *p=raw;*p;){
-        char *end=declaration_end(p),*next=end;
-        if(*end){*end=0;next=end+1;}
-        char *colon=strchr(p,':');
-        if(colon){
-            *colon=0;
-            char *k=strip_css(p),*v=strip_css(colon+1);
-            if(!strncmp(name,"--",2)?!strcmp(k,name):!strcasecmp(k,name)){
-                char *bang=strrchr(v,'!');
-                int high=bang&&!strcasecmp(strip_css(bang+1),"important");
-                if(high)*bang=0;
-                if(high||!important){read=strip_css(v);important=high;}
-            }else if((op==CSS_SET||op==CSS_REMOVE)&&*k&&*v&&add_css_text(out,k,v,"")<0)
-                return JS_ThrowRangeError(c,"Inline style too long");
-        }
-        p=next;
+    int owner=decl_owner(self);
+    if(owner<0)return JS_ThrowTypeError(c,"Expected inline style");
+    const char *raw=attr_value((unsigned)owner,"style");
+    DeclBlock b;int high=0;
+    if(decl_parse(&b,raw))return JS_ThrowRangeError(c,"Inline style budget exhausted");
+    const DeclItem *prior=decl_find(&b,key);
+    const char *const *group=decl_group(key);
+    const char *read="";char shortval[INLINE_CSS];
+    if(prior){read=prior->val;high=(int)prior->high;}
+    else if(group){
+        if(decl_short(&b,group,shortval,&high))read=shortval;
+        else high=0;
     }
     if(op==CSS_GET)return JS_NewString(c,read);
-    if(op==CSS_PRIORITY)return JS_NewString(c,important?"important":"");
-    if(op==CSS_SET&&value&&*value){
-        if(strpbrk(value,"{}")||*declaration_end((char *)value))return JS_UNDEFINED;
-        if(add_css_text(out,name,value,priority&&*priority?" !important":"")<0)
-            return JS_ThrowRangeError(c,"Inline style too long");
+    if(op==CSS_PRIORITY)return JS_NewString(c,high?"important":"");
+    if(value&&strlen(value)>=INLINE_CSS)return JS_ThrowRangeError(c,"CSS value exceeds budget");
+    char next[INLINE_CSS],normalized[64],out[INLINE_CSS];
+    strcpy(next,value?value:"");
+    char *v=strip_css(next);
+    if(*v){
+        if(priority&&*priority&&strcasecmp(priority,"important"))return JS_UNDEFINED;
+        if(strpbrk(v,"{}")||*declaration_end(v)||!decl_prepare(key,&v,normalized))return JS_UNDEFINED;
     }
-    if(JS_SetPropertyStr(c,self,"cssText",JS_NewString(c,out))<0)return JS_EXCEPTION;
+    unsigned count=b.count;
+    if(decl_assign(&b,key,v,priority&&*priority,1))return JS_ThrowRangeError(c,"CSS property budget exhausted");
+    if(!*v&&b.count==count)return op==CSS_REMOVE?JS_NewString(c,""):JS_UNDEFINED;
+    if(decl_render(&b,out))return JS_ThrowRangeError(c,"CSS text budget exhausted");
+    if(!raw||strcmp(raw,out)){
+        DomAttr *a=attr_lookup((unsigned)owner,"","style");
+        if(write_attr(c,(unsigned)owner,a,"","style",out))return JS_EXCEPTION;
+    }
     return op==CSS_REMOVE?JS_NewString(c,read):JS_UNDEFINED;
 }
 static JSValue style_call(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int op){
@@ -95,7 +98,7 @@ static JSValue style_call(JSContext *c,JSValueConst self,int argc,JSValueConst *
     const char *name=JS_ToCString(c,argv[0]);
     if(!name)return JS_EXCEPTION;
     const char *value=op==CSS_SET&&!JS_IsNull(argv[1])?JS_ToCString(c,argv[1]):"";
-    int priority_arg=op==CSS_SET&&argc>2&&!JS_IsNull(argv[2]);
+    int priority_arg=op==CSS_SET&&argc>2&&!JS_IsNull(argv[2])&&!JS_IsUndefined(argv[2]);
     const char *priority=priority_arg?JS_ToCString(c,argv[2]):"";
     JSValue result=value&&priority?declaration(c,self,name,op,value,priority):JS_EXCEPTION;
     JS_FreeCString(c,name);
@@ -127,27 +130,12 @@ static JSValue style_index(JSContext *c,JSValueConst self,int argc,JSValueConst 
         if(mode)return JS_NewString(c,index>=0&&index<count?resolved_props[index]:"");
         return JS_NewInt32(c,count);
     }
-    char raw[INLINE_CSS]={0};
-    if(property(c,self,"cssText",raw,sizeof raw)<0)return JS_ThrowRangeError(c,"Invalid inline style");
-    char *keys[INLINE_CSS/4+1];int count=0;
-    for(char *p=raw;*p;){
-        char *end=declaration_end(p),*next=end;
-        if(*end){*end=0;next=end+1;}
-        char *colon=strchr(p,':');
-        if(colon){
-            *colon=0;
-            char *name=strip_css(p);
-            int duplicate=0,custom=!strncmp(name,"--",2);
-            if(!custom)for(char *it=name;*it;it++)*it=(char)tolower((unsigned char)*it);
-            for(int i=0;i<count;i++)if(!strcmp(name,keys[i])){duplicate=1;break;}
-            if(!duplicate&&*name&&*strip_css(colon+1)&&count<(int)(sizeof keys/sizeof *keys)){
-                if(mode&&index==count)return JS_NewString(c,name);
-                keys[count++]=name;
-            }
-        }
-        p=next;
-    }
-    return mode?JS_NewString(c,""):JS_NewInt32(c,count);
+    int owner=decl_owner(self);
+    if(owner<0)return JS_ThrowTypeError(c,"Expected inline style");
+    DeclBlock b;
+    if(decl_parse(&b,attr_value((unsigned)owner,"style")))return JS_ThrowRangeError(c,"Invalid inline style");
+    if(mode)return JS_NewString(c,index>=0&&(unsigned)index<b.count?b.row[index].key:"");
+    return JS_NewInt32(c,(int32_t)b.count);
 }
 static int style_prototype(JSContext *c,JSValue global){
     JSValue weak=JS_GetPropertyStr(c,global,"WeakMap");
@@ -163,6 +151,13 @@ static int style_prototype(JSContext *c,JSValue global){
         ce_interface(c,global,key,"CSSStyleProperties",&style_proto,style_base,0);
     JS_FreeAtom(c,key);JS_FreeValue(c,base);
     if(failure)return -1;
+    JSValue reflect=JS_GetPropertyStr(c,global,"Reflect");
+    css_delete=JS_GetPropertyStr(c,reflect,"deleteProperty");JS_FreeValue(c,reflect);
+    if(!JS_IsFunction(c,css_delete))return -1;
+    JSValue array=JS_GetPropertyStr(c,params_array,"prototype");
+    int rejected=JS_DefinePropertyValue(c,style_base,params_it,JS_GetProperty(c,array,params_it),
+                                       JS_PROP_CONFIGURABLE|JS_PROP_WRITABLE)<0;
+    JS_FreeValue(c,array);if(rejected)return -1;
     method(c,global,"getComputedStyle",computed_declaration,1,0);
     method(c,style_base,"setProperty",style_call,2,CSS_SET);
     method(c,style_base,"getPropertyValue",style_call,1,CSS_GET);
@@ -188,6 +183,7 @@ static int style_prototype(JSContext *c,JSValue global){
     return 0;
 }
 static void style_end(JSContext *c){
+    JS_FreeValue(c,css_delete);
     JS_FreeValue(c,style_proto);JS_FreeValue(c,style_base);
     JS_FreeValue(c,style_get);JS_FreeValue(c,style_set);JS_FreeValue(c,style_slots);
 }

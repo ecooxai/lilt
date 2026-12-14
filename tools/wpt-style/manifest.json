@@ -1,0 +1,277 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "groups": {
+    "Declaration API": [
+      "CSSStyleDeclaration-indexed-properties",
+      "CSSStyleDeclaration-iterator",
+      "css-style-attribute-modifications",
+      "cssom-cssstyledeclaration-set",
+      "cssstyledeclaration-csstext-final-delimiter",
+      "cssstyledeclaration-csstext-important",
+      "cssstyledeclaration-mutability",
+      "cssstyledeclaration-setter-attr",
+      "setproperty-null-undefined",
+      "style-color",
+      "style-element-inline-important"
+    ],
+    "Computed presentation": [
+      "getComputedStyle-basic",
+      "getComputedStyle-display-none-001",
+      "getComputedStyle-display-none-002",
+      "getComputedStyle-display-none-003",
+      "getComputedStyle-important",
+      "getComputedStyle-line-height",
+      "getComputedStyle-live",
+      "getComputedStyle-mutations",
+      "getComputedStyle-root",
+      "getComputedStyle-style-element-updates",
+      "getComputedStyle-visibility-nominal-case",
+      "getComputedStyle-visibility-override",
+      "getComputedStyle-visibility-unset"
+    ]
+  },
+  "scripts": [
+    {
+      "name": "CSSStyleDeclaration-indexed-properties",
+      "n": 6,
+      "file": "css/cssom/CSSStyleDeclaration-indexed-properties.html",
+      "sha256": "08ad0c239cd469bc88178a030d8ce796ac48667062f91a1439c448ccda13369f",
+      "guards": [],
+      "lines": []
+    },
+    {
+      "name": "CSSStyleDeclaration-iterator",
+      "n": 1,
+      "file": "css/cssom/CSSStyleDeclaration-iterator.html",
+      "sha256": "e0d06e687a92de4df342b6bbcabfe89dca06a1b02ed96d29ec6186058ee5e14a",
+      "guards": [],
+      "lines": []
+    },
+    {
+      "name": "css-style-attribute-modifications",
+      "n": 1,
+      "file": "css/cssom/css-style-attribute-modifications.html",
+      "sha256": "83be44dc4de1f33e62ab65cdb6a0a2d3254bddd7f12c06033155eb19d7347011",
+      "guards": [
+        1
+      ],
+      "lines": []
+    },
+    {
+      "name": "cssom-cssstyledeclaration-set",
+      "n": 1,
+      "file": "css/cssom/cssom-cssstyledeclaration-set.html",
+      "sha256": "8ff4c11822305a7d07bac93d364f7c19cc68f0adcac06e9ca3144327d0669cff",
+      "guards": [
+        1
+      ],
+      "lines": []
+    },
+    {
+      "name": "cssstyledeclaration-csstext-final-delimiter",
+      "n": 3,
+      "file": "css/cssom/cssstyledeclaration-csstext-final-delimiter.html",
+      "sha256": "d143ed2a04e2e061b6c3a4749b22d1027140ad6d501f8911dba4e5b1b6830985",
+      "guards": [
+        2
+      ],
+      "lines": []
+    },
+    {
+      "name": "cssstyledeclaration-csstext-important",
+      "n": 1,
+      "file": "css/cssom/cssstyledeclaration-csstext-important.html",
+      "sha256": "2fe4e9fb5b6d1cfc13f786fb17975f41ab2a1271ed38d58b40f86d487b494fba",
+      "guards": [
+        2
+      ],
+      "lines": []
+    },
+    {
+      "name": "cssstyledeclaration-mutability",
+      "n": 3,
+      "file": "css/cssom/cssstyledeclaration-mutability.html",
+      "sha256": "94f08ab98478882e84c6dd1261aa6852657770bf172df1eb5944c4666e4b6fbb",
+      "guards": [
+        1
+      ],
+      "lines": []
+    },
+    {
+      "name": "cssstyledeclaration-setter-attr",
+      "n": 2,
+      "file": "css/cssom/cssstyledeclaration-setter-attr.html",
+      "sha256": "dc2b5e4628649777cdb74b94e1bb1f0d085dbec3db9b4b8108a9be44e62998c7",
+      "guards": [
+        1
+      ],
+      "lines": []
+    },
+    {
+      "name": "setproperty-null-undefined",
+      "n": 4,
+      "file": "css/cssom/setproperty-null-undefined.html",
+      "sha256": "660706a7c6a9565cd68bf7adce29c7a63a0573aae6815df48451c7c8faef8fb1",
+      "guards": [
+        1
+      ],
+      "lines": []
+    },
+    {
+      "name": "style-color",
+      "n": 4,
+      "file": "css/cssom/style-color.html",
+      "sha256": "58ff7dfde4a99a30fa6349d43fbb572b0af727be5254b4313f67aaa04696b346",
+      "guards": [
+        1
+      ],
+      "lines": []
+    },
+    {
+      "name": "style-element-inline-important",
+      "n": 1,
+      "file": "css/cssom/style-element-inline-important.html",
+      "sha256": "21ea63776a8b62eaf35439dac8ab800d335c60a69d12f3ea5780f34ce50823a5",
+      "guards": [
+        1
+      ],
+      "lines": []
+    },
+    {
+      "name": "getComputedStyle-basic",
+      "n": 4,
+      "file": "css/cssom/getComputedStyle-basic.html",
+      "sha256": "0291c5298082bb7b1ab081e456946e7513d43a462f1ee6d0f611fe91a9984e2d",
+      "guards": [
+        0
+      ],
+      "lines": []
+    },
+    {
+      "name": "getComputedStyle-display-none-001",
+      "n": 2,
+      "file": "css/cssom/getComputedStyle-display-none-001.html",
+      "sha256": "90af218dad9c2b910249b674462989ef086d63d7c7e46892d34a8fd112967663",
+      "guards": [
+        0
+      ],
+      "lines": []
+    },
+    {
+      "name": "getComputedStyle-display-none-002",
+      "n": 1,
+      "file": "css/cssom/getComputedStyle-display-none-002.html",
+      "sha256": "ff3ec40a489d728d16f56eb095bd80faf3b34cc397a2e929f5d0f19a5cc5c2fa",
+      "guards": [
+        0
+      ],
+      "lines": []
+    },
+    {
+      "name": "getComputedStyle-display-none-003",
+      "n": 1,
+      "file": "css/cssom/getComputedStyle-display-none-003.html",
+      "sha256": "075bfa9695ae2f806b3de8ae2eba67a12f71fbf2241c61efdd0ae7cf34a3b727",
+      "guards": [
+        0
+      ],
+      "lines": []
+    },
+    {
+      "name": "getComputedStyle-important",
+      "n": 2,
+      "file": "css/cssom/getComputedStyle-important.html",
+      "sha256": "d173fe31066157a300a18d4002439100e8081cbbfacd829f10b5896875afee85",
+      "guards": [
+        0
+      ],
+      "lines": []
+    },
+    {
+      "name": "getComputedStyle-line-height",
+      "n": 4,
+      "file": "css/cssom/getComputedStyle-line-height.html",
+      "sha256": "44027275cb7aa8ae454252032701d3139a864b1e756b8788645421a5d75873d0",
+      "guards": [
+        0
+      ],
+      "lines": []
+    },
+    {
+      "name": "getComputedStyle-live",
+      "n": 1,
+      "file": "css/cssom/getComputedStyle-live.html",
+      "sha256": "e6f16b196e19e07d48492fdf8b45b4b7b14cf604bd54a667e395e1b9c6de2d96",
+      "guards": [
+        0
+      ],
+      "lines": []
+    },
+    {
+      "name": "getComputedStyle-mutations",
+      "n": 9,
+      "file": "css/cssom/getComputedStyle-mutations.html",
+      "sha256": "3014a24ab726332368ce62fabc39468dbcabe5b195d82468cbd68172ec8bcc40",
+      "guards": [
+        0
+      ],
+      "lines": []
+    },
+    {
+      "name": "getComputedStyle-root",
+      "n": 1,
+      "file": "css/cssom/getComputedStyle-root.html",
+      "sha256": "b18b08995ccb7833f5b7050b3474b1222316b87a62161ad394e3b776629d9082",
+      "guards": [
+        0
+      ],
+      "lines": []
+    },
+    {
+      "name": "getComputedStyle-style-element-updates",
+      "n": 4,
+      "file": "css/cssom/getComputedStyle-style-element-updates.html",
+      "sha256": "ee4f7511c4b9469eeec637e7aeb59375e82ee5bac8fc449d564f1182b6954786",
+      "guards": [
+        0
+      ],
+      "lines": []
+    },
+    {
+      "name": "getComputedStyle-visibility-nominal-case",
+      "n": 2,
+      "file": "css/cssom/getComputedStyle-visibility-nominal-case.html",
+      "sha256": "76126d6f3835581a7d29ce54888e716cb22860f52185efc5e6012e4d1f310985",
+      "guards": [
+        0
+      ],
+      "lines": []
+    },
+    {
+      "name": "getComputedStyle-visibility-override",
+      "n": 2,
+      "file": "css/cssom/getComputedStyle-visibility-override.html",
+      "sha256": "b8dc71eb52947fa09a357c217b5598b1b412c27324950aa28e5ed61a0a939e8d",
+      "guards": [
+        0
+      ],
+      "lines": []
+    },
+    {
+      "name": "getComputedStyle-visibility-unset",
+      "n": 2,
+      "file": "css/cssom/getComputedStyle-visibility-unset.html",
+      "sha256": "8ee2493a5a299fa623a89969bf9dd8e1497a4994c0f86c9df37983f98e13dce1",
+      "guards": [
+        0
+      ],
+      "lines": []
+    },
+    {
+      "name": "project",
+      "file": "local.html",
+      "n": 15,
+      "lines": []
+    }
+  ]
+}

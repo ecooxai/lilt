@@ -220,7 +220,7 @@ static int init_node(JSContext *c,unsigned i){
     JS_SetPropertyStr(c,o,"nodeType",JS_NewInt32(c,kind));
     JSValue style=JS_NewObjectProto(c,style_proto);
     if(JS_IsException(style)||attr_init(c,i,o,style)){JS_FreeValue(c,style);return -1;}
-    JS_SetPropertyStr(c,o,"style",style);
+    JS_FreeValue(c,style); /* attr_styles owns the [SameObject] reference. */
     token_lists[i]=JS_NewObjectProto(c,token_proto);
     JS_DefinePropertyValueStr(c,o,"classList",JS_DupValue(c,token_lists[i]),JS_PROP_ENUMERABLE|JS_PROP_CONFIGURABLE);
     if(kind==9)document_hooks(c,o,0);
@@ -326,12 +326,11 @@ static int collect(JSContext *c,JSValue doc){
         /* textContent represents the full subtree. Only our direct text belongs in the frame. */
         /* innerText currently follows textContent without style-dependent whitespace. */
         if(property(c,o,"className",n->classes,sizeof n->classes)<0)return -1;
-        JSValue style=JS_GetPropertyStr(c,o,"style");
-        if(JS_IsException(style))return -1;
-        if(JS_IsObject(style)){
-            if(property(c,style,"cssText",n->style,INLINE_CSS)<0){JS_FreeValue(c,style);return -1;}
-        }
-        JS_FreeValue(c,style);
+        /* CSSOM serializes only on CSSOM writes. Unchanged source and raw
+         * setAttribute values must not become canonicalized host edits. */
+        const char *raw=attr_value(i,"style");
+        if(raw&&strlen(raw)>=INLINE_CSS)return -1;
+        strcpy(n->style,raw?raw:"");
     }
     return 0;
 }
@@ -397,7 +396,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     JS_SetPropertyStr(c,global,"navigator",JS_DupValue(c,navigator));
     setstr(c,doc,"title",page.title);setstr(c,doc,"readyState","loading");
     unsigned original=page.count;
-    int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c,global)||events_start(c,global,doc)||mo_begin(c,global)||ce_begin(c,global)||visibility_begin(c,doc)||viewport_begin(c,global)||rect_begin(c,global)||metric_begin(c,global)||layout_begin(c,global)||aborts_begin(c,global)||requests_begin(c,global,doc)||xhr_begin(c,global)||tokens_start(c,global)||tree_start(c,global,doc)||shadow_begin(c,global)||timers_begin(c,global)||input_init(c,global,navigator)||permissions_init(c,global,doc,navigator)||mse_begin(c,global);
+    int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c,global)||events_start(c,global,doc)||mo_begin(c,global)||ce_begin(c,global)||shadow_property(c,ce_element,"style",decl_reflect,0,1)||visibility_begin(c,doc)||viewport_begin(c,global)||rect_begin(c,global)||metric_begin(c,global)||layout_begin(c,global)||aborts_begin(c,global)||requests_begin(c,global,doc)||xhr_begin(c,global)||tokens_start(c,global)||tree_start(c,global,doc)||shadow_begin(c,global)||timers_begin(c,global)||input_init(c,global,navigator)||permissions_init(c,global,doc,navigator)||mse_begin(c,global);
 #ifdef LILT_LOCAL_WEBGPU
     if(!status)status=lg_web_begin(c,global,navigator);
 #endif

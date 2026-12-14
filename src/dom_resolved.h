@@ -35,19 +35,20 @@ static int style_handle(JSContext *c,JSValueConst self){
 static int resolved_exists(int id){
     return id>=0&&(unsigned)id<page.count&&page.nodes[id].box.resolved.display&&connected((unsigned)id);
 }
-static JSValue resolved_color(JSContext *c,uint32_t rgba){
+static void css_color_text(char text[64],uint32_t rgba){
     unsigned r=rgba>>24,g=(rgba>>16)&255,b=(rgba>>8)&255,a=rgba&255;
-    char text[60];
-    if(a==255)snprintf(text,sizeof text,"rgb(%u, %u, %u)",r,g,b);
+    if(a==255)snprintf(text,64,"rgb(%u, %u, %u)",r,g,b);
     else{
         double alpha=a/255.;
         for(int factor=10;factor<=1000;factor*=10){
             double decimal=round(alpha*factor)/factor;
             if(round(decimal*255)==a){alpha=decimal;break;}
         }
-        snprintf(text,sizeof text,"rgba(%u, %u, %u, %.3g)",r,g,b,alpha);
+        snprintf(text,64,"rgba(%u, %u, %u, %.3g)",r,g,b,alpha);
     }
-    return JS_NewString(c,text);
+}
+static JSValue resolved_color(JSContext *c,uint32_t rgba){
+    char text[64];css_color_text(text,rgba);return JS_NewString(c,text);
 }
 static JSValue resolved_pixels(JSContext *c,double x){
     char text[48];snprintf(text,sizeof text,"%.7gpx",x==0?0:x);

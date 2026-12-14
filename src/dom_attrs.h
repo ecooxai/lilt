@@ -46,6 +46,8 @@ static AttrHandle *attached_attr(unsigned i,DomAttr *a){
     }
     return NULL;
 }
+static int decl_refresh(JSContext *,unsigned,const char *);
+static JSValue decl_text(JSContext *,int,const char *);
 static int write_attr_from(JSContext *c,unsigned i,DomAttr *a,const char *ns,const char *name,
                            const char *value,AttrHandle *replacement){
 #ifdef LILT_ISOLATED_ENTRY
@@ -56,12 +58,13 @@ static int write_attr_from(JSContext *c,unsigned i,DomAttr *a,const char *ns,con
     AttrHandle *bound=attached_attr(i,a);
     AttrMap *m=&attr_maps[i];
     DomAttr prior;
-    int custom=ce_has_attrs(i);
+    int custom=ce_has_attrs(i),css=!*ns&&!strcmp(name,"style");
     if(custom&&a)prior=*a;
     if(!value){
         if(a&&mo_queue(c,(int)i,MO_ATTR,attr_local(a),a->ns,a->value,NULL,0,NULL,0,-1,-1))return -1;
         if(bound){bound->doc=owner_of((int)i);bound->element=-1;}
         if(a){unsigned pos=(unsigned)(a-m->a);m->count--;memmove(a,a+1,(m->count-pos)*sizeof *a);}
+        if(a&&css&&decl_refresh(c,i,NULL))return -1;
         if(a&&shadow_count&&shadow_sync(c)<0)return -1;
         if(custom&&a)return ce_attribute(c,(int)i,attr_local(&prior),prior.ns,prior.value,NULL);
         return 0;
@@ -84,6 +87,7 @@ static int write_attr_from(JSContext *c,unsigned i,DomAttr *a,const char *ns,con
         bound=replacement;bound->element=(int)i;
     }
     if(bound)bound->data=*a;
+    if(css&&decl_refresh(c,i,a->value))return -1;
 #ifdef LILT_TEST_NETWORK
     if(!*ns&&!strcmp(name,"src"))dynamic_prepare(i);
 #endif
@@ -114,6 +118,7 @@ static JSValue attr_reflect(JSContext *c,JSValueConst self,int argc,JSValueConst
         return JS_ThrowTypeError(c,"Invalid attribute receiver");
     const char *name=core_names[k];
     DomAttr *a=attr_lookup((unsigned)i,"",name);
+    if(op==2)return decl_text(c,-1,a?a->value:"");
     if(op<4)return JS_NewString(c,a?a->value:"");
     if(!argc)return JS_ThrowTypeError(c,"Missing attribute value");
     size_t len=0;const char *v=JS_ToCStringLen(c,&len,argv[0]);
@@ -122,7 +127,10 @@ static JSValue attr_reflect(JSContext *c,JSValueConst self,int argc,JSValueConst
     a=attr_lookup((unsigned)i,"",name);
     int ok;
     if(memchr(v,0,len)){JS_ThrowRangeError(c,"NUL in attribute");ok=0;}
-    else ok=write_attr(c,i,a,"",name,v)==0;
+    else if(op==6){
+        JSValue result=decl_text(c,i,JS_IsNull(argv[0])?"":v);
+        JS_FreeCString(c,v);return result;
+    }else ok=write_attr(c,i,a,"",name,v)==0;
     JS_FreeCString(c,v);return ok?JS_UNDEFINED:JS_EXCEPTION;
 }
 static int attr_copy(JSContext *c,char *to,size_t cap,JSValueConst v){

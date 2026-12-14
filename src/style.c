@@ -496,7 +496,11 @@ static void apply(Document *d,Node *n,char *key,char *v,double ref){
         border(d,&temp,v,-1);s->outline=temp.border[T];s->outline_color=temp.edge[T];
     }else if(!strcmp(key,"float"))s->floated=word("left right",v);
     else if(!strcmp(key,"clear"))s->clear=word("left right both",v);
-    else if(!strcmp(key,"visibility"))s->invisible=!strcmp(v,"hidden");
+    else if(!strcmp(key,"visibility")){
+        if(!strcmp(v,"inherit")||!strcmp(v,"unset"))s->invisible=n->parent&&n->parent->style.invisible;
+        else if(!strcmp(v,"hidden")||!strcmp(v,"collapse"))s->invisible=1;
+        else if(!strcmp(v,"visible")||!strcmp(v,"initial"))s->invisible=0;
+    }
     else if(!strcmp(key,"overflow")&&word("visible hidden auto scroll clip",v)){
         s->overflow_mode=!strcmp(v,"hidden")?1:!strcmp(v,"auto")?2:!strcmp(v,"scroll")?3:!strcmp(v,"clip")?4:0;
         s->clip=s->overflow_mode!=0;s->clip_only=s->overflow_mode==4;
