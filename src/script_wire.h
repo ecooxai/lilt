@@ -117,8 +117,29 @@ typedef struct {
     char url[1024],id[128],classes[256],source[1024],type[96],integrity[192],crossorigin[32];
     char priority[32],referrer[64],charset[48];
 } ProgramInfo;
+#ifdef LILT_OFFLINE_SURFACE
+/* Non-code parser entries share the bounded ordered queue, but have no
+ * source URL, fetch, module slot, script turn or nonce exemption for code. */
+#include <strings.h>
+enum { SCRIPT_STATE=SCRIPT_INERT+1, STATE_ITEM=256*1024, STATE_TOTAL=512*1024 };
+static inline int state_type(const char *type){
+    type+=strspn(type," \t\r\n\f");
+    size_t n=strcspn(type," \t\r\n\f");
+    if(type[n+strspn(type+n," \t\r\n\f")])return 0;
+    return (n==16&&!strncasecmp(type,"application/json",16))||
+           (n==19&&!strncasecmp(type,"application/ld+json",19));
+}
+#endif
 static inline int program_valid(const ProgramInfo *s,unsigned n,unsigned previous){
+#ifdef LILT_OFFLINE_SURFACE
+    if(s->kind>SCRIPT_STATE||s->type[sizeof s->type-1]||
+       (s->kind==SCRIPT_STATE)!=state_type(s->type))return 0;
+    if(s->kind==SCRIPT_STATE&&(!(s->bits&PS_TYPE)||(s->bits&(PS_SRC|PS_NOMODULE))||
+       *s->source||*s->url))return 0;
+    return s->order>previous && s->order<100000 &&
+#else
     return s->kind<=SCRIPT_INERT && s->order>previous && s->order<100000 &&
+#endif
         (s->parent==ORIGINAL_ROOT || s->parent<n) &&
         !s->url[sizeof s->url-1] && !s->id[sizeof s->id-1] && !s->classes[sizeof s->classes-1] &&
         !s->source[sizeof s->source-1] && !s->type[sizeof s->type-1] &&

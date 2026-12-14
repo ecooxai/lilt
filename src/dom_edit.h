@@ -119,8 +119,15 @@ static int swap_children(JSContext *c,int p,int *plus,int adds,int pack){
     if(serial+NODES>100000){JS_ThrowRangeError(c,"Too many tree mutations");return -1;}
     if(ensure_leaf(c,p))return -1;
     int minus[NODES],removes=ordered_children((unsigned)p,minus);
+#ifdef LILT_OFFLINE_SURFACE
+    if(!adds&&!removes){state_text[p]=NULL;return 0;}
+#else
     if(!adds&&!removes)return 0;
+#endif
     if(mo_queue(c,p,MO_CHILD,NULL,NULL,NULL,plus,adds,minus,removes,-1,-1))return -1;
+#ifdef LILT_OFFLINE_SURFACE
+    state_text[p]=NULL;
+#endif
     for(int j=0;j<removes;j++){
         int i=minus[j],active=ce_size&&connected((unsigned)i);
         if(walk_unlink(c,i))return -1;
@@ -155,6 +162,9 @@ static int text_change(JSContext *c,int id,const char *s){
          * is requested. :empty selectors and author sheets must still change. */
         if(strcmp(node->text,s))style_generation++;
 #endif
+#ifdef LILT_OFFLINE_SURFACE
+        state_text[id]=NULL;
+#endif
         memcpy(node->text,s,strlen(s)+1);return local_inserted(c,id,NULL,0);
     }
     int leaf=-1;
@@ -163,15 +173,24 @@ static int text_change(JSContext *c,int id,const char *s){
 }
 /* Iterative traversal, no recursion into a script-sized tree. */
 static JSValue tree_text(JSContext *c,int id){
-    if(is_data_node(id)||child_after(id,0,page.count,0)<0)return JS_NewString(c,page.nodes[id].text);
+    if(is_data_node(id)||child_after(id,0,page.count,0)<0){
+#ifdef LILT_OFFLINE_SURFACE
+        if(state_text[id])return JS_NewString(c,state_text[id]);
+#endif
+        return JS_NewString(c,page.nodes[id].text);
+    }
     char *buf=js_malloc(c,65536);if(!buf)return JS_EXCEPTION;
     int i=id;size_t used=0;
     while(i>=0){
         JNode *n=page.nodes+i;int kind=node_kind(n->name);
         if(kind!=8&&kind!=7&&!packed_leaf[i]){
-            size_t len=strlen(n->text);
+            const char *raw=n->text;
+#ifdef LILT_OFFLINE_SURFACE
+            if(state_text[i])raw=state_text[i];
+#endif
+            size_t len=strlen(raw);
             if(len>65535-used){js_free(c,buf);return JS_ThrowRangeError(c,"Subtree text too long");}
-            memcpy(buf+used,n->text,len);used+=len;
+            memcpy(buf+used,raw,len);used+=len;
         }
         int next=child_after(i,0,page.count,0);
         while(next<0&&i!=id){

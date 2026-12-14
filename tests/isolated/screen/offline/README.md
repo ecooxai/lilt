@@ -44,14 +44,55 @@ is no URL, display, file or site selector in the command-line interface.
   per-frame dwell is for observing the actual window; these timings are not
   browsing-speed results. No media loading, external stylesheet or image
   loader, user input, arbitrary network request, local file or credentials.
-  The small grid text path supports short ASCII lines only. Unsupported
-  scripts, overflow, unhandled rendering and abnormal exits are not passes.
+  The guest uses one fixed embedded font, not desktop font discovery.
+  Unsupported scripts, overflow, missing glyph coverage, failed rendering
+  and abnormal exits are not passes.
   The two-frame path is intentionally separate from the small, manifest-
   pinned interactive C lab.
 
+### Ordered state and text
+
+An explicitly typed inline JSON or JSON-LD data block is **not code**.
+The consumer preserves raw text, including ampersands and malformed JSON,
+for the page's own parser. Data slots share the 96-item parser order but
+have no source URL, nonce-based execution path, fetch or execution turn.
+Their immutable payload is capped at 256 KiB per block and 512 KiB total.
+The larger-than-2-KiB sidecar supports script.text and textContent plus
+ordinary replacement, not a full mutable child-node representation.
+Unrecognized script types or data tags with src/nomodule still reject
+the input. The controlled page uses two permitted external scripts to
+read three data blocks in parser order; one contains code-shaped text
+and another is over 40 KiB.
+
+The isolated presenter links a pinned DejaVu Sans face from the system
+package at build time; its licensing notices ship in LICENSE-DejaVu.
+The viewer receives **only pixels and bounded frame control fields**,
+not a font or a markup tree. FreeType memory faces, HarfBuzz shaping,
+FriBidi order and Pango character boundary analysis live inside the
+original no-filesystem worker. Intrinsic flex widths and painted text
+use the same face. The old grid renderer remains separate in the
+hash-pinned interactive lab.
+Bounds are 8,192 code points per text flow, 65,536 per frame, 4,096
+lines per frame, 1,024 runs per shape, 96px maximum rounded font size.
+Only covered characters are accepted: no platform fallback, CJK font,
+web fonts or broad typographic/style parity. Line wrapping, joining,
+combining accents and bidirectional glyphs here do not imply complete
+Unicode layout, editable caret support or bidirectional hit testing.
+Controls use the same raster face.
+
+No real-origin or network promotion is implied. Besides the explicit
+reserved-origin handoff, unsupported policy/asset/markup combinations,
+form and script behaviors, finite text/DOM/heap/time limits and absent
+remote style/image resources can independently prevent a usable first
+paint. Two acknowledged snapshots do not make an event loop, a player
+or a search result. The existing private interactive transport is a
+different experimental path, not a capability of this viewer.
+
 ### Reproduce with generated, local-only inputs
 
-From the project root, after the normal QuickJS build dependencies:
+From the project root, after the normal QuickJS build dependencies plus
+Linux x86-64 binutils, Debian fonts-dejavu-core with the pinned data and
+copyright files, Cairo FT, FreeType, HarfBuzz and FriBidi headers:
 
 ```sh
 /usr/bin/python3 tests/monitor.py present-build make -s -j1 \
@@ -62,6 +103,9 @@ From the project root, after the normal QuickJS build dependencies:
 env -u DISPLAY -u XAUTHORITY -u WAYLAND_DISPLAY \
   /usr/bin/python3 tests/monitor.py present-check \
   /usr/bin/python3 -B -O tests/isolated/screen/offline/verify.py
+env -u DISPLAY -u XAUTHORITY -u WAYLAND_DISPLAY \
+  /usr/bin/python3 tests/monitor.py present-reading \
+  /usr/bin/python3 -B -O tests/isolated/screen/offline/readback.py
 ```
 
 The test harness alone generates controlled local inputs, launches the
@@ -72,4 +116,5 @@ offsets and uses the ordinary v5 bundle formatter. Asset bytes come from
 an in-memory map, not a network or any new loader authority. The matched
 copy is presented only after its bytes equal the independent encoder.
 Other cases vary color, width, height and vertical reflow. Output:
-`tmp/present90/report.json`. No real website or desktop is involved.
+`tmp/present90/report.json` and `tmp/present91/report.json`. No real
+website or desktop is involved.

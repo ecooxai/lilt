@@ -133,7 +133,11 @@ static void record_links(Flow *f,PangoLayout *layout,double x,double y){
     pango_layout_iter_free(iter);
 }
 #ifdef LILT_GRID_TEXT
+#ifdef LILT_EMBEDDED_TEXT
+#include "embedded_text.h"
+#else
 #include "grid_text.h"
+#endif
 #endif
 static void flush(Flow *f){
     f->space=FALSE;
@@ -546,7 +550,11 @@ static void paint_control(cairo_t *cr,Node *n,double x,double y,double w,double 
     if(muted||!*field_value(n))cairo_set_source_rgb(cr,.42,.46,.49);
     else gdk_cairo_set_source_rgba(cr,&s->color);
     unsigned unit=grid_unit(s);
+#ifdef LILT_EMBEDDED_TEXT
+    grid_draw(cr,label,x+18,y+(h-unit*1.2)/2,unit);
+#else
     grid_draw(cr,label,x+18,y+(h-unit*7)/2,unit);
+#endif
     g_free(label);cairo_restore(cr);return;
 #endif
     PangoLayout *layout=pango_cairo_create_layout(cr);
@@ -595,7 +603,11 @@ static void paint(Frame *f,Item *op){
         if(op->grid){
             if(!s->invisible){
                 gdk_cairo_set_source_rgba(cr,&s->color);
+#ifdef LILT_EMBEDDED_TEXT
+                draw_line(cr,(const GlyphLine*)op->grid,x,y,grid_unit(s));
+#else
                 grid_draw(cr,op->grid,x,y,grid_unit(s));
+#endif
             }
             g_free(op->grid);return;
         }
@@ -629,6 +641,9 @@ static void paint(Frame *f,Item *op){
     if(s->radius>0)cairo_restore(cr);
 }
 void render(Document *d,cairo_t *cr,int width,int height){
+#ifdef LILT_EMBEDDED_TEXT
+    font_page.characters=font_page.lines=0;
+#endif
     if(d->find_y)g_array_set_size(d->find_y,0);
     g_array_set_size(d->links,0);g_ptr_array_set_size(d->controls,0);
     if(d->script_capable)for(guint i=0;i<d->nodes->len;i++){
@@ -654,6 +669,9 @@ void render(Document *d,cairo_t *cr,int width,int height){
     d->height=CLAMP(ceil(outer.y+outer.pending),height,LILT_MAX_HEIGHT);
     for(guint i=0;i<frame.ops->len;i++)paint(&frame,&g_array_index(frame.ops,Item,i));
     g_array_unref(frame.ops);g_array_unref(outer.spans);g_string_free(outer.text,TRUE);pango_attr_list_unref(outer.attrs);
+#ifdef LILT_EMBEDDED_TEXT
+    if(font_page.failed)d->truncated=TRUE;
+#endif
     cairo_restore(cr);
 }
 const char *link_at(Document *d,double x,double y){

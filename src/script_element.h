@@ -43,9 +43,19 @@ static const char *script_enum(int key,const char *v){
  * textContent of descendant elements. A packed Text child has one copy
  * on its parent until it is materialized by a tree operation. */
 static JSValue script_text(JSContext *c,unsigned id){
+#ifdef LILT_OFFLINE_SURFACE
+    if(state_text[id]&&child_after(id,0,page.count,0)<0)return JS_NewString(c,state_text[id]);
+#endif
     char *buf=js_malloc(c,65536);if(!buf)return JS_EXCEPTION;
+#ifdef LILT_OFFLINE_SURFACE
+    const char *base=state_text[id]?state_text[id]:page.nodes[id].text;
+    size_t used=strlen(base);
+    if(used>65535){js_free(c,buf);return JS_ThrowRangeError(c,"Script text too long");}
+    memcpy(buf,base,used);
+#else
     size_t used=strlen(page.nodes[id].text);
     memcpy(buf,page.nodes[id].text,used);
+#endif
     int child;unsigned at=0;
     while((child=child_after(id,at,page.count,0))>=0){
         const JNode *n=&page.nodes[child];at=n->order;
@@ -222,6 +232,10 @@ static int script_reveal(JSContext *c,JSValue global,unsigned k){
     return 0;
 }
 static int script_parser_nodes(JSContext *c,unsigned original){
+#ifdef LILT_OFFLINE_SURFACE
+    size_t state_used=0;
+    memset(state_text,0,sizeof state_text);
+#endif
     for(unsigned k=0;k<page.scripts;k++){
         const ProgramInfo *s=program_info+k;script_node[k]=-1;
         if(!program_valid(s,original,k?program_info[k-1].order:0))return -1;
@@ -239,6 +253,13 @@ static int script_parser_nodes(JSContext *c,unsigned original){
          * content. Large inline sources stay outside bounded DOM strings. */
         size_t size=page.offsets[k+1]-page.offsets[k];
         if(!(s->bits&PS_SRC)&&!*s->url&&size<=TEXT)memcpy(n->text,source_bytes+page.offsets[k],size);
+#ifdef LILT_OFFLINE_SURFACE
+        if(s->kind==SCRIPT_STATE){
+            if(!size||size-1>STATE_ITEM||size-1>STATE_TOTAL-state_used)return -1;
+            state_used+=size-1;
+            if(size>TEXT)state_text[i]=source_bytes+page.offsets[k];
+        }
+#endif
 #ifdef LILT_TEST_NETWORK
         dynamic_inert(i);
 #endif

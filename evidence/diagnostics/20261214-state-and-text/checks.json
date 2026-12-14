@@ -1,0 +1,1071 @@
+{
+  "iteration": 91,
+  "score": 68,
+  "classification": "Linux private disconnected synthetic tests. No live site attempt, new network authority or preview change.",
+  "scope": "C-only admission and paint workers; Pango boundary analysis, direct HarfBuzz, FriBidi, Cairo, FreeType, fixed licensed DejaVu, only in special offline presenter. Normal production style/render/scripts objects and both JS workers compared byte-identical after objcopy --strip-debug.",
+  "basis": "15/15 profiles twice on identical binaries and inputs; 7 accepted, 8 refused, 11 native RGB readbacks per run, pixel- and PNG-byte-identical. The 17 prior profiles and independent 8-profile/45-paint private C lab passed, 20 policy + 14 isolated controls and ordinary 11-lane smoke passed. One earlier experimental font map returned no validated output; direct memory faces replaced it without policy changes.",
+  "limits": [
+    "One embedded face. No CJK, color emoji, user or web fonts. Partial line layout and style model. No true RTL link hit testing.",
+    "Inert data text only for the two exact MIME types. One 40,973-byte local payload and two smaller data scripts did not add executable turns. Oversized textContent child mutation model is not complete.",
+    "One-shot reserved origin. No public handoff, action queue, new requests, real playback or site evidence.",
+    "Previous isolated site tallies record two denied watch candidates and one denied search candidate. Their classes were not captured: JSON as the cause is only a hypothesis."
+  ],
+  "stats": [
+    {
+      "name": "offline91a-build",
+      "wall_seconds": 0.327,
+      "cpu_s": 0.28,
+      "mean_percent": 85.4,
+      "sampled_pss_MiB": 0.17,
+      "peak_single_rss_KiB": 44288,
+      "write_MiB": 2.285,
+      "artifacts_MiB": 2.188,
+      "samples": 1,
+      "min_ram_free_MiB": 119854.3,
+      "min_disk_free_MiB": 998388.34,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "offline91a-type",
+      "wall_seconds": 0.328,
+      "cpu_s": 0.167,
+      "mean_percent": 51,
+      "sampled_pss_MiB": 4.45,
+      "peak_single_rss_KiB": 18920,
+      "write_MiB": 0.004,
+      "artifacts_MiB": 0,
+      "samples": 1,
+      "min_ram_free_MiB": 119871.4,
+      "min_disk_free_MiB": 998388.34,
+      "flags": [],
+      "exit": 1
+    },
+    {
+      "name": "offline91b-build",
+      "wall_seconds": 0.327,
+      "cpu_s": 0.278,
+      "mean_percent": 84.9,
+      "sampled_pss_MiB": 0.17,
+      "peak_single_rss_KiB": 45312,
+      "write_MiB": 2.285,
+      "artifacts_MiB": 0,
+      "samples": 1,
+      "min_ram_free_MiB": 119788.5,
+      "min_disk_free_MiB": 998387.2,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "offline91b-type",
+      "wall_seconds": 0.229,
+      "cpu_s": 0.172,
+      "mean_percent": 75.3,
+      "sampled_pss_MiB": 4.42,
+      "peak_single_rss_KiB": 18928,
+      "write_MiB": 0.004,
+      "artifacts_MiB": 0,
+      "samples": 1,
+      "min_ram_free_MiB": 119784.5,
+      "min_disk_free_MiB": 998387.2,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "present91a-build",
+      "wall_seconds": 17.38,
+      "cpu_s": 17.265,
+      "mean_percent": 99.3,
+      "sampled_pss_MiB": 250.8,
+      "peak_single_rss_KiB": 262676,
+      "write_MiB": 19.703,
+      "artifacts_MiB": 4.083,
+      "samples": 18,
+      "min_ram_free_MiB": 119506.1,
+      "min_disk_free_MiB": 998387.14,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "present91a-full",
+      "wall_seconds": 6.229,
+      "cpu_s": 3.84,
+      "mean_percent": 61.6,
+      "sampled_pss_MiB": 86.93,
+      "peak_single_rss_KiB": 33468,
+      "write_MiB": 0.266,
+      "artifacts_MiB": 0.052,
+      "samples": 7,
+      "min_ram_free_MiB": 119623.9,
+      "min_disk_free_MiB": 998387.27,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "present91b-text",
+      "wall_seconds": 5.681,
+      "cpu_s": 3.369,
+      "mean_percent": 59.3,
+      "sampled_pss_MiB": 93.44,
+      "peak_single_rss_KiB": 32744,
+      "write_MiB": 0.176,
+      "artifacts_MiB": 0.102,
+      "samples": 6,
+      "min_ram_free_MiB": 119594.6,
+      "min_disk_free_MiB": 998385.11,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "present91c-build",
+      "wall_seconds": 19.53,
+      "cpu_s": 19.435,
+      "mean_percent": 99.5,
+      "sampled_pss_MiB": 246.08,
+      "peak_single_rss_KiB": 262656,
+      "write_MiB": 22.004,
+      "artifacts_MiB": 0.546,
+      "samples": 20,
+      "min_ram_free_MiB": 119372.1,
+      "min_disk_free_MiB": 998353.65,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "present91c-full",
+      "wall_seconds": 6.28,
+      "cpu_s": 3.887,
+      "mean_percent": 61.9,
+      "sampled_pss_MiB": 93.86,
+      "peak_single_rss_KiB": 33720,
+      "write_MiB": 0.27,
+      "artifacts_MiB": 0.001,
+      "samples": 7,
+      "min_ram_free_MiB": 119529.2,
+      "min_disk_free_MiB": 998353.65,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "present91c-text",
+      "wall_seconds": 6.38,
+      "cpu_s": 3.687,
+      "mean_percent": 57.8,
+      "sampled_pss_MiB": 86.37,
+      "peak_single_rss_KiB": 33008,
+      "write_MiB": 0.223,
+      "artifacts_MiB": 0.015,
+      "samples": 7,
+      "min_ram_free_MiB": 119388.1,
+      "min_disk_free_MiB": 998353.65,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "present91d-build",
+      "wall_seconds": 29.584,
+      "cpu_s": 29.413,
+      "mean_percent": 99.4,
+      "sampled_pss_MiB": 255.74,
+      "peak_single_rss_KiB": 265084,
+      "write_MiB": 24.367,
+      "artifacts_MiB": 0,
+      "samples": 30,
+      "min_ram_free_MiB": 119345.4,
+      "min_disk_free_MiB": 998353.27,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "present91d-bundle",
+      "wall_seconds": 1.879,
+      "cpu_s": 0.72,
+      "mean_percent": 38.3,
+      "sampled_pss_MiB": 17.15,
+      "peak_single_rss_KiB": 24592,
+      "write_MiB": 0.004,
+      "artifacts_MiB": 0,
+      "samples": 2,
+      "min_ram_free_MiB": 119809.3,
+      "min_disk_free_MiB": 998353.25,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "present91d-full",
+      "wall_seconds": 6.28,
+      "cpu_s": 3.903,
+      "mean_percent": 62.1,
+      "sampled_pss_MiB": 86.71,
+      "peak_single_rss_KiB": 33468,
+      "write_MiB": 0.223,
+      "artifacts_MiB": 0.002,
+      "samples": 7,
+      "min_ram_free_MiB": 119536.5,
+      "min_disk_free_MiB": 998353.66,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "present91d-lab",
+      "wall_seconds": 9.183,
+      "cpu_s": 6.295,
+      "mean_percent": 68.6,
+      "sampled_pss_MiB": 97.94,
+      "peak_single_rss_KiB": 33024,
+      "write_MiB": 0.523,
+      "artifacts_MiB": 0.003,
+      "samples": 10,
+      "min_ram_free_MiB": 119640.7,
+      "min_disk_free_MiB": 998353.25,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "present91d-normal",
+      "wall_seconds": 20.077,
+      "cpu_s": 36.618,
+      "mean_percent": 182.4,
+      "sampled_pss_MiB": 482.15,
+      "peak_single_rss_KiB": 528796,
+      "write_MiB": 97.324,
+      "artifacts_MiB": 0,
+      "samples": 21,
+      "min_ram_free_MiB": 118987,
+      "min_disk_free_MiB": 998353.21,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "present91d-second",
+      "wall_seconds": 6.331,
+      "cpu_s": 3.696,
+      "mean_percent": 58.4,
+      "sampled_pss_MiB": 95.35,
+      "peak_single_rss_KiB": 33012,
+      "write_MiB": 0.238,
+      "artifacts_MiB": 0.002,
+      "samples": 7,
+      "min_ram_free_MiB": 119554.6,
+      "min_disk_free_MiB": 998353.25,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "present91d-smoke",
+      "wall_seconds": 66.644,
+      "cpu_s": 165.142,
+      "mean_percent": 247.8,
+      "sampled_pss_MiB": 530.19,
+      "peak_single_rss_KiB": 262040,
+      "write_MiB": 127.188,
+      "artifacts_MiB": 5.428,
+      "samples": 67,
+      "min_ram_free_MiB": 118736.9,
+      "min_disk_free_MiB": 998323.45,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "present91d-first",
+      "exit": 0,
+      "wall_seconds": 6.381,
+      "cpu_s": 3.671,
+      "sampled_pss_MiB": 94,
+      "peak_single_rss_KiB": 33012,
+      "samples": 7,
+      "min_disk_free_MiB": 998354,
+      "artifacts_MiB": 0,
+      "write_MiB": 0.223,
+      "flags": [],
+      "source": "Rounded console summary. The separate profile fixture archive was mistakenly copied over the initial monitor JSON. Repeat monitor retained."
+    }
+  ],
+  "first": {
+    "began": "2026-12-14T23:13:08.623165+00:00",
+    "ended": "2026-12-14T23:13:14.240503+00:00",
+    "rows": [
+      {
+        "name": "reading",
+        "rc": 0,
+        "processes": 6,
+        "rgb": [
+          "673304cb45bda975df9c555fa5a2c3f14c24f8f067307e12647d44806dbb4bc2",
+          "bad7fee62cbf406039a230aa79511b4f7a8ed24e663197bec22987c1a111c1ba"
+        ]
+      },
+      {
+        "name": "wrap",
+        "rc": 0,
+        "processes": 6,
+        "rgb": [
+          "5e08710790b6ab3daa636eaecd270798b8efd639b0474099637a21e6d90a1266",
+          "469bd02d7d59fad52403f4db5f5838f43642af3ceb13d6d6660c9d6e78a4c0f8"
+        ]
+      },
+      {
+        "name": "scripts",
+        "rc": 0,
+        "processes": 6,
+        "rgb": [
+          "d9cb689e9b727de0c76be2138b753c9643ab0ab3cea6d477941f5bd65db98d9f"
+        ]
+      },
+      {
+        "name": "preferred",
+        "rc": 0,
+        "processes": 6,
+        "rgb": [
+          "cc202ef3bb8922f44f74a99a752a5f66aac3216688354883bb6324b05efe9c4b",
+          "36e42c2a3565c11dfbbe5f205960b6ae833eca4b8f39844b2be5189806446304"
+        ]
+      },
+      {
+        "name": "replace",
+        "rc": 0,
+        "processes": 6,
+        "rgb": [
+          "1a2658285b2c5d12fc452f2802a3e2e9fedb6bd240b07f6dd054fb16097b6cdc",
+          "88a8c398f8756c225fce458dd7f2787bf90d378a334a8aa352123b16aba34001"
+        ]
+      },
+      {
+        "name": "data-only",
+        "rc": 0,
+        "processes": 6,
+        "rgb": [
+          "1a2658285b2c5d12fc452f2802a3e2e9fedb6bd240b07f6dd054fb16097b6cdc"
+        ]
+      },
+      {
+        "name": "long",
+        "rc": 0,
+        "processes": 6,
+        "rgb": [
+          "585c56d62bf456dbbb30972b3636675905e3ec2dc592f54c6ef2c19fea8b12d8"
+        ]
+      },
+      {
+        "name": "unsupported-type",
+        "rc": 4,
+        "processes": 3,
+        "rgb": []
+      },
+      {
+        "name": "state-with-src",
+        "rc": 4,
+        "processes": 3,
+        "rgb": []
+      },
+      {
+        "name": "state-nomodule",
+        "rc": 4,
+        "processes": 3,
+        "rgb": []
+      },
+      {
+        "name": "denied-classic",
+        "rc": 4,
+        "processes": 3,
+        "rgb": []
+      },
+      {
+        "name": "over-item",
+        "rc": 4,
+        "processes": 3,
+        "rgb": []
+      },
+      {
+        "name": "over-total",
+        "rc": 4,
+        "processes": 3,
+        "rgb": []
+      },
+      {
+        "name": "missing-face",
+        "rc": 4,
+        "processes": 3,
+        "rgb": []
+      },
+      {
+        "name": "over-text",
+        "rc": 4,
+        "processes": 3,
+        "rgb": []
+      }
+    ]
+  },
+  "repeat": {
+    "began": "2026-12-14T23:13:26.271334+00:00",
+    "ended": "2026-12-14T23:13:31.891509+00:00",
+    "binaries": {
+      "LICENSE-DejaVu": "63d3ba759d12804c5b31a9d5940d855c1820d1f5999e6b0872eb1c7ff045fbc9",
+      "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915",
+      "lilt-composed": "ebff59c0ba99b7e0d8a96ad9fcd9f36a3be2a7d8e1103e6b5e6d4dbe7e629ed0",
+      "lilt-present": "8a2e0246214385ab03a77c1d534908b04b67d76af186aba7f6d4742e9625f76e",
+      "lilt-screen-viewer": "10016201312c78001922808d857c4e89f52714a2b2df3655f64e615df1c03c61"
+    },
+    "rows": [
+      {
+        "name": "reading",
+        "input_sha256": "9331789385ef7fd4129899b9a6312921b160f4da621ee2bec857041b734769c3",
+        "bytes": 43411,
+        "began": "2026-12-14T23:13:26.376562+00:00",
+        "ended": "2026-12-14T23:13:27.125883+00:00",
+        "rc": 0,
+        "mapped": true,
+        "closed": true,
+        "frames": [
+          {
+            "file": "reading-0.png",
+            "captured": "2026-12-14T23:13:26.542716+00:00",
+            "rgb": "673304cb45bda975df9c555fa5a2c3f14c24f8f067307e12647d44806dbb4bc2",
+            "png": "4d33dfaf5d13bea7af25451a072e0250afd0ad81c7acc97f617c5c686d20c234",
+            "marker_y": 209,
+            "text_bands": [
+              [
+                14,
+                37
+              ]
+            ],
+            "marker_rgb": [
+              118,
+              73,
+              57
+            ],
+            "visible_title": true
+          },
+          {
+            "file": "reading-1.png",
+            "captured": "2026-12-14T23:13:26.829828+00:00",
+            "rgb": "bad7fee62cbf406039a230aa79511b4f7a8ed24e663197bec22987c1a111c1ba",
+            "png": "4426a70eecba30caa7e08aa73182730cf696a58de9cb262de56cb638b7399067",
+            "marker_y": 281,
+            "text_bands": [
+              [
+                13,
+                37
+              ],
+              [
+                50,
+                71
+              ],
+              [
+                86,
+                109
+              ]
+            ],
+            "marker_rgb": [
+              23,
+              107,
+              98
+            ],
+            "visible_title": true
+          }
+        ],
+        "scripts": 2,
+        "attempted": 2,
+        "errors": 0,
+        "changed": 2,
+        "entries": 7,
+        "links": 0,
+        "videos": 0,
+        "processes": 6,
+        "subreaped": 2,
+        "already_gone": 0,
+        "discovery_sha": "88ea0c766fac3ce007064a684c737162115dd3824b7674ba536f3ecb0815968a",
+        "states": 3,
+        "largest": 40973
+      },
+      {
+        "name": "wrap",
+        "input_sha256": "9aa4e3638e7843c72d9232723ac8ed3d6a171fb777327c71aa5a009b6e88b07d",
+        "bytes": 612,
+        "began": "2026-12-14T23:13:27.153703+00:00",
+        "ended": "2026-12-14T23:13:27.908704+00:00",
+        "rc": 0,
+        "mapped": true,
+        "closed": true,
+        "frames": [
+          {
+            "file": "wrap-0.png",
+            "captured": "2026-12-14T23:13:27.324353+00:00",
+            "rgb": "5e08710790b6ab3daa636eaecd270798b8efd639b0474099637a21e6d90a1266",
+            "png": "99fb46cf2abd97ed73e8bf800df90e197e85bb6dd8ae3da6b51a14502aed1464",
+            "observed": [
+              [
+                399,
+                95,
+                "#ffffff"
+              ],
+              [
+                399,
+                96,
+                "#15665a"
+              ],
+              [
+                399,
+                115,
+                "#15665a"
+              ],
+              [
+                399,
+                116,
+                "#ffffff"
+              ]
+            ],
+            "ink": [
+              0,
+              4,
+              90,
+              83
+            ],
+            "lines": [
+              [
+                4,
+                19
+              ],
+              [
+                36,
+                51
+              ],
+              [
+                68,
+                83
+              ]
+            ],
+            "footer_top": 96
+          },
+          {
+            "file": "wrap-1.png",
+            "captured": "2026-12-14T23:13:27.611136+00:00",
+            "rgb": "469bd02d7d59fad52403f4db5f5838f43642af3ceb13d6d6660c9d6e78a4c0f8",
+            "png": "18ee88dc5cf84fc6ec522d1c4791b35210ef82d58d5c026e49fc5fe44f774217",
+            "observed": [
+              [
+                399,
+                31,
+                "#ffffff"
+              ],
+              [
+                399,
+                32,
+                "#15665a"
+              ],
+              [
+                399,
+                51,
+                "#15665a"
+              ],
+              [
+                399,
+                52,
+                "#ffffff"
+              ]
+            ],
+            "ink": [
+              0,
+              4,
+              284,
+              19
+            ],
+            "lines": [
+              [
+                4,
+                19
+              ]
+            ],
+            "footer_top": 32
+          }
+        ],
+        "scripts": 1,
+        "attempted": 1,
+        "errors": 0,
+        "changed": 1,
+        "entries": 6,
+        "links": 0,
+        "videos": 0,
+        "processes": 6,
+        "subreaped": 2,
+        "already_gone": 0
+      },
+      {
+        "name": "scripts",
+        "input_sha256": "fb48bb146ae2a93d8d576c4e35dc5c019cc94168fe45df7c31100c8c17980da2",
+        "bytes": 503,
+        "began": "2026-12-14T23:13:27.937487+00:00",
+        "ended": "2026-12-14T23:13:28.392771+00:00",
+        "rc": 0,
+        "mapped": true,
+        "closed": true,
+        "frames": [
+          {
+            "file": "scripts-0.png",
+            "captured": "2026-12-14T23:13:28.095480+00:00",
+            "rgb": "d9cb689e9b727de0c76be2138b753c9643ab0ab3cea6d477941f5bd65db98d9f",
+            "png": "db0d794da0852e3f96d4af73fcd41cb7e91375d2d847163c0e37b9f953084891",
+            "bounds": [
+              [
+                2,
+                4,
+                67,
+                29
+              ],
+              [
+                2,
+                4,
+                67,
+                29
+              ],
+              [
+                1,
+                11,
+                34,
+                28
+              ],
+              [
+                3,
+                11,
+                17,
+                28
+              ],
+              [
+                1,
+                11,
+                16,
+                28
+              ],
+              [
+                3,
+                4,
+                75,
+                34
+              ],
+              [
+                3,
+                6,
+                79,
+                29
+              ],
+              [
+                3,
+                5,
+                67,
+                35
+              ],
+              [
+                3,
+                5,
+                125,
+                35
+              ]
+            ],
+            "hebrew_visual_order": [
+              4,
+              3
+            ],
+            "composed_accent_exact": true
+          }
+        ],
+        "scripts": 0,
+        "attempted": 0,
+        "errors": 0,
+        "changed": 0,
+        "entries": 0,
+        "links": 0,
+        "videos": 0,
+        "processes": 6,
+        "subreaped": 2,
+        "already_gone": 0
+      },
+      {
+        "name": "preferred",
+        "input_sha256": "40c4c28a3ce0ae8523db893a8f9014256bcc2c6e69787a1674eadd6a5d7cb8da",
+        "bytes": 646,
+        "began": "2026-12-14T23:13:28.423027+00:00",
+        "ended": "2026-12-14T23:13:29.182241+00:00",
+        "rc": 0,
+        "mapped": true,
+        "closed": true,
+        "frames": [
+          {
+            "file": "preferred-0.png",
+            "captured": "2026-12-14T23:13:28.592169+00:00",
+            "rgb": "cc202ef3bb8922f44f74a99a752a5f66aac3216688354883bb6324b05efe9c4b",
+            "png": "b22dd7f474cfff7fc96c23f1c46a1c63818548dc23fcf9b4c1e3034caa022a34",
+            "intrinsic_px": 57,
+            "marker_px": 32
+          },
+          {
+            "file": "preferred-1.png",
+            "captured": "2026-12-14T23:13:28.881227+00:00",
+            "rgb": "36e42c2a3565c11dfbbe5f205960b6ae833eca4b8f39844b2be5189806446304",
+            "png": "2d0ee397fe6c3f7ebdbc6dcf333624a953c9e966ec630d8770fd6866713a8096",
+            "intrinsic_px": 285,
+            "marker_px": 32
+          }
+        ],
+        "scripts": 1,
+        "attempted": 1,
+        "errors": 0,
+        "changed": 1,
+        "entries": 7,
+        "links": 0,
+        "videos": 0,
+        "processes": 6,
+        "subreaped": 2,
+        "already_gone": 0
+      },
+      {
+        "name": "replace",
+        "input_sha256": "e2e138aa81ade69291d93813eae0b4d6ba9a3b442eb5b01ae83bf2269b25707f",
+        "bytes": 13009,
+        "began": "2026-12-14T23:13:29.217735+00:00",
+        "ended": "2026-12-14T23:13:29.967676+00:00",
+        "rc": 0,
+        "mapped": true,
+        "closed": true,
+        "frames": [
+          {
+            "file": "replace-0.png",
+            "captured": "2026-12-14T23:13:29.385269+00:00",
+            "rgb": "1a2658285b2c5d12fc452f2802a3e2e9fedb6bd240b07f6dd054fb16097b6cdc",
+            "png": "ff1d4b83786e17e4d8b4bbcd74c357446acad7da2638e8ddb9eb215d11f83804",
+            "observed": [
+              [
+                5,
+                60,
+                "#223311"
+              ]
+            ]
+          },
+          {
+            "file": "replace-1.png",
+            "captured": "2026-12-14T23:13:29.670775+00:00",
+            "rgb": "88a8c398f8756c225fce458dd7f2787bf90d378a334a8aa352123b16aba34001",
+            "png": "2b26bd70abbf4529e7efcd7b09e20576def38c0ebc0bd426c7520321094d8377",
+            "observed": [
+              [
+                5,
+                60,
+                "#114488"
+              ]
+            ]
+          }
+        ],
+        "scripts": 1,
+        "attempted": 1,
+        "errors": 0,
+        "changed": 1,
+        "entries": 5,
+        "links": 0,
+        "videos": 0,
+        "processes": 6,
+        "subreaped": 2,
+        "already_gone": 0
+      },
+      {
+        "name": "data-only",
+        "input_sha256": "040855fcc875492340cd44e4af876ae7dc722abf97496c5a068abda535c80fb8",
+        "bytes": 529,
+        "began": "2026-12-14T23:13:29.997639+00:00",
+        "ended": "2026-12-14T23:13:30.451833+00:00",
+        "rc": 0,
+        "mapped": true,
+        "closed": true,
+        "frames": [
+          {
+            "file": "data-only-0.png",
+            "captured": "2026-12-14T23:13:30.154168+00:00",
+            "rgb": "1a2658285b2c5d12fc452f2802a3e2e9fedb6bd240b07f6dd054fb16097b6cdc",
+            "png": "ff1d4b83786e17e4d8b4bbcd74c357446acad7da2638e8ddb9eb215d11f83804",
+            "observed": [
+              [
+                5,
+                60,
+                "#223311"
+              ]
+            ]
+          }
+        ],
+        "scripts": 0,
+        "attempted": 0,
+        "errors": 0,
+        "changed": 0,
+        "entries": 0,
+        "links": 0,
+        "videos": 0,
+        "processes": 6,
+        "subreaped": 2,
+        "already_gone": 0
+      },
+      {
+        "name": "long",
+        "input_sha256": "da0fbb767b92597ea2f6b9c5d87a40d6376c9523718742a51ff1f8322e3e0ab4",
+        "bytes": 692,
+        "began": "2026-12-14T23:13:30.480797+00:00",
+        "ended": "2026-12-14T23:13:30.932852+00:00",
+        "rc": 0,
+        "mapped": true,
+        "closed": true,
+        "frames": [
+          {
+            "file": "long-0.png",
+            "captured": "2026-12-14T23:13:30.637156+00:00",
+            "rgb": "585c56d62bf456dbbb30972b3636675905e3ec2dc592f54c6ef2c19fea8b12d8",
+            "png": "ba4c674d52d07039886e9bb4081081bafbd5c177d180c0760d35aaa8b762281f",
+            "line_count": 10
+          }
+        ],
+        "scripts": 0,
+        "attempted": 0,
+        "errors": 0,
+        "changed": 0,
+        "entries": 0,
+        "links": 0,
+        "videos": 0,
+        "processes": 6,
+        "subreaped": 2,
+        "already_gone": 0
+      },
+      {
+        "name": "unsupported-type",
+        "input_sha256": "f351154a58ba19bf7a61e3f719527f9bae6f8fc9396965335330fae047459db1",
+        "bytes": 480,
+        "began": "2026-12-14T23:13:30.961244+00:00",
+        "ended": "2026-12-14T23:13:31.042523+00:00",
+        "rc": 4,
+        "mapped": false,
+        "closed": true,
+        "frames": [],
+        "processes": 3,
+        "subreaped": 1,
+        "already_gone": 0
+      },
+      {
+        "name": "state-with-src",
+        "input_sha256": "172019a3346520f640d96ec4d0c7e88224a90106c9ef7dae0ecc66191fb99220",
+        "bytes": 495,
+        "began": "2026-12-14T23:13:31.081352+00:00",
+        "ended": "2026-12-14T23:13:31.163703+00:00",
+        "rc": 4,
+        "mapped": false,
+        "closed": true,
+        "frames": [],
+        "processes": 3,
+        "subreaped": 1,
+        "already_gone": 0
+      },
+      {
+        "name": "state-nomodule",
+        "input_sha256": "9c359a19f482532e4212fc213ae0390e52e2981dd6deedafa25e5d7bfa39a575",
+        "bytes": 492,
+        "began": "2026-12-14T23:13:31.192808+00:00",
+        "ended": "2026-12-14T23:13:31.283682+00:00",
+        "rc": 4,
+        "mapped": false,
+        "closed": true,
+        "frames": [],
+        "processes": 3,
+        "subreaped": 1,
+        "already_gone": 0
+      },
+      {
+        "name": "denied-classic",
+        "input_sha256": "a8ef57d2513cd708d7e945bb6c9bfe56ea8e2e2d0aa4f326c61bac9b5d3d87f6",
+        "bytes": 566,
+        "began": "2026-12-14T23:13:31.313526+00:00",
+        "ended": "2026-12-14T23:13:31.399030+00:00",
+        "rc": 4,
+        "mapped": false,
+        "closed": true,
+        "frames": [],
+        "processes": 3,
+        "subreaped": 1,
+        "already_gone": 0
+      },
+      {
+        "name": "over-item",
+        "input_sha256": "8461937cded618f9e39156091f4d470b2de774a39a2903654eb805d76a2b5259",
+        "bytes": 262627,
+        "began": "2026-12-14T23:13:31.428664+00:00",
+        "ended": "2026-12-14T23:13:31.530159+00:00",
+        "rc": 4,
+        "mapped": false,
+        "closed": true,
+        "frames": [],
+        "processes": 3,
+        "subreaped": 1,
+        "already_gone": 0
+      },
+      {
+        "name": "over-total",
+        "input_sha256": "f67b13acffc6fa19fd0cdd7486d5df611b48ef57c5a439d2925c066b7b79e194",
+        "bytes": 570564,
+        "began": "2026-12-14T23:13:31.559321+00:00",
+        "ended": "2026-12-14T23:13:31.654770+00:00",
+        "rc": 4,
+        "mapped": false,
+        "closed": true,
+        "frames": [],
+        "processes": 3,
+        "subreaped": 1,
+        "already_gone": 0
+      },
+      {
+        "name": "missing-face",
+        "input_sha256": "621439ad93b925374d3c7d54d06edee5a8ec33a48d797223f6eac4e1f1291754",
+        "bytes": 455,
+        "began": "2026-12-14T23:13:31.683801+00:00",
+        "ended": "2026-12-14T23:13:31.767902+00:00",
+        "rc": 4,
+        "mapped": false,
+        "closed": true,
+        "frames": [],
+        "processes": 3,
+        "subreaped": 1,
+        "already_gone": 0
+      },
+      {
+        "name": "over-text",
+        "input_sha256": "41a11416c9f6e5d3c72511d702cbce85eac8a2e3fd8651be34ff5b04a5aff02a",
+        "bytes": 8645,
+        "began": "2026-12-14T23:13:31.797284+00:00",
+        "ended": "2026-12-14T23:13:31.881186+00:00",
+        "rc": 4,
+        "mapped": false,
+        "closed": true,
+        "frames": [],
+        "processes": 3,
+        "subreaped": 1,
+        "already_gone": 0
+      }
+    ],
+    "scope": "Synthetic v5, private 800x600 Xvfb, one embedded DejaVu face, no network"
+  },
+  "old_cases": {
+    "began": "2026-12-14T23:13:17.523673+00:00",
+    "ended": "2026-12-14T23:13:23.057991+00:00",
+    "rows": [
+      {
+        "name": "static",
+        "rc": 0,
+        "processes": 6,
+        "rgb": [
+          "aed537a8927e9a35a22d0dbeade49ddd89cf596b13025cd2821c6d62c2edc621"
+        ]
+      },
+      {
+        "name": "flow-0",
+        "rc": 0,
+        "processes": 6,
+        "rgb": [
+          "b19c86fa3d53241c9e98d27415c3f56e6878da2ed30cc4137f62bae084edc6ec",
+          "3486181c342188db7307018ff2650d67e7eb2ca1afee795a2c3c7fd300f0461b"
+        ]
+      },
+      {
+        "name": "flow-1",
+        "rc": 0,
+        "processes": 6,
+        "rgb": [
+          "73f9ecbf11f06e0b94f9a8e9233555d051813ebc741ce0f0b225eb25a2b7f8fb",
+          "ae0606ef38e0ff85b4ea19f6e09a0212645d0cf4a25cfc94a444c6c0517b5fff"
+        ]
+      },
+      {
+        "name": "flow-2",
+        "rc": 0,
+        "processes": 6,
+        "rgb": [
+          "b22eecb103a1a7cd65e31503d4e1f79a3e53bf822e61055a3ac2a8f793e55e7f",
+          "d1cbf35766a1ecf47325eff1f41c5701da5ad3bf1663c3ec9dc5a45de67fb1ce"
+        ]
+      },
+      {
+        "name": "journal",
+        "rc": 0,
+        "processes": 6,
+        "rgb": [
+          "b09ac11b07feabb81e13be000ba68b6798bb35b073e00ba58e680360944eae83",
+          "5afc170583f36748b8e4f3a1323398774a3f14ba41002e1718b9b33a7731f4a6"
+        ]
+      },
+      {
+        "name": "unhandled-single",
+        "rc": 4,
+        "processes": 3,
+        "rgb": []
+      },
+      {
+        "name": "ordinary-error",
+        "rc": 0,
+        "processes": 6,
+        "rgb": [
+          "aed537a8927e9a35a22d0dbeade49ddd89cf596b13025cd2821c6d62c2edc621",
+          "aed537a8927e9a35a22d0dbeade49ddd89cf596b13025cd2821c6d62c2edc621"
+        ]
+      },
+      {
+        "name": "missing",
+        "rc": 4,
+        "processes": 3,
+        "rgb": []
+      },
+      {
+        "name": "wrong-order",
+        "rc": 4,
+        "processes": 3,
+        "rgb": []
+      },
+      {
+        "name": "integrity",
+        "rc": 4,
+        "processes": 3,
+        "rgb": []
+      },
+      {
+        "name": "unlisted",
+        "rc": 4,
+        "processes": 3,
+        "rgb": []
+      },
+      {
+        "name": "nonce",
+        "rc": 4,
+        "processes": 3,
+        "rgb": []
+      },
+      {
+        "name": "policy",
+        "rc": 4,
+        "processes": 3,
+        "rgb": []
+      },
+      {
+        "name": "wrong-origin",
+        "rc": 3,
+        "processes": 0,
+        "rgb": []
+      },
+      {
+        "name": "off-origin-script",
+        "rc": 3,
+        "processes": 0,
+        "rgb": []
+      },
+      {
+        "name": "bad-mime",
+        "rc": 3,
+        "processes": 0,
+        "rgb": []
+      },
+      {
+        "name": "extra",
+        "rc": 3,
+        "processes": 0,
+        "rgb": []
+      }
+    ]
+  }
+}

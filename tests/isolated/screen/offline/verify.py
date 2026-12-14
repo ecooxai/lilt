@@ -199,7 +199,7 @@ def main():
     OUT.mkdir(mode=0o700,parents=True,exist_ok=True)
     started=host.now()
     hashes={x.name:sha(x.read_bytes()) for x in sorted(BUNDLE.iterdir()) if x.is_file()}
-    require(set(hashes)=={'lilt-present','lilt-composed','lilt-screen-viewer','clean'},'unexpected package')
+    require(set(hashes)=={'lilt-present','lilt-composed','lilt-screen-viewer','clean','LICENSE-DejaVu'},'unexpected package')
     seed=int.from_bytes(os.urandom(6),'little')
     rng=random.Random(seed)
     rows=[]

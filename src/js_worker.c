@@ -25,6 +25,11 @@ static ScriptPage page;
 /* These buffers live in the worker realm only. Their checked lengths are
  * covered by the address-space ceiling even though the VM heap is separate. */
 static char *source_bytes;
+#ifdef LILT_OFFLINE_SURFACE
+/* Large initial script data is held by the already bounded parser buffer,
+ * never by a fixed-size text field. Nothing is serialized to a viewer. */
+static const char *state_text[NODES];
+#endif
 static ProgramInfo *program_info;
 static JSValue elements[NODES];
 static struct timespec start;

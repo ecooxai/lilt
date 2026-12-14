@@ -891,6 +891,14 @@ void compute_styles(Document *d,int width,int height){
             const char *p=skip(n->text);
             if(*p&&s->measure_text&&measured_runs<512&&(measured_bytes+=strlen(p))<=65536){
                 ++measured_runs;
+#ifdef LILT_EMBEDDED_TEXT
+                /* Do not ask Fontconfig to discover system files inside an
+                 * isolated renderer. Match the actual in-memory paint face. */
+                (void)layout_font;
+                g_autofree char *value=transformed(p,s,TRUE);
+                if(!embedded_width(s,value?value:p,&inner))d->truncated=TRUE;
+                inner=MIN(50000,ceil(inner));
+#else
                 if(!measurement){
                     PangoContext *ctx=pango_font_map_create_context(pango_cairo_font_map_get_default());
                     measurement=pango_layout_new(ctx);g_object_unref(ctx);
@@ -907,6 +915,7 @@ void compute_styles(Document *d,int width,int height){
                 pango_layout_set_text(measurement,value?value:p,-1);g_free(value);
                 int pixels=0;pango_layout_get_pixel_size(measurement,&pixels,NULL);
                 inner=MIN(50000,pixels);
+#endif
             }else if(*p)inner=MIN(50000,(double)g_utf8_strlen(p,-1)*s->font*.53);
         }
         gboolean row=s->table_part==TABLE_ROW,table=s->table_part==TABLE_BOX;

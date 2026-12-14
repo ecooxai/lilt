@@ -62,6 +62,9 @@ static int module_attributes(JSContext *c,void *unused,JSValueConst attributes){
     return 0;
 }
 static int program_turn(JSContext *c,JSRuntime *rt,unsigned i){
+#ifdef LILT_OFFLINE_SURFACE
+    if(program_info[i].kind==SCRIPT_STATE)return 1;
+#endif
 #ifdef LILT_ENTRY_FRAME
     trial_metrics->attempted++;
 #ifdef LILT_BUNDLE_FRAME

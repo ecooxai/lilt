@@ -197,6 +197,10 @@ static gboolean collect_page(Document *doc,ScriptPage *p,ProgramSet *set){
             }
         }
         gboolean async=field_has(n,"async")&&(n->script_url||module);
+#ifdef LILT_OFFLINE_SURFACE
+        if(!hint&&state_type(info->type))info->kind=SCRIPT_STATE;
+        else
+#endif
         if(suppressed)info->kind=SCRIPT_INERT;
         else if(hint)info->kind=MODULE_PRELOAD;
         else if(module)info->kind=async?MODULE_ASYNC:MODULE_ENTRY;

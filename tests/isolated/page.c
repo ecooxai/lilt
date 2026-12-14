@@ -118,14 +118,22 @@ static void discover(Document *d,const char *policy,ObserverResult *out){
 #elif defined(LILT_SOURCE_ONLY_FRAME)
 #include "inventory.h"
 #else
+#ifdef LILT_OFFLINE_SURFACE
+static int run_page(Document *d,ObserverResult *out,unsigned states){
+#else
 static int run_page(Document *d,ObserverResult *out){
+#endif
     g_autoptr(GArray) programs=g_array_new(FALSE,TRUE,sizeof(ProgramInfo));
     ProgramSet set={.info=programs};
     g_autofree ScriptPage *p=g_new0(ScriptPage,1);
 #if defined(LILT_PINNED_PAINT) || defined(LILT_PINNED_SESSION) || defined(LILT_OFFLINE_SURFACE)
     d->viewport_w=PAINT_WIDTH;d->viewport_h=PAINT_HEIGHT;
 #endif
+#ifdef LILT_OFFLINE_SURFACE
+    if(!collect_page(d,p,&set)||p->scripts!=out->accepted+states||!wire_seal(p,FRAME_DOCUMENT,0))return 0;
+#else
     if(!collect_page(d,p,&set)||p->scripts!=out->accepted||!wire_seal(p,FRAME_DOCUMENT,0))return 0;
+#endif
 #ifdef LILT_PINNED_PAINT
     if(!pinned_frame(d,PRE_DISPATCH))return 0;
     save_geometry(d,p);
@@ -239,10 +247,27 @@ void observe_transcript(const unsigned char *buf,const ObserverInput *in,Observe
     discover(d,policy,out);
 done:
 #else
+#ifdef LILT_OFFLINE_SURFACE
+    unsigned states=0,state_bytes=0;
+#endif
     for(guint j=0;j<d->nodes->len;j++){
         Node *n=g_ptr_array_index(d->nodes,j);
         if(!tag(n,"script")||template_content(n))continue;
+#ifdef LILT_OFFLINE_SURFACE
+        if(out->candidates+states==SCRIPT_LIMIT)goto done;
+        if(state_type(attr(n,"type"))){
+            /* Raw text, not JS, entities, a URL or an implicit JSON.parse.
+             * Preserve invalid JSON too; only the page can interpret it. */
+            if(field_has(n,"src")||field_has(n,"nomodule")||!n->raw_offset||
+               n->raw_offset>meta[5]||n->raw_length>meta[5]-n->raw_offset||
+               n->raw_length>STATE_ITEM||n->raw_length>STATE_TOTAL-state_bytes)goto done;
+            n->script=g_strndup((const char *)buf+n->raw_offset,n->raw_length);
+            states++;state_bytes+=n->raw_length;
+            continue;
+        }
+#else
         if(out->candidates==SCRIPT_LIMIT)goto done;
+#endif
         out->candidates++;
         if(field_has(n,"nomodule")||(*attr(n,"type")&&!classic_mime(attr(n,"type")))){
             out->denied++;continue;
@@ -282,7 +307,7 @@ done:
     else if(!out->accepted){
         d->viewport_w=PAINT_WIDTH;d->viewport_h=PAINT_HEIGHT;
         if(!compose_frame(d,0))out->status=OBS_REJECTED;
-    }else if(!run_page(d,out))out->status=OBS_REJECTED;
+    }else if(!run_page(d,out,states))out->status=OBS_REJECTED;
 #else
     if(out->accepted&&!run_page(d,out))out->status=OBS_REJECTED;
 #endif

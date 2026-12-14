@@ -1,6 +1,9 @@
 #ifndef LILT_TEXT_H
 #define LILT_TEXT_H
 /* Keep text shaping for preferred-size calculation and display in sync. */
+#ifdef LILT_EMBEDDED_TEXT
+int embedded_width(const Style *style,const char *text,double *result);
+#endif
 static PangoFontDescription *layout_font(const Style *s){
     PangoFontDescription *fd=pango_font_description_new();
     pango_font_description_set_family(fd,s->family);
