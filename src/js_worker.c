@@ -397,7 +397,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     JS_SetPropertyStr(c,global,"navigator",JS_DupValue(c,navigator));
     setstr(c,doc,"title",page.title);setstr(c,doc,"readyState","loading");
     unsigned original=page.count;
-    int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||mo_begin(c,global)||ce_begin(c,global)||visibility_begin(c,doc)||viewport_begin(c,global)||rect_begin(c,global)||metric_begin(c,global)||layout_begin(c,global)||aborts_begin(c,global)||requests_begin(c,global,doc)||xhr_begin(c,global)||tokens_start(c,global)||tree_start(c,global,doc)||shadow_begin(c,global)||timers_begin(c,global)||input_init(c,global,navigator)||permissions_init(c,global,doc,navigator)||mse_begin(c,global);
+    int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c,global)||events_start(c,global,doc)||mo_begin(c,global)||ce_begin(c,global)||visibility_begin(c,doc)||viewport_begin(c,global)||rect_begin(c,global)||metric_begin(c,global)||layout_begin(c,global)||aborts_begin(c,global)||requests_begin(c,global,doc)||xhr_begin(c,global)||tokens_start(c,global)||tree_start(c,global,doc)||shadow_begin(c,global)||timers_begin(c,global)||input_init(c,global,navigator)||permissions_init(c,global,doc,navigator)||mse_begin(c,global);
 #ifdef LILT_LOCAL_WEBGPU
     if(!status)status=lg_web_begin(c,global,navigator);
 #endif
@@ -444,7 +444,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     attr_finish(c); /* Release detached styles before the wire count shrinks. */
     if(!interactive&&!status)compact_output(original);
     JS_FreeValue(c,token_proto);
-    JS_FreeValue(c,style_proto);JS_FreeValue(c,doc);JS_FreeValue(c,global);return status;
+    style_end(c);JS_FreeValue(c,doc);JS_FreeValue(c,global);return status;
 }
 int main(int argc,char **argv){
     int interactive=argc==2&&!strcmp(argv[1],"--local-events");

@@ -46,6 +46,7 @@ typedef struct {
     enum { TEXT_DEFAULT, TEXT_UPPER, TEXT_LOWER, TEXT_TITLE } transform_text;
     gboolean smallcaps;
     GdkRGBA outline_color;
+    guint8 overflow_mode;
     gboolean inline_box, left_set, top_set, floated, clear, transform_box, perspective_box, flow_root, clip_only;
     double translate_x,translate_y;
     int background_kind;

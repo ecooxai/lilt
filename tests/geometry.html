@@ -13,6 +13,7 @@
 <script>
 const target = document.getElementById('stage');
 const action = document.getElementById('size');
+const style = getComputedStyle(target);
 let clicks = 0, scrolls = 0, visible = -1, hit = -1, widths = -1, heights = -1;
 let proof = 0, stageReady = 0, resizes = 0, notifications = 0, last = -1;
 function verify(b){ if (!b) throw Error('unexpected layout snapshot'); }
@@ -37,6 +38,10 @@ const sizeObserver = new ResizeObserver(function(entries, observer){
     verify(e.borderBoxSize[0].inlineSize === target.offsetWidth);
     verify(e.borderBoxSize[0].blockSize === target.offsetHeight);
     verify(!widths || (e.contentRect.x === 8 && e.contentRect.y === 8));
+    verify(style.display===(widths?'block':'none'));
+    verify(style.backgroundColor===(stageReady?'rgb(0, 255, 0)':'rgb(0, 0, 255)'));
+    verify(style.width===(clicks?'300px':'240px') && style.height==='100px');
+    verify(style.padding==='8px' && style.borderWidth==='2px');
     resizes++;update();
 });
 const lazy = new IntersectionObserver(function(entries, observer){

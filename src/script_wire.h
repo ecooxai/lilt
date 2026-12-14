@@ -23,9 +23,9 @@ static inline int script_presentation(const char *tag,const char *key){
 #include "capture_constants.h"
 #ifdef LILT_LOCAL_WEBGPU
 #include "../gpu/web_wire.h"
-#define SCRIPT_ABI 0x4c475006U
+#define SCRIPT_ABI 0x4c475007U
 #else
-#define SCRIPT_ABI 0x4c4c0022U
+#define SCRIPT_ABI 0x4c4c0023U
 #endif
 /* No data-driven policy relaxation: this feature is absent in the
  * network fixtures, remote observers, and GPU lab, independent of input. */
@@ -49,14 +49,35 @@ typedef struct {
  * a coalesced layout action. Any echoed coordinates are ignored by GTK. */
 enum { BOX_METRICS=1, BOX_RESIZE=2, BOX_INTERSECTION=4, BOX_SCROLL=8, BOX_INITIAL=16,
        BOX_OBSERVED=14, BOX_FLAGS=31 };
+/* Only finite presentation values cross the style boundary. In particular,
+ * keep input text, URL-valued CSS, font paths and document data out. */
+enum { ST_NONE=1, ST_BLOCK, ST_INLINE, ST_INLINE_BLOCK, ST_LIST, ST_FLEX, ST_INLINE_FLEX,
+       ST_CONTENTS, ST_TABLE, ST_COLUMNS, ST_COLUMN, ST_GROUP, ST_ROW, ST_CELL, ST_CAPTION,
+       ST_INLINE_TABLE, ST_FLOW_ROOT, ST_END };
+enum { ST_INVISIBLE=1, ST_BORDER_BOX=2, ST_TOP=4, ST_LEFT=8, ST_BOLD=16, ST_ITALIC=32,
+       ST_LINE=64, ST_CENTER=128, ST_PRE=256, ST_NOWRAP=512, ST_UNDERLINE=1024,
+       ST_VERTICAL=2048, ST_VERTICAL_LTR=4096, ST_ALL=8191 };
+enum { VAL_WIDTH, VAL_HEIGHT, VAL_FONT, VAL_LINE, VAL_OPACITY, VAL_TOP, VAL_LEFT, VAL_SPACING,
+       VAL_INDENT, VAL_RADIUS, VAL_MARGIN, VAL_PADDING=VAL_MARGIN+4, VAL_BORDER=VAL_PADDING+4, VAL_END=VAL_BORDER+4 };
+typedef struct {
+    uint32_t color,bg,bits;
+    uint8_t display,position,overflow,transform;
+    float values[VAL_END];
+} ScriptStyle;
+static inline int style_valid(ScriptStyle s){
+    for(int i=0;i<VAL_END;i++)if(!isfinite(s.values[i])||fabs(s.values[i])>8388608)return 0;
+    return s.display<ST_END&&s.position<=3&&s.overflow<=4&&s.transform<=3&&!(s.bits&~ST_ALL)&&
+           s.values[VAL_OPACITY]>=0&&s.values[VAL_OPACITY]<=1;
+}
 typedef struct {
     double x,y,w,h,cw,ch,iw,ih,dx,dy,bx,by;
     uint32_t present,clip;
+    ScriptStyle resolved;
 } ScriptBox;
 static inline int layout_valid(ScriptBox b){
     const double dim[]={b.x,b.y,b.w,b.h,b.cw,b.ch,b.iw,b.ih,b.dx,b.dy,b.bx,b.by};
     for(int i=0;i<12;i++)if(!isfinite(dim[i])||fabs(dim[i])>8388608||(i>1&&dim[i]<0))return 0;
-    return b.present<=1&&b.clip<=2&&b.cw+b.bx<=b.w+.001&&b.ch+b.by<=b.h+.001&&
+    return style_valid(b.resolved)&&b.present<=1&&b.clip<=2&&b.cw+b.bx<=b.w+.001&&b.ch+b.by<=b.h+.001&&
            b.iw<=b.cw+.001&&b.ih<=b.ch+.001;
 }
 typedef struct {

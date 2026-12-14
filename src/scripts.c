@@ -41,12 +41,51 @@ static void save_attributes(Node *n,JNode *o){
         }
     }
 }
+static guint8 paint_channel(double v){
+    return isfinite(v)?(guint8)floor(CLAMP(v,0.,1.)*255.+.5):0;
+}
+static guint32 paint_rgba(GdkRGBA v){
+    return ((guint32)paint_channel(v.red)<<24)|((guint32)paint_channel(v.green)<<16)|
+           ((guint32)paint_channel(v.blue)<<8)|paint_channel(v.alpha);
+}
+static guint8 resolved_display(const Style *s){
+    if(s->display==HIDDEN)return ST_NONE;
+    if(s->contents)return ST_CONTENTS;
+    if(s->flex)return s->inline_box?ST_INLINE_FLEX:ST_FLEX;
+    if(s->table_part==TABLE_BOX&&s->inline_box)return ST_INLINE_TABLE;
+    if(s->table_part)return ST_TABLE+s->table_part-TABLE_BOX;
+    if(s->inline_box)return ST_INLINE_BLOCK;
+    if(s->display==LIST)return ST_LIST;
+    if(s->display==BLOCK||s->display==RULE)return s->flow_root?ST_FLOW_ROOT:ST_BLOCK;
+    return ST_INLINE;
+}
+static ScriptStyle resolved_style(const Style *s){
+    ScriptStyle r={.color=paint_rgba(s->color),.bg=paint_rgba(s->bg),
+        .display=resolved_display(s),.position=s->position,.transform=s->transform_text,
+        .overflow=s->clip?s->overflow_mode:0,
+        .bits=(s->invisible?ST_INVISIBLE:0)|(s->border_box?ST_BORDER_BOX:0)|(s->top_set?ST_TOP:0)|
+              (s->left_set?ST_LEFT:0)|(s->bold?ST_BOLD:0)|(s->italic?ST_ITALIC:0)|
+              (s->zero_line||s->line>0?ST_LINE:0)|(s->center?ST_CENTER:0)|(s->pre?ST_PRE:0)|
+              (s->nowrap?ST_NOWRAP:0)|(s->underline?ST_UNDERLINE:0)|(s->vertical?ST_VERTICAL:0)|
+              (s->vertical_ltr?ST_VERTICAL_LTR:0),
+        .values={[VAL_WIDTH]=s->width,[VAL_HEIGHT]=s->height,[VAL_FONT]=s->font,[VAL_LINE]=s->line,
+                 [VAL_OPACITY]=s->opacity,[VAL_TOP]=s->top,[VAL_LEFT]=s->left,
+                 [VAL_SPACING]=s->letter_spacing,[VAL_INDENT]=s->indent,[VAL_RADIUS]=s->radius}};
+    for(unsigned i=0;i<4;i++){
+        r.values[VAL_MARGIN+i]=s->margin[i];
+        r.values[VAL_PADDING+i]=s->padding[i];
+        r.values[VAL_BORDER+i]=s->border[i];
+    }
+    return style_valid(r)?r:(ScriptStyle){0};
+}
 static ScriptBox layout_of(const Node *n){
-    if(!n||!n->laid_out||n->style.contents||n->style.display==HIDDEN)return (ScriptBox){0};
+    if(!n)return (ScriptBox){0};
     const Style *s=&n->style;
+    ScriptStyle css=*n->name=='#'?(ScriptStyle){0}:resolved_style(s);
+    if(!n->laid_out||s->contents||s->display==HIDDEN)return (ScriptBox){.resolved=css};
     /* Block widths are content widths, heights include padding and borders.
      * Replaced surfaces are already sized to the emitted paint rectangle. */
-    ScriptBox b={.present=1,.clip=s->clip?(s->clip_only?2:1):0,.x=n->x,.y=n->y,.w=MAX(0.,n->w),.h=MAX(0.,n->h)};
+    ScriptBox b={.resolved=css,.present=1,.clip=s->clip?(s->clip_only?2:1):0,.x=n->x,.y=n->y,.w=MAX(0.,n->w),.h=MAX(0.,n->h)};
     b.cw=b.iw=b.w;b.ch=b.ih=b.h;
     if(!n->pix&&!tag(n,"video")&&!tag(n,"input")&&!tag(n,"button")&&!tag(n,"select")&&!tag(n,"textarea")){
         b.dx=s->padding[3];b.dy=s->padding[0];

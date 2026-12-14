@@ -15,9 +15,16 @@ static const char *names[][2]={
         {"transform","transform"},{"perspective","perspective"},{"right","right"},{"bottom","bottom"},
         {"fontFamily","font-family"},{"fontStyle","font-style"},{"opacity","opacity"},{"cssFloat","float"},
         {"borderRadius","border-radius"},{"boxSizing","box-sizing"},{"content","content"},{"textTransform","text-transform"},{"textIndent","text-indent"},{"letterSpacing","letter-spacing"},
-        {"textDecoration","text-decoration"},{"verticalAlign","vertical-align"},{"whiteSpace","white-space"}
+        {"textDecoration","text-decoration"},{"verticalAlign","vertical-align"},{"whiteSpace","white-space"},
+        {"borderTopWidth","border-top-width"},{"borderBottomWidth","border-bottom-width"},
+        {"borderLeftWidth","border-left-width"},{"borderRightWidth","border-right-width"},
+        {"borderTopLeftRadius","border-top-left-radius"},{"borderTopRightRadius","border-top-right-radius"},
+        {"borderBottomLeftRadius","border-bottom-left-radius"},{"borderBottomRightRadius","border-bottom-right-radius"},
+        {"overflowX","overflow-x"},{"overflowY","overflow-y"},{"writingMode","writing-mode"},
+        {"textDecorationLine","text-decoration-line"}
     };
 static JSValue style_proto;
+#include "dom_resolved.h"
 static char *strip_css(char *p){
     while(*p&&isspace((unsigned char)*p))p++;
     char *end=p+strlen(p);
@@ -43,6 +50,12 @@ static int add_css_text(char *out,const char *k,const char *v,const char *priori
 }
 enum { CSS_GET, CSS_SET, CSS_REMOVE, CSS_PRIORITY };
 static JSValue declaration(JSContext *c,JSValueConst self,const char *name,int op,const char *value,const char *priority){
+    int id=style_handle(c,self);
+    if(id==-2)return JS_EXCEPTION;
+    if(id>=0){
+        if(op==CSS_SET||op==CSS_REMOVE)return readonly_style(c);
+        return op==CSS_PRIORITY?JS_NewString(c,""):resolved_value(c,id,name);
+    }
     char raw[INLINE_CSS]={0},out[INLINE_CSS]={0};
     if(property(c,self,"cssText",raw,sizeof raw)<0)return JS_ThrowRangeError(c,"Invalid inline style");
     const char *read="";
@@ -100,19 +113,81 @@ static JSValue style_property(JSContext *c,JSValueConst self,int argc,JSValueCon
     JSValue rv=declaration(c,self,key,CSS_SET,value,"");
     JS_FreeCString(c,value);return rv;
 }
-static int style_prototype(JSContext *c){
-    style_proto=JS_NewObject(c);if(JS_IsException(style_proto))return -1;
-    method(c,style_proto,"setProperty",style_call,2,CSS_SET);
-    method(c,style_proto,"getPropertyValue",style_call,1,CSS_GET);
-    method(c,style_proto,"getPropertyPriority",style_call,1,CSS_PRIORITY);
-    method(c,style_proto,"removeProperty",style_call,1,CSS_REMOVE);
+static JSValue style_index(JSContext *c,JSValueConst self,int argc,JSValueConst *args,int mode){
+    int id=style_handle(c,self);
+    if(id==-2)return JS_EXCEPTION;
+    if(mode>=2)return mode==2?JS_NewString(c,""):readonly_style(c);
+    int32_t index=-1;
+    if(mode){
+        if(!argc)return JS_ThrowTypeError(c,"Expected a CSS property index");
+        if(JS_ToInt32(c,&index,args[0])<0)return JS_EXCEPTION;
+    }
+    if(id>=0){
+        int count=resolved_exists(id)?RESOLVED_TOTAL:0;
+        if(mode)return JS_NewString(c,index>=0&&index<count?resolved_props[index]:"");
+        return JS_NewInt32(c,count);
+    }
+    char raw[INLINE_CSS]={0};
+    if(property(c,self,"cssText",raw,sizeof raw)<0)return JS_ThrowRangeError(c,"Invalid inline style");
+    char *keys[INLINE_CSS/4+1];int count=0;
+    for(char *p=raw;*p;){
+        char *end=declaration_end(p),*next=end;
+        if(*end){*end=0;next=end+1;}
+        char *colon=strchr(p,':');
+        if(colon){
+            *colon=0;
+            char *name=strip_css(p);
+            int duplicate=0,custom=!strncmp(name,"--",2);
+            if(!custom)for(char *it=name;*it;it++)*it=(char)tolower((unsigned char)*it);
+            for(int i=0;i<count;i++)if(!strcmp(name,keys[i])){duplicate=1;break;}
+            if(!duplicate&&*name&&*strip_css(colon+1)&&count<(int)(sizeof keys/sizeof *keys)){
+                if(mode&&index==count)return JS_NewString(c,name);
+                keys[count++]=name;
+            }
+        }
+        p=next;
+    }
+    return mode?JS_NewString(c,""):JS_NewInt32(c,count);
+}
+static int style_prototype(JSContext *c,JSValue global){
+    JSValue weak=JS_GetPropertyStr(c,global,"WeakMap");
+    style_slots=JS_CallConstructor(c,weak,0,NULL);JS_FreeValue(c,weak);
+    if(JS_IsException(style_slots))return -1;
+    style_get=JS_GetPropertyStr(c,style_slots,"get");style_set=JS_GetPropertyStr(c,style_slots,"set");
+    if(!JS_IsFunction(c,style_get)||!JS_IsFunction(c,style_set))return -1;
+    JSValue sym=JS_GetPropertyStr(c,global,"Symbol"),tag=JS_GetPropertyStr(c,sym,"toStringTag");
+    JSAtom key=JS_ValueToAtom(c,tag);JS_FreeValue(c,tag);JS_FreeValue(c,sym);
+    JSValue obj=JS_GetPropertyStr(c,global,"Object"),base=JS_GetPropertyStr(c,obj,"prototype");
+    JS_FreeValue(c,obj);
+    int failure=ce_interface(c,global,key,"CSSStyleDeclaration",&style_base,base,0)||
+        ce_interface(c,global,key,"CSSStyleProperties",&style_proto,style_base,0);
+    JS_FreeAtom(c,key);JS_FreeValue(c,base);
+    if(failure)return -1;
+    method(c,global,"getComputedStyle",computed_declaration,1,0);
+    method(c,style_base,"setProperty",style_call,2,CSS_SET);
+    method(c,style_base,"getPropertyValue",style_call,1,CSS_GET);
+    method(c,style_base,"getPropertyPriority",style_call,1,CSS_PRIORITY);
+    method(c,style_base,"removeProperty",style_call,1,CSS_REMOVE);
+    method(c,style_base,"item",style_index,1,1);
+    if(shadow_property(c,style_base,"length",style_index,0,-1)||
+       shadow_property(c,style_base,"cssText",style_index,2,3))return -1;
     for(size_t i=0;i<sizeof names/sizeof names[0];i++){
-        JSAtom key=JS_NewAtom(c,names[i][0]);
-        int ok=JS_DefinePropertyGetSet(c,style_proto,key,
-            JS_NewCFunctionMagic(c,style_property,names[i][0],0,JS_CFUNC_generic_magic,(int)i*2),
-            JS_NewCFunctionMagic(c,style_property,names[i][0],1,JS_CFUNC_generic_magic,(int)i*2+1),
-            JS_PROP_CONFIGURABLE|JS_PROP_ENUMERABLE);
-        JS_FreeAtom(c,key);if(ok<0)return -1;
+        JSValue get=JS_NewCFunctionMagic(c,style_property,names[i][0],0,JS_CFUNC_generic_magic,(int)i*2);
+        JSValue set=JS_NewCFunctionMagic(c,style_property,names[i][0],1,JS_CFUNC_generic_magic,(int)i*2+1);
+        int failed=JS_IsException(get)||JS_IsException(set);
+        int alias=strcmp(names[i][0],names[i][1])!=0;
+        for(int n=0;n<=alias&&!failed;n++){
+            JSAtom attr=JS_NewAtom(c,names[i][n]);
+            failed=JS_DefinePropertyGetSet(c,style_proto,attr,JS_DupValue(c,get),JS_DupValue(c,set),
+                JS_PROP_CONFIGURABLE|JS_PROP_ENUMERABLE)<0;
+            JS_FreeAtom(c,attr);
+        }
+        JS_FreeValue(c,get);JS_FreeValue(c,set);
+        if(failed)return -1;
     }
     return 0;
+}
+static void style_end(JSContext *c){
+    JS_FreeValue(c,style_proto);JS_FreeValue(c,style_base);
+    JS_FreeValue(c,style_get);JS_FreeValue(c,style_set);JS_FreeValue(c,style_slots);
 }

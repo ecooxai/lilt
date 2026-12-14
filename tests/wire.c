@@ -24,6 +24,11 @@ int main(void){
     b.y=INFINITY;assert(!layout_valid(b));b.y=19;b.x=NAN;assert(!layout_valid(b));
     b.x=-22;b.present=2;assert(!layout_valid(b));b.present=1;b.clip=2;assert(layout_valid(b));b.clip=3;assert(!layout_valid(b));
     b.clip=1;b.bx=6;assert(!layout_valid(b));b.bx=5;assert(layout_valid(b));b.by=-1;assert(!layout_valid(b));
+    b.by=0;b.resolved.display=ST_END;assert(!layout_valid(b));
+    b.resolved.display=ST_BLOCK;b.resolved.values[VAL_FONT]=NAN;assert(!layout_valid(b));
+    b.resolved.values[VAL_FONT]=16;b.resolved.values[VAL_OPACITY]=1.2f;assert(!layout_valid(b));
+    b.resolved.values[VAL_OPACITY]=.5f;b.resolved.bits=ST_ALL;assert(layout_valid(b));
+    b.resolved.bits=ST_ALL+1;assert(!layout_valid(b));
     p.abi=SCRIPT_ABI;
     p.count=5;
     p.scripts=1;

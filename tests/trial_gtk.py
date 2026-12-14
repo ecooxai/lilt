@@ -65,6 +65,9 @@ LAZY="""
     const box=new ResizeObserver(([entry],observer)=>{
         if(entry.target!==watched||entry.contentRect.width!==448||entry.contentRect.height!==252)
             throw Error('size mismatch');
+        const css=getComputedStyle(watched);
+        if(css.visibility!=='visible'||css.display!=='block'||css.opacity!=='1'||
+           css.width!=='448px'||css.height!=='252px')throw Error('not a visible player');
         geometry=true;observer.disconnect();
     });
     const trigger=new IntersectionObserver(([entry],observer)=>{
