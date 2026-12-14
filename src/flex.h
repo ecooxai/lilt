@@ -53,6 +53,7 @@ static double flex_distribute(FlexItem *items,int count,gboolean column,double l
             FlexItem *it=&items[i];if(it->frozen)continue;
             Style *s=&it->node->style;
             double min=column?s->minheight:s->minwidth,max=column?s->maxheight:s->maxwidth;
+            if(!column&&s->table_part==TABLE_BOX)min=MAX(min,it->node->intrinsic-it->edge);
             double factor=grow?s->grow:s->shrink*it->base;
             double value=it->base+(weight>0?left*factor/weight:0);
             it->size=CLAMP(value,MAX(0,min),MAX(min,max));
@@ -94,7 +95,13 @@ static void flex_paint(Flow *flow,FlexItem *it,const char *href,gboolean column)
     item.text=g_string_new(NULL);item.attrs=pango_attr_list_new();
     item.spans=g_array_new(FALSE,FALSE,sizeof(Span));item.ink=NULL;
     item.space=FALSE;item.line_h=item.line_x=item.float_bottom=0;
-    visit(&item,n,href);flush(&item);
+    /* An indefinite column main size needs the inner content contribution.
+     * A definite flex-basis supersedes the declared height, which remains a
+     * cap on the automatic minimum, not another fixed-size layout pass. */
+    double declared=s->height;
+    gboolean natural=column&&flow->parent->style.height<0&&s->basis>=0&&s->auto_minheight&&!s->clip;
+    if(natural)s->height=-1;
+    visit(&item,n,href);flush(&item);s->height=declared;
     g_clear_pointer(&item.ink,g_array_unref);
     g_string_free(item.text,TRUE);pango_attr_list_unref(item.attrs);g_array_unref(item.spans);
     s->auto_left=left;s->auto_right=right;
@@ -102,6 +109,11 @@ static void flex_paint(Flow *flow,FlexItem *it,const char *href,gboolean column)
     double height=MAX(n->h,item.y-flow->y-s->margin[T]);
     if(column){
         if(s->basis<0&&s->height<0)it->base=MAX(0,height-flex_edge(s,TRUE)+s->margin[T]+s->margin[B]);
+        if(natural){
+            double h=MAX(0,height-flex_edge(s,TRUE)+s->margin[T]+s->margin[B]);
+            if(declared>=0)h=MIN(h,declared);
+            it->base=MAX(it->base,h);
+        }
         it->cross+=it->extra;
     }else it->cross=height+s->margin[T]+s->margin[B];
 }
@@ -184,6 +196,7 @@ static void flex_layout(Flow *flow,const char *href){
         }
         double cursor=0,stride=gap,automatic=autos?MAX(0,spare)/autos:0;
         if(!autos)flex_space(s->justify,ln->count,spare,&cursor,&stride);
+        if(s->safe_justify&&spare<0)cursor=s->reverse?spare:0;
         for(int i=0;i<ln->count;i++){
             FlexItem *it=&group[i];Style *v=&it->node->style;
             FlexAlign align=v->self?v->self:s->align;
@@ -192,6 +205,7 @@ static void flex_layout(Flow *flow,const char *href){
             double x=s->reverse?main-cursor-total:cursor;
             double y=s->wrap_reverse?cross-offset-ln->cross:offset;
             double newheight=col?MAX(0,total-v->margin[T]-v->margin[B]):-1;
+            if(s->safe_align&&room<0)align=FLEX_START;
             if(align==FLEX_CENTER)y+=room*.5;
             else if(align==FLEX_END)y+=room;
             else if(!col&&align==FLEX_STRETCH&&v->height<0&&field_kind(it->node)==FIELD_NONE){

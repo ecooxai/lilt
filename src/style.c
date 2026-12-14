@@ -21,10 +21,18 @@ static unsigned specificity(const char *sel){
     unsigned score=0;
     while(*sel){
         if(*sel=='#'){score+=10000;sel++;}
-        else if(*sel=='.'||*sel=='['||*sel==':'){score+=100;sel++;}
-        else if(ident(*sel))score++;
+        else if(*sel=='['){
+            score+=100;while(*sel&&*sel!=']')sel++;if(*sel)sel++;continue;
+        }else if(*sel=='.'||*sel==':'){
+            if(sel[0]==':'&&sel[1]==':'){score++;sel+=2;}
+            else{score+=100;sel++;}
+        }else if(ident(*sel))score++;
         else {sel++;continue;}
         while(ident(*sel))sel++;
+        /* The An+B expression is a value, not another type selector. */
+        if(*sel=='('){int depth=1;sel++;
+            while(*sel&&depth){if(*sel=='(')depth++;if(*sel==')')depth--;sel++;}
+        }
     }
     return score;
 }
@@ -159,6 +167,54 @@ static Node *sibling(Node *n,gboolean prev){
     for(n=prev?n->prev:n->next;n&&n->text;n=prev?n->prev:n->next){}
     return n;
 }
+/* Cache structural positions per sibling list, not per selector. Text
+ * nodes, generated boxes and the visual ordering of flex items do not count. */
+static void structural_indices(Node *n){
+    if(n->index)return;
+    GHashTable *counts=g_hash_table_new(g_str_hash,g_str_equal);unsigned total=0;
+    for(Node *k=n->parent->first;k;k=k->next)if(!k->text){
+        k->index=++total;
+        k->type_index=1+GPOINTER_TO_UINT(g_hash_table_lookup(counts,k->name));
+        g_hash_table_insert(counts,k->name,GUINT_TO_POINTER(k->type_index));
+    }
+    for(Node *k=n->parent->first;k;k=k->next)if(!k->text){
+        k->reverse_index=1+total-k->index;
+        k->reverse_type_index=1+GPOINTER_TO_UINT(g_hash_table_lookup(counts,k->name))-k->type_index;
+    }
+    g_hash_table_unref(counts);
+}
+static gboolean nth_selector(Node *n,const char *key,const char **cursor){
+    const char *p=*cursor;if(*p!='(')return FALSE;
+    char arg[64];int len=0;
+    for(p++;*p&&*p!=')';p++){
+        if(g_ascii_isspace(*p))continue;
+        if(len+1>=(int)sizeof arg)return FALSE;
+        arg[len++]=g_ascii_tolower(*p);
+    }
+    if(!len||*p!=')')return FALSE;
+    *cursor=p+1;arg[len]=0;
+    structural_indices(n);
+    gboolean last=strstr(key,"last")!=NULL;
+    int pos=strstr(key,"type")?(last?n->reverse_type_index:n->type_index):
+                            (last?n->reverse_index:n->index);
+    if(!strcmp(arg,"odd"))return pos%2==1;
+    if(!strcmp(arg,"even"))return pos%2==0;
+    char *atom=strchr(arg,'n'),*end=NULL;gint64 a=0,b=0;
+    if(!atom){
+        b=g_ascii_strtoll(arg,&end,10);
+        return end!=arg&&!*end&&pos==b;
+    }
+    *atom=0;
+    if(!*arg||!strcmp(arg,"+"))a=1;
+    else if(!strcmp(arg,"-"))a=-1;
+    else{a=g_ascii_strtoll(arg,&end,10);if(*end||a<-1000000||a>1000000)return FALSE;}
+    if(atom[1]){
+        if(atom[1]!='-'&&atom[1]!='+')return FALSE;
+        b=g_ascii_strtoll(atom+1,&end,10);
+        if(end==atom+1||*end||b<-1000000||b>1000000)return FALSE;
+    }
+    return a?(pos-b)%a==0&&(pos-b)/a>=0:pos==b;
+}
 static gboolean matches_part(Node *n,const char *s){
     if(!n||n->text||!n->parent||!*s)return FALSE;
     if(*s=='*')s++;
@@ -205,7 +261,13 @@ static gboolean matches_part(Node *n,const char *s){
             if(!strcmp(key,"first-child")){if(sibling(n,TRUE))return FALSE;}
             else if(!strcmp(key,"last-child")){if(sibling(n,FALSE))return FALSE;}
             else if(!strcmp(key,"only-child")){if(sibling(n,FALSE)||sibling(n,TRUE))return FALSE;}
-            else if(!strcmp(key,"empty")){if(n->first)return FALSE;}
+            else if(word("nth-child nth-last-child nth-of-type nth-last-of-type",key)){
+                if(!nth_selector(n,key,&s))return FALSE;
+            }else if(word("first-of-type last-of-type only-of-type",key)){
+                structural_indices(n);
+                if(strcmp(key,"last-of-type")&&n->type_index!=1)return FALSE;
+                if(strcmp(key,"first-of-type")&&n->reverse_type_index!=1)return FALSE;
+            }else if(!strcmp(key,"empty")){if(n->first)return FALSE;}
             else if(!strcmp(key,"root")){if(n->parent->parent)return FALSE;}
             else if(!strcmp(key,"link")){if(!tag(n,"a")||!*attr(n,"href"))return FALSE;}
             else return FALSE;
@@ -217,7 +279,7 @@ static gboolean matches(Document *d,Node *n,char *sel){
     if(!n||!*sel||!n->parent||++d->work>3000000)return FALSE;
     char *p=sel+strlen(sel);int brackets=0;
     while(p>sel){
-        char c=p[-1];if(c==']')brackets++;if(c=='[')brackets--;
+        char c=p[-1];if(c==']'||c==')')brackets++;if(c=='['||c=='(')brackets--;
         if(!brackets&&(g_ascii_isspace(c)||c=='>'||c=='+'||c=='~'))break;
         p--;
     }
@@ -496,7 +558,9 @@ static void apply(Document *d,Node *n,char *key,char *v,double ref){
         }
     }
     else if(!strcmp(key,"min-width"))s->minwidth=length(v,s->font,ref,d,0);
-    else if(!strcmp(key,"min-height"))s->minheight=length(v,s->font,d->viewport_h,d,0);
+    else if(!strcmp(key,"min-height")){
+        s->auto_minheight=!strcmp(v,"auto");s->minheight=length(v,s->font,d->viewport_h,d,0);
+    }
     else if(!strcmp(key,"max-width"))s->maxwidth=length(v,s->font,ref,d,50000);
     else if(!strcmp(key,"max-height"))s->maxheight=length(v,s->font,d->viewport_h,d,LILT_MAX_HEIGHT);
     else if(!strcmp(key,"border-radius"))s->radius=length(v,s->font,ref,d,0);
@@ -648,7 +712,7 @@ static void declarations(Document *d,Node *n,const char *css,double ref,gboolean
 }
 static void defaults(Document *d,Node *n,double ref){
     Style *s=&n->style;
-    *s=(Style){.shrink=1,.basis=-1,.align=FLEX_STRETCH,.lines=FLEX_STRETCH,.width=-1,.height=-1,.maxwidth=50000,.maxheight=LILT_MAX_HEIGHT,.font=16,.opacity=1,.color={0,0,0,1}};
+    *s=(Style){.auto_minheight=TRUE,.shrink=1,.basis=-1,.align=FLEX_STRETCH,.lines=FLEX_STRETCH,.width=-1,.height=-1,.maxwidth=50000,.maxheight=LILT_MAX_HEIGHT,.font=16,.opacity=1,.color={0,0,0,1}};
     g_strlcpy(s->family,"Liberation Serif",sizeof s->family);
     if(n->parent){
         const Style *p=&n->parent->style;
@@ -780,6 +844,7 @@ static void make_content(Document *d,Node *host,guint index,double ref){
 #include "text.h"
 void compute_styles(Document *d,int width,int height){
     d->pseudo_count=0;d->generated_bytes=0;
+    for(guint i=0;i<d->nodes->len;i++)((Node*)g_ptr_array_index(d->nodes,i))->index=0;
     d->viewport_w=width;d->viewport_h=height;d->work=0;
     g_ptr_array_sort(d->rules,cmp_rule);
     for(guint i=0;i<d->rules->len;i++){

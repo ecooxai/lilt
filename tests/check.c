@@ -295,6 +295,27 @@ static void flex_layout_boxes(void){
     g_assert_cmpfloat(a->h,==,50);g_assert_cmpfloat(b->h,==,50);
     cairo_surface_destroy(s);free_document(d);
 }
+static void flex_constraints(void){
+    Document *d=from("<style>#f{display:flex;width:160px}span{flex:1;height:15px}"
+        "#f span:nth-child(2n + 1){background:red}"
+        "#f span:nth-last-child(2){background:green}"
+        "#f span:nth-of-type(3){background:blue}"
+        "#f span:nth-last-of-type(1){height:21px}</style>"
+        "<div id=f>  <span id=a></span> <span id=b></span> <span id=c></span></div>");
+    cairo_surface_t *s=paint(d);
+    g_assert_true(by(d,"a")->style.bg.red==1&&by(d,"b")->style.bg.green>0&&by(d,"c")->style.bg.blue==1);
+    g_assert_cmpfloat(by(d,"c")->h,==,21);cairo_surface_destroy(s);free_document(d);
+    d=from("<style>#f{display:flex;flex-direction:column-reverse;height:60px;justify-content:safe flex-start}"
+        "#a{flex:none;width:70px;height:75px}#g{display:flex;width:50px}#b{display:table;flex:1;min-width:0}</style>"
+        "<div id=f><div id=a></div></div><div id=g><div id=b><div style='width:90px;height:20px'></div></div></div>");
+    s=paint(d);g_assert_cmpfloat(by(d,"a")->y,==,by(d,"f")->y);g_assert_cmpfloat(by(d,"b")->w,==,90);
+    cairo_surface_destroy(s);free_document(d);
+    d=from("<style>#f,#g{display:flex;flex-direction:column}#g{height:400px;flex-wrap:wrap;flex:1 0 0}"
+           "#g div{flex:1 0 0}section{height:32px}</style>"
+           "<div id=f><div id=g><div><section></section></div><div><section></section></div></div></div>");
+    s=paint(d);g_assert_cmpfloat(by(d,"g")->h,==,64);g_assert_cmpfloat(by(d,"f")->h,==,64);
+    cairo_surface_destroy(s);free_document(d);
+}
 static void limits(void){
     GString *s=g_string_new(NULL);
     for(int i=0;i<1500;i++)g_string_append(s,"<div>");
@@ -341,6 +362,7 @@ int main(int argc,char **argv){
     g_test_add_func("/lilt/font-and-axes",font_and_axes);
     g_test_add_func("/lilt/xml-and-intrinsic",xml_and_intrinsic);
     g_test_add_func("/lilt/flex",flex_layout_boxes);
+    g_test_add_func("/lilt/flex-constraints",flex_constraints);
     g_test_add_func("/lilt/limits",limits);g_test_add_func("/lilt/malformed",malformed);
     g_test_add_func("/lilt/deterministic-inputs",many);
     return g_test_run();

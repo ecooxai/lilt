@@ -27,7 +27,7 @@ typedef struct {
     enum { INLINE, BLOCK, HIDDEN, BREAK, IMAGE, RULE, LIST } display;
     enum { TABLE_NONE, TABLE_BOX, TABLE_COLUMNS, TABLE_COLUMN, TABLE_GROUP, TABLE_ROW, TABLE_CELL, TABLE_CAPTION } table_part;
     gboolean contents,border_collapse,vertical,vertical_ltr,kerning_off,inline_ink,anonymous_row,suppress_marker,measure_text,zero_line;
-    gboolean flex,column,reverse,wrap,wrap_reverse;
+    gboolean flex,column,reverse,wrap,wrap_reverse,safe_justify,safe_align,auto_minheight;
     int order;
     double grow,shrink,basis,row_gap,col_gap;
     FlexAlign justify,align,self,lines;
@@ -51,6 +51,7 @@ typedef struct Node {
     GHashTable *vars;
     struct Node *pseudo[4];
     gboolean own_color, own_font, own_family, first_used, line_used;
+    unsigned index,reverse_index,type_index,reverse_type_index;
     int toggle;
     gboolean scriptable;
     GHashTable *attr;

@@ -1,6 +1,8 @@
 #ifndef LILT_FLEX_STYLE_H
 #define LILT_FLEX_STYLE_H
 static FlexAlign alignment(const char *v,FlexAlign fallback){
+    if(g_str_has_prefix(v,"safe "))v=skip(v+5);
+    if(g_str_has_prefix(v,"unsafe "))v=skip(v+7);
     if(word("start left flex-start self-start",v))return FLEX_START;
     if(word("end right flex-end self-end",v))return FLEX_END;
     if(!strcmp(v,"center"))return FLEX_CENTER;
@@ -25,8 +27,8 @@ static double flex_length(Document *d,Node *n,const char *v,double ref){
 }
 static gboolean flex_property(Document *d,Node *n,const char *key,char *v,double ref){
     Style *s=&n->style;
-    if(!strcmp(key,"justify-content"))s->justify=alignment(v,s->justify);
-    else if(!strcmp(key,"align-items"))s->align=alignment(v,s->align);
+    if(!strcmp(key,"justify-content")){s->safe_justify=word(v,"safe");s->justify=alignment(v,s->justify);}
+    else if(!strcmp(key,"align-items")){s->safe_align=word(v,"safe");s->align=alignment(v,s->align);}
     else if(!strcmp(key,"align-self"))s->self=alignment(v,s->self);
     else if(!strcmp(key,"align-content"))s->lines=alignment(v,s->lines);
     else if(!strcmp(key,"place-content")){
