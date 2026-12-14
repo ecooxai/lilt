@@ -28,7 +28,61 @@ static unsigned specificity(const char *sel){
     }
     return score;
 }
-void add_css(Document *d,const char *text){
+/* A bounded subset of screen media conditions and named cascade layers. */
+static guint layer_id(Document *d,const char *name){
+    if(!d->layers)d->layers=g_hash_table_new_full(g_str_hash,g_str_equal,g_free,NULL);
+    guint id=GPOINTER_TO_UINT(g_hash_table_lookup(d->layers,name));
+    if(!id&&g_hash_table_size(d->layers)<128){
+        id=g_hash_table_size(d->layers)+1;
+        g_hash_table_insert(d->layers,g_strdup(name),GUINT_TO_POINTER(id));
+    }
+    return id;
+}
+static gboolean media_one(Document *d,char *q){
+    q=g_strstrip(q);
+    if(!strcmp(q,"not print"))return TRUE;
+    if(g_str_has_prefix(q,"only "))q=(char *)skip(q+5);
+    if(!strcmp(q,"all")||!strcmp(q,"screen"))return TRUE;
+    if(g_str_has_prefix(q,"screen and "))q=(char *)skip(q+11);
+    if(g_str_has_prefix(q,"all and "))q=(char *)skip(q+8);
+    if(*q!='(')return FALSE;
+    for(int i=0;i<8;i++){
+        if(*q!='(')return FALSE;
+        char *close=strchr(q+1,')');if(!close)return FALSE;*close=0;
+        char *colon=strchr(q+1,':');if(!colon)return FALSE;*colon++=0;
+        char *name=g_strstrip(q+1),*v=g_strstrip(colon);
+        if(!strcmp(name,"orientation")){
+            if(strcmp(v,d->viewport_w>d->viewport_h?"landscape":"portrait"))return FALSE;
+        }else if(!strcmp(name,"prefers-color-scheme")){
+            if(strcmp(v,"light"))return FALSE;
+        }else{
+            gboolean min=g_str_has_prefix(name,"min-"),max=g_str_has_prefix(name,"max-");
+            if(min||max)name+=4;
+            if(strcmp(name,"width")&&strcmp(name,"height"))return FALSE;
+            int ref=!strcmp(name,"width")?d->viewport_w:d->viewport_h;
+            char *end;double value=g_ascii_strtod(v,&end);
+            if(!isfinite(value)||end==v||value<0)return FALSE;
+            if(!strcmp(end,"em")||!strcmp(end,"rem"))value*=16;
+            else if(strcmp(end,"px")&&(*end||value))return FALSE;
+            if(min?ref<value:max?ref>value:ref!=value)return FALSE;
+        }
+        q=(char *)skip(close+1);if(!*q)return TRUE;
+        if(strncmp(q,"and ",4))return FALSE;
+        q=(char *)skip(q+4);
+    }
+    return FALSE;
+}
+static gboolean media_enabled(Document *d,const char *query){
+    if(!query||!*query)return TRUE;
+    if(strlen(query)>1024)return FALSE;
+    char *lower=g_ascii_strdown(query,-1);
+    char **parts=g_strsplit(lower,",",16);
+    gboolean match=FALSE;
+    for(int i=0;parts[i]&&!match;i++)match=media_one(d,parts[i]);
+    g_strfreev(parts);g_free(lower);return match;
+}
+static void add_group(Document *d,const char *text,guint layer,const char *media,guint depth){
+    if(depth>8||d->rules->len>=LILT_MAX_RULES)return;
     char *buf=g_strdup(text),*p=buf;
     for(char *c=buf;(c=strstr(c,"/*"));){
         char *e=strstr(c+2,"*/");
@@ -38,14 +92,29 @@ void add_css(Document *d,const char *text){
     if(g_str_has_prefix(skip(p),"<![CDATA["))p=(char *)skip(p)+9;
     while(*p && d->rules->len<LILT_MAX_RULES){
         p=(char *)skip(p);
-        char *b=strchr(p,'{');if(!b)break;
-        char *semi=memchr(p,';',b-p);
-        if(semi){p=semi+1;continue;}
+        char *b=strchr(p,'{');
+        char *semi=b?memchr(p,';',b-p):strchr(p,';');
+        if(semi){
+            *semi=0;
+            if(g_str_has_prefix(p,"@layer ")){
+                char **list=g_strsplit(p+7,",",64);
+                for(int i=0;list[i];i++){char *name=g_strstrip(list[i]);if(*name&&strlen(name)<96)layer_id(d,name);}
+                g_strfreev(list);
+            }
+            p=semi+1;continue;
+        }
+        if(!b)break;
         *b++=0;
         char *e=b;int nesting=1;
         while(*e && nesting){if(*e=='{')nesting++;if(*e=='}')nesting--;if(nesting)e++;}
         char *next=*e?e+1:e;*e=0;
-        if(*p!='@'&&e-b<=8192){
+        g_strstrip(p);
+        if(g_str_has_prefix(p,"@layer ")&&strlen(p+7)<96){
+            guint next_layer=layer_id(d,g_strstrip(p+7));
+            if(next_layer)add_group(d,b,next_layer,media,depth+1);
+        }else if(g_str_has_prefix(p,"@media ")&&!media&&strlen(p+7)<1024){
+            add_group(d,b,layer,g_strstrip(p+7),depth+1);
+        }else if(*p!='@'&&e-b<=8192){
             char **sels=g_strsplit(p,",",65);
             gboolean valid=TRUE;
             for(int i=0;sels[i];i++){
@@ -59,7 +128,7 @@ void add_css(Document *d,const char *text){
             for(int i=0;valid&&sels[i]&&i<64&&d->rules->len<LILT_MAX_RULES;i++){
                 char *s=g_strstrip(sels[i]); if(!*s||strlen(s)>300)continue;
                 Rule *r=g_new0(Rule,1);
-                r->priority=specificity(s);r->order=d->rules->len;
+                r->priority=specificity(s);r->order=d->rules->len;r->layer=layer;r->media=g_strdup(media);
                 const char *pseudo_names[]={":before",":after",":first-letter",":first-line"};
                 for(guint suffix=0;suffix<G_N_ELEMENTS(pseudo_names);suffix++){
                     if(!g_str_has_suffix(s,pseudo_names[suffix]))continue;
@@ -75,6 +144,12 @@ void add_css(Document *d,const char *text){
         p=next;
     }
     g_free(buf);
+}
+void add_css(Document *d,const char *text){add_group(d,text,0,NULL,0);}
+void add_sheet(Document *d,Node *owner,const char *text){
+    guint first=d->rules->len;
+    add_css(d,text);
+    for(guint i=first;i<d->rules->len;i++)((Rule *)g_ptr_array_index(d->rules,i))->owner=owner;
 }
 static Node *sibling(Node *n,gboolean prev){
     for(n=prev?n->prev:n->next;n&&n->text;n=prev?n->prev:n->next){}
@@ -158,6 +233,7 @@ static gboolean matches(Document *d,Node *n,char *sel){
 }
 static int cmp_rule(const void *aa,const void *bb){
     const Rule *a=*(Rule *const *)aa,*b=*(Rule *const *)bb;
+    if(a->layer!=b->layer)return (a->layer?a->layer:G_MAXUINT)>(b->layer?b->layer:G_MAXUINT)?1:-1;
     if(a->priority!=b->priority)return (a->priority>b->priority)?1:-1;
     return (int)a->order-(int)b->order;
 }
@@ -340,13 +416,14 @@ static void apply(Document *d,Node *n,char *key,char *v,double ref){
         else if(!strcmp(v,"list-item"))s->display=LIST;
         else if(word("block flow-root flex grid table inline-block",v))s->display=BLOCK;
         s->inline_box=!strcmp(v,"inline-block");
+        s->flow_root=word("flow-root flex grid table inline-flex inline-grid inline-block",v);
     }else if(!strcmp(key,"outline")){
         Style temp={.font=s->font,.color=s->color};
         border(d,&temp,v,-1);s->outline=temp.border[T];s->outline_color=temp.edge[T];
     }else if(!strcmp(key,"float"))s->floated=word("left right",v);
     else if(!strcmp(key,"clear"))s->clear=word("left right both",v);
     else if(!strcmp(key,"visibility"))s->invisible=!strcmp(v,"hidden");
-    else if(!strcmp(key,"overflow"))s->clip=!strcmp(v,"hidden")||!strcmp(v,"clip");
+    else if(!strcmp(key,"overflow")){s->clip_only=!strcmp(v,"clip");s->clip=!strcmp(v,"hidden")||s->clip_only;}
     else if(!strcmp(key,"box-sizing"))s->border_box=!strcmp(v,"border-box");
     else if(!strcmp(key,"width")||!strcmp(key,"height")){
         gboolean wide=*key=='w';
@@ -648,6 +725,14 @@ void compute_styles(Document *d,int width,int height){
     d->pseudo_count=0;d->generated_bytes=0;
     d->viewport_w=width;d->viewport_h=height;d->work=0;
     g_ptr_array_sort(d->rules,cmp_rule);
+    for(guint i=0;i<d->rules->len;i++){
+        Rule *r=g_ptr_array_index(d->rules,i);
+        r->enabled=!r->expired&&media_enabled(d,r->media);
+        if(r->owner&&r->enabled){
+            Node *top=r->owner;while(top->parent)top=top->parent;
+            r->enabled=top==d->root&&media_enabled(d,attr(r->owner,"media"));
+        }
+    }
     for(guint i=0;i<d->nodes->len;i++){
         Node *n=g_ptr_array_index(d->nodes,i);
         double ref=n->parent?n->parent->w:width;
@@ -656,10 +741,17 @@ void compute_styles(Document *d,int width,int height){
             Rule *selected[LILT_MAX_RULES];int count=0;
             for(guint j=0;j<d->rules->len&&d->work<3000000;j++){
                 Rule *r=g_ptr_array_index(d->rules,j);
-                if(matches(d,n,r->selector)){selected[count++]=r;cascade(d,n,r,ref,FALSE);}
+                if(r->enabled&&matches(d,n,r->selector)){selected[count++]=r;cascade(d,n,r,ref,FALSE);}
             }
             declarations(d,n,attr(n,"style"),ref,FALSE);
-            for(int j=0;j<count;j++)cascade(d,n,selected[j],ref,TRUE);
+            /* Important declarations reverse layer order, not specificity
+             * or source order within one layer. Inline important wins last. */
+            for(int end=count;end;){
+                int begin=end-1;
+                while(begin&&selected[begin-1]->layer==selected[end-1]->layer)begin--;
+                for(int j=begin;j<end;j++)cascade(d,n,selected[j],ref,TRUE);
+                end=begin;
+            }
             declarations(d,n,attr(n,"style"),ref,TRUE);
         }
         if(d->work>=3000000)d->truncated=TRUE;

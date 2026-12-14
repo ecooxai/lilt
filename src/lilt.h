@@ -29,7 +29,7 @@ typedef struct {
     enum { TEXT_DEFAULT, TEXT_UPPER, TEXT_LOWER, TEXT_TITLE } transform_text;
     gboolean smallcaps;
     GdkRGBA outline_color;
-    gboolean inline_box, left_set, top_set, floated, clear, transform_box, perspective_box;
+    gboolean inline_box, left_set, top_set, floated, clear, transform_box, perspective_box, flow_root, clip_only;
     double translate_x,translate_y;
     int background_kind;
     double tile_w, tile_h, pos_x, pos_y, angle, stop1, stop2, radius_bg;
@@ -49,11 +49,12 @@ typedef struct Node {
     double x, y, w, h, intrinsic;
     GdkPixbuf *pix;
 } Node;
-typedef struct { char *selector, *body; unsigned priority, order, pseudo; } Rule;
+typedef struct { char *selector,*body,*media; unsigned priority,order,pseudo,layer; Node *owner; gboolean enabled,expired; } Rule;
 typedef struct { double x,y,w,h; const char *href; } Link;
 struct Document {
     GPtrArray *nodes, *rules, *controls;
     GArray *links;
+    GHashTable *layers;
     Node *root,*body, *html;
     char *title,*url,*base;
     int viewport_w,viewport_h,height;
@@ -68,6 +69,7 @@ void free_document(Document *d);
 void clear_generated(Node *n);
 Document *document_from_response(Response *r,GError **err);
 void add_css(Document *doc,const char *text);
+void add_sheet(Document *doc,Node *owner,const char *text);
 void compute_styles(Document *doc,int width,int height);
 void render(Document *doc,cairo_t *cr,int width,int height);
 const char *link_at(Document *doc,double x,double y);

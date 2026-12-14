@@ -229,7 +229,7 @@ static JSValue attr_op(JSContext *c,JSValueConst self,int argc,JSValueConst *arg
     if(!strncasecmp(k,"data-",5)||!strncasecmp(k,"aria-",5)||!strcasecmp(k,"title")||!strcasecmp(k,"role")){
         JSValue v=data_attr(c,self,k,argv,mode);JS_FreeCString(c,k);return v;
     }
-    const char *key=!strcasecmp(k,"class")?"className":!strcasecmp(k,"id")?"id":!strcasecmp(k,"style")?"cssText":NULL;
+    const char *key=!strcasecmp(k,"class")?"className":!strcasecmp(k,"id")?"id":!strcasecmp(k,"style")?"cssText":!strcasecmp(k,"media")?"media":NULL;
     JS_FreeCString(c,k);
     if(!key)return mode==0?JS_NULL:mode==3?JS_FALSE:JS_UNDEFINED;
     JSValue target=!strcmp(key,"cssText")?JS_GetPropertyStr(c,self,"style"):JS_DupValue(c,self);
@@ -280,6 +280,7 @@ static JSValue token_op(JSContext *c,JSValueConst self,int argc,JSValueConst *ar
 static int init_node(JSContext *c,unsigned i){
     JNode *n=&page.nodes[i];JSValue o=elements[i]=JS_NewObject(c);
     if(JS_IsException(o))return -1;
+    if(!strcmp(n->name,"style"))setstr(c,o,"media",n->media);
     setstr(c,o,"id",n->id);setstr(c,o,"className",n->classes);setstr(c,o,"textContent",n->text);
     char upper[64]={0};for(size_t j=0;j<sizeof upper;j++)upper[j]=n->name[j]>='a'&&n->name[j]<='z'?n->name[j]-32:n->name[j];
     setstr(c,o,"tagName",upper);setstr(c,o,"nodeName",n->name[0]=='#'?"#text":upper);
@@ -333,6 +334,7 @@ static int collect(JSContext *c,JSValue doc){
     if(property(c,doc,"title",page.title,TITLE)<0)return -1;
     for(unsigned i=0;i<page.count;i++){
         JNode *n=&page.nodes[i];JSValue o=elements[i];
+        if(!strcmp(n->name,"style")&&property(c,o,"media",n->media,sizeof n->media)<0)return -1;
         if(property(c,o,"id",n->id,sizeof n->id)<0)return -1;
         if(property(c,o,"textContent",n->text,TEXT)<0)return -1;
         if(property(c,o,"innerText",n->text,TEXT)<0)return -1;
@@ -456,7 +458,7 @@ int main(void){
     for(unsigned i=0;i<page.count;i++){
         JNode *n=&page.nodes[i];
         for(unsigned k=0;k<EXTRA_ATTRS;k++)if(n->attrs[k].name[47]||n->attrs[k].value[191])return 2;
-        if(n->name[63]||n->id[127]||n->classes[255]||n->style[INLINE_CSS-1]||n->text[TEXT-1])return 2;
+        if(n->name[63]||n->id[127]||n->media[127]||n->classes[255]||n->style[INLINE_CSS-1]||n->text[TEXT-1])return 2;
     }
     JSRuntime *rt=JS_NewRuntime();if(!rt)return 3;
     JS_SetCanBlock(rt,0);

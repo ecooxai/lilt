@@ -22,6 +22,7 @@ typedef struct {
     gboolean space;
     double x,y,w,pending;
     double line_x,line_h,float_bottom;
+    Node *adjoined;
 } Flow;
 static Item *emit(Frame *f,Kind kind,Node *n,double x,double y,double w,double h){
     Item it={kind,n,NULL,x,y,w,h};
@@ -173,6 +174,25 @@ static void flush(Flow *f){
 }
 static double collapse(double a,double b){return MAX(MAX(a,b),0)+MIN(MIN(a,b),0);}
 static void visit(Flow *f,Node *n,const char *href);
+static Node *adjoining_child(Node *n){
+    Style *s=&n->style;
+    if(!n->parent||!n->parent->parent||tag(n,"body")||s->border[T]||s->padding[T]||s->flow_root||
+       s->floated||s->inline_box||(s->clip&&!s->clip_only)||s->position>=ABSOLUTE_BOX||n->pseudo[0])return NULL;
+    for(Node *k=n->first;k;k=k->next){
+        Style *child=&k->style;
+        if(child->display==HIDDEN||child->position>=ABSOLUTE_BOX||child->floated)continue;
+        if(k->text&&!k->text[strspn(k->text," \t\n\r\f")])continue;
+        return child->display==BLOCK&&!child->clear&&!child->inline_box?k:NULL;
+    }
+    return NULL;
+}
+static double adjoining_top(Node *n,double pending){
+    double hi=MAX(pending,0),lo=MIN(pending,0);
+    for(Node *p=n;p;p=adjoining_child(p)){
+        hi=MAX(hi,p->style.margin[T]);lo=MIN(lo,p->style.margin[T]);
+    }
+    return hi+lo;
+}
 static void block(Flow *outer,Node *n,const char *href){
     Frame *fr=outer->frame;Style *s=&n->style;
     flush(outer);
@@ -181,7 +201,8 @@ static void block(Flow *outer,Node *n,const char *href){
     double w=n->w,total=w+ex;
     double x=outer->x+s->margin[L];
     if(s->auto_left)x+=MAX(0,outer->w-total-s->margin[R])/(s->auto_right?2:1);
-    double y=outer->y+collapse(outer->pending,s->margin[T]);
+    gboolean joined=outer->adjoined==n;
+    double y=outer->y+(joined?0:adjoining_top(n,outer->pending));
     double flow_y=y;
     if(s->position>=ABSOLUTE_BOX){
         Node *container=n->parent;
@@ -200,7 +221,7 @@ static void block(Flow *outer,Node *n,const char *href){
     if(s->display==LIST)emit(fr,PAINT_DOT,n,x-11,y+s->font*.6,2,2);
     double top=y+s->border[T]+s->padding[T];
     Flow child={fr,n,g_string_new(NULL),pango_attr_list_new(),g_array_new(FALSE,FALSE,sizeof(Span)),FALSE,
-                x+s->border[L]+s->padding[L],top,w,0,0,0,0};
+                x+s->border[L]+s->padding[L],top,w,0,0,0,0,adjoining_child(n)};
     if(tag(n,"body")&&!s->border[T]&&!s->padding[T]) {
         child.pending=MAX(0,s->margin[T]);child.y-=child.pending;
     }
@@ -240,8 +261,8 @@ static void block(Flow *outer,Node *n,const char *href){
          * Do not count both margins as independent content in the parent. */
         if(n->h==0 && !s->inline_box && !s->floated && !s->clip && !s->minheight &&
            (s->height<0||s->height==0) && child.y==top){
-            double hi=MAX(MAX(outer->pending,s->margin[T]),MAX(s->margin[B],child.pending));
-            double lo=MIN(MIN(outer->pending,s->margin[T]),MIN(s->margin[B],child.pending));
+            double hi=MAX(MAX(outer->pending,joined?0:s->margin[T]),MAX(s->margin[B],child.pending));
+            double lo=MIN(MIN(outer->pending,joined?0:s->margin[T]),MIN(s->margin[B],child.pending));
             outer->pending=MAX(hi,0)+MIN(lo,0);
         }else{outer->y=flow_y+n->h;outer->pending=bottom;}
     }
@@ -476,13 +497,13 @@ static void paint(Frame *f,Item *op){
         cairo_scale(cr,w/gdk_pixbuf_get_width(n->pix),h/gdk_pixbuf_get_height(n->pix));
         gdk_cairo_set_source_pixbuf(cr,n->pix,0,0);cairo_paint(cr);cairo_restore(cr);return;
     }
-    if(w<=0||h<=0)return;
     if(s->outline>0){
         double w2=s->outline*.5;
         cairo_save(cr);gdk_cairo_set_source_rgba(cr,&s->outline_color);
         cairo_set_line_width(cr,s->outline);cairo_rectangle(cr,x-w2,y-w2,w+s->outline,h+s->outline);
         cairo_stroke(cr);cairo_restore(cr);
     }
+    if(w<=0||h<=0)return;
     gboolean rootfill=n==f->doc->html || (n==f->doc->body&&(!f->doc->html||!f->doc->html->style.bg.alpha));
     if(s->radius>0){cairo_save(cr);rounded(cr,x,y,w,h,s->radius);cairo_clip(cr);}
     if(!rootfill)rect(cr,s->bg,x,y,w,h);
@@ -504,7 +525,7 @@ void render(Document *d,cairo_t *cr,int width,int height){
     }
     if(canvas)tile(cr,&canvas->style,0,0,width,height);
     Frame frame={d,cr,g_array_new(FALSE,FALSE,sizeof(Item)),0};
-    Flow outer={&frame,d->root,g_string_new(NULL),pango_attr_list_new(),g_array_new(FALSE,FALSE,sizeof(Span)),FALSE,0,0,width,0,0,0,0};
+    Flow outer={&frame,d->root,g_string_new(NULL),pango_attr_list_new(),g_array_new(FALSE,FALSE,sizeof(Span)),FALSE,0,0,width,0,0,0,0,NULL};
     block(&outer,d->root,NULL);
     d->height=CLAMP(ceil(outer.y+outer.pending),height,LILT_MAX_HEIGHT);
     for(guint i=0;i<frame.ops->len;i++)paint(&frame,&g_array_index(frame.ops,Item,i));

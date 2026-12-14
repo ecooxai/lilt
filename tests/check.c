@@ -100,6 +100,26 @@ static void text_render(void){
         cairo_surface_destroy(sa);cairo_surface_destroy(sb);free_document(a);free_document(b);
     }
 }
+static void media_layers(void){
+    Document *d=from("<style>@layer base, hue; @layer hue{div{color:green;background:blue!important}}"
+        "@layer base{#sample{color:red;background:green!important}}"
+        "@media screen and (min-width:500px){#sample{height:52px}}"
+        "@media print{#sample{color:red}}</style>"
+        "<style media='print'>div{color:red}</style><div id=sample></div>");
+    Node *n=by(d,"sample");
+    compute_styles(d,600,420);
+    g_assert_cmpfloat(n->style.color.green,>,.49);
+    g_assert_cmpfloat(n->style.bg.green,>,.49);
+    g_assert_cmpfloat(n->style.height,==,52);
+    compute_styles(d,320,600);g_assert_cmpfloat(n->style.height,==,-1);free_document(d);
+    d=from("<style>div{height:0;width:0;margin-left:30px;outline:10px solid red;overflow:clip}</style>"
+           "<p style='height:50px'></p><div><article id='x'></article></div>");
+    cairo_surface_t *s=paint(d);Node *a=by(d,"x")->parent;
+    g_assert_cmpuint(px(s,a->x-1,a->y-1),==,0xff0000);
+    cairo_surface_destroy(s);
+    add_css(d,"article {margin-top:-140px}");
+    s=paint(d);g_assert_cmpfloat(a->y,<,0);cairo_surface_destroy(s);free_document(d);
+}
 static void links(void){
     Document *d=from("<body><a href='/page'>First <b>link</b></a><p>Next</p></body>");
     cairo_surface_t *s=paint(d);
@@ -142,6 +162,7 @@ static void many(void){
 int main(int argc,char **argv){
     g_test_init(&argc,&argv,NULL);
     g_test_add_func("/lilt/dom",dom);g_test_add_func("/lilt/url",href);g_test_add_func("/lilt/css",css);
+    g_test_add_func("/lilt/layers",media_layers);
     g_test_add_func("/lilt/text-render",text_render);
     g_test_add_func("/lilt/generated-content",css_generated);
     g_test_add_func("/lilt/implicit-document",implicit_document);

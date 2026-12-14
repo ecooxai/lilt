@@ -64,7 +64,7 @@ static gboolean collect_page(Document *doc,ScriptPage *p){
             if(len+1>PROGRAM-at)return FALSE;
             memcpy(p->code+at,code,len);p->code[at+len]=0;p->scripts++;p->offsets[p->scripts]=at+len+1;continue;
         }
-        if(n->text||!n->parent||tag(n,"script")||tag(n,"style")||tag(n,"meta"))continue;
+        if(n->text||!n->parent||tag(n,"script")||tag(n,"meta"))continue;
         if(p->count>=NODES)return FALSE;
         JNode *o=&p->nodes[p->count++];o->index=i;save_attributes(n,o);
         o->parent=ORIGINAL_ROOT;o->order=p->count;
@@ -75,6 +75,10 @@ static gboolean collect_page(Document *doc,ScriptPage *p){
             !store_string(o->id,sizeof o->id,attr(n,"id"))||
             !store_string(o->classes,sizeof o->classes,attr(n,"class"))||
             !store_string(o->style,INLINE_CSS,attr(n,"style")))return FALSE;
+        if(tag(n,"style")){
+            if(!store_string(o->media,sizeof o->media,attr(n,"media")))return FALSE;
+            if(n->script&&!store_string(o->text,TEXT,n->script))return FALSE;
+        }
         size_t len=0;
         for(Node *k=n->first;k;k=k->next)if(tag(k,"#text")){
             if(!store_string(o->text+len,TEXT-len,k->text))return FALSE;
@@ -112,7 +116,7 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
     for(guint i=0;i<result->count;i++){
         const JNode *n=&result->nodes[i],*before=&page->nodes[i];
         if(!valid(n->name,sizeof n->name)||!valid(n->id,sizeof n->id)||!valid(n->text,TEXT)||
-           !valid(n->style,INLINE_CSS)||!valid(n->classes,sizeof n->classes))return FALSE;
+           !valid(n->style,INLINE_CSS)||!valid(n->classes,sizeof n->classes)||!valid(n->media,sizeof n->media))return FALSE;
         for(guint k=0;k<EXTRA_ATTRS;k++){
             const JAttr *a=&n->attrs[k];
             if(!valid(a->name,sizeof a->name)||!valid(a->value,sizeof a->value)||
@@ -157,6 +161,7 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
             if(a->present)set_attr(target,a->name,a->value);
             else if(target->attr)g_hash_table_remove(target->attr,a->name);
         }
+        if(tag(target,"style")&&strcmp(before->media,changed->media))set_attr(target,"media",changed->media);
         if(strcmp(before->id,changed->id))set_attr(target,"id",changed->id);
         if(strcmp(before->style,changed->style))set_attr(target,"style",changed->style);
         if(strcmp(before->classes,changed->classes))set_attr(target,"class",changed->classes);
@@ -166,13 +171,19 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
         guint i=order[k],parent=result->nodes[i].parent;
         if(parent<result->count)append_node(nodes[parent],nodes[i]);
     }
-    for(guint i=page->count;i<result->count;i++){
+    for(guint i=0;i<result->count;i++){
         Node *style=nodes[i];if(!tag(style,"style")||!style->parent)continue;
+        if(i<page->count){
+            if(!strcmp(page->nodes[i].text,result->nodes[i].text))continue;
+            for(guint k=0;k<doc->rules->len;k++){
+                Rule *old=g_ptr_array_index(doc->rules,k);if(old->owner==style)old->expired=TRUE;
+            }
+        }
         Node *top=style;while(top->parent)top=top->parent;
         if(top!=doc->root)continue;
         GString *css=g_string_new(NULL);
         for(Node *k=style->first;k&&css->len<16384;k=k->next)if(k->text)g_string_append(css,k->text);
-        if(css->len<=16384)add_css(doc,css->str);
+        if(css->len<=16384)add_sheet(doc,style,css->str);
         g_string_free(css,TRUE);
     }
     doc->text_bytes=bytes;

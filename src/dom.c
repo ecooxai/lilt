@@ -28,13 +28,13 @@ static void drop_node(gpointer ptr){
     g_free(n);
 }
 static void drop_rule(gpointer ptr){
-    Rule *r=ptr;g_free(r->selector);g_free(r->body);g_free(r);
+    Rule *r=ptr;g_free(r->selector);g_free(r->body);g_free(r->media);g_free(r);
 }
 void free_document(Document *d){
     if(!d)return;
     g_free(d->url);g_free(d->base);g_free(d->title);
     g_ptr_array_unref(d->nodes);g_ptr_array_unref(d->rules);g_ptr_array_unref(d->controls);
-    g_array_unref(d->links);g_free(d);
+    g_array_unref(d->links);g_clear_pointer(&d->layers,g_hash_table_unref);g_free(d);
 }
 static Node *child(Document *d,Node *parent,const char *name){
     Node *n=g_new0(Node,1);
@@ -201,7 +201,11 @@ Document *parse_document(const char *url,const char *source,size_t size){
             if(tag(n,"script")&&enable_local_scripts&&g_str_has_prefix(url,"file:///")&&!*attr(n,"src")&&e-p<=131072&&
                (!*attr(n,"type")||!g_ascii_strcasecmp(attr(n,"type"),"text/javascript")||!g_ascii_strcasecmp(attr(n,"type"),"application/javascript")))
                 n->script=g_strndup(p,(gsize)(e-p));
-            if(tag(n,"style") && e-p<=262144){char *css=g_strndup(p,(gsize)(e-p));add_css(d,css);g_free(css);}
+            if(tag(n,"style") && e-p<=262144){
+                char *css=g_strndup(p,(gsize)(e-p));add_sheet(d,n,css);
+                if(enable_local_scripts&&g_str_has_prefix(url,"file:///")&&e-p<2048)n->script=css;
+                else g_free(css);
+            }
             if(tag(n,"title") && !*d->title && e-p<=4096){g_free(d->title);d->title=g_strstrip(unescape(p,e-p));}
             if(tag(n,"textarea"))text_node(d,n,p,(size_t)(e-p));
             p=e;continue;
