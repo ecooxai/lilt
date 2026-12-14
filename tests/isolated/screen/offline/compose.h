@@ -14,6 +14,9 @@ int measure_document(Document *d,int width,int height);
 #ifndef LILT_ADMISSION_ONLY
 extern guint8 *composed[2];
 #endif
+#ifdef LILT_BOUND_SURFACE
+extern int embedded_text_fault(void);
+#endif
 static int compose_frame(Document *d,unsigned index){
     if(!d||d->policy_incomplete||d->truncated||d->capture_allowed||d->capture_all)return 0;
 #ifdef LILT_ADMISSION_ONLY
@@ -30,6 +33,9 @@ static int compose_frame(Document *d,unsigned index){
            cairo_surface_status(surface)==CAIRO_STATUS_SUCCESS&&
            cairo_image_surface_get_stride(surface)==SW*4;
 #ifndef LILT_ADMISSION_ONLY
+#ifdef LILT_BOUND_SURFACE
+    if(embedded_text_fault()||d->policy_incomplete)ok=0;
+#endif
     if(ok){
         guint8 *out=composed[index]=g_malloc(SN);
         for(size_t n=0;n<SW*SH;n++){

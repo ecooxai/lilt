@@ -61,8 +61,10 @@ def shutdown(p,boxes,ids,expected):
     # subreaper can inherit that exact PID. All identities must be gone.
     for pid in ids:host.gone(pid)
     return dict(processes=len(ids),subreaped=reaped,already_gone=len(ids)-2*boxes-reaped)
-def test(name,buf,count=0,errors=0,refuse=0,check=None,*,still=False,selection=None):
+def test(name,buf,count=0,errors=0,refuse=0,check=None,*,still=False,selection=None,bound=False):
     require(not alive(),'leftover surface')
+    blind=refuse is None
+    if blind:require(bound and not still and selection is None,'unscoped observation')
     env={x:os.environ[x] for x in ('DISPLAY','XAUTHORITY')}
     start=host.now()
     with subprocess.Popen([str(EXE)],env=env,bufsize=0,stdin=subprocess.PIPE,stdout=subprocess.PIPE,
@@ -72,16 +74,35 @@ def test(name,buf,count=0,errors=0,refuse=0,check=None,*,still=False,selection=N
             p.stdin.close()
             captures=[];metadata={}
             ids=pids(p,'GUEST') if refuse!=3 else []
+            if bound and refuse!=3:
+                detail=line(p)
+                require(re.fullmatch(r'STATUS( [0-9]+){4}',detail),'missing handoff status')
+                stop,attempts,first,kind=map(int,detail.split()[1:])
+                if blind:refuse=4 if stop else 0
+                require((stop<=8 or 16<stop<=43) and (bool(stop)==bool(refuse)) and
+                        first<=attempts<=96 and kind<=63 and (bool(first)==bool(kind)),
+                        'invalid handoff status')
+                metadata['decision']=[stop,attempts,first,kind]
             if not refuse:
-                if selection is not None:
+                if blind:
+                    values=line(p)
+                    require(re.fullmatch(r'SOURCES( [0-9]+){4}',values),'source counts')
+                    selection=tuple(map(int,values.split()[1:]))
+                    total,count,absent,denied=selection
+                    require(0<attempts==count<=total<=96 and not absent and
+                            count+denied==total,'source conservation')
+                elif selection is not None:
                     require(not still and count>0 and selection[1]==count and len(selection)==4,
                             'incompatible source modes')
                     require(line(p)=='SOURCES '+' '.join(map(str,selection)),'admission summary')
                 info=line(p)
                 require(re.fullmatch(r'COMMITTED( [0-9]+){8}',info),(name,'commit',info))
                 a,b,c,d,n,entries,videos,links=map(int,info.split()[1:])
-                require((a,b,c,n)==(count,count,errors,2 if count else 1),(name,'counts',info))
-                metadata=dict(scripts=a,attempted=b,errors=c,changed=d,entries=entries,links=links,videos=videos)
+                if blind:
+                    require(a==b==count and c<=16 and c<=a and n==2 and
+                            d<=256 and 0<entries<=256 and max(videos,links)<=65536,'invalid commit')
+                else:require((a,b,c,n)==(count,count,errors,2 if count else 1),(name,'counts',info))
+                metadata.update(scripts=a,attempted=b,errors=c,changed=d,entries=entries,links=links,videos=videos)
                 if selection is not None:metadata['selection']=selection
                 for pid in ids:host.gone(pid)
                 viewer=pids(p,'VIEWER')
@@ -112,7 +133,7 @@ def test(name,buf,count=0,errors=0,refuse=0,check=None,*,still=False,selection=N
             if p.poll() is None:p.terminate();p.wait(timeout=2)
     require(not alive(),'window leak')
     print(name,refuse,len(captures),metadata,flush=True)
-    source={} if still else dict(input_sha256=sha(buf),bytes=len(buf))
+    source={} if still or bound else dict(input_sha256=sha(buf),bytes=len(buf))
     return dict(name=name,**source,began=start,ended=host.now(),
                 rc=refuse,mapped=bool(captures),closed=True,frames=captures,**metadata)
 def pixels(img,coords):

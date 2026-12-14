@@ -172,6 +172,9 @@ static int run_page(Document *d,ObserverResult *out){
     ScriptPage *r=NULL;
     out->entry_nodes=p->count;
     out->marker|=1;
+#ifdef LILT_BOUND_SURFACE
+    if(!timely(&active_seal))return 0;
+#endif
     if(!run_realm(p,(const ProgramInfo *)programs->data,set.text,&r)||
        !wire_identify(r,FRAME_INITIAL,p->document_id,0))return 0;
     out->marker|=2;
@@ -257,7 +260,7 @@ void observe_transcript(const unsigned char *buf,const ObserverInput *in,Observe
     out->status=OBS_UNPINNED;
 #if defined(LILT_PINNED_PAINT) || defined(LILT_PINNED_SESSION)
     if(!fixture)return;
-#elif defined(LILT_WATCH_METADATA) || defined(LILT_SEALED_STILL)
+#elif defined(LILT_WATCH_METADATA) || defined(LILT_SEALED_STILL) || defined(LILT_BOUND_SURFACE)
     if(strcmp(url,INERT_PAGE))return;
 #elif defined(LILT_OFFLINE_SURFACE)
     if(strcmp(url,"https://lilt.invalid/manual"))return;

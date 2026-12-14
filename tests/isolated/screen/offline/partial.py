@@ -8,9 +8,6 @@ from manifest import SCAN,parse_tag,WATCH
 from box import invocation,iso,probe
 from bundle import record,final
 
-ROOT=Path('build/isolated/partial').resolve()
-GUEST=ROOT/'lilt-partial-guest'
-BINARY=ROOT/'lilt-partial'
 OUT=Path('tmp/partial95').resolve()
 PROFILE=v.CSP+", require-trusted-types-for 'script', script-src 'nonce-LiltDemo89' 'strict-dynamic' https:"
 TRIP='globalThis.burned=true;document.getElementById("stage").className="bad";'
@@ -30,13 +27,17 @@ def tag(code,attrs=v.JS):
     return '<script '+attrs+'>'+code+'</script>'
 def ext(path,code='',extra=''):
     return tag('',v.JS+' src="'+path+'"'+(' integrity="'+v.integrity(code)+'"' if code else '')+extra)
-def setup(out):
-    v.EXE=BINARY;v.OUT=out
+def setup(out,profile="partial"):
+    require(profile in ("partial","bound"),"unknown program")
+    root=Path("build/isolated",profile).resolve()
+    guest=root/("lilt-"+profile+"-guest")
+    exe=root/("lilt-"+profile)
+    v.EXE=exe;v.OUT=out
     out.mkdir(mode=0o700,parents=True,exist_ok=True)
     require(not out.is_symlink() and out.stat().st_mode&0o077==0,'private directory')
-    require({p.name for p in ROOT.iterdir()}==
-        {'lilt-screen-viewer','lilt-partial','lilt-partial-guest','clean','LICENSE-DejaVu'},'package')
-    listing=subprocess.run(['/usr/bin/nm','-P',str(GUEST)],env={'PATH':'/usr/bin:/bin'},capture_output=True,
+    require({p.name for p in root.iterdir()}==
+        {'lilt-screen-viewer',exe.name,guest.name,'clean','LICENSE-DejaVu'},'package')
+    listing=subprocess.run(['/usr/bin/nm','-P',str(guest)],env={'PATH':'/usr/bin:/bin'},capture_output=True,
                            text=True,timeout=5,check=True).stdout.splitlines()
     names={line.split()[0].split('@')[0] for line in listing if line}
     require({'render','observe_transcript','socket'}<=names and any(n.startswith('JS_New') for n in names),'runtime')
@@ -45,7 +46,7 @@ def setup(out):
                        'g_subprocess_launcher_spawn','g_spawn_async'} and
             not any(n.startswith(('soup_','gtk_','V8_','avcodec_','XOpenDisplay','gdk_window_')) for n in names),
             'active dependency')
-    return {p.name:sha(p.read_bytes()) for p in sorted(ROOT.iterdir())}
+    return {p.name:sha(p.read_bytes()) for p in sorted(root.iterdir())}
 
 def dense():
     # Ordinary fixed inputs with a non-executable data row. Every allowed

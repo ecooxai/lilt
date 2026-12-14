@@ -5,8 +5,9 @@ import sys,subprocess,os,stat,hashlib,json
 offline=sys.argv[1:2]==['--offline']
 still=sys.argv[1:2]==['--still']
 partial=sys.argv[1:2]==['--partial']
-files=sys.argv[2:] if offline or still or partial else sys.argv[1:]
-profile='partial' if partial else 'still' if still else 'presenter' if offline else 'capsule'
+bound=sys.argv[1:2]==['--bound']
+files=sys.argv[2:] if offline or still or partial or bound else sys.argv[1:]
+profile='bound' if bound else 'partial' if partial else 'still' if still else 'presenter' if offline else 'capsule'
 root=Path('build/isolated')/profile
 root.mkdir(mode=0o700,parents=True,exist_ok=True)
 if root.is_symlink() or (root.stat().st_mode&0o077) or root.stat().st_uid!=os.geteuid():
@@ -15,6 +16,7 @@ binaries=('lilt-lab-view','lilt-origins','lilt-guest','lilt-bridge','clean',
           'lilt-screen-clock','lilt-screen-player','lilt-progress','lilt-media')
 if offline:binaries=('lilt-screen-viewer','lilt-composed','clean')
 if still:binaries=('lilt-screen-viewer','lilt-still-guest','clean')
+if bound:binaries=('lilt-screen-viewer','lilt-bound-guest','clean')
 if partial:binaries=('lilt-screen-viewer','lilt-partial-guest','clean')
 if tuple(Path(x).name for x in files)!=binaries:raise ValueError('unexpected archive member')
 def regular(p):

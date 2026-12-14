@@ -1,7 +1,7 @@
-/* v5 viewer and synthetic admission: .invalid only. The distinct
- * metadata and static builds accept one document identity. Neither
- * links a VM, fetches or navigates. Only the static build can produce
- * one frame. No URI, DOM or source leaves via the control lane.
+/* Each profile has one fixed identity. The admission and still builds
+ * have no VM. The separate bound build also requires a complete grant
+ * table with no missing approved assets. No variant here acquires URLs.
+ * No URI, DOM or source leaves via the control lane.
  * Fields have native endianness on one machine. */
 #ifndef LILT_PRESENT_PIPE_H
 #define LILT_PRESENT_PIPE_H
@@ -10,14 +10,20 @@
 #include <glib.h>
 #include <string.h>
 enum { COUNTS=56, PHASES, REFUSED, SOURCES, DISPLAY_DUE_US=275000 };
+#if defined(LILT_BOUND_SURFACE) && !defined(LILT_PARTIAL_SURFACE)
+#error a bound assembly always rechecks every disposition
+#endif
 #ifdef LILT_PARTIAL_SURFACE
 #if !defined(LILT_OFFLINE_SURFACE) || !defined(LILT_ENTRY_FRAME) || !defined(LILT_BUNDLE_FRAME) || \
     defined(LILT_SEALED_STILL) || defined(LILT_WATCH_METADATA) || defined(LILT_ADMISSION_ONLY) || \
     defined(LILT_LAYOUT_PROOF) || defined(LILT_TEST_NETWORK) || defined(LILT_V8_OBSERVER) || \
     defined(LILT_LOCAL_WEBGPU) || defined(LILT_MEDIA_ISOLATED)
-#error partial source controls are restricted to the offline synthetic consumer
+#error partial source controls are restricted to the disconnected consumer
 #endif
 static inline int source_counts(unsigned total,unsigned allowed,unsigned absent,unsigned denied){
+#ifdef LILT_BOUND_SURFACE
+    if(absent)return 0; /* Every eligible external entry needs a frozen body. */
+#endif
     return total&&total<=SCRIPT_LIMIT&&allowed&&allowed<=total&&
            absent<=total&&denied<=total&&total==allowed+absent+denied;
 }
@@ -29,7 +35,7 @@ static inline int source_counts(unsigned total,unsigned allowed,unsigned absent,
 #error static viewer cannot use any other frame type, device or network
 #endif
 #endif
-#if defined(LILT_WATCH_METADATA) || defined(LILT_SEALED_STILL)
+#if defined(LILT_WATCH_METADATA) || defined(LILT_SEALED_STILL) || defined(LILT_BOUND_SURFACE)
 #ifdef LILT_WATCH_METADATA
 #if !defined(LILT_ADMISSION_ONLY) || !defined(LILT_LAYOUT_PROOF) || defined(LILT_TEST_NETWORK)
 #error the watch-only admission target must not support scripts, pixels or subrequests
@@ -40,7 +46,11 @@ static inline int source_counts(unsigned total,unsigned allowed,unsigned absent,
 #else
 #define INERT_PAGE "https://lilt.invalid/manual"
 #endif
+#ifdef LILT_BOUND_SURFACE
+#define INERT_BASE "https://www.youtube.com/"
+#else
 #define INERT_BASE "https://lilt.invalid/"
+#endif
 /* Keep the small presentation gate conservative: the renderer has a
  * separate hard limit on errors as well as this per-program bound. */
 static inline int aggregate_bounds(unsigned scripts,unsigned attempts,unsigned errors,
@@ -54,6 +64,9 @@ static inline int aggregate_bounds(unsigned scripts,unsigned attempts,unsigned e
 #endif
 }
 static inline int compatible(ObserverInput h){
+#ifdef LILT_BOUND_SURFACE
+    if(h.count<2)return 0;
+#endif
 #if defined(LILT_WATCH_METADATA) || defined(LILT_SEALED_STILL)
     if(h.count!=1||h.bytes>2u*1024*1024)return 0;
 #endif
@@ -91,4 +104,7 @@ static inline int fingerprint(ObserverInput h,const guint8 *body,guint8 hash[32]
     gsize length=32;g_checksum_get_digest(sum,hash,&length);
     return length==32;
 }
+#ifdef LILT_BOUND_SURFACE
+#include "binding.h"
+#endif
 #endif

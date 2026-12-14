@@ -34,6 +34,10 @@ static int one_document(Presentation *s){
     g_autofree guint8 *doc=g_try_malloc(h.bytes);
     CHECK(doc&&transfer(0,doc,h.bytes,0));
     struct pollfd end={0,POLLIN,0};
+#ifdef LILT_BOUND_SURFACE
+    Seal manifest;
+    CHECK(transfer(0,&manifest,sizeof manifest,0)&&bound_transcript(h,doc,&manifest));
+#endif
     guint8 extra,hash[32];
     CHECK(ready(&end,1,machine.until)&&read(0,&extra,1)==0&&envelope(h,doc)&&fingerprint(h,doc,hash));
 
@@ -45,18 +49,33 @@ static int one_document(Presentation *s){
     CHECK(take(g,ack,sizeof ack)&&!memcmp(ack,hello,sizeof ack)&&confined(g,RENDERER));
     printf("GUEST %d %d %d\n",g->pid,g->bootstrap,g->inner);
     CHECK(header(g,key)&&offer(g,&h,sizeof h)&&offer(g,hash,sizeof hash)&&offer(g,doc,h.bytes));
+#ifdef LILT_BOUND_SURFACE
+    CHECK(timely(&manifest)&&offer(g,&manifest,sizeof manifest));
+#endif
     close_end(&g->in);
     g_clear_pointer(&doc,g_free);
     Record info,phase;
+#ifdef LILT_BOUND_SURFACE
+    Record detail;
+    CHECK(take(g,&detail,sizeof detail)&&assembly_report(detail,key));
+#endif
     CHECK(take(g,&info,sizeof info));
     if(equal_msg(info,rec(key,REFUSED,0,0,0,0,0))){
         CHECK(finish(g,4));
+#ifdef LILT_BOUND_SURFACE
+        CHECK(detail.a);
+        printf("STATUS %u %u %u %u\n",detail.a,detail.b,detail.c,detail.d);
+#endif
         s->refused=1;return 1;
     }
 #ifdef LILT_PARTIAL_SURFACE
     Record plan=info;
     CHECK(match(plan,key,SOURCES,0)&&source_counts(plan.a,plan.b,plan.c,plan.d));
     CHECK(take(g,&info,sizeof info)&&info.a==plan.b);
+#ifdef LILT_BOUND_SURFACE
+    CHECK(plan.a>=manifest.seen&&plan.b>=manifest.count&&plan.d>=manifest.denied&&
+          !detail.a&&detail.b==plan.b);
+#endif
 #endif
     CHECK(match(info,key,COUNTS,0)&&take(g,&phase,sizeof phase)&&match(phase,key,PHASES,0));
     CHECK(aggregate_bounds(info.a,info.b,info.c,info.d,phase.a,phase.b,phase.c,phase.d));
@@ -67,6 +86,10 @@ static int one_document(Presentation *s){
     }
     CHECK(expect(g,rec(key,DONE,phase.a,0,0,0,0))&&finish(g,0));
     s->count=phase.a;
+#ifdef LILT_BOUND_SURFACE
+    CHECK(timely(&manifest));
+    printf("STATUS %u %u %u %u\n",detail.a,detail.b,detail.c,detail.d);
+#endif
 #ifdef LILT_PARTIAL_SURFACE
     printf("SOURCES %u %u %u %u\n",plan.a,plan.b,plan.c,plan.d);
 #endif

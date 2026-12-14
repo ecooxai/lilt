@@ -235,3 +235,71 @@ including seven ordered external records, one refused script and a separate
 inert state block. It is **not** a real-site scale test. Both an early
 ordinary script error and a denied source are distinguished from total
 failure. The original all-or-nothing presenter is also checked.
+
+### Bound assembly to display handoff
+
+Add `-f tests/isolated/screen/offline/bound.mk` after `partial.mk` and build
+`lilt-bound`. The synthetic check is
+`/usr/bin/python3 -B -O tests/isolated/screen/offline/bound.py` via the monitor.
+No external source or loading switch is part of this command. This is
+a distinct test package; it cannot enable JS on a regular browser tab.
+
+1. **Plan.** The same scanner used by the headless diagnostic returns
+   offsets only. Independently reparse the original opening tags and
+   record their positions, raw SHA-256 digest, approved ordinal, document
+   SHA-256 (including URL, MIME and policy) and validated path. Exactly
+   one predeclared test identity is allowed; no alternate pages, redirects,
+   search, query additions, optional missing bodies or unselected records.
+2. **Associate.** Assembly requires 1–7 matching, ordered, same-origin
+   classic records. Assert ordinary HTTP 200, zero hops, immutable bytes,
+   MIME, separate UTF-8 fields, size, deadline and tags. The 628-byte
+   descriptor covers document identity, each tag and complete response,
+   the v5 bundle and numerical grant counts. The deadline is the original
+   same-host monotonic cutoff, not a new timeout per resource. The packet
+   is in memory only. Its unkeyed checksums detect inconsistent assembly;
+   they do **not** prove the source, authenticate TLS, or grant access.
+   That remains the responsibility of a separately reviewed trusted
+   acquisition step. The synthetic suite does not perform one.
+3. **Verify.** The supervisor and the independently confined guest both
+   check envelopes, ordered bounded spans, commitments, unused slots
+   and deadline. Only the isolated parser examines markup. Every accepted
+   external must map back to its actual open-tag offset, pass intersection
+   policy and any declared integrity, and match its original canonical URL.
+   All eligible external bodies are required, unlike the synthetic-only
+   partial-source profile. A denied tag can never supply a program. The
+   aggregate counter is checked against the actual eligible/denied sets.
+4. **Present.** The renderer checks its deadline before dispatch. No
+   contact with a resource broker or UI while evaluating, no script
+   feedback, no further requests. A complete pre-dispatch and post-commit
+   raster is required, with no policy, text, geometry or buffer fault.
+   The parent reaps the guest before sending any pixels to a fresh viewer.
+   The test captures two 800 × 600 window images on a separate private
+   display. Each RGB digest has to match the host transfer. Even identical
+   images must be captured twice. This does not prove layout accuracy,
+   visible controls, ability to interact, or playback.
+
+The bounded source budget is 2 MiB for the first record, 8 MiB per script
+record and 12 MiB total (without v5 header or fixed descriptor). The
+same-origin static script grammar, effective CSP and all worker limits
+remain unchanged. The isolated QuickJS guest has no files open other than
+two pipes, no capabilities or desktop connection and a separate empty
+network namespace. Address space 256 MiB, CPU 2 s, wall alarm 3 s. The
+controller requires clean teardown, end-of-input, exact record order and
+no extra bytes before publication. Its own deadline is 11 s.
+
+Fixed status reports only: zero means a committed pair was offered after
+guest exit. Other values classify input, identity, policy, source,
+preparation, runtime, return validation or pixel rejection (1–8), or
+a refused DOM mutation stage (17–43). The remaining three integers are
+program attempts and the first issue's ordinal and family. Script errors
+do not by themselves establish that the displayed page changed (or did
+not). No code text, stack traces, exception strings, header values,
+credentials or URLs are returned. An invalid transport or expired
+handoff may instead stop before any status. No incomplete result is a
+successful presentation.
+
+The primary synthetic checks include an authored error on program seven,
+a successful update, an independent no-visual-effect script pair, and a
+second observation without expected counts or colors. Record user-visible
+facts separately from numeric diagnostics, and never promote this test
+to real-site or media evidence.

@@ -6,6 +6,9 @@
 #undef main
 #include "pipe.h"
 guint8 *composed[2];
+#ifdef LILT_BOUND_SURFACE
+Seal active_seal;
+#endif
 int main(int argc,char **argv){
     (void)argv;
     if(argc!=1||!restricted())return 9;
@@ -17,7 +20,11 @@ int main(int argc,char **argv){
     if(transfer(&boot,sizeof boot,0)||!match(boot,boot,INIT,0)||!geometry(boot)||
        transfer(&h,sizeof h,0)||!compatible(h)||transfer(a,sizeof a,0))return 3;
     g_autofree guint8 *buf=g_try_malloc(h.bytes);
-    if(!buf||transfer(buf,h.bytes,0)||read(0,&end,1)!=0||
+    if(!buf||transfer(buf,h.bytes,0))return 3;
+#ifdef LILT_BOUND_SURFACE
+    if(transfer(&active_seal,sizeof active_seal,0)||!bound_transcript(h,buf,&active_seal))return 3;
+#endif
+    if(read(0,&end,1)!=0||
        !envelope(h,buf)||!fingerprint(h,buf,b)||memcmp(a,b,sizeof a))return 3;
     ObserverResult r={.magic=OBS_DONE,.status=OBS_MALFORMED};
     observe_transcript(buf,&h,&r);
@@ -28,10 +35,22 @@ int main(int argc,char **argv){
 #else
     int complete=!r.denied&&!r.missing&&r.candidates==r.accepted;
 #endif
-    if(r.magic!=OBS_DONE||r.status!=OBS_OK||!complete||r.commit_stage||
+    int invalid=r.magic!=OBS_DONE||r.status!=OBS_OK||!complete||r.commit_stage||
        !aggregate_bounds(r.accepted,r.attempted,r.faults,
            r.mutations,frames,r.entry_nodes,r.video_nodes,r.link_nodes)||
-       !composed[0]||!!composed[1]!=!!r.accepted||(r.accepted&&(r.marker&7)!=7)){
+       !composed[0]||!!composed[1]!=!!r.accepted||(r.accepted&&(r.marker&7)!=7);
+#ifdef LILT_BOUND_SURFACE
+    unsigned reason=0;
+    if(invalid){
+        reason=r.status==OBS_MALFORMED?STOP_INPUT:r.status==OBS_UNPINNED?STOP_SCOPE:
+            r.status==OBS_POLICY?STOP_POLICY:r.commit_stage?STOP_CHANGE+r.commit_stage:
+            !complete?STOP_SOURCES:!composed[0]?STOP_PREPARATION:!(r.marker&2)?STOP_REALM:
+            !(r.marker&4)?STOP_RETURN:STOP_PIXELS;
+    }
+    Record detail=rec(boot,ASSEMBLY_STATUS,0,reason,r.attempted,r.issue_index,r.issue_kind);
+    if(!assembly_report(detail,boot)||transfer(&detail,sizeof detail,1))return 5;
+#endif
+    if(invalid){
         Record refused=rec(boot,REFUSED,0,0,0,0,0);
         return transfer(&refused,sizeof refused,1)?5:4;
     }
