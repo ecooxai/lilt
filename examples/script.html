@@ -1,0 +1,15 @@
+<!doctype html><html><head><title>Scripts off</title></head>
+<body style="font-family:sans-serif;margin:68px;background:#f4f8f5">
+<div id="story" style="padding:26px;border-radius:16px;background:#ffd8bd">
+<h1 id="result">The script did not run</h1><p class="message">Static document</p>
+</div>
+<script>
+const series = [3, 4, 5];
+const value = series.reduce((total, item) => total + item * item, 0);
+document.title = "Script check " + value;
+document.getElementById("result").textContent = "Squares add up to " + value;
+document.querySelector("#story").style.backgroundColor = "#b9f6c9";
+Promise.resolve(document.querySelectorAll("p").length).then(count => {
+  document.querySelector(".message").textContent = "QuickJS • " + count + " paragraph";
+});
+</script></body></html>

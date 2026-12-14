@@ -4,7 +4,7 @@
 #include <stdio.h>
 
 static void help(FILE *to){
-    fputs("Usage: lilt [--screenshot PATH --width N --height N] [--dump] [URL | FILE]\n"
+    fputs("Usage: lilt [--screenshot PATH --width N --height N] [--dump] [--enable-local-scripts] [URL | FILE]\n"
           "       lilt --version\n",to);
 }
 static int dimension(const char *s){
@@ -22,6 +22,7 @@ int main(int argc,char **argv){
         else if(!strcmp(argv[i],"--width")&&i+1<argc)w=dimension(argv[++i]);
         else if(!strcmp(argv[i],"--height")&&i+1<argc)h=dimension(argv[++i]);
         else if(!strcmp(argv[i],"--dump"))dump=TRUE;
+        else if(!strcmp(argv[i],"--enable-local-scripts"))enable_local_scripts=TRUE;
         else if(argv[i][0]!='-'&&!address){url=argv[i];address=TRUE;}
         else {help(stderr);return 2;}
     }
@@ -37,12 +38,12 @@ int main(int argc,char **argv){
     Document *d=r?document_from_response(r,&err):NULL;
     int result=0;
     if(d){
-        load_resources(d,NULL);
+        load_resources(d,NULL);run_scripts(d,NULL);
         if(out && !snapshot(d,out,w,h,&err))result=1;
         if(dump){
             char *t=g_strescape(d->title,NULL);
-            printf("status=%ld mime=%s title=\"%s\" nodes=%u css_rules=%u images=%d links=%u truncated=%d elapsed_ms=%.2f\n",
-                r->status,r->mime,t,d->nodes->len,d->rules->len,d->image_count,d->links->len,d->truncated,
+            printf("status=%ld mime=%s title=\"%s\" nodes=%u css_rules=%u images=%d links=%u truncated=%d scripts=%d elapsed_ms=%.2f\n",
+                r->status,r->mime,t,d->nodes->len,d->rules->len,d->image_count,d->links->len,d->truncated,d->script_status,
                 (g_get_monotonic_time()-before)/1000.0);g_free(t);
         }
         if(r->status>=400)result=3;

@@ -3,7 +3,7 @@ PKGS = gtk+-3.0 libsoup-3.0
 CPPFLAGS += -I. $(shell pkg-config --cflags $(PKGS))
 CFLAGS ?= -std=c11 -O2 -g -Wall -Wextra -Wpedantic
 LDLIBS += $(shell pkg-config --libs $(PKGS)) -lm
-ENGINE = src/dom.c src/net.c src/style.c src/render.c src/home.c
+ENGINE = src/scripts.c src/dom.c src/net.c src/style.c src/render.c src/home.c
 MEDIA = $(wildcard media/*.c)
 ifneq ($(MEDIA),)
 CPPFLAGS += -DLILT_MEDIA
@@ -24,3 +24,18 @@ build/check: tests/check.c $(ENGINE) src/lilt.h
 check: build/check
 	./build/check
 
+build/gui-test: tests/gui.c src/browser.c $(ENGINE) $(MEDIA) src/lilt.h
+	@mkdir -p build
+	$(CC) $(CFLAGS) $(CPPFLAGS) $< $(ENGINE) $(MEDIA) $(LDLIBS) -o $@
+.PHONY: gui-check
+gui-check: build/gui-test
+	./build/gui-test
+
+
+# Opt-in local JavaScript worker. No JavaScriptCore, Blink, or browser embedding.
+.PHONY: scripts
+scripts: build/lilt-js
+build/deps/libqjs-core.a: tools/quickjs.sh
+	sh tools/quickjs.sh
+build/lilt-js: src/js_worker.c src/script_wire.h build/deps/libqjs-core.a
+	$(CC) -O2 -Wall -std=c11 -isystem build/deps src/js_worker.c build/deps/libqjs-core.a -lm -lpthread -o $@

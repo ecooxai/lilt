@@ -28,7 +28,7 @@ typedef struct {
     char family[64];
 } Style;
 typedef struct Node {
-    char *name, *text;
+    char *name, *text, *script;
     GHashTable *attr;
     struct Node *parent, *first, *last, *next, *prev;
     Style style;
@@ -45,7 +45,7 @@ struct Document {
     int viewport_w,viewport_h,height;
     gboolean truncated;
     size_t text_bytes,work;
-    int image_count;
+    int image_count, script_status;
 };
 const char *attr(const Node *node,const char *key);
 gboolean tag(const Node *node,const char *name);
@@ -64,5 +64,7 @@ void free_response(Response *r);
 void load_resources(Document *doc,GCancellable *cancel);
 int browser(int argc,char **argv,const char *url);
 extern const char *start_page;
+extern gboolean enable_local_scripts;
+void run_scripts(Document *doc,GCancellable *cancel);
 #endif
 

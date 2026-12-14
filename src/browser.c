@@ -3,6 +3,7 @@
 #include <string.h>
 #ifdef LILT_MEDIA
 #include "media/media.h"
+#include "media/player.h"
 #endif
 
 typedef struct {
@@ -70,7 +71,7 @@ static void run_job(GTask *task,gpointer origin,gpointer data,GCancellable *canc
     GError *err=NULL;Response *r=fetch(j->url,cancel,&err);
     if(r){
         j->status=(int)r->status;j->doc=document_from_response(r,&err);
-        if(j->doc)load_resources(j->doc,cancel);
+        if(j->doc){load_resources(j->doc,cancel);run_scripts(j->doc,cancel);}
         free_response(r);
     }
     if(err)g_task_return_error(task,err);
@@ -88,7 +89,7 @@ static void finish_job(GObject *src,GAsyncResult *res,gpointer data){
             g_free(t->url);t->url=g_strdup(t->doc->url);
             t->message=g_strdup_printf("%s%d  ·  %u nodes  ·  %d images%s",
                 g_str_has_prefix(t->url,"http")?"HTTP ":"Local ",j->status,t->doc->nodes->len,t->doc->image_count,
-                t->doc->truncated?"  ·  Document limited":"");
+                t->doc->truncated?"  ·  Document limited":t->doc->script_status>0?"  ·  Local script":t->doc->script_status<0?"  ·  Script skipped or failed":"");
         }else{
             char *message=g_markup_escape_text(err?err->message:"No response",-1);
             char *html=g_strdup_printf("<title>Could not load</title><body style='font-family:sans; margin:60px;color:#153e3c'>"
@@ -254,11 +255,22 @@ static void switched(GtkNotebook *book,GtkWidget *panel,guint pos,gpointer data)
     Tab *t=g_object_get_data(G_OBJECT(panel),"tab");
     if(t&&a->alive)sync_tab(t);
 }
+static void open_input(Tab *t,const char *url){
+#ifdef LILT_MEDIA
+    if(g_str_has_prefix(url,"file:///") && (g_str_has_suffix(url,".mp4")||g_str_has_suffix(url,".webm"))){
+        GError *err=NULL;char *filename=g_filename_from_uri(url,NULL,&err);
+        if(filename&&!lilt_player_open(GTK_WINDOW(t->app->window),filename,&err))
+            status(t,err?err->message:"Cannot open the selected video.");
+        g_clear_error(&err);g_free(filename);return;
+    }
+#endif
+    navigate(t,url,TRUE);
+}
 static void address_go(GtkEntry *entry,gpointer data){
     App *a=data;Tab *t=current(a);if(!t)return;
     char *url=navigation_url(NULL,gtk_entry_get_text(entry));
     if(!url){status(t,"Use an HTTP(S) address, local file, or about:home.");return;}
-    navigate(t,url,TRUE);g_free(url);gtk_widget_grab_focus(t->view);
+    open_input(t,url);g_free(url);gtk_widget_grab_focus(t->view);
 }
 static void home(GtkWidget *button,gpointer data){(void)button;navigate(current(data),"about:home",TRUE);}
 static void back(GtkWidget *button,gpointer data){(void)button;go(data,-1);}
@@ -280,7 +292,7 @@ static void choose_file(App *a){
     GtkFileChooserNative *d=gtk_file_chooser_native_new("Open a document",GTK_WINDOW(a->window),GTK_FILE_CHOOSER_ACTION_OPEN,"Open","Cancel");
     if(gtk_native_dialog_run(GTK_NATIVE_DIALOG(d))==GTK_RESPONSE_ACCEPT&&a->alive){
         char *url=gtk_file_chooser_get_uri(GTK_FILE_CHOOSER(d));
-        if(url&&g_str_has_prefix(url,"file:///"))navigate(current(a),url,TRUE);
+        if(url&&g_str_has_prefix(url,"file:///"))open_input(current(a),url);
         g_free(url);
     }
     g_object_unref(d);

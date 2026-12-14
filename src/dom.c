@@ -9,7 +9,7 @@ const char *attr(const Node *n,const char *key) {
 }
 gboolean tag(const Node *n,const char *name){ return n && !strcmp(n->name,name); }
 static void drop_node(gpointer ptr){
-    Node *n=ptr; g_free(n->name);g_free(n->text);
+    Node *n=ptr; g_free(n->name);g_free(n->text);g_free(n->script);
     if(n->attr) g_hash_table_unref(n->attr);
     g_clear_object(&n->pix);
     g_free(n);
@@ -155,6 +155,9 @@ Document *parse_document(const char *url,const char *source,size_t size){
         }
         if(among(n->name,"script style title textarea")){
             const char *e=raw_end(p,n->name);if(!e)e=p+strlen(p);
+            if(tag(n,"script")&&enable_local_scripts&&g_str_has_prefix(url,"file:///")&&!*attr(n,"src")&&e-p<=131072&&
+               (!*attr(n,"type")||!g_ascii_strcasecmp(attr(n,"type"),"text/javascript")||!g_ascii_strcasecmp(attr(n,"type"),"application/javascript")))
+                n->script=g_strndup(p,(gsize)(e-p));
             if(tag(n,"style") && e-p<=262144){char *css=g_strndup(p,(gsize)(e-p));add_css(d,css);g_free(css);}
             if(tag(n,"title") && !*d->title && e-p<=4096){g_free(d->title);d->title=g_strstrip(unescape(p,e-p));}
             if(tag(n,"textarea"))text_node(d,n,p,(size_t)(e-p));

@@ -1,0 +1,98 @@
+#include "src/lilt.h"
+#include <string.h>
+#include <stdio.h>
+static Document *from(const char *s){
+    return parse_document("https://example.org/base/document.html",s,strlen(s));
+}
+static Node *by(Document *d,const char *id){
+    for(guint i=0;i<d->nodes->len;i++){
+        Node *n=g_ptr_array_index(d->nodes,i);
+        if(!strcmp(attr(n,"id"),id))return n;
+    }
+    return NULL;
+}
+static void dom(void){
+    Document *d=from("<!doctype html><HTML><head><title>O&#75; &amp; &#x21;</title><script> <b>bad</b></script></head><body><p id=x class=\"a b\" class='d'>One<p id=y>Two</body></HTML>");
+    g_assert_cmpstr(d->title,==,"OK & !");
+    g_assert_cmpstr(attr(by(d,"x"),"class"),==,"a b");
+    g_assert_true(by(d,"x")->next==by(d,"y"));
+    g_assert_cmpstr(by(d,"y")->first->text,==,"Two");
+    free_document(d);
+}
+static void href(void){
+    char *u=navigation_url("https://a.example/a/b","../c?q=a%26b&b=3#f");
+    g_assert_cmpstr(u,==,"https://a.example/c?q=a%26b&b=3#f");g_free(u);
+    g_assert_null(navigation_url("https://a.example/","file:///private"));
+    g_assert_null(navigation_url("https://a.example/","javascript:alert(1)"));
+    g_assert_null(navigation_url(NULL,"ftp://example.org/"));
+    g_assert_null(navigation_url(NULL,"https://example.org@localhost/"));
+    u=navigation_url(NULL,"example.org");g_assert_cmpstr(u,==,"https://example.org");g_free(u);
+}
+static void css(void){
+    Document *d=from("<style>body {margin:0} body > .note[data-type='a']{color:green!important} #x{color:red} div + p{padding:2px 4px 6px 8px;width:50%;width:-3px;}</style><body><div></div><p id=x class='important note' data-type=a style='color:blue'>A");
+    compute_styles(d,600,420);
+    Node *n=by(d,"x");
+    g_assert_cmpfloat(n->style.color.green,>,.49);g_assert_cmpfloat(n->style.color.blue,==,0);
+    g_assert_cmpfloat(n->style.padding[3],==,8);g_assert_cmpfloat(n->style.width,==,300);
+    free_document(d);
+}
+static cairo_surface_t *paint(Document *d){
+    cairo_surface_t *s=cairo_image_surface_create(CAIRO_FORMAT_RGB24,600,420);
+    cairo_t *cr=cairo_create(s);render(d,cr,600,420);cairo_destroy(cr);cairo_surface_flush(s);return s;
+}
+static guint px(cairo_surface_t *s,int x,int y){
+    unsigned char *row=cairo_image_surface_get_data(s)+y*cairo_image_surface_get_stride(s);
+    return ((guint32 *)row)[x]&0xffffff;
+}
+static void layout(void){
+    Document *d=from("<body style='margin:0;background:white'><div style='position:relative;margin:10px;background:blue;height:40px'><div style='position:absolute;left:4px;top:3px;background:red;padding:3px'><div style='background:lime;width:20px;height:10px'></div></div></div>");
+    cairo_surface_t *s=paint(d);
+    g_assert_cmpuint(px(s,1,1),==,0xffffff);
+    g_assert_cmpuint(px(s,12,12),==,0xff);
+    g_assert_cmpuint(px(s,14,13),==,0xff0000);
+    g_assert_cmpuint(px(s,17,16),==,0xff00);
+    g_assert_cmpuint(px(s,40,20),==,0xff);
+    cairo_surface_destroy(s);free_document(d);
+}
+static void links(void){
+    Document *d=from("<body><a href='/page'>First <b>link</b></a><p>Next</p></body>");
+    cairo_surface_t *s=paint(d);
+    g_assert_cmpuint(d->links->len,>,0);
+    Link l=g_array_index(d->links,Link,0);
+    g_assert_cmpstr(link_at(d,l.x+l.w*.5,l.y+l.h*.5),==,"/page");
+    g_assert_null(link_at(d,555,410));cairo_surface_destroy(s);free_document(d);
+}
+static void limits(void){
+    GString *s=g_string_new(NULL);
+    for(int i=0;i<1500;i++)g_string_append(s,"<div>");
+    Document *d=from(s->str);g_assert_true(d->truncated);
+    g_assert_cmpint(d->nodes->len,<=,LILT_MAX_DEPTH+1);free_document(d);g_string_free(s,TRUE);
+    GError *err=NULL;Response *r=fetch("file:///definitely-not-a-real-lilt-input-0876",NULL,&err);
+    g_assert_null(r);g_assert_nonnull(err);g_clear_error(&err);
+}
+static void malformed(void){
+    const char *vectors[]={"","<","<!--","<a href='abc","<head><title>test","<script><</s","<body><a href= /><body>","<style>div{background:rgba(0,0,0,1)","<div id='x'>\xf0\xff","<style>div[{}div[='x']{}</style><div>ok", "<body>&#xD800;&#99999999999999;&#0;</body>"};
+    for(size_t i=0;i<G_N_ELEMENTS(vectors);i++){
+        Document *d=from(vectors[i]);cairo_surface_t *s=paint(d);
+        g_assert_cmpint(cairo_surface_status(s),==,CAIRO_STATUS_SUCCESS);
+        cairo_surface_destroy(s);free_document(d);
+    }
+}
+static void many(void){
+    GRand *r=g_rand_new_with_seed(11);
+    const char *tokens[]={"<div>","<a","<script>","<style>","</style>","<p id='a'>","<li class=red>","}","{",":root", "x{color:red}", "/*","</","<!--","---",">","x","!","\xf0&","\r\n","'","<br/>","/bad"};
+    for(int i=0;i<1200;i++){
+        GString *s=g_string_new("<body>");
+        for(int j=0;j<42;j++)g_string_append(s,tokens[g_rand_int_range(r,0,G_N_ELEMENTS(tokens))]);
+        Document *d=from(s->str);compute_styles(d,800,600);free_document(d);g_string_free(s,TRUE);
+    }
+    g_rand_free(r);
+}
+int main(int argc,char **argv){
+    g_test_init(&argc,&argv,NULL);
+    g_test_add_func("/lilt/dom",dom);g_test_add_func("/lilt/url",href);g_test_add_func("/lilt/css",css);
+    g_test_add_func("/lilt/layout",layout);g_test_add_func("/lilt/links",links);
+    g_test_add_func("/lilt/limits",limits);g_test_add_func("/lilt/malformed",malformed);
+    g_test_add_func("/lilt/deterministic-inputs",many);
+    return g_test_run();
+}
