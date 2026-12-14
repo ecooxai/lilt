@@ -382,6 +382,14 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   24/24 both engines (project checks). Full smoke 45.634s wall, 95.693s CPU,
   491.77 MiB sampled peak PSS, 52.738 MiB writes, artifacts +4.628 MiB. No
   public site script execution or success.
+- de8c29d 56/100: Stream exact-size source bundles into the bounded C helper.
+  CLI plus controlled HTTP/TLS fixtures exercised generated 47- and
+  39-program sets matching watch/search inline sizes, with ordered sibling
+  loads. Overflow refused without partial execution; worker frame capacity
+  1,402,944 B versus previous ~1.5 MiB. 412 private HTTP/TLS trial documents.
+  Smoke wall 45.734s CPU 97.518s sampled peak PSS 494.02 MiB writes 55.328
+  MiB artifacts +4.629 MiB. Synthetic byte-count projections only: no
+  external app code or site playback.
 
 ## Next priorities
 

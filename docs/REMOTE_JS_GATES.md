@@ -170,6 +170,13 @@ for these checks. Keep the ordinary :100 preview script-free during development.
   non-submitting button. Two origins exercised the native media path with
   synthetic segments. These controls are not a website reproduction; no
   public script execution, sign-in or bypass is involved.
+* **de8c29d:** host streams source slices, worker allocates the exact sum
+  after validating the document. Hard ceilings are 96 programs and 4 MiB;
+  aggregate fetch, parser, CPU and VM limits remain separate. Generated
+  1,421,920- and 1,211,786-byte inline corpora plus seven small siblings each
+  passed ordered execution and disabled-mode controls. These match measured
+  inline sizes only; actual external payload sizes and compatibility remain
+  unknown. No remote JavaScript is granted by this change.
 * **Next:** advance streaming, task execution and policy-enforced resource
   loaders using controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any
