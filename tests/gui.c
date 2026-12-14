@@ -42,7 +42,19 @@ static gboolean drive(gpointer unused){
     case 7:g_assert_cmpstr(t->doc->title,==,"Second stop");shortcut(a,GDK_KEY_l,GDK_CONTROL_MASK);
         gtk_entry_set_text(GTK_ENTRY(a->address),"about:home");g_signal_emit_by_name(a->address,"activate");break;
     case 8:g_assert_true(g_str_has_prefix(t->doc->title,"Start"));shortcut(a,GDK_KEY_r,GDK_CONTROL_MASK);break;
-    case 9:g_assert_true(g_str_has_prefix(t->doc->title,"Start"));passed=TRUE;
+    case 9:g_assert_true(g_str_has_prefix(t->doc->title,"Start"));shortcut(a,GDK_KEY_Left,GDK_MOD1_MASK);break;
+    case 10:g_assert_cmpstr(t->doc->title,==,"Second stop");shortcut(a,GDK_KEY_Left,GDK_MOD1_MASK);break;
+    case 11:g_assert_cmpstr(t->doc->title,==,"Local field notes");g_assert_cmpfloat(gtk_adjustment_get_value(t->scroll),>,1);
+        shortcut(a,GDK_KEY_f,GDK_CONTROL_MASK);gtk_entry_set_text(GTK_ENTRY(t->findbox),"END");break;
+    case 12:g_assert_true(gtk_widget_get_visible(t->findbar));g_assert_nonnull(t->doc->find_y);
+        g_assert_cmpuint(t->doc->find_y->len,==,2);g_assert_cmpstr(gtk_label_get_text(GTK_LABEL(t->tally)),==,"1 / 2");
+        shortcut(a,GDK_KEY_F3,0);break;
+    case 13:g_assert_cmpuint(t->doc->find_active,==,1);g_assert_cmpfloat(gtk_adjustment_get_value(t->scroll),>,1);
+        shortcut(a,GDK_KEY_F3,GDK_SHIFT_MASK);break;
+    case 14:g_assert_cmpuint(t->doc->find_active,==,0);
+        shortcut(a,GDK_KEY_Escape,0);g_assert_false(gtk_widget_get_visible(t->findbar));g_assert_null(t->doc->find_y);
+        shortcut(a,GDK_KEY_k,GDK_CONTROL_MASK);g_assert_cmpstr(gtk_entry_get_text(GTK_ENTRY(a->address)),==,"? ");
+        shortcut(a,GDK_KEY_Escape,0);g_assert_cmpstr(gtk_entry_get_text(GTK_ENTRY(a->address)),==,t->url);passed=TRUE;
         gtk_widget_destroy(a->window);return G_SOURCE_REMOVE;
     }
     return G_SOURCE_CONTINUE;

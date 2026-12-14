@@ -24,6 +24,10 @@ typedef struct {
     App *app;
     GtkWidget *panel,*view,*caption,*stack,*cpu,*gl,*editor,*overlay;
     Node *editing,*focused;
+    GtkWidget *findbar,*findbox,*tally;
+    gboolean find_reveal;
+    double positions[128],initial_scroll;
+    gboolean restore_scroll;
     gboolean redraw,softgl;
     char *renderer;
     GtkAdjustment *scroll;
@@ -42,8 +46,10 @@ typedef struct {
 #endif
     gboolean closed,hot;
     int refs,opening;
+    guint refresh_hook,redirects;
+    char *automatic_target;
 } Tab;
-typedef struct {char *url;gboolean add;Document *doc;int status,width,height;} Job;
+typedef struct {char *url,*automatic_target;guint delay;gboolean add;Document *doc;int status,width,height;} Job;
 static Tab *current(App *a){
     int i=gtk_notebook_get_current_page(GTK_NOTEBOOK(a->book));
     GtkWidget *panel=gtk_notebook_get_nth_page(GTK_NOTEBOOK(a->book),i);
@@ -69,7 +75,12 @@ static void cancel_clip(Tab *t){
     if(t->clip)g_cancellable_cancel(t->clip);
     g_clear_object(&t->clip);
 }
+static void stop_refresh(Tab *t){
+    if(t->refresh_hook)g_source_remove(t->refresh_hook);
+    t->refresh_hook=0;g_clear_pointer(&t->automatic_target,g_free);
+}
 static void cancel_tab(Tab *t){
+    stop_refresh(t);
     if(t->record)record_stop(t->record);
     cancel_clip(t);
     if(t->cancel)g_cancellable_cancel(t->cancel);
@@ -99,7 +110,73 @@ static void sync_tab(Tab *t){
     gtk_widget_set_tooltip_text(a->device,t->view==t->cpu?"CPU composition":t->renderer);
     status(t,t->message);
 }
-static void release_job(gpointer p){Job *j=p;free_document(j->doc);g_free(j->url);g_free(j);}
+static void find_rendered(Tab *t){
+    Document *d=t->doc;
+    if(!t->findbar||!gtk_widget_get_visible(t->findbar)||!d)return;
+    guint count=d->find_y?d->find_y->len:0;
+    char label[48];
+    if(!count)g_strlcpy(label,d->find_pattern?"No matches":"",sizeof label);
+    else{
+        if(d->find_active>=count)d->find_active=0;
+        g_snprintf(label,sizeof label,"%u / %u%s",d->find_active+1,count,count==LILT_MATCH_LIMIT?"+":"");
+        if(t->find_reveal){
+            double top=g_array_index(d->find_y,double,d->find_active);
+            double now=gtk_adjustment_get_value(t->scroll);
+            if(top<now+10||top>now+t->h-32)
+                gtk_adjustment_set_value(t->scroll,MAX(0.,top-t->h*.36));
+        }
+    }
+    gtk_label_set_text(GTK_LABEL(t->tally),label);t->find_reveal=FALSE;
+}
+static void find_changed(GtkEditable *widget,gpointer data){
+    Tab *t=data;
+    if(t->closed||!t->doc)return;
+    find_start(t->doc,gtk_entry_get_text(GTK_ENTRY(widget)));t->find_reveal=TRUE;
+    invalidate(t);gtk_widget_queue_draw(t->view);
+}
+static void find_toggle(Tab *t,gboolean show){
+    if(!t||!t->findbar||t->closed)return;
+    if(show){
+        dismiss_field(t);t->focused=NULL;
+        gtk_widget_show(t->findbar);
+        gtk_widget_grab_focus(t->findbox);
+        gtk_editable_select_region(GTK_EDITABLE(t->findbox),0,-1);
+    }else{
+        gtk_widget_hide(t->findbar);gtk_entry_set_text(GTK_ENTRY(t->findbox),"");
+        gtk_label_set_text(GTK_LABEL(t->tally),"");
+        gtk_widget_grab_focus(t->view);
+    }
+}
+static void find_step(Tab *t,int offset){
+    if(!t->findbar||!gtk_widget_get_visible(t->findbar)){find_toggle(t,TRUE);return;}
+    if(!t->doc||!t->doc->find_y||!t->doc->find_y->len)return;
+    guint count=t->doc->find_y->len;
+    t->doc->find_active=(t->doc->find_active+count+offset)%count;t->find_reveal=TRUE;
+    invalidate(t);gtk_widget_queue_draw(t->view);
+}
+static void find_prev_button(GtkButton *b,gpointer data){(void)b;find_step(data,-1);}
+static void find_next_button(GtkButton *b,gpointer data){(void)b;find_step(data,1);}
+static void find_close_button(GtkButton *b,gpointer data){(void)b;find_toggle(data,FALSE);}
+static void find_toolbar(GtkButton *b,gpointer data){(void)b;find_toggle(current(data),TRUE);}
+static void save_scroll(Tab *t){
+    if(t->doc&&t->index>=0&&t->index<128)t->positions[t->index]=gtk_adjustment_get_value(t->scroll);
+}
+static void navigate(Tab *t,const char *url,gboolean add);
+static gboolean follow_refresh(gpointer ptr){
+    Tab *t=ptr;
+    t->refresh_hook=0;
+    char *target=g_steal_pointer(&t->automatic_target);
+    if(!t->closed&&!t->cancel&&!t->editor&&!t->record&&target&&t->index>=0&&t->redirects<4){
+        int depth=(int)t->redirects+1;
+        t->positions[t->index]=0;
+        g_free(g_ptr_array_index(t->history,t->index));
+        g_ptr_array_index(t->history,t->index)=g_strdup(target);
+        navigate(t,target,FALSE);t->redirects=(guint)depth;
+    }
+    g_free(target);
+    return G_SOURCE_REMOVE;
+}
+static void release_job(gpointer p){Job *j=p;free_document(j->doc);g_free(j->url);g_free(j->automatic_target);g_free(j);}
 static void run_job(GTask *task,gpointer origin,gpointer data,GCancellable *cancel){
     (void)origin;Job *j=data;
     /* Synchronous libsoup HTTP/2 still dispatches through the thread-default
@@ -109,7 +186,11 @@ static void run_job(GTask *task,gpointer origin,gpointer data,GCancellable *canc
     ua_begin();GError *err=NULL;Response *r=fetch(j->url,cancel,&err);
     if(r){
         j->status=(int)r->status;j->doc=document_from_response(r,&err);
-        if(j->doc){load_resources(j->doc,cancel);j->doc->viewport_w=j->width;j->doc->viewport_h=j->height;run_scripts(j->doc,cancel);}
+        if(j->doc){
+            if(r->status==200)j->automatic_target=document_refresh(j->doc,r->refresh,&j->delay);
+            if(!j->automatic_target||j->delay>0)load_resources(j->doc,cancel);
+            j->doc->viewport_w=j->width;j->doc->viewport_h=j->height;run_scripts(j->doc,cancel);
+        }
         free_response(r);
     }
     ua_end();
@@ -140,10 +221,22 @@ static void finish_job(GObject *src,GAsyncResult *res,gpointer data){
         g_clear_error(&err);
         if(j->add){
             if(t->index+1<(int)t->history->len)g_ptr_array_set_size(t->history,t->index+1);
-            if(t->history->len>=128)g_ptr_array_remove_index(t->history,0);
+            if(t->history->len>=128){
+                g_ptr_array_remove_index(t->history,0);
+                memmove(t->positions,t->positions+1,127*sizeof(double));
+            }
             g_ptr_array_add(t->history,g_strdup(t->url));t->index=(int)t->history->len-1;
+            t->positions[t->index]=0;
         }
+        t->restore_scroll=TRUE;
+        t->initial_scroll=t->index<0?0:t->positions[t->index];
         gtk_adjustment_set_value(t->scroll,0);
+        if(ok&&j->automatic_target&&t->redirects<4){
+            t->automatic_target=g_steal_pointer(&j->automatic_target);
+            t->refresh_hook=g_timeout_add(MAX(100u,j->delay*1000),follow_refresh,t);
+            char *msg=g_strdup_printf("%s  ·  Redirecting  ·  Esc to cancel",t->message);
+            g_free(t->message);t->message=msg;
+        }
         sync_tab(t);
         if(t->opening){
             const char *expected[]={"YouTube","ChatGPT","Google"};
@@ -163,11 +256,13 @@ static void finish_job(GObject *src,GAsyncResult *res,gpointer data){
 static void navigate(Tab *t,const char *url,gboolean add){
     if(!t||!url||!*url)return;
     Job *j=g_new0(Job,1);j->url=g_strdup(url);j->add=add;
+    if(add)save_scroll(t);
+    if(t->findbar&&gtk_widget_get_visible(t->findbar))find_toggle(t,FALSE);
     int width=gtk_widget_get_allocated_width(t->view),height=gtk_widget_get_allocated_height(t->view);
     j->width=width>1?(int)floor(width/t->zoom):1106;
     j->height=height>1?(int)floor(height/t->zoom):702;
     dismiss_field(t);t->focused=NULL;
-    cancel_tab(t);t->opening=t->app->opening;
+    cancel_tab(t);t->opening=t->app->opening;t->redirects=0;
     t->cancel=g_cancellable_new();
     g_free(t->url);t->url=g_strdup(j->url);
     g_free(t->message);t->message=g_strdup("Loading…");
@@ -184,7 +279,7 @@ static void go(App *a,int delta){
     if(!t)return;
     int target=t->index+delta;
     if(target>=0&&target<(int)t->history->len){
-        t->index=target;navigate(t,g_ptr_array_index(t->history,target),FALSE);
+        save_scroll(t);t->index=target;navigate(t,g_ptr_array_index(t->history,target),FALSE);
     }
 }
 static void page_draw(Tab *t,cairo_t *cr,int width,int height){
@@ -200,7 +295,10 @@ static void page_draw(Tab *t,cairo_t *cr,int width,int height){
         cairo_font_options_set_hint_metrics(opts,CAIRO_HINT_METRICS_ON);
         cairo_set_font_options(ctx,opts);cairo_font_options_destroy(opts);
         render(t->doc,ctx,w,h);cairo_destroy(ctx);
-        gtk_adjustment_configure(t->scroll,gtk_adjustment_get_value(t->scroll),0,MAX(h,t->doc->height),36,h*.9,h);
+        double initial=t->restore_scroll?t->initial_scroll:gtk_adjustment_get_value(t->scroll);
+        t->restore_scroll=FALSE;
+        gtk_adjustment_configure(t->scroll,initial,0,MAX(h,t->doc->height),36,h*.9,h);
+        find_rendered(t);
     }
     cairo_save(cr);cairo_scale(cr,t->zoom,t->zoom);
     cairo_set_source_surface(cr,t->cache,0,-gtk_adjustment_get_value(t->scroll));
@@ -609,13 +707,30 @@ static void new_tab(App *a,const char *url){
     if(gtk_notebook_get_n_pages(GTK_NOTEBOOK(a->book))>=12){Tab *t=current(a);if(t)status(t,"Close a tab to open another.");return;}
     Tab *t=g_new0(Tab,1);t->app=a;t->refs=1;t->index=-1;t->history=g_ptr_array_new_with_free_func(g_free);
     t->zoom=1;
-    GtkWidget *p=t->panel=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,0);
+    GtkWidget *p=t->panel=gtk_box_new(GTK_ORIENTATION_VERTICAL,0);
+    GtkWidget *row=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,0);
+    t->findbar=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,5);gtk_widget_set_name(t->findbar,"find");
+    gtk_box_pack_start(GTK_BOX(p),t->findbar,FALSE,FALSE,0);
+    gtk_box_pack_start(GTK_BOX(p),row,TRUE,TRUE,0);
+    GtkWidget *spacer=gtk_label_new(NULL);gtk_box_pack_start(GTK_BOX(t->findbar),spacer,TRUE,TRUE,0);
+    t->findbox=gtk_entry_new();gtk_entry_set_max_length(GTK_ENTRY(t->findbox),256);
+    gtk_entry_set_width_chars(GTK_ENTRY(t->findbox),26);
+    gtk_entry_set_placeholder_text(GTK_ENTRY(t->findbox),"Find in page");
+    gtk_box_pack_start(GTK_BOX(t->findbar),t->findbox,FALSE,FALSE,0);
+    t->tally=gtk_label_new("");gtk_widget_set_size_request(t->tally,86,-1);
+    gtk_box_pack_start(GTK_BOX(t->findbar),t->tally,FALSE,FALSE,0);
+    button(t->findbar,"go-up-symbolic","Previous match (Shift + Enter)",G_CALLBACK(find_prev_button),t);
+    button(t->findbar,"go-down-symbolic","Next match (Enter)",G_CALLBACK(find_next_button),t);
+    button(t->findbar,"window-close-symbolic","Close search (Escape)",G_CALLBACK(find_close_button),t);
+    g_signal_connect(t->findbox,"changed",G_CALLBACK(find_changed),t);
+    gtk_widget_show_all(t->findbar);gtk_widget_hide(t->findbar);
+    gtk_widget_set_no_show_all(t->findbar,TRUE);
     g_object_set_data(G_OBJECT(p),"tab",t);
     GtkWidget *tab=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,4);
     t->caption=gtk_label_new("New tab");gtk_label_set_ellipsize(GTK_LABEL(t->caption),PANGO_ELLIPSIZE_END);
     gtk_label_set_max_width_chars(GTK_LABEL(t->caption),22);gtk_box_pack_start(GTK_BOX(tab),t->caption,TRUE,TRUE,2);
     button(tab,"window-close-symbolic","Close tab",G_CALLBACK(close_tab),t);
-    t->overlay=gtk_overlay_new();gtk_box_pack_start(GTK_BOX(p),t->overlay,TRUE,TRUE,0);
+    t->overlay=gtk_overlay_new();gtk_box_pack_start(GTK_BOX(row),t->overlay,TRUE,TRUE,0);
     g_signal_connect(t->overlay,"get-child-position",G_CALLBACK(place_field),t);
     t->stack=gtk_stack_new();gtk_container_add(GTK_CONTAINER(t->overlay),t->stack);
     t->view=t->cpu=gtk_drawing_area_new();configure_input(t,t->cpu);
@@ -635,7 +750,7 @@ static void new_tab(App *a,const char *url){
     }
     t->scroll=gtk_adjustment_new(0,0,0,32,480,480);
     GtkWidget *bar=gtk_scrollbar_new(GTK_ORIENTATION_VERTICAL,t->scroll);
-    gtk_box_pack_start(GTK_BOX(p),bar,FALSE,FALSE,0);
+    gtk_box_pack_start(GTK_BOX(row),bar,FALSE,FALSE,0);
     g_signal_connect(t->scroll,"value-changed",G_CALLBACK(scroll_update),t);
     g_signal_connect(p,"destroy",G_CALLBACK(kill_tab),t);
     gtk_widget_show_all(tab);gtk_widget_show_all(p);
@@ -670,14 +785,14 @@ static void open_input(Tab *t,const char *url){
 }
 static void address_go(GtkEntry *entry,gpointer data){
     App *a=data;Tab *t=current(a);if(!t)return;
-    char *url=navigation_url(NULL,gtk_entry_get_text(entry));
+    char *url=address_target(gtk_entry_get_text(entry));
     if(!url){status(t,"Use an HTTP(S) address, local file, or about:home.");return;}
     open_input(t,url);g_free(url);gtk_widget_grab_focus(t->view);
 }
 static void home(GtkWidget *button,gpointer data){(void)button;navigate(current(data),"about:home",TRUE);}
 static void back(GtkWidget *button,gpointer data){(void)button;go(data,-1);}
 static void next_page(GtkWidget *button,gpointer data){(void)button;go(data,1);}
-static void reload(GtkWidget *button,gpointer data){(void)button;Tab *t=current(data);if(t)navigate(t,t->url,FALSE);}
+static void reload(GtkWidget *button,gpointer data){(void)button;Tab *t=current(data);if(t){save_scroll(t);navigate(t,t->url,FALSE);}}
 static void more(GtkWidget *button,gpointer data){(void)button;new_tab(data,"about:home");}
 static void restore_ua(GtkButton *button,gpointer data){
     (void)button;gtk_entry_set_text(GTK_ENTRY(data),ua_default());gtk_editable_set_position(GTK_EDITABLE(data),0);
@@ -762,6 +877,12 @@ static gboolean keys(GtkWidget *widget,GdkEventKey *e,gpointer data){
     guint k=gdk_keyval_to_lower(e->keyval);
     if(e->state&(GDK_CONTROL_MASK|GDK_META_MASK)){
         switch(k){
+        case GDK_KEY_f:find_toggle(t,TRUE);return TRUE;
+        case GDK_KEY_g:find_step(t,(e->state&GDK_SHIFT_MASK)?-1:1);return TRUE;
+        case GDK_KEY_k:
+            focus_entry(a);gtk_entry_set_text(GTK_ENTRY(a->address),"? ");
+            gtk_editable_set_position(GTK_EDITABLE(a->address),-1);
+            status(t,"Google Search  ·  Press Enter to send");return TRUE;
         case GDK_KEY_l:focus_entry(a);return TRUE;
         case GDK_KEY_t:new_tab(a,"about:home");focus_entry(a);return TRUE;
         case GDK_KEY_o:choose_file(a);return TRUE;
@@ -779,7 +900,21 @@ static gboolean keys(GtkWidget *widget,GdkEventKey *e,gpointer data){
         if(k==GDK_KEY_Right){go(a,1);return TRUE;}
         if(k==GDK_KEY_Home){home(NULL,a);return TRUE;}
     }
+    if(k==GDK_KEY_F3){find_step(t,(e->state&GDK_SHIFT_MASK)?-1:1);return TRUE;}
+    if(t->findbar&&gtk_widget_get_visible(t->findbar)){
+        if(k==GDK_KEY_Escape){find_toggle(t,FALSE);return TRUE;}
+        if(gtk_widget_has_focus(t->findbox)){
+            if(k==GDK_KEY_Return||k==GDK_KEY_KP_Enter){
+                find_step(t,(e->state&GDK_SHIFT_MASK)?-1:1);return TRUE;
+            }
+            return FALSE;
+        }
+    }
     if(k==GDK_KEY_Escape){
+        if(t->refresh_hook){
+            stop_refresh(t);g_free(t->message);t->message=g_strdup("Redirect cancelled");
+            sync_tab(t);gtk_widget_grab_focus(t->view);return TRUE;
+        }
         if(t->editor||t->focused){dismiss_field(t);t->focused=NULL;t->redraw=TRUE;gtk_widget_queue_draw(t->view);gtk_widget_grab_focus(t->view);status(t,t->message);return TRUE;}
 #ifdef LILT_MEDIA
         if(t->stream){cancel_clip(t);status(t,"Stopped video");return TRUE;}
@@ -835,6 +970,8 @@ static int browser_tabs(int argc,char **argv,const char *const *urls,int count,g
         "#bar {background:#eef1ed;padding:8px 10px;} #bar button {border:0;box-shadow:none;background:none;border-radius:10px;color:#24443d;min-height:28px;min-width:25px;}"
         "#bar button:disabled {color:#a3afa8;} #bar button:hover {background:#dae3dc;}"
         "#bar #stop-recording {background:#a52027;color:white;font-weight:bold;padding:0 10px;} #bar #record {font-weight:500;padding:0 8px;}"
+        "#find {background:#f4f6f3;padding:6px 12px;border-bottom:1px solid #d7e0d9;color:#295348;}"
+        "#find entry {border:1px solid #92b7a8;border-radius:8px;box-shadow:none;}"
         "#brand {color:#0c5647;font-size:18px;font-weight:bold;padding:0 12px 0 6px;}"
         "#url {color:#1c3933;background:white;border:1px solid #d7e0d9;border-radius:18px;padding:2px 14px;box-shadow:none;font-size:14px;}"
         "#url:focus {border-color:#337c6c;} #info {padding:4px 14px;background:#eef1ed;color:#506762;font-size:12px;}"
@@ -849,10 +986,11 @@ static int browser_tabs(int argc,char **argv,const char *const *urls,int count,g
     button(bar,"view-refresh-symbolic","Reload (Ctrl + R)",G_CALLBACK(reload),a);
     button(bar,"go-home-symbolic","Start (Alt + Home)",G_CALLBACK(home),a);
     a->address=gtk_entry_new();gtk_widget_set_name(a->address,"url");
-    gtk_entry_set_placeholder_text(GTK_ENTRY(a->address),"Open an address or local file");
+    gtk_entry_set_placeholder_text(GTK_ENTRY(a->address),"Open an address or local file  ·  Ctrl + K to search");
     gtk_entry_set_max_length(GTK_ENTRY(a->address),LILT_MAX_URI);
     gtk_box_pack_start(GTK_BOX(bar),a->address,TRUE,TRUE,6);
     g_signal_connect(a->address,"activate",G_CALLBACK(address_go),a);
+    button(bar,"edit-find-symbolic","Find in page (Ctrl + F)",G_CALLBACK(find_toolbar),a);
     button(bar,"list-add-symbolic","New tab (Ctrl + T)",G_CALLBACK(more),a);
     a->record_button=gtk_button_new_with_label("Record");
     gtk_widget_set_name(a->record_button,"record");

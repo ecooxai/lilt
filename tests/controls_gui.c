@@ -124,7 +124,17 @@ static gboolean drive(gpointer unused){
         gtk_text_buffer_set_text(gtk_text_view_get_buffer(GTK_TEXT_VIEW(t->editor)),"C programming",-1);
         shortcut(a,GDK_KEY_Return,GDK_CONTROL_MASK);break;
     case 17:g_assert_cmpstr(t->doc->title,==,"Multiline received");
-        g_assert_true(g_str_has_suffix(t->doc->url,"/search?q=C+programming"));passed=TRUE;
+        g_assert_true(g_str_has_suffix(t->doc->url,"/search?q=C+programming"));
+        {char *u=resolve_url(t->url,"/start");navigate(t,u,TRUE);g_free(u);}break;
+    case 18:
+        if(t->refresh_hook&&strcmp(t->doc->title,"Refresh destination")){phase--;break;}
+        g_assert_cmpstr(t->doc->title,==,"Refresh destination");
+        g_assert_cmpuint(t->redirects,==,2);
+        g_assert_cmpstr(g_ptr_array_index(t->history,t->index),==,t->url);
+        g_assert_true(g_str_has_suffix(g_ptr_array_index(t->history,t->index-1),"/search?q=C+programming"));
+        g_assert_cmpuint(t->refresh_hook,>,0);shortcut(a,GDK_KEY_Escape,0);
+        g_assert_cmpuint(t->refresh_hook,==,0);g_assert_null(t->automatic_target);
+        passed=TRUE;
         gtk_widget_destroy(a->window);return G_SOURCE_REMOVE;
     }
     return G_SOURCE_CONTINUE;

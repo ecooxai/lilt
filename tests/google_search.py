@@ -57,9 +57,13 @@ try:
     report["submitted"]=stamp();x("key","ctrl+Return")
     time.sleep(.65)
     end=time.monotonic()+19
-    while time.monotonic() < end and x("getwindowname",wid).lower().startswith("https://"):
+    last=None
+    while time.monotonic() < end:
+        title=x("getwindowname",wid)
+        if title!=last:
+            last=title;stable=time.monotonic()
+        if not title.lower().startswith("https://") and time.monotonic()-stable>=1.6:break
         time.sleep(.2)
-    time.sleep(.45)
     capture("03","After submit; must show real results to qualify")
     x("key","Page_Down");time.sleep(.4)
     capture("04","Visible lower page")

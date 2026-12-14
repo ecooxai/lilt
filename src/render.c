@@ -169,6 +169,7 @@ static void flush(Flow *f){
     Item *op=emit(f->frame,PAINT_TEXT,f->parent,f->x+shift,f->y,width,height);
     op->layout=layout;
     record_links(f,layout,f->x+shift,f->y);
+    if(!f->parent->style.invisible)find_matches(f->frame->doc,layout,f->y);
     f->y+=height;
     g_string_truncate(f->text,0);
     g_array_set_size(f->spans,0);
@@ -526,6 +527,7 @@ static void paint(Frame *f,Item *op){
     if(s->radius>0)cairo_restore(cr);
 }
 void render(Document *d,cairo_t *cr,int width,int height){
+    if(d->find_y)g_array_set_size(d->find_y,0);
     g_array_set_size(d->links,0);g_ptr_array_set_size(d->controls,0);
     compute_styles(d,width,height);
     cairo_save(cr);

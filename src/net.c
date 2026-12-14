@@ -41,7 +41,7 @@ char *navigation_url(const char *base,const char *uri){
 }
 void free_response(Response *r){
     if(!r)return;
-    g_free(r->url);g_free(r->mime);g_clear_pointer(&r->body,g_bytes_unref);g_free(r);
+    g_free(r->url);g_free(r->mime);g_free(r->refresh);g_clear_pointer(&r->body,g_bytes_unref);g_free(r);
 }
 static GBytes *read_bounded(GInputStream *stream,gsize limit,GCancellable *c,GError **err){
     GByteArray *b=g_byte_array_sized_new(8192);
@@ -126,6 +126,8 @@ static Response *request(const char *uri,const char *resource_owner,gsize limit,
         }
         const char *mime=soup_message_headers_get_content_type(headers,NULL);
         r->mime=g_strdup(mime?mime:"text/plain");
+        const char *refresh=soup_message_headers_get_one(headers,"Refresh");
+        if(!resource_owner&&refresh&&strlen(refresh)<=LILT_MAX_URI)r->refresh=g_strdup(refresh);
         r->body=read_bounded(is,limit,c,err);g_object_unref(is);g_object_unref(msg);
         if(!r->body)goto fail;
         return r;

@@ -100,6 +100,39 @@ static void text_render(void){
         cairo_surface_destroy(sa);cairo_surface_destroy(sb);free_document(a);free_document(b);
     }
 }
+static void navigation(void){
+    char *target=address_target("? C++ / café");
+    g_assert_cmpstr(target,==,"https://www.google.com/search?q=C%2B%2B%20%2F%20caf%C3%A9");g_free(target);
+    g_assert_null(address_target("? "));
+    g_assert_null(address_target("private path not a URL"));
+    Document *d=from("<template><meta http-equiv=refresh content='0;/wrong'></template>"
+        "<noscript><meta http-equiv='Refresh' content=\"0; URL='../search?x=a&amp;b=c'\"></noscript>");
+    guint wait=10;
+    target=document_refresh(d,NULL,&wait);
+    g_assert_cmpuint(wait,==,0);g_assert_cmpstr(target,==,"https://example.org/search?x=a&b=c");g_free(target);
+    target=document_refresh(d," 2.75 ; URL = /instead",&wait);g_assert_cmpuint(wait,==,2);
+    g_assert_cmpstr(target,==,"https://example.org/instead");g_free(target);free_document(d);
+    d=from("<title>Page</title>");
+    const char *deny[]={"-1; /other","0;https://example.net/","0;http://example.org/plain","0, javascript:alert(1)",
+                         "0 ; URL=file:///tmp/sample","0","4;","0;document.html","36500;URL=slow"};
+    for(guint i=0;i<G_N_ELEMENTS(deny);i++)g_assert_null(document_refresh(d,deny[i],&wait));
+    free_document(d);
+}
+static void find_page(void){
+    Document *d=from("<p>CAFÉ [a.b] cafe</p><p style='display:none'>café</p>"
+                     "<div style='height:520px'></div><p>café</p>");
+    find_start(d,"café");cairo_surface_t *s=paint(d);cairo_surface_destroy(s);
+    g_assert_cmpuint(d->find_y->len,==,2);
+    g_assert_cmpfloat(g_array_index(d->find_y,double,1),>,500);
+    find_start(d,"[a.b]");s=paint(d);cairo_surface_destroy(s);
+    g_assert_cmpuint(d->find_y->len,==,1);
+    find_start(d,"");g_assert_null(d->find_pattern);free_document(d);
+    GString *text=g_string_new("<div>");
+    for(int i=0;i<700;i++)g_string_append(text,"x ");
+    d=from(text->str);g_string_free(text,TRUE);find_start(d,"x");
+    s=paint(d);cairo_surface_destroy(s);g_assert_cmpuint(d->find_y->len,==,LILT_MATCH_LIMIT);
+    free_document(d);
+}
 static void colors(void){
     GdkRGBA c;
     struct vector {const char *input; double r,g,b,a;} cases[]={
@@ -195,6 +228,8 @@ static void many(void){
 int main(int argc,char **argv){
     g_test_init(&argc,&argv,NULL);
     g_test_add_func("/lilt/dom",dom);g_test_add_func("/lilt/url",href);g_test_add_func("/lilt/css",css);
+    g_test_add_func("/lilt/navigate",navigation);
+    g_test_add_func("/lilt/find",find_page);
     g_test_add_func("/lilt/color",colors);
     g_test_add_func("/lilt/layers",media_layers);
     g_test_add_func("/lilt/text-render",text_render);

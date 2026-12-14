@@ -21,8 +21,18 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path=="/search?q=C+programming":
             body=b"<title>Multiline received</title><p>OK</p>"
             mime="text/html"
+        elif self.path=="/start":
+            body=b"<title>Refresh source</title><noscript><meta http-equiv=refresh content='0; URL=/header'></noscript>"
+            mime="text/html"
+        elif self.path=="/header":
+            body=b"<title>Refresh header</title>"
+            mime="text/html"
+        elif self.path=="/done":
+            body=b"<title>Refresh destination</title><meta http-equiv=refresh content='5; URL=/never'>"
+            mime="text/html"
         else:self.send_error(404);return
         self.send_response(200);self.send_header("Content-Type",mime)
+        if self.path=="/header":self.send_header("Refresh","0;url=/done")
         self.send_header("Content-Length",str(len(body)));self.end_headers()
         self.wfile.write(body)
     def log_message(self,*args):pass
@@ -37,5 +47,5 @@ with ThreadingHTTPServer(("127.0.0.1",0),Handler) as server:
     server.shutdown()
 assert not p.returncode,(p.returncode,seen)
 assert seen==["/","/results?q=C%2B%2B+%2F+%CE%B1&format=film&cc=yes&mode=search&source=lilt","/",
-"/fixture.mp4","/fixture.mp4","/results?q=second&format=all&source=lilt","/search?q=C+programming"],seen
-print(f"18 GUI states, 7 verified requests (no video preload), {time.monotonic()-start:.3f}s")
+"/fixture.mp4","/fixture.mp4","/results?q=second&format=all&source=lilt","/search?q=C+programming","/start","/header","/done"],seen
+print(f"19 GUI states, 10 verified requests (no video preload), {time.monotonic()-start:.3f}s")

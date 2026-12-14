@@ -10,10 +10,11 @@
 #define LILT_MAX_HEIGHT 1000000
 #define LILT_MAX_TEXT 500000
 #define LILT_MAX_URI 8192
+#define LILT_MATCH_LIMIT 500u
 
 typedef struct Document Document;
 typedef struct {
-    char *url, *mime;
+    char *url, *mime, *refresh;
     GBytes *body;
     long status;
 } Response;
@@ -54,6 +55,9 @@ typedef struct { double x,y,w,h; const char *href; } Link;
 struct Document {
     GPtrArray *nodes, *rules, *controls;
     GArray *links;
+    GRegex *find_pattern;
+    GArray *find_y;
+    guint find_active;
     GHashTable *layers;
     Node *root,*body, *html;
     char *title,*url,*base;
@@ -62,6 +66,9 @@ struct Document {
     size_t text_bytes,work,pseudo_count,generated_bytes;
     int image_count, script_status;
 };
+void find_start(Document *d,const char *text);
+void find_clear(Document *d);
+void find_matches(Document *d,PangoLayout *layout,double y);
 const char *attr(const Node *node,const char *key);
 gboolean tag(const Node *node,const char *name);
 Document *parse_document(const char *url,const char *source,size_t size);
@@ -77,6 +84,8 @@ const char *link_at(Document *doc,double x,double y);
 gboolean snapshot(Document *doc,const char *path,int width,int height,GError **err);
 char *resolve_url(const char *base,const char *uri);
 char *navigation_url(const char *base,const char *uri);
+char *document_refresh(Document *d,const char *header,guint *delay);
+char *address_target(const char *text);
 Response *fetch(const char *uri,GCancellable *cancel,GError **err);
 void free_response(Response *r);
 void load_resources(Document *doc,GCancellable *cancel);

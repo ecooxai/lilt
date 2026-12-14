@@ -18,7 +18,7 @@ const char *start_page=
 "</style></head><body><main>\n"
 "<header>● &nbsp; LILT &nbsp; / &nbsp; EARLY PREVIEW</header>\n"
 "<h1>Where to?</h1>\n"
-"<p>Open an address with Ctrl + L, or choose a starting point below.</p>\n"
+"<p>Ctrl + L for an address, Ctrl + K for Google, Ctrl + F to find on this page.</p>\n"
 "<section><h2>A quieter page.</h2>\n"
 "<p>Explore plain HTML, styled text and images with a new engine written in C.</p>\n"
 "<nav><a href=\"https://example.org/\">Example.org ↗</a> &nbsp; · &nbsp; <a href=\"https://www.iana.org/domains/reserved\">IANA domains ↗</a></nav></section>\n"
