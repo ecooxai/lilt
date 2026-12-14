@@ -64,6 +64,9 @@ static int module_attributes(JSContext *c,void *unused,JSValueConst attributes){
 static int program_eval(JSContext *c,JSRuntime *rt,unsigned i){
 #ifdef LILT_ENTRY_FRAME
     trial_metrics->attempted++;
+#ifdef LILT_BUNDLE_FRAME
+    trial_current_program=i;
+#endif
 #endif
     ProgramInfo *s=&program_info[i];JSValue value;
     if(s->kind<MODULE_ENTRY){

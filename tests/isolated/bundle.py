@@ -22,7 +22,7 @@ def final(doc,assets):
     for datum in assets:
         require(len(combined)-16+len(datum)<=MAX)
         combined+=datum
-    struct.pack_into('=III',combined,4,4,len(combined)-16,len(assets)+1)
+    struct.pack_into('=III',combined,4,5,len(combined)-16,len(assets)+1)
     return combined
 
 def source(doc,authorization,left,due):
@@ -52,9 +52,21 @@ def source(doc,authorization,left,due):
 def record(url,body,mime=b'text/javascript',hop=0):
     return struct.pack('=6I',200,hop,len(url),len(mime),0,len(body))+url+mime+body
 
+def explain(diagnostic):
+    import re
+    words=['n/a']+re.findall(r'"([A-Za-z_0-9]+)"',Path(__file__).with_name('apis.inc').read_text())
+    require(len(words)<=161)
+    items=[]
+    for field in diagnostic:
+        if not field:continue
+        step,why,api,frame=(field>>s & 255 for s in (0,8,16,24))
+        require(api<len(words))
+        items.append([step,why,words[api],('no frame','inline','external','label only')[frame]])
+    return items
+
 def tests(cmd,scmd,fixed):
     check(scmd,fixed[SCAN.name])
-    raw=checks(BINARY,cmd,fixed[BINARY.name],version=4)
+    raw=checks(BINARY,cmd,fixed[BINARY.name],version=5)
     script=b"document.getElementById('marker').textContent='Ready';document.title='Rendered';"
     sri=b'sha256-'+base64.b64encode(hashlib.sha256(script).digest())
     main=SCRIPT.replace(b'defer',b'integrity="'+sri+b'"')
@@ -64,9 +76,11 @@ def tests(cmd,scmd,fixed):
     expected=ORIGIN+validate(doc,entries[0])
     good=record(expected,script)
     cases={}
-    def case(name,doc,items,works):
+    def case(name,doc,items,works,entry_denied=False):
         out=probe(BINARY,cmd,fixed[BINARY.name],final(doc,items))
-        if works:
+        if entry_denied:
+            require(out[:8]==(3,0,0,0,0,0,9,0) and not any(out[8:]),(name,out))
+        elif works:
             require(out[:7]==(0,1,1,0,0,0,31) and out[7]==1,(name,out))
         else:
             require(out[0]!=0 and not out[7] and not out[6],(name,out))
@@ -80,7 +94,17 @@ def tests(cmd,scmd,fixed):
     case('extra body',doc,[good,good],False)
     case('changed policy',doc.replace(b"'self'",b"'none'"),[good],False)
     case('changed script reference',doc.replace(b'one.js',b'two.js'),[good],False)
-    print('PASS',len(cases),'isolated delivery cases; exact positive and no-VM refusals',flush=True)
+    case('default source refuses',example(main,"script-src 'nonce-Qmx1ZQ==', default-src 'none'"),[good],False)
+    case('strict cannot use host alone',example(main,"script-src 'nonce-Qmx1ZQ==', script-src 'strict-dynamic' https:"),[good],False,True)
+    case('wrong strict nonce',example(main,"script-src 'nonce-Qmx1ZQ==', script-src 'strict-dynamic' 'nonce-eA==' https:"),[good],False)
+    inline=b'<script nonce="Qmx1ZQ==">\nlet sample={};\nsample.getBoundingClientRect();\n</script>'
+    sample=example(inline+SCRIPT,policy="script-src 'strict-dynamic' 'nonce-Qmx1ZQ=='")
+    out=probe(BINARY,cmd,fixed[BINARY.name],final(sample,[record(expected,b"let control={}; control.querySelector();")]))
+    hints=explain(out[15:])
+    require(out[:6]==(0,2,2,0,0,2) and hints==[[1,24,'getBoundingClientRect','inline'],
+            [2,24,'querySelector','external']],('synthetic diagnosis',out[:7],hints))
+    cases['numeric-only labels']=list(out)
+    print('PASS',len(cases),'isolated delivery cases; checked delivery and bounded numeric diagnosis',flush=True)
     require(fixed==pin())
     return raw,cases
 def trial(which,cmd,scmd,fixed):
@@ -104,14 +128,14 @@ def trial(which,cmd,scmd,fixed):
     print(which,'HTTPS bodies',len(resources),'response record sizes',[len(x) for x in resources],flush=True)
     blob=final(doc,resources)
     before=time.monotonic()
-    rc,n,accepted,missing,denied,faults,phase,called,idx,kind,changes,videos,links,stop,nodes=probe(BINARY,cmd,fixed[BINARY.name],blob)
+    rc,n,accepted,missing,denied,faults,phase,called,idx,kind,changes,videos,links,stop,nodes,*diagnostic=probe(BINARY,cmd,fixed[BINARY.name],blob)
     require(not (phase&2) or (phase&1))
     require(not (phase&4) or ((phase&3)==3))
     require(fixed==pin())
     now=datetime.now(timezone.utc)
     r=dict(meta,utc=now.isoformat(),pacific=now.astimezone(timezone(-timedelta(hours=8))).isoformat(),
         elapsed_seconds=round((now-START).total_seconds(),3),wall_s=round(time.monotonic()-started,3),
-        realm_s=round(time.monotonic()-before,3),status=rc,frame_version=4,candidates=n,
+        realm_s=round(time.monotonic()-before,3),status=rc,frame_version=5,candidates=n,diagnostic=explain(diagnostic),
         external=summary,https_external_sizes=[len(x) for x in resources],bytes=len(blob),
         admitted=accepted,external_missing=missing,denied=denied,js_dispatched=called,
         first_issue_script=idx,first_issue_family=kind,reported_errors=faults,commit_blocker=stop,
@@ -120,6 +144,7 @@ def trial(which,cmd,scmd,fixed):
         accepted_media_requests=0,advancing_frames=0)
     print(which,'status',rc,'dispatched',called,'admitted',accepted,'errors',faults,'first',idx,kind,
           'stage',phase,'stop',stop,'rows',changes,'video/links',videos,links,flush=True)
+    print(which,'issue hints',r['diagnostic'],flush=True)
     return r
 
 def main():

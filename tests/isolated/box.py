@@ -58,7 +58,7 @@ def probe(binary,cmd,digest,payload,timeout=4.5):
     bundle=binary.name=='lilt-bundle'
     v2=binary.name=='lilt-page' or scan or bundle
     expected_ready=(iso.READY[0],3 if scan else 2,iso.READY[2],64) if v2 else iso.READY
-    if bundle:expected_ready=(iso.READY[0],4,12*1024*1024,64)
+    if bundle:expected_ready=(iso.READY[0],5,12*1024*1024,96)
     size=expected_ready[-1]
     due=time.monotonic()+timeout
     p=subprocess.Popen(cmd,cwd='/',env={},close_fds=True,stdin=subprocess.PIPE,stdout=subprocess.PIPE,
@@ -78,7 +78,7 @@ def probe(binary,cmd,digest,payload,timeout=4.5):
         raw=iso.take(p,size+1,due)
         result=p.wait(timeout=max(.05,due-time.monotonic()))
         require(result==0 and len(raw)==size,('worker result',result,len(raw)))
-        answer=struct.unpack('=16I' if v2 else '=8I',raw)
+        answer=struct.unpack('=24I' if bundle else '=16I' if v2 else '=8I',raw)
         require(answer[0]==iso.DONE and answer[1]<=4 and answer[2]<=96 and
             answer[2]==sum(answer[3:6]) and answer[6]<=96 and answer[7]<=31,'result values')
         require(not (Path('/proc')/str(target)).exists(),'worker reaping')
@@ -88,9 +88,18 @@ def probe(binary,cmd,digest,payload,timeout=4.5):
             require(n<=7 and tuple(sorted(set(offsets)))==offsets and
                     all(0<x<len(payload) for x in offsets) and not any(answer[8+n:]),'manifest offsets')
         elif v2:
-            started,idx,kind,changes,videos,links,commit,nodes=answer[8:]
+            started,idx,kind,changes,videos,links,commit,nodes=answer[8:16]
             require(idx<=started<=answer[3] and kind<=63 and changes<=256 and videos<=65536 and
                     links<=65536 and commit<=27 and nodes<=256,'diagnostic bounds')
+            if bundle:
+                last=0;ended=False
+                for field in answer[16:]:
+                    if not field:ended=True;continue
+                    step,why,api,frame=(field>>s & 255 for s in (0,8,16,24))
+                    require(not ended and last<=step<=started and 1<=why<=63 and api<=160 and frame<=3,'issue vocabulary')
+                    if not last:require((step,why)==(idx,kind))
+                    last=step
+                require(bool(answer[16])==bool(kind))
         return answer[1:]
     finally:
         if p.poll() is None:p.kill()

@@ -42,6 +42,14 @@ def checks(binary,cmd,digest,version=2):
     run('exact origin, two effective script lists',shipped(GOOD,paired+", script-src 'unsafe-inline'"),(0,1,1,0,0,0,31))
     run('exact origin, blocking list',shipped(GOOD,paired+", script-src 'none'"),(0,1,0,0,1,0,0))
     run('missing qualifying nonce',shipped(GOOD,"script-src 'unsafe-inline'"),(3,0,0,0,0,0,9))
+    import base64,hashlib,re
+    body=re.search(r'<script[^>]*>(.*?)</script>',GOOD,re.S)[1].encode('utf8')
+    body_sha=base64.b64encode(hashlib.sha256(body).digest()).decode()
+    run('matching hash layer',shipped(GOOD,paired+", script-src 'sha256-"+body_sha+"'"),(0,1,1,0,0,0,31))
+    run('hash layer wrong',shipped(GOOD,paired+", script-src 'sha256-QVZB' 'unsafe-inline'"),(0,1,0,0,1,0,0))
+    run('self is not inline permission',shipped(GOOD,paired+", script-src 'self'"),(0,1,0,0,1,0,0))
+    run('fallback blocks inline',shipped(GOOD,paired+", default-src https:"),(0,1,0,0,1,0,0))
+    run('ambiguous fallback',shipped(GOOD,paired+", default-src 'strict-dynamic' 'unsafe-inline'"),(3,0,0,0,0,0,9))
     info=GOOD.replace('const marker',"""const meta=document.createElement('meta');
     meta.setAttribute('name','description');meta.setAttribute('content','sample');
     document.head.appendChild(meta);

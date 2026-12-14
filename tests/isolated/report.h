@@ -1,0 +1,114 @@
+#ifndef LILT_DIAGNOSTIC_REPORT_H
+#define LILT_DIAGNOSTIC_REPORT_H
+#include "quickjs.h"
+#include <glib.h>
+/* Non-authoritative debugging hints only. The table is compile-time,
+ * consists exclusively of web-platform API names, and is NEVER extended
+ * from page content. Stack, bytes, positions and exception text never leave
+ * the disconnected process. Inspect native data, not JS accessors. */
+static unsigned trial_current_program;
+static const char *const diagnostic_names[]={
+#include "apis.inc"
+};
+_Static_assert(sizeof diagnostic_names/sizeof diagnostic_names[0]<=160,"API vocabulary");
+
+static unsigned near_api(const char *s,size_t n,size_t cursor){
+    if(cursor>n)return 0;
+    const size_t lo=cursor>32?cursor-32:0,hi=cursor+18<n?cursor+18:n;
+    unsigned best=0;size_t distance=26;
+    for(size_t i=lo;i<hi;){
+        if(!g_ascii_isalpha(s[i])&&s[i]!='_'){i++;continue;}
+        size_t pos=i;
+        while(i<n&&(g_ascii_isalnum(s[i])||s[i]=='_'||s[i]=='$'))i++;
+        if(pos&&(g_ascii_isalnum(s[pos-1])||s[pos-1]=='_'||s[pos-1]=='$'))continue;
+        size_t d=cursor<pos?pos-cursor+3:cursor>i?cursor-i:0;
+        if(d>=distance)continue;
+        for(unsigned k=0;k<G_N_ELEMENTS(diagnostic_names);k++){
+            const char *name=diagnostic_names[k];
+            if(i-pos==strlen(name)&&!memcmp(s+pos,name,i-pos)){
+                best=k+1;distance=d;break;
+            }
+        }
+    }
+    return best;
+}
+static unsigned coordinate(const char **p){
+    unsigned n=0;
+    while(g_ascii_isdigit(**p)){
+        if(n>8*1024*1024u)return 0;
+        n=n*10u+(unsigned)(**p-'0');(*p)++;
+    }
+    return n;
+}
+static unsigned frame_api(const char *trace,const ScriptPage *document,const ProgramInfo *info,
+                          const char *body,unsigned *frame){
+    const char *p=strchr(trace,'(');
+    if(!p||trial_current_program>=document->scripts)return 0;
+    ++p;
+    unsigned idx=trial_current_program;size_t prefix=0;
+    for(unsigned j=0;j<document->scripts;j++){
+        if(!*info[j].url)continue;
+        size_t n=strlen(info[j].url);
+        if(!strncmp(p,info[j].url,n)&&p[n]==':'){prefix=n;idx=j;*frame=2;break;}
+    }
+    if(!prefix){
+        size_t n=strlen(document->address);
+        if(!n||*info[idx].url||strncmp(p,document->address,n)||p[n]!=':')return 0;
+        prefix=n;*frame=1;
+    }
+    p+=prefix+1;
+    unsigned line=coordinate(&p);if(!line||*p!=':')return 0;
+    p++;
+    unsigned column=coordinate(&p);if(!column||*p!=')')return 0;
+    const char *s=body+document->offsets[idx];
+    const char *end=body+document->offsets[idx+1]-1;
+    while(line>1){
+        const char *next=memchr(s,'\n',(size_t)(end-s));
+        if(!next)return 0;
+        s=next+1;line--;
+    }
+    const char *z=memchr(s,'\n',(size_t)(end-s));
+    if(z)end=z;
+    const char *cur=s;
+    while(cur<end&&column>1){
+        if((unsigned char)*cur>=0xf0&&column>2)column--;
+        cur=g_utf8_next_char(cur);column--;
+    }
+    return column==1&&cur<=end?near_api(s,(size_t)(end-s),(size_t)(cur-s)):0;
+}
+static unsigned frame_slot(JSContext *c,JSValueConst exception,const ScriptPage *doc,
+                           const ProgramInfo *info,const char *body,unsigned *kind){
+    if(!JS_IsError(c,exception))return 0;
+    JSAtom key=JS_NewAtom(c,"stack");
+    if(key==JS_ATOM_NULL){JS_FreeValue(c,JS_GetException(c));return 0;}
+    JSPropertyDescriptor d={0};
+    int found=JS_GetOwnProperty(c,&d,exception,key);
+    JS_FreeAtom(c,key);
+    if(found<0)JS_FreeValue(c,JS_GetException(c));
+    if(found<=0)return 0;
+    unsigned slot=0;
+    if(JS_IsString(d.value)){
+        size_t n=0;
+        const char *trace=JS_ToCStringLen(c,&n,d.value);
+        if(trace){
+            if(n<=32768)slot=frame_api(trace,doc,info,body,kind);
+            JS_FreeCString(c,trace);
+        }else JS_FreeValue(c,JS_GetException(c));
+    }
+    JS_FreeValue(c,d.value);JS_FreeValue(c,d.getter);JS_FreeValue(c,d.setter);
+    return slot;
+}
+static void entry_report(JSContext *c,JSValueConst exception,const char *message,
+                         const ScriptPage *doc,const ProgramInfo *info,const char *body){
+    unsigned slot=0;
+    while(slot<G_N_ELEMENTS(trial_metrics->reports)&&trial_metrics->reports[slot])slot++;
+    if(slot>=G_N_ELEMENTS(trial_metrics->reports))return;
+    unsigned frame=0,code=entry_family(message);
+    unsigned api=frame_slot(c,exception,doc,info,body,&frame);
+    if(!slot){
+        trial_metrics->issue_index=trial_metrics->attempted;
+        trial_metrics->issue_kind=code;
+    }
+    trial_metrics->reports[slot]=trial_metrics->attempted|(code<<8)|(api<<16)|(frame<<24);
+}
+#endif

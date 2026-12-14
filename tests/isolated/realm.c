@@ -3,7 +3,7 @@
 extern ObserverResult *trial_metrics;
 /* Numeric families only: no JS message, stack, exception or URL leaves the
  * sealed realm. Classifications are hints, never a test oracle. */
-static void entry_classify(const char *message){
+static unsigned entry_family(const char *message){
     static const char *const groups[]={
         "performance","localStorage","sessionStorage","location","trustedTypes",
         "matchMedia","getComputedStyle","requestIdleCallback","XMLHttpRequest","fetch",
@@ -16,12 +16,19 @@ static void entry_classify(const char *message){
         "cookie","appendChild","setAttribute","insertBefore","append","userAgentData","document",
         "history","style","contains","postMessage","canvas","HTMLElement","parentNode","getBoundingClientRect"
     };
-    trial_metrics->issue_index=trial_metrics->attempted;
-    trial_metrics->issue_kind=63;
-    /* Prefer API exceptions to the generic Error class name. */
-    for(unsigned pass=0;pass<2;pass++)for(unsigned i=0;i<sizeof groups/sizeof groups[0];i++){
-        if((i>=18&&i<25)!=(pass==1))continue;
-        if(strstr(message,groups[i])){trial_metrics->issue_kind=i+1;return;}
+    /* Prefer API or issue families over the generic error class. */
+    for(unsigned pass=0;pass<3;pass++)for(unsigned i=0;i<sizeof groups/sizeof groups[0];i++){
+        unsigned priority=(i>=18&&i<23)?2:(i>=23&&i<25)?1:0;
+        if(pass==priority&&strstr(message,groups[i]))return i+1;
     }
+    return 63;
 }
+#ifdef LILT_BUNDLE_FRAME
+#include "report.h"
+#else
+static void entry_classify(const char *message){
+    trial_metrics->issue_index=trial_metrics->attempted;
+    trial_metrics->issue_kind=entry_family(message);
+}
+#endif
 #include "tests/observer/realm.c"

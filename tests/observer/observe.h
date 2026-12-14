@@ -5,7 +5,7 @@
 enum {
     OBS_READY=0x4f425231u, OBS_MAGIC=0x4f424931u, OBS_DONE=0x4f424f31u,
 #if defined(LILT_BUNDLE_FRAME)
-    OBS_VERSION=4,
+    OBS_VERSION=5,
 #elif defined(LILT_SCAN_FRAME)
     OBS_VERSION=3,
 #elif defined(LILT_ENTRY_FRAME)
@@ -31,9 +31,15 @@ typedef struct {
     uint32_t open_end[8];
 #elif defined(LILT_ENTRY_FRAME)
     uint32_t attempted,issue_index,issue_kind,mutations,video_nodes,link_nodes,commit_stage,entry_nodes;
+#ifdef LILT_BUNDLE_FRAME
+    /* Up to eight numeric-only compatibility hints. No stack, text or URL. */
+    uint32_t reports[8];
+#endif
 #endif
 } ObserverResult;
-#ifdef LILT_ENTRY_FRAME
+#ifdef LILT_BUNDLE_FRAME
+_Static_assert(sizeof(ObserverInput)==16&&sizeof(ObserverResult)==96,"isolated bundle ABI");
+#elif defined(LILT_ENTRY_FRAME)
 _Static_assert(sizeof(ObserverInput)==16&&sizeof(ObserverResult)==64,"entry ABI");
 #else
 _Static_assert(sizeof(ObserverInput)==16&&sizeof(ObserverResult)==32,"observer ABI");
