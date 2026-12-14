@@ -473,6 +473,15 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   optimized Python; both run variants recorded in
   evidence/standards/broker51.json. No production changes, network JS, paint
   or browser-site milestone.
+- f8372e4 61/100: DOM mutation microtasks and observable node identity.
+  Pinned MutationObserver 0 to 65/65 normal returns: 53 with assertions and
+  12 no-throw, matching Chrome. Includes text replacement, subtree removals
+  and nested callback checks. 22 local checks and 239 script bridge checks
+  plus 568 trial documents. Initial external CPU flag stopped gate; repeated
+  after 20s clear, smoke 52.987s, 580.26 MiB sampled PSS, 63.145 MiB writes,
+  no flags. Sixteen paired comparisons: evidence/standards/mutation52.json.
+  Linux :100 PID 1171723 SHA a8a8b27453f2 confirmed 3 requested HTTP 200
+  tabs, no remote scripts.
 
 ## Next priorities
 

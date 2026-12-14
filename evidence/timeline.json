@@ -891,6 +891,17 @@
       "pacific": "2026-12-14 08:29:43 PST",
       "elapsed_seconds": 26856,
       "elapsed": "07:27:36"
+    },
+    {
+      "commit": "f8372e433cbcc47a937c845edd09d52569682fec",
+      "score": 61,
+      "title": "DOM mutation microtasks and observable node identity",
+      "proof": "Pinned MutationObserver 0 to 65/65 normal returns: 53 with assertions and 12 no-throw, matching Chrome. Includes text replacement, subtree removals and nested callback checks. 22 local checks and 239 script bridge checks plus 568 trial documents. Initial external CPU flag stopped gate; repeated after 20s clear, smoke 52.987s, 580.26 MiB sampled PSS, 63.145 MiB writes, no flags. Sixteen paired comparisons: evidence/standards/mutation52.json. Linux :100 PID 1171723 SHA a8a8b27453f2 confirmed 3 requested HTTP 200 tabs, no remote scripts.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 16:46:54 UTC",
+      "pacific": "2026-12-14 08:46:54 PST",
+      "elapsed_seconds": 27887,
+      "elapsed": "07:44:47"
     }
   ],
   "visuals": [
