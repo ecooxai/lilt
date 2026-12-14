@@ -8,6 +8,7 @@
 
 void run_fixture_scripts(Document *d,gboolean gui,GCancellable *cancel);
 static int acquire_for(Document *d,const Response *r,SoupSession *session,GCancellable *parent,gint64 duration,gsize maximum){
+    d->source_bytes_left=d->source_hops_left=d->source_slots_left=0;
     if(!classic_document(d,r)||g_cancellable_is_cancelled(parent))return 0;
     ResourceBudget budget;
     budget_start(&budget,parent,duration,MIN(maximum,(gsize)PROGRAM),32);
@@ -55,6 +56,9 @@ static int acquire_for(Document *d,const Response *r,SoupSession *session,GCance
         }
         return 0;
     }
+    d->source_bytes_left=budget.left;
+    d->source_hops_left=budget.hops;
+    d->source_slots_left=SCRIPT_LIMIT-approved;
     return (int)accepted;
 }
 static int acquire(Document *d,const Response *r,SoupSession *session,GCancellable *parent){

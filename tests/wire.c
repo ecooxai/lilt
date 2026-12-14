@@ -4,6 +4,11 @@
 #include <stdio.h>
 
 int main(void){
+    ScriptReady ready=ready_for(0);
+    assert(ready_match(&ready,0)&&!ready_match(&ready,1));
+    ready.abi--;assert(!ready_match(&ready,0));ready.abi++;
+    ready.mode|=SCRIPT_FIXTURE;assert(!ready_match(&ready,0));
+    ready=ready_for(1);ready.capacity++;assert(!ready_match(&ready,1));
     static ScriptPage p;
     p.document_id=73;
     p.abi=SCRIPT_ABI;

@@ -8,6 +8,7 @@
 #include "identity.h"
 #include "controls.h"
 #include "script_wire.h"
+#include "resource_budget.h"
 #include "media/mse/mse.h"
 #include "media_feed.h"
 #include <string.h>
@@ -339,17 +340,28 @@ typedef struct {
     ScriptPage *frame;
     GBytes *video,*audio;
 } ClickState;
-static gboolean expire(gpointer proc){
-    g_subprocess_force_exit(G_SUBPROCESS(proc));
-    return G_SOURCE_REMOVE;
+/* One monotonic deadline for a whole turn, including the initial handshake,
+ * every broker transaction, IPC, clip delivery and one-shot process exit.
+ * It must work from the CLI with no GTK main context being dispatched. */
+typedef struct { ResourceBudget budget; gulong stop; } ScriptTurn;
+static void expire(GCancellable *sender,gpointer proc){
+    (void)sender;g_subprocess_force_exit(G_SUBPROCESS(proc));
 }
-static GSource *deadline(GSubprocess *proc,guint milliseconds){
-    GSource *s=g_timeout_source_new(milliseconds);
-    g_source_set_callback(s,expire,g_object_ref(proc),g_object_unref);
-    g_source_attach(s,NULL);return s;
+static GCancellable *turn_begin(ScriptTurn *turn,GSubprocess *proc,GCancellable *parent,guint ms){
+    budget_start(&turn->budget,parent,ms*G_TIME_SPAN_MILLISECOND,1,1);
+    turn->stop=g_cancellable_connect(turn->budget.cancel,G_CALLBACK(expire),proc,NULL);
+    return turn->budget.cancel;
 }
-static void deadline_stop(GSource *s){
-    if(s){g_source_destroy(s);g_source_unref(s);}
+static gboolean turn_end(ScriptTurn *turn,GSubprocess *proc,gboolean ok){
+    if(turn->stop)g_cancellable_disconnect(turn->budget.cancel,turn->stop);
+    if(!budget_finish(&turn->budget))ok=FALSE;
+    if(!ok)g_subprocess_force_exit(proc);
+    return ok;
+}
+static gboolean worker_ready(GSubprocess *proc,gboolean interactive,GCancellable *cancel){
+    ScriptReady hello={0};gsize n=0;
+    return g_input_stream_read_all(g_subprocess_get_stdout_pipe(proc),&hello,sizeof hello,&n,cancel,NULL)
+        &&n==sizeof hello&&ready_match(&hello,interactive);
 }
 static gboolean write_pipe(GSubprocess *proc,const void *src,gsize bytes,GCancellable *cancel){
     GOutputStream *out=g_subprocess_get_stdin_pipe(proc);
@@ -492,13 +504,17 @@ static void click_free(gpointer data){
 }
 static void send_click(GTask *task,gpointer source,gpointer data,GCancellable *cancel){
     ClickState *s=data;GSubprocess *proc=G_SUBPROCESS(source);
-    GSource *timer=deadline(proc,1500);
+    ScriptTurn turn;cancel=turn_begin(&turn,proc,cancel,1500);
     gboolean ok=write_pipe(proc,&s->action,sizeof s->action,cancel);
 #ifdef LILT_TEST_NETWORK
     if(ok)ok=pump_fixture(s->action.document_id,s->action.sequence,proc,cancel);
 #endif
     if(ok)ok=receive(proc,s->frame,s->action.document_id,s->action.sequence,TRUE,cancel,&s->video,&s->audio);
-    deadline_stop(timer);g_task_return_boolean(task,ok);
+    g_task_return_boolean(task,turn_end(&turn,proc,ok));
+}
+/* Borrowed; the async waiter retains its own ref. */
+GSubprocess *scripts_worker(const Document *d){
+    return d&&d->session?d->session->proc:NULL;
 }
 void scripts_close(Document *d){
     if(!d||!d->session)return;
@@ -611,17 +627,16 @@ static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
     g_free(worker);g_object_unref(launcher);
     if(!proc){g_free(p);return;}
     ScriptPage *result=g_new0(ScriptPage,1);
-    GSource *timer=interactive?deadline(proc,2500):NULL;
-    gboolean ok=send_document(proc,p,&set,cancel);
+    ScriptTurn turn;cancel=turn_begin(&turn,proc,cancel,2500);
+    gboolean ok=worker_ready(proc,interactive,cancel)&&send_document(proc,p,&set,cancel);
 #ifdef LILT_TEST_NETWORK
     if(ok)ok=trial_bind(doc,proc)&&pump_fixture(doc->origin.document_id,0,proc,cancel);
 #endif
     if(!interactive)g_output_stream_close(g_subprocess_get_stdin_pipe(proc),NULL,NULL);
     g_autoptr(GBytes) video=NULL,audio=NULL;
     if(ok)ok=receive(proc,result,p->document_id,0,interactive,cancel,&video,&audio);
-    deadline_stop(timer);
-    if(!ok)g_subprocess_force_exit(proc);
-    if(!interactive)ok=g_subprocess_wait_check(proc,NULL,NULL)&&ok;
+    if(ok&&!interactive)ok=g_subprocess_wait_check(proc,cancel,NULL);
+    ok=turn_end(&turn,proc,ok);
     if(ok&&result->hidden==p->hidden&&!result->media_action&&!result->media_seek_us&&apply_page(doc,p,result,published,video,audio)){
         doc->script_status=active+!!*p->onload;
         if(gui)for(guint i=p->count;i<result->count;i++)

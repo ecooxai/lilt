@@ -266,6 +266,25 @@ static gboolean drive(gpointer unused){
     case 38:
         g_assert_cmpstr(d->title,==,"Permission ended");assert_frame(t,0);
         g_assert_cmpuint(checked_sources(t),==,0);g_assert_false(gtk_widget_get_visible(a->virtual_badge));
+        studio_select(a,1);permit(t,5);phase=48;break;
+    case 48:
+        choose(t,1);break;
+    case 49:
+        assert_frame(t,1);
+        g_assert_cmpuint(checked_sources(t),==,5);g_assert_true(gtk_widget_get_visible(a->virtual_badge));
+        g_assert_nonnull(scripts_worker(d));
+        g_subprocess_force_exit(scripts_worker(d));break;
+    case 50:
+        if(d->session){phase--;break;}
+        g_assert_cmpuint(t->action_count,==,0);g_assert_cmpuint(t->script_timer,==,0);
+        g_assert_cmpuint(d->synthetic_sources,==,0);assert_frame(t,0);
+        g_assert_cmpuint(checked_sources(t),==,0);g_assert_false(gtk_widget_get_visible(a->virtual_badge));
+        g_assert_cmpstr(t->message,==,"Page script stopped. Reload to retry.");
+        g_print("Worker shutdown: idle input revoked, frame and UI cleared\n");
+        studio_select(a,0);navigate(t,lab,TRUE);break;
+    case 51:
+        g_assert_nonnull(d->session);g_assert_cmpstr(d->title,==,"Input lab");
+        g_assert_cmpuint(checked_sources(t),==,0);
 #endif
         passed=TRUE;gtk_widget_destroy(a->window);return G_SOURCE_REMOVE;
     }

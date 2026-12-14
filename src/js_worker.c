@@ -16,6 +16,7 @@
 #include <time.h>
 #include <unistd.h>
 #include <sys/resource.h>
+#include <sys/mman.h>
 #include <sys/prctl.h>
 #include <sys/syscall.h>
 
@@ -31,7 +32,7 @@ static int interrupt(JSRuntime *rt,void *opaque){
     if(clock_gettime(CLOCK_MONOTONIC,&now))return 1;
     return (now.tv_sec-start.tv_sec)*1000+(now.tv_nsec-start.tv_nsec)/1000000>180;
 }
-static int protect(int interactive){
+static int protect(void){
 #if defined(__x86_64__)
 #define LILT_ARCH AUDIT_ARCH_X86_64
 #elif defined(__aarch64__)
@@ -46,19 +47,28 @@ static int protect(int interactive){
         BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,LILT_ARCH,1,0),
         BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_KILL_PROCESS),
         BPF_STMT(BPF_LD|BPF_W|BPF_ABS,offsetof(struct seccomp_data,nr)),
-        /* No general reading after isolation: interactive workers can only
-         * receive fixed commands through the parent's private stdin pipe. */
+        /* Establish confinement before input. The only I/O channels are
+         * the private stdin/stdout pipes opened by our parent process. */
         BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,__NR_read,0,4),
         BPF_STMT(BPF_LD|BPF_W|BPF_ABS,offsetof(struct seccomp_data,args[0])),
         BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,STDIN_FILENO,0,1),
-        BPF_STMT(BPF_RET|BPF_K,interactive?SECCOMP_RET_ALLOW:(SECCOMP_RET_ERRNO|EPERM)),
+        BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ALLOW),
         BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ERRNO|EPERM),
         BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,__NR_write,0,4),
         BPF_STMT(BPF_LD|BPF_W|BPF_ABS,offsetof(struct seccomp_data,args[0])),
         BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,STDOUT_FILENO,0,1),
         BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ALLOW),
         BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ERRNO|EPERM),
-        ALLOW(exit),ALLOW(exit_group),ALLOW(brk),ALLOW(mmap),ALLOW(munmap),
+        /* QuickJS interprets bytecode. New mappings must be anonymous and
+         * never executable. No file-backed mappings or mprotect authority. */
+        BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,__NR_mmap,0,6),
+        BPF_STMT(BPF_LD|BPF_W|BPF_ABS,offsetof(struct seccomp_data,args[2])),
+        BPF_JUMP(BPF_JMP|BPF_JSET|BPF_K,PROT_EXEC,3,0),
+        BPF_STMT(BPF_LD|BPF_W|BPF_ABS,offsetof(struct seccomp_data,args[3])),
+        BPF_JUMP(BPF_JMP|BPF_JSET|BPF_K,MAP_ANONYMOUS,0,1),
+        BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ALLOW),
+        BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ERRNO|EPERM),
+        ALLOW(exit),ALLOW(exit_group),ALLOW(brk),ALLOW(munmap),
         ALLOW(mremap),ALLOW(madvise),ALLOW(futex),ALLOW(clock_gettime),ALLOW(gettimeofday),
         ALLOW(rt_sigreturn),ALLOW(rt_sigprocmask),ALLOW(getrandom),
         BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ERRNO|EPERM)
@@ -430,12 +440,14 @@ int main(int argc,char **argv){
     if(argc!=1&&!interactive)return 2;
     const struct rlimit cpu={1,1},mem={96u*1024*1024,96u*1024*1024},core={0,0};
     if(setrlimit(RLIMIT_CPU,&cpu)||setrlimit(RLIMIT_AS,&mem)||setrlimit(RLIMIT_CORE,&core))return 9;
-    int channel=interactive;
 #ifdef LILT_TEST_NETWORK
-    channel=1;alarm(12);
+    alarm(12);
 #else
     alarm(interactive?900:2);
 #endif
+    if(protect())return 9;
+    ScriptReady hello=ready_for(interactive);
+    if(transfer(&hello,sizeof hello,1))return 9;
     if(transfer(&page,SCRIPT_HEADER,0)||!wire_identify(&page,FRAME_DOCUMENT,page.document_id,0)||
        page.timer_ms||transfer(page.nodes,page.count*sizeof(JNode),0))return 2;
     if(page.scripts){
@@ -465,7 +477,7 @@ int main(int argc,char **argv){
     JS_SetCanBlock(rt,0);
     JS_SetMemoryLimit(rt,16u*1024*1024);JS_SetMaxStackSize(rt,384u*1024);
     JSContext *c=JS_NewContext(rt);if(!c)return 3;
-    if(clock_gettime(CLOCK_MONOTONIC,&start)||protect(channel))return 9;
+    if(clock_gettime(CLOCK_MONOTONIC,&start))return 9;
     JS_SetInterruptHandler(rt,interrupt,NULL);
     int status=execute(c,rt,interactive);
     JS_FreeContext(c);JS_FreeRuntime(rt);

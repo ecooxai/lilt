@@ -104,7 +104,14 @@ def form(n,other):
         header=POLICY.replace("script-src 'self'","script-src 'self' 'nonce-TGlsdA=='")
         if n=='large-count':code='<script nonce="TGlsdA==">document.title="partial"</script>'*97
         else:code=large_fixture(*((40,1421920,859508) if n=='large-app' else (32,1211786,861500)))[0]
-    if n.startswith("budget-"):
+    if n in ("budget-dynamic","budget-balance"):
+        header=POLICY.replace("script-src 'self'","script-src 'self' 'nonce-TGlsdA=='")
+        code='<script src="/debit.js"></script>' if n=="budget-dynamic" else ''
+        code+="""<script nonce="TGlsdA==">
+        let n=document.createElement('script');n.src='/balance.js';
+        n.onload=()=>document.title='released';n.onerror=()=>document.title='retained debit';
+        document.body.appendChild(n);</script>"""
+    elif n.startswith("budget-"):
         programs={"length":["excess.js"],"status":["missing-big.js","wrong-big.js"],
                   "redirect":["paid.js"],"hops":["hop0.js"]*9,"stopped":[],
                   "deadline":["begin.js","slow.js"],"parent":["begin.js","slow.js"]}
@@ -232,6 +239,8 @@ class Handler(BaseHTTPRequestHandler):
               "denied-media.js":b'navigator.mediaDevices.getUserMedia({video:true}).catch(e=>document.title=e.name);'}
         allow=[]
         if name in PARTS:body=PARTS[name]
+        elif name=='debit.js':status=404;body=b'd'*125000
+        elif name=='balance.js':body=b'/*'+b'x'*32768+b'*/'
         elif name=='chunk-mime.js':mime='text/plain';body=PARTS['chunk-b.js']
         elif name=='chunk-status.js':status=404;body=PARTS['chunk-b.js']
         elif name=='chunk-redirect.js':status=302;where=other+'/chunk-never.js';body=b''
@@ -368,6 +377,9 @@ class Handler(BaseHTTPRequestHandler):
                 "read-post.js":"await fetch('/no-request',{method:'POST'});",
                 "read-missing.js":"const x=await fetch('/gone');document.title=x.ok+':'+x.status+':'+await x.text();",
                 "read-syntax.js":"await (await fetch('/malformed')).json();",
+                "read-aggregate.js":"""document.title='intermediate';
+                  for(let i=0;i<5;i++)await fetch('/short-wait');
+                  document.title='complete';""",
                 "read-batch.js":"""const all=await Promise.allSettled(Array.from({length:9},()=>fetch('/unit')));
                   if(all.slice(0,8).every(x=>x.status==='fulfilled')&&all[8].status==='rejected')document.title='8 reads, 1 refusal';""",
                 "read-credential.js":"""await fetch(window.origin.replace('://','://fixture@')+'/no-request');"""
@@ -376,6 +388,9 @@ class Handler(BaseHTTPRequestHandler):
         elif name=="data?check=A%20B&k=%2B":mime="application/json";body=b'{"test":7}'
         elif name.startswith("echo/"):mime="text/plain";body=self.path.encode()
         elif name=="message":mime="text/plain";body=b"hello"
+        elif name=="short-wait":
+            time.sleep(0.675)
+            mime="text/plain";body=b"short"
         elif name=="unit":mime="text/plain";body=b"unit"
         elif name=="redirect-message":status=302;where="/message";body=b""
         elif name=="outside-data":status=302;where=other+"/other-data";body=b""
@@ -408,10 +423,11 @@ class Handler(BaseHTTPRequestHandler):
         if where:self.send_header("Location",where)
         for value in allow:self.send_header("Access-Control-Allow-Origin",value)
         if name.startswith("peer/"):self.send_header("X-Unlisted","not published")
-        self.end_headers()
-        try:self.wfile.write(body)
+        try:
+            self.end_headers()
+            self.wfile.write(body)
         except (ConnectionResetError,BrokenPipeError,ssl.SSLEOFError):
-            if name not in ("paid.js","excess.js","wrong-big.js"):raise
+            if name not in ("paid.js","excess.js","wrong-big.js","short-wait"):raise
 
 def test_context(path):
     def openssl(*cmd):
@@ -475,7 +491,9 @@ def exercise(scheme):
             for path,n in {'a':7,'b':3,'nested':1,'status':1,'mime':1,'redirect':1,'large':1}.items():
                 actual=primary.requests.count('/chunk-'+path+'.js')
                 assert actual==n,(path,n,actual)
-            if counts[-1]==117:
+            assert primary.requests.count('/debit.js')==1
+            assert primary.requests.count('/balance.js')==2
+            if counts[-1]==120:
                 for fmt,tracks in TRACKS.items():
                     expect=' '.join(k+'='+hashlib.sha256(v).hexdigest() for k,v in tracks.items())+' ok'
                     assert out.stdout.count(expect)==1
@@ -484,13 +502,14 @@ def exercise(scheme):
                 for fmt,payload in SAMPLES.items():
                     assert out.stdout.count('sha256='+hashlib.sha256(payload).hexdigest()+' ok')==1
                     for i in range(4):assert primary.requests.count(f'/media-{fmt}-{i}')==1
-            else:assert counts[-1]==113
+            else:assert counts[-1]==116
             assert primary.requests.count("/dep.mjs")==1 and primary.requests.count("/main.mjs")==2
             assert "/denied.mjs" not in primary.requests and "/foreign.mjs" not in primary.requests
             allowed="exact star omit not-found follow final absent mismatch opaque duplicate list redirect-deny redirect-leave".split()
             assert secondary.requests[before:]==['/peer/'+key for key in allowed],secondary.requests[before:]
             assert "/other.js" not in primary.requests
             assert "/no-request" not in primary.requests
+            assert 3<=primary.requests.count("/short-wait")<=4
             assert primary.requests.count("/unit")==8
             assert "/never.js" not in primary.requests
             assert primary.requests.count("/begin.js")==2 and primary.requests.count("/slow.js")==2

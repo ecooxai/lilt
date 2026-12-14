@@ -110,6 +110,10 @@ struct Document {
     gboolean truncated,policy_incomplete;
     size_t text_bytes,work,pseudo_count,generated_bytes;
     int image_count, script_status;
+    /* Remaining acquisition capacity is transferred to the worker's
+     * host-owned lease once, never recalculated from retained scripts. */
+    gsize source_bytes_left;
+    guint source_hops_left,source_slots_left;
     guint script_errors;
     ScriptLog log;
     gboolean script_hidden;
@@ -148,6 +152,7 @@ extern const char *start_page;
 extern gboolean enable_local_scripts;
 void run_scripts(Document *doc,GCancellable *cancel);
 void run_gui_scripts(Document *doc,GCancellable *cancel);
+GSubprocess *scripts_worker(const Document *doc);
 void scripts_close(Document *doc);
 guint scripts_wait_ms(const Document *doc);
 gboolean scripts_control(Document *d,Node *which,unsigned event,const char *value,

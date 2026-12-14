@@ -7,6 +7,9 @@
 typedef struct {const char *path,*title; int scripts;} Expect;
 static const Expect checks[]={
     {"valid","accepted",1},
+    {"read-aggregate","initial",1},
+    {"budget-dynamic","retained debit",1},
+    {"budget-balance","released",1},
     {"chunk-test-ordered","A1B2",1},
     {"chunk-test-hash","A1",1},
     {"chunk-test-mismatch","!",1},
@@ -206,9 +209,17 @@ int main(int argc,char **argv){
         g_assert_cmpint(count,==,t->scripts);
         d->viewport_w=800;d->viewport_h=600;
         start_peer(d,r,session,peer);
+        begin=g_get_monotonic_time();
         run_fixture_scripts(d,FALSE,NULL);
+        spent=g_get_monotonic_time()-begin;
         stop_network();
-        g_assert_cmpint(d->script_status,==,count);
+        if(!strcmp(t->path,"read-aggregate")){
+            /* Each request separately fits the per-response timeout. Without
+             * one independent turn clock this would finish in over 3.3s. */
+            g_assert_cmpint(spent,>=,2200000);g_assert_cmpint(spent,<,3250000);
+            g_assert_cmpint(d->script_status,==,-1);
+            g_print("turn canceled in %"G_GINT64_FORMAT" ms ",spent/1000);
+        }else g_assert_cmpint(d->script_status,==,count);
         if(t->title)g_assert_cmpstr(d->title,==,t->title);
         else{
             g_assert_cmpuint(d->script_errors,==,0);

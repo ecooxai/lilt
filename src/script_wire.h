@@ -16,7 +16,11 @@ static inline int script_presentation(const char *tag,const char *key){
            (!strcmp(key,"width")||!strcmp(key,"height")||!strcmp(key,"controls")||!strcmp(key,"playsinline")));
 }
 #include "script_action.h"
-#define SCRIPT_ABI 0x4c4c0019U
+#define SCRIPT_ABI 0x4c4c001aU
+/* Explicit pre-document negotiation. This couples our own two executables;
+ * it is a version/ordering check, not attestation of an unknown binary. */
+enum { SCRIPT_READY=0x52445931, SCRIPT_INTERACTIVE=1, SCRIPT_FIXTURE=2 };
+typedef struct { uint32_t magic,abi,mode,capacity; } ScriptReady;
 enum { FRAME_DOCUMENT=1, FRAME_INITIAL, FRAME_ACTION };
 enum { SCRIPT_CLIP_PARTS=64, SCRIPT_CLIP_MAX=4*1024*1024 };
 typedef struct {
@@ -63,6 +67,17 @@ typedef struct {
  * A document has node records, code bytes and source descriptors. Replies
  * never echo the code or unused records. Check sizes before any variable read. */
 #define SCRIPT_HEADER offsetof(ScriptPage,nodes)
+static inline ScriptReady ready_for(int interactive){
+    unsigned mode=interactive?SCRIPT_INTERACTIVE:0;
+#ifdef LILT_TEST_NETWORK
+    mode|=SCRIPT_FIXTURE;
+#endif
+    return (ScriptReady){SCRIPT_READY,SCRIPT_ABI,mode,sizeof(ScriptPage)};
+}
+static inline int ready_match(const ScriptReady *r,int interactive){
+    ScriptReady wanted=ready_for(interactive);
+    return r->magic==wanted.magic&&r->abi==wanted.abi&&r->mode==wanted.mode&&r->capacity==wanted.capacity;
+}
 static inline size_t wire_size(const ScriptPage *p,uint32_t kind){
     if(p->count>NODES||p->scripts>SCRIPT_LIMIT||p->offsets[0]!=0)return 0;
     for(uint32_t i=0;i<p->scripts;i++)

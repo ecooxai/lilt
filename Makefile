@@ -174,6 +174,7 @@ private-%:
 
 smoke-core:
 	./build/check
+	/usr/bin/python3 tests/worker_ready.py
 	./build/wire-check
 	./build/gui-test
 	./build/preview-test

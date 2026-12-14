@@ -61,7 +61,7 @@ typedef struct {
     Node *movie;
     ScriptPlayback last_playback;
 #endif
-    gboolean closed,hot;
+    gboolean closed,hot,worker_ended;
     int refs,opening;
     guint refresh_hook,redirects,script_timer;
     char *automatic_target;
@@ -115,6 +115,7 @@ static void cancel_tab(Tab *t){
     cancel_script_timer(t);
     if(t->script_io)g_cancellable_cancel(t->script_io);
     g_clear_object(&t->script_io);clear_actions(t);
+    scripts_close(t->doc);
     if(t->record)record_stop(t->record);
     cancel_clip(t);
     if(t->cancel)g_cancellable_cancel(t->cancel);
@@ -123,6 +124,34 @@ static void cancel_tab(Tab *t){
 static void status(Tab *t,const char *msg){
     if(!t->closed&&current(t->app)==t)
         gtk_label_set_text(GTK_LABEL(t->app->status),msg?msg:"");
+}
+static void end_page_actions(Tab *t){
+    cancel_script_timer(t);clear_actions(t);
+    scripts_close(t->doc);
+    if(t->doc){
+        t->doc->media_action=0;t->doc->media_seek_us=0;
+        if(t->doc->buffered_video||t->doc->feed)cancel_clip(t);
+    }
+#ifdef LILT_MEDIA
+    lilt_grant_revoke(&t->grant);input_badge(t);
+#endif
+}
+/* Observe an idle helper's expiry even if no further user action occurs. A
+ * worker may normally exit just after sending its last permitted frame. The
+ * cancellable bounded action completion owns revocation in that race. */
+static void worker_exited(GObject *source,GAsyncResult *result,gpointer data){
+    Tab *t=data;
+    g_subprocess_wait_finish(G_SUBPROCESS(source),result,NULL);
+    if(!t->closed&&t->app->alive&&scripts_worker(t->doc)==G_SUBPROCESS(source)){
+        t->worker_ended=TRUE;
+        if(!t->script_io){
+            end_page_actions(t);
+            invalidate(t);gtk_widget_queue_draw(t->view);
+            g_free(t->message);t->message=g_strdup("Page script stopped. Reload to retry.");
+            status(t,t->message);
+        }
+    }
+    unref_tab(t);
 }
 static void refresh_console(Tab *t){
     App *a=t->app;
@@ -299,6 +328,9 @@ static void finish_job(GObject *src,GAsyncResult *res,gpointer data){
         free_document(t->doc);t->doc=NULL;invalidate(t);
         if(ok&&j->doc){
             t->doc=j->doc;j->doc=NULL;
+            t->worker_ended=FALSE;
+            GSubprocess *worker=scripts_worker(t->doc);
+            if(worker){t->refs++;g_subprocess_wait_async(worker,NULL,worker_exited,t);}
 #ifdef LILT_MEDIA
             t->doc_id=t->doc->origin.document_id;
 #endif
@@ -744,12 +776,9 @@ static void action_done(GObject *src,GAsyncResult *result,gpointer data){
     if(!t->closed&&t->script_io==g_task_get_cancellable(G_TASK(result))){
         g_clear_object(&t->script_io);
         gboolean ok=scripts_finish(t->doc,result);
-        if(!ok||!t->doc||!t->doc->session){
-#ifdef LILT_MEDIA
-            lilt_grant_revoke(&t->grant);input_badge(t);
-#endif
-            clear_actions(t);
-            if(!ok)status(t,"Local page script stopped. Reload to retry.");
+        if(!ok||!t->doc||!t->doc->session||t->worker_ended){
+            end_page_actions(t);
+            if(!ok||(t->worker_ended&&t->doc&&!t->doc->action_limit))status(t,"Local page script stopped. Reload to retry.");
             else if(t->doc&&t->doc->action_limit)status(t,"Local event limit reached. Reload to resume.");
         }
         if(ok&&t->doc){

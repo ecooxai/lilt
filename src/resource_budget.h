@@ -41,10 +41,10 @@ static void budget_start(ResourceBudget *b,GCancellable *parent,gint64 duration,
 static gboolean budget_time_left(ResourceBudget *b){
     return !g_cancellable_is_cancelled(b->cancel)&&g_get_monotonic_time()<b->deadline;
 }
-static gboolean budget_open(ResourceBudget *b){
+static inline gboolean budget_open(ResourceBudget *b){
     return b->left&&b->hops&&budget_time_left(b);
 }
-static gboolean budget_charge(ResourceBudget *b,guint64 count){
+static inline gboolean budget_charge(ResourceBudget *b,guint64 count){
     if(!b)return TRUE;
     if(count>b->left){b->left=0;return FALSE;}
     b->left-=(gsize)count;
