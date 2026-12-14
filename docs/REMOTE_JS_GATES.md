@@ -200,6 +200,11 @@ for these checks. Keep the ordinary :100 preview script-free during development.
   cancellation revokes the process, and idle helper exits clear synthetic
   grants and video. Failed program loads charge cumulative bytes and hops.
   This does not attest the binary or authorize a public script trial.
+* **0497c9a:** The parser consumes the network markup and supplies a bounded tree and
+  prior-parent links. The host validates source ranges; CSS parsing and layout
+  remain host-side. PNG/JPEG codec helpers cannot open files or destinations,
+  while trusted local files and internal pages retain the direct scanner.
+  This is not full browser process isolation or approval to run public code.
 * **Next:** advance streaming, task execution and policy-enforced resource
   loaders using controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any
@@ -224,5 +229,8 @@ for these checks. Keep the ordinary :100 preview script-free during development.
 
 For each first YouTube, ChatGPT and Google success, preserve three distinct safe **application-window**
 frames, exact UTC/Pacific timestamps, elapsed from the original request, commit,
-conditions, and verification in evidence/firsts.json. Exclude sensitive content,
+conditions, and verification in evidence/firsts.json. Before changing the
+preview, capture the YouTube watch page before Play and two visually distinct
+frames with increasing, nonzero in-player timestamps. Record the actual sink:
+no audio, timed dummy samples or verified audio. Keep search diagnostics separate. Exclude sensitive content,
 other windows and credentials. See evidence/index.md.

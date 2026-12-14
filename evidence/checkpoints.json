@@ -448,5 +448,11 @@
     58,
     "Deadline and revocation across entire script turns",
     "All four worker modes emitted a pre-input ready marker under active Linux filters. The host cancels the whole script and broker turn, including in-flight reads, charges failed transfers and clears an idle worker’s synthetic badge and video frame on exit. 480 private documents with production controls passed; slow aggregate GETs canceled at about 2.50s without publishing a title. Smoke: 47.987s wall, 113.458 CPU s, 487.17 MiB peak sampled PSS, 60.691 MiB writes, 6.337 MiB net new artifacts. No real-site result."
+  ],
+  [
+    "0497c9a",
+    58,
+    "Isolated network markup and image decoding",
+    "Linux process isolation now accepts the document or raster payload only after the corresponding bounded C helper reports ready. Six ordinary loopback HTML/local render pairs matched; four PNG/JPEG fixtures matched exact independent RGBA values. Oversize media and missing workers fail closed. Local build 4.583 s, markup 2.027 s, raster 1.092 s; first pass only. Broad promotion deferred under shared CPU contention."
   ]
 ]

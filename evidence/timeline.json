@@ -825,6 +825,17 @@
       "pacific": "2026-12-14 07:25:52 PST",
       "elapsed_seconds": 23025,
       "elapsed": "06:23:45"
+    },
+    {
+      "commit": "0497c9a92f77829ecd92531ffa15c5b77bd74679",
+      "score": 58,
+      "title": "Isolated network markup and image decoding",
+      "proof": "Linux process isolation now accepts the document or raster payload only after the corresponding bounded C helper reports ready. Six ordinary loopback HTML/local render pairs matched; four PNG/JPEG fixtures matched exact independent RGBA values. Oversize media and missing workers fail closed. Local build 4.583 s, markup 2.027 s, raster 1.092 s; first pass only. Broad promotion deferred under shared CPU contention.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 15:34:38 UTC",
+      "pacific": "2026-12-14 07:34:38 PST",
+      "elapsed_seconds": 23551,
+      "elapsed": "06:32:31"
     }
   ],
   "visuals": [

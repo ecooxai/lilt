@@ -421,6 +421,13 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   without publishing a title. Smoke: 47.987s wall, 113.458 CPU s, 487.17 MiB
   peak sampled PSS, 60.691 MiB writes, 6.337 MiB net new artifacts. No
   real-site result.
+- 0497c9a 58/100: Isolated network markup and image decoding.
+  Linux process isolation now accepts the document or raster payload only
+  after the corresponding bounded C helper reports ready. Six ordinary
+  loopback HTML/local render pairs matched; four PNG/JPEG fixtures matched
+  exact independent RGBA values. Oversize media and missing workers fail
+  closed. Local build 4.583 s, markup 2.027 s, raster 1.092 s; first pass
+  only. Broad promotion deferred under shared CPU contention.
 
 ## Next priorities
 
