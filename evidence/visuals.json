@@ -320,5 +320,26 @@
     "title": "Settings · version and engine",
     "captured": "2026-12-14T20:50:57.048455+00:00",
     "description": "Original private GTK fixture from the UI worktree before integration. Synthetic content. Not a report of a live website or mobile platform test."
+  },
+  {
+    "file": "diagnostics/20261214-visible-session/0-waiting.png",
+    "checkpoint": "eb0f38e",
+    "title": "Sealed viewer · first window",
+    "captured": "2026-12-14T21:32:57.865487+00:00",
+    "description": "Original app-window capture from a private Xvfb. Offline HTML/CSS artwork after a real GTK input or initial dispatch; not video or public-site content."
+  },
+  {
+    "file": "diagnostics/20261214-visible-session/1-selected.png",
+    "checkpoint": "eb0f38e",
+    "title": "Sealed viewer · selected",
+    "captured": "2026-12-14T21:32:58.081890+00:00",
+    "description": "Original app-window capture from a private Xvfb. Offline HTML/CSS artwork after a real GTK input or initial dispatch; not video or public-site content."
+  },
+  {
+    "file": "diagnostics/20261214-visible-session/2-suspended.png",
+    "checkpoint": "eb0f38e",
+    "title": "Sealed viewer · visibility change",
+    "captured": "2026-12-14T21:32:58.226940+00:00",
+    "description": "Original app-window capture from a private Xvfb. Offline HTML/CSS artwork after a real GTK input or initial dispatch; not video or public-site content."
   }
 ]

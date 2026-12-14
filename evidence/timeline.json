@@ -1463,6 +1463,28 @@
       "pacific": "2026-12-14 13:22:17 PST",
       "elapsed_seconds": 44410,
       "elapsed": "12:20:10"
+    },
+    {
+      "commit": "062e33bc7f2f68e0c893bf91f7fea4e71b401dd6",
+      "score": 68,
+      "title": "Retain a closed QuickJS realm across five input actions and seven paints",
+      "proof": "Two sealed sessions each match all seven 800×600 software surfaces. Same-document transition, input order and visibility checks. Eight changed transcripts refused; diagnostics/20261214-offline-session/report.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 21:30:42 UTC",
+      "pacific": "2026-12-14 13:30:42 PST",
+      "elapsed_seconds": 44915,
+      "elapsed": "12:28:35"
+    },
+    {
+      "commit": "eb0f38e24985aa79c1be5843960f89f013f9737b",
+      "score": 68,
+      "title": "Show the isolated page in a separate private GTK viewer with native input",
+      "proof": "Two temporary mapped windows, twelve window-only RGB captures, ten native actions, two missed taps, six negative controls. Only one pinned synthetic transcript and finite action sequence; no media or public-site success. See diagnostics/20261214-visible-session/report.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 21:34:36 UTC",
+      "pacific": "2026-12-14 13:34:36 PST",
+      "elapsed_seconds": 45149,
+      "elapsed": "12:32:29"
     }
   ],
   "visuals": [
@@ -2017,6 +2039,42 @@
       "elapsed_seconds": 42530,
       "elapsed": "11:48:50",
       "sha256": "66d31b18565f6f7aef47c538d45adb1eecb3904876fb38118283f8689ff5af5c"
+    },
+    {
+      "file": "diagnostics/20261214-visible-session/0-waiting.png",
+      "checkpoint": "eb0f38e",
+      "title": "Sealed viewer · first window",
+      "captured": "2026-12-14T21:32:57.865487+00:00",
+      "description": "Original app-window capture from a private Xvfb. Offline HTML/CSS artwork after a real GTK input or initial dispatch; not video or public-site content.",
+      "utc": "2026-12-14 21:32:57 UTC",
+      "pacific": "2026-12-14 13:32:57 PST",
+      "elapsed_seconds": 45050,
+      "elapsed": "12:30:50",
+      "sha256": "4b5dbe5da99fe6878ba038e27a76d0324b05ce0f982191345accb277b7e58c23"
+    },
+    {
+      "file": "diagnostics/20261214-visible-session/1-selected.png",
+      "checkpoint": "eb0f38e",
+      "title": "Sealed viewer · selected",
+      "captured": "2026-12-14T21:32:58.081890+00:00",
+      "description": "Original app-window capture from a private Xvfb. Offline HTML/CSS artwork after a real GTK input or initial dispatch; not video or public-site content.",
+      "utc": "2026-12-14 21:32:58 UTC",
+      "pacific": "2026-12-14 13:32:58 PST",
+      "elapsed_seconds": 45051,
+      "elapsed": "12:30:51",
+      "sha256": "8305b6e5ec60c0bc8c702ab7d1ff5d5fb160801a751276467ae288755cec431d"
+    },
+    {
+      "file": "diagnostics/20261214-visible-session/2-suspended.png",
+      "checkpoint": "eb0f38e",
+      "title": "Sealed viewer · visibility change",
+      "captured": "2026-12-14T21:32:58.226940+00:00",
+      "description": "Original app-window capture from a private Xvfb. Offline HTML/CSS artwork after a real GTK input or initial dispatch; not video or public-site content.",
+      "utc": "2026-12-14 21:32:58 UTC",
+      "pacific": "2026-12-14 13:32:58 PST",
+      "elapsed_seconds": 45051,
+      "elapsed": "12:30:51",
+      "sha256": "ffb82ece0aeffd92ec1d90ec6a85aa7932864ee73e7ef962b8cec8c8b62ff131"
     }
   ],
   "firsts": {

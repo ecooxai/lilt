@@ -8,6 +8,16 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 
 ## Verified
 
+- 21:34 UTC · eb0f38e **68/100**, private synthetic test only.
+  [Isolated session](../evidence/diagnostics/20261214-offline-session/report.json)
+  and [actual GTK handoff](../evidence/diagnostics/20261214-visible-session/report.json).
+  A native checkbox and two page visibility controls produce 12 verified
+  window captures across two fresh runs. Only a single predeclared input and
+  approved surfaces are accepted. The sailboat is CSS, not decoded media.
+  Do not point this at a public page or allow an unrestricted framebuffer.
+  Next: one short encoded clip integration check, then prioritize reusable
+  constrained transport and controlled two-origin HTTPS request validation.
+
 - 21:22 UTC · 5be30e3 **68/100**, diagnostic only. First site milestones
   still pending. [79](../evidence/diagnostics/20261214-isolated-entry/lineage79-quickjs.json):
   watch and search first receiver both opaque at dispatch 7. No safe claim
@@ -31,7 +41,7 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   Watch and search both had their first undefined prototype receiver
   at dispatch seven. No media or verified results. Do not widen script
   authority or rerun a live case without separate explicit approval.
-- [Previous handoff](archive/continue-20261214-2122-operands.md).
+- [Previous handoff](archive/continue-20261214-2134-display.md).
 
 - de55308 68/100: Locate the first failing syntax category without exporting source.
 - 3bc3c40 68/100: Check an allowlisted browser vocabulary without executing site code.

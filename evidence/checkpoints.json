@@ -796,5 +796,17 @@
     68,
     "Distinguish receiver-operation families in controlled minified scripts",
     "28 synthetic controls; 27 coarse outcome matches with Chrome 156, one confirmed HTMLAreaElement gap. Regex and template controls show the lexical hint can miss a local binding. No inference about the actual site. See diagnostics/20261214-isolated-entry/operand81-quickjs.json."
+  ],
+  [
+    "062e33b",
+    68,
+    "Retain a closed QuickJS realm across five input actions and seven paints",
+    "Two sealed sessions each match all seven 800×600 software surfaces. Same-document transition, input order and visibility checks. Eight changed transcripts refused; diagnostics/20261214-offline-session/report.json."
+  ],
+  [
+    "eb0f38e",
+    68,
+    "Show the isolated page in a separate private GTK viewer with native input",
+    "Two temporary mapped windows, twelve window-only RGB captures, ten native actions, two missed taps, six negative controls. Only one pinned synthetic transcript and finite action sequence; no media or public-site success. See diagnostics/20261214-visible-session/report.json."
   ]
 ]
