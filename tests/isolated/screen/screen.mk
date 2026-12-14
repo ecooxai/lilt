@@ -9,7 +9,7 @@ screen-check-build: build/lilt-screen-viewer build/lilt-screen-clip
 # Synthetic HTTPS, separately linked roles. Invoke after tests/{observer,
 # isolated}/build.mk and tests/isolated/paint.mk.
 SURFACE := build/isolated/screen
-$(SURFACE)/catalog.h: $(SCREEN_SRC)/fixture.py $(SCREEN_SRC)/actions.js tests/isolated/paint.html
+$(SURFACE)/catalog.h: $(SCREEN_SRC)/fixture.py $(SCREEN_SRC)/actions.js $(SCREEN_SRC)/film.js $(SCREEN_SRC)/film.py tests/isolated/paint.html
 	mkdir -p $(@D)
 	/usr/bin/python3 -B $(SCREEN_SRC)/fixture.py $@
 $(SURFACE)/bridge.o: $(SCREEN_SRC)/bridge.c $(SURFACE)/catalog.h $(SCREEN_SRC)/screen.mk
@@ -29,3 +29,8 @@ $(SURFACE)/lilt-guest: $(SURFACE)/guest.o $(SURFACE)/realm.o $(PAINT)/render.o $
 .PHONY: screen-https
 screen-https: build/lilt-screen-viewer $(ISO)/clean $(SURFACE)/lilt-bridge $(SURFACE)/lilt-guest
 -include $(SURFACE)/realm.d $(SURFACE)/guest.d
+
+build/lilt-screen-player: $(SCREEN_SRC)/player.c $(SCREEN_SRC)/film.h $(SCREEN_SRC)/wire.h media/inline_video.c media/inline_video.h media/decoder/launch.h build/lilt-media
+	$(CC) $(CPPFLAGS) $(CFLAGS) -Werror -DLILT_MEDIA_ISOLATED $< media/inline_video.c -o $@ $(LDLIBS)
+.PHONY: screen-movie
+screen-movie: screen-https build/lilt-screen-player

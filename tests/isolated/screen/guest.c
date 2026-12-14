@@ -1,6 +1,6 @@
 /* Controlled two-origin application. This is a new test role; neither the
  * public observer nor the pinned session acquires a visible output option.
- * Only the host-owned numeric slot can designate one synthetic data GET.
+ * Only host-owned numbered slots can designate pinned private GETs.
  * Two pipes; no network, decoder, desktop, file or device authority. */
 #define _GNU_SOURCE
 #ifdef LILT_TEST_NETWORK
@@ -19,7 +19,9 @@ extern int screen_execute(const ScriptPage *,const ProgramInfo *,const char *);
 typedef struct {
     Plan plan;
     Document *doc;
-    ScriptPage *prior;
+    ScriptPage *prior,*pending;
+    guint8 *movie;
+    unsigned movie_target,started,finished;
     Node *shown[NODES];
     guint8 *pixels;
     unsigned frames,step,delivered,asked,header,body,ended,turn_done,armed,can_get;
@@ -50,6 +52,12 @@ static int display_frame(Live *s,int repaint){
         }
         cairo_destroy(ctx);cairo_surface_destroy(surface);
         if(!ok)return 0;
+        if(s->movie){
+            Node *v=s->doc->buffered_video;
+            if(!v||v->x!=160||v->y!=141||v->w!=FILM_WIDTH||v->h!=FILM_HEIGHT)return 0;
+            for(unsigned y=0;y<FILM_HEIGHT;y++)
+                memcpy(s->pixels+(141+y)*SS+160*3,s->movie+y*FILM_WIDTH*3,FILM_WIDTH*3);
+        }
     }
     Record frame=rec(s->plan.boot,FRAME,s->frames,SW,SH,SS,SN),ack;
     if(transfer(&frame,sizeof frame,1)||transfer(s->pixels,SN,1)||transfer(&ack,sizeof ack,0)||
@@ -58,18 +66,58 @@ static int display_frame(Live *s,int repaint){
     return 1;
 }
 
-static int accept_page(Live *s,const ScriptPage *p,size_t n){
+static int accept_page(Live *s,const ScriptPage *p,size_t n,GBytes *movie){
     if(!s->turn_done||s->header||s->body||s->delivered!=s->step||
        n<SCRIPT_HEADER||n>sizeof *p||p->frame_bytes!=n||
        !wire_identify(p,s->step?FRAME_ACTION:FRAME_INITIAL,s->plan.boot.doc,s->step)||
        p->count!=s->prior->count||p->scripts!=1||p->faults||p->media_action||p->media_seek_us||
-       p->audio.bytes||p->clip.bytes||p->prefix_bytes||p->audio_bytes||p->timer_ms||
-       !p->visibility_listener||p->hidden!=(unsigned)!!s->doc->script_hidden||
+       p->audio.bytes||!!p->clip.bytes!=!!movie||p->prefix_bytes||p->audio_bytes||p->timer_ms||
+       (!p->visibility_listener&&s->plan.boot.c!=FILM)||p->hidden!=(unsigned)!!s->doc->script_hidden||
        !viewport_same(p->viewport,s->prior->viewport))return 0;
-    if(!apply_page(s->doc,s->prior,p,s->shown,NULL,NULL))return 0;
+    if(!apply_page(s->doc,s->prior,p,s->shown,movie,NULL))return 0;
     memcpy(s->prior,p,n);
     s->delivered++;s->turn_done=s->armed=0;
     return display_frame(s,1);
+}
+
+/* Only a hit-tested native video control can hand a sealed, recognisable
+ * SourceBuffer to the broker. No file name, IDL string or guest URL crosses.
+ * Decoder ticks are accepted one at a time after the matching native paint. */
+static int begin_movie(Live *s,Record m){
+    Node *v=s->doc->buffered_video;
+    if(!v||!s->doc->buffered_clip||s->started||s->frames!=1||
+       !valid_input(m,s->plan.boot,1,0)||m.a!=TAP||field_at(s->doc,m.b,m.c)!=v||
+       field_kind(v)!=FIELD_VIDEO||field_disabled(v)||!field_has(v,"controls"))return 0;
+    unsigned target=0;
+    while(target<s->prior->count&&s->shown[target]!=v)target++;
+    if(target==s->prior->count)return 0;
+    gsize n;
+    const void *src=g_bytes_get_data(s->doc->buffered_clip,&n);
+    Record start=rec(s->plan.boot,MOVIE_OPEN,1,FILM_BYTES,FILM_WIDTH,FILM_HEIGHT,FILM_FRAMES);
+    if(!complete_movie(src,n)||transfer(&start,sizeof start,1)||transfer((void *)src,n,1))return 0;
+    s->started=1;s->movie_target=target;
+    return 1;
+}
+
+static int movie_action(Live *s,Record m,ScriptAction *a){
+    if(!s->started||s->finished||s->step>=FILM_SAMPLES+1||
+       s->frames!=s->step+1||s->movie_target>=s->prior->count||
+       s->shown[s->movie_target]!=s->doc->buffered_video)return 0;
+    int end=s->step==FILM_SAMPLES;
+    if(!match(m,s->plan.boot,end?MOVIE_END:MOVIE_SAMPLE,s->frames)||
+       m.a!=s->step*FILM_STEP||m.b!=m.a*1000000u/FILM_FRAMES||
+       m.c!=FILM_WIDTH||m.d!=FILM_HEIGHT)return 0;
+    if(!end){
+        if(!s->movie)s->movie=g_malloc(FILM_RGB);
+        if(transfer(s->movie,FILM_RGB,0))return 0;
+    }
+    *a=(ScriptAction){.abi=SCRIPT_ABI,.document_id=s->plan.boot.doc,
+        .target=s->movie_target,.viewport=s->prior->viewport,.sequence=s->step+1,
+        .event=SCRIPT_PLAYBACK,.playback={.pts_us=m.b,.duration_us=1000000,.buffered_us=1000000,
+        .width=FILM_WIDTH,.height=FILM_HEIGHT,
+        .flags=PLAY_FRAME|PLAY_MUTED|(end?PLAY_ENDED|PLAY_PAUSED:0)}};
+    s->step++;s->finished=end;
+    return 1;
 }
 
 /* The DOM event order is independent of the paint order: a tap on a
@@ -80,7 +128,12 @@ static int input(Live *s,ScriptAction *a){
         Record m;
         if(transfer(&m,sizeof m,0))return 0;
         if(match(m,s->plan.boot,END,s->frames)&&empty(m)){
+            if(s->started&&!s->finished)return 0;
             s->ended=1;return 0;
+        }
+        if(s->plan.boot.c==FILM){
+            if(!s->started&&(!begin_movie(s,m)||transfer(&m,sizeof m,0)))return 0;
+            return movie_action(s,m,a);
         }
         if(s->frames>=MAX_FRAMES||!valid_input(m,s->plan.boot,s->frames,s->doc->script_hidden))return 0;
         *a=(ScriptAction){.document_id=s->plan.boot.doc,.abi=SCRIPT_ABI,.sequence=s->step+1,
@@ -114,6 +167,28 @@ static int query(Live *s,const TrialQuery *q){
         if(q->cors||*q->target)return 0;
         s->turn_done=1;return 1;
     }
+    if(s->plan.boot.c==FILM){
+        if(s->step||s->frames||!s->can_get||s->asked>=FILM_PARTS||
+           q->kind!=TRIAL_GET||q->cors!=1||!memchr(q->target,0,sizeof q->target))return 0;
+        char target[128];
+        g_snprintf(target,sizeof target,"%s%u",s->plan.resource,s->asked);
+        if(strcmp(target,q->target))return 0;
+        unsigned i=s->asked++;
+        Record request=rec(s->plan.boot,FETCH,0,MOVIE_SLOT,s->asked,0,0),reply;
+        if(transfer(&request,sizeof request,1)||transfer(&reply,sizeof reply,0)||
+           !match(reply,s->plan.boot,RESPONSE,0)||reply.a!=MOVIE_SLOT||reply.b!=s->asked||
+           (reply.c!=0&&reply.c!=200)||reply.d>FILM_LIMIT||reply.d>sizeof s->reply.data||
+           reply.d!=(reply.c?part_size(i):0))return 0;
+        s->reply=(TrialResult){.kind=q->kind,.id=q->id,.abi=SCRIPT_ABI,
+                               .document_id=q->document_id,.status=reply.c,.bytes=reply.d};
+        if(reply.c){
+            if(transfer(s->reply.data,reply.d,0)||!pinned_part(i,s->reply.data,reply.d))return 0;
+            s->reply.cors=1;
+            g_strlcpy(s->reply.url,target,sizeof s->reply.url);
+            g_strlcpy(s->reply.mime,"video/mp4",sizeof s->reply.mime);
+        }
+        s->header=1;return 1;
+    }
     if(q->kind!=TRIAL_GET||q->cors!=1||!s->armed||s->doc->script_hidden||s->asked||
        !memchr(q->target,0,sizeof q->target)||strcmp(q->target,s->plan.resource))return 0;
     s->asked++;
@@ -138,6 +213,12 @@ static int query(Live *s,const TrialQuery *q){
 int screen_exchange(void *data,size_t bytes,int output){
     Live *s=current;
     if(!s||!data||s->ended)return -1;
+    if(s->pending){
+        if(!output||!complete_movie(data,bytes))return -1;
+        g_autoptr(GBytes) clip=g_bytes_new(data,bytes);
+        g_autofree ScriptPage *frame=g_steal_pointer(&s->pending);
+        return accept_page(s,frame,frame->frame_bytes,clip)?0:-1;
+    }
     if(s->header){
         if(output||bytes!=offsetof(TrialResult,data))return -1;
         memcpy(data,&s->reply,bytes);
@@ -148,7 +229,19 @@ int screen_exchange(void *data,size_t bytes,int output){
         memcpy(data,s->reply.data,bytes);s->body=0;return 0;
     }
     if(output&&bytes==sizeof(TrialQuery))return query(s,data)?0:-1;
-    if(output)return accept_page(s,data,bytes)?0:-1;
+    if(output){
+        const ScriptPage *f=data;
+        if(bytes<SCRIPT_HEADER||bytes>sizeof *f||bytes!=f->frame_bytes)return -1;
+        if(!f->clip.bytes)return accept_page(s,f,bytes,NULL)?0:-1;
+        if(s->plan.boot.c!=FILM||s->step||s->asked!=FILM_PARTS||!s->turn_done||
+           !wire_identify(f,FRAME_INITIAL,s->plan.boot.doc,0)||!f->mse_allowed||
+           f->clip.bytes!=FILM_BYTES||f->clip.count!=FILM_PARTS||f->clip.node>=f->count||
+           !memchr(f->clip.mime,0,sizeof f->clip.mime)||strcmp(f->clip.mime,FILM_TYPE)||
+           f->audio.bytes||f->prefix_bytes||f->audio_bytes)return -1;
+        for(unsigned i=0;i<FILM_PARTS;i++)if(f->clip.pieces[i]!=part_size(i))return -1;
+        s->pending=g_memdup2(f,bytes);
+        return 0;
+    }
     return bytes==sizeof(ScriptAction)&&input(s,data)?0:-1;
 }
 
@@ -158,12 +251,13 @@ static int start(Live *s,Response *page,Response *asset){
     if(!classic_document(d,page)||!origin_allows(&d->origin,asset->url)||
        !policy_url(d,CSP_SCRIPT_ELEM,asset->url)||d->capture_allowed||d->capture_all)return 0;
     s->can_get=policy_url(d,CSP_CONNECT,s->plan.resource);
-    if(s->can_get!=(s->plan.boot.c==SHARE_YES))return 0;
+    int film=s->plan.boot.c==FILM;
+    if(s->can_get!=(s->plan.boot.c!=SHARE_NO)||(film&&!policy_url(d,CSP_MEDIA,"blob:")))return 0;
     unsigned scripts=0;
     for(unsigned i=0;i<d->nodes->len;i++){
         Node *n=g_ptr_array_index(d->nodes,i);
         if(!tag(n,"script"))continue;
-        if(++scripts!=1||template_content(n)||strcmp(attr(n,"src"),"/actions.js")||
+        if(++scripts!=1||template_content(n)||strcmp(attr(n,"src"),film?"/film.js":"/actions.js")||
            !field_has(n,"integrity")||!field_has(n,"defer")||
            !classic_source(d,n,asset,SCRIPT_MAX_BYTES+1))return 0;
     }
@@ -175,7 +269,9 @@ static int start(Live *s,Response *page,Response *asset){
     g_autoptr(GArray) scripts_info=g_array_new(FALSE,TRUE,sizeof(ProgramInfo));
     ProgramSet set={.info=scripts_info};
     ScriptPage *p=s->prior;
-    if(!collect_page(d,p,&set)||p->scripts!=1||!wire_seal(p,FRAME_DOCUMENT,0))return 0;
+    if(!collect_page(d,p,&set)||p->scripts!=1)return 0;
+    p->mse_allowed=film;
+    if(!wire_seal(p,FRAME_DOCUMENT,0))return 0;
     for(unsigned i=0;i<p->count;i++)s->shown[i]=g_ptr_array_index(d->nodes,p->nodes[i].index);
     save_geometry(d,p);
     current=s;
@@ -191,7 +287,7 @@ static int application(const Plan *plan){
     if(transfer(&packet,sizeof packet,0)||!match(packet,plan->boot,MANIFEST,0)||
        packet.a>sizeof html||packet.b>sizeof script||packet.c!=strlen(plan->policy)||packet.d!=2||
        transfer(html,packet.a,0)||transfer(script,packet.b,0)||transfer(policy,packet.c,0)||
-       !approved_body(plan,html,packet.a)||!approved_source(script,packet.b)||
+       !approved_body(plan,html,packet.a)||!approved_source(plan,script,packet.b)||
        memcmp(policy,plan->policy,packet.c))return 4;
     policy[packet.c]=0;
     g_autoptr(GBytes) body=g_bytes_new_static(html,packet.a);
@@ -205,6 +301,7 @@ static int application(const Plan *plan){
     s->prior=g_new0(ScriptPage,1);
     s->pixels=g_malloc(SN);
     int ok=start(s,&page,&js);
+    g_free(s->pending);g_free(s->movie);
     free_document(s->doc);g_free(s->pixels);g_free(s->prior);
     if(!ok)return 6;
     Record done=rec(plan->boot,DONE,s->frames,s->step,s->asked,s->delivered,0);

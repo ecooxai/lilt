@@ -3,6 +3,7 @@
 #include <glib.h>
 #include <string.h>
 #include "wire.h"
+#include "film.h"
 #include "build/isolated/screen/catalog.h"
 
 /* Synthetic HTTPS only. The two ports come from the trusted test controller,
@@ -16,10 +17,19 @@ typedef struct {
 
 static inline int make_plan(Plan *p,Record boot){
     if(!match(boot,boot,INIT,0)||boot.a==boot.b||boot.a<1024||boot.a>65535||
-       boot.b<1024||boot.b>65535||(boot.c!=SHARE_YES&&boot.c!=SHARE_NO)||boot.d)return 0;
+       boot.b<1024||boot.b>65535||(boot.c!=SHARE_YES&&boot.c!=SHARE_NO&&boot.c!=FILM)||boot.d)return 0;
     p->boot=boot;
     g_snprintf(p->site,sizeof p->site,"https://127.0.0.1:%u",boot.a);
     g_snprintf(p->peer,sizeof p->peer,"https://127.0.0.1:%u",boot.b);
+    if(boot.c==FILM){
+        g_snprintf(p->article,sizeof p->article,"%s/film",p->site);
+        g_snprintf(p->asset,sizeof p->asset,"%s/film.js",p->site);
+        g_snprintf(p->resource,sizeof p->resource,"%s/part/",p->peer);
+        g_snprintf(p->policy,sizeof p->policy,
+            "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; media-src blob:; connect-src %s",
+            p->peer);
+        return 1;
+    }
     g_snprintf(p->article,sizeof p->article,"%s/lesson",p->site);
     g_snprintf(p->asset,sizeof p->asset,"%s/actions.js",p->site);
     g_snprintf(p->resource,sizeof p->resource,"%s/tone",p->peer);
@@ -34,11 +44,15 @@ static inline int pinned(const void *data,size_t n,const char *sha){
 }
 static inline int approved_body(const Plan *p,const guint8 *body,size_t size){
     size_t n=strlen(p->resource);
+    if(p->boot.c==FILM)return size==FILM_PREFIX_SIZE+n+FILM_SUFFIX_SIZE&&size<=PAGE_MAX&&
+        pinned(body,FILM_PREFIX_SIZE,FILM_PREFIX_SHA)&&!memcmp(body+FILM_PREFIX_SIZE,p->resource,n)&&
+        pinned(body+FILM_PREFIX_SIZE+n,FILM_SUFFIX_SIZE,FILM_SUFFIX_SHA);
     return size==PREFIX_SIZE+n+SUFFIX_SIZE&&size<=PAGE_MAX&&
         pinned(body,PREFIX_SIZE,PREFIX_SHA)&&!memcmp(body+PREFIX_SIZE,p->resource,n)&&
         pinned(body+PREFIX_SIZE+n,SUFFIX_SIZE,SUFFIX_SHA);
 }
-static inline int approved_source(const guint8 *body,size_t size){
+static inline int approved_source(const Plan *p,const guint8 *body,size_t size){
+    if(p->boot.c==FILM)return size==FILM_PROGRAM_SIZE&&size<=SCRIPT_MAX_BYTES&&pinned(body,size,FILM_PROGRAM_SHA);
     return size==PROGRAM_BODY_SIZE&&size<=SCRIPT_MAX_BYTES&&pinned(body,size,PROGRAM_BODY_SHA);
 }
 static inline int approved_data(const void *body,size_t size){

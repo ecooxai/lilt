@@ -81,3 +81,45 @@ The small sailboat and its progress decoration are static CSS artwork.
 watch_run screen-build make -s -j1 -f Makefile -f tests/observer/build.mk -f tests/isolated/build.mk -f tests/isolated/paint.mk -f tests/isolated/screen/screen.mk screen-https
 watch_run screen-check /usr/bin/python3 -B -O tests/isolated/screen/https.py
 ```
+
+
+### Ordered segment delivery, cancellation and sealed playback
+
+A second pinned document gets a compact fragmented AVC clip through
+six sequential Fetch GETs to the peer. The broker validates the declared
+resource index, TLS, exact origin and ACAO, MIME, strong ETag, individual
+SHA-256 and aggregate SHA-256. No labels, URLs or headers from the page
+are used to derive a new request. The worker independently verifies each
+chunk before constructing a Response. The six array buffers enter the
+ordinary MediaSource path. No decoder starts before a real X pointer
+event is acknowledged and hit-tested on that document's native video.
+The test compares the bytes returned by the sealed SourceBuffer against
+the actual original, then sends **only the returned bytes** to Lilt's
+isolated media adapter.
+
+The silent, one-second, 480×270 movie has 24 decoded frames. Four are
+displayed at 0, 250, 500 and 750 ms followed by the last image and an
+ended event at one second. The test checks every presented row, a CSS
+playback indicator driven by actual DOM metadata/time events, the entire
+GTK readback, all media timestamps and process exits. This verifies the
+integration, not continuous 24 fps, audio or adaptive playback. A hung
+third response is explicitly cancelled by closing the request channel.
+Require the broker to terminate **before** releasing that response, not
+merely to discard late bytes. Also cancel while the first frame awaits
+acknowledgment. Fresh sessions after both cancellations must play to the
+end in opposite origin directions. These are fresh renderer generations
+and windows, not continuity in a shipping browser tab.
+
+```sh
+mkdir -p tmp/movie86
+watch_run movie86-encode ffmpeg -v error -nostdin -y -f lavfi -i testsrc2=s=480x270:rate=24:duration=1 -frames:v 24 -an -pix_fmt yuv420p -c:v libx264 -threads 1 -g 6 -keyint_min 6 -sc_threshold 0 -profile:v baseline -level 3.0 -crf 23 -movflags +empty_moov+default_base_moof+frag_keyframe tmp/movie86/fragmented.mp4
+watch_run movie86-probe ffprobe -v error -select_streams v:0 -show_entries frame=best_effort_timestamp_time -of json tmp/movie86/fragmented.mp4
+watch_run movie86-build make -s -j1 -f Makefile -f tests/observer/build.mk -f tests/isolated/build.mk -f tests/isolated/paint.mk -f tests/isolated/screen/screen.mk screen-movie
+watch_run movie86-tls /usr/bin/python3 -B -O tests/isolated/screen/https.py
+watch_run movie86-play /usr/bin/python3 -B -O tests/isolated/screen/playback.py
+```
+
+As above, use the exact test image and prior generated probe name.
+The input hash is deliberately fixed: a different encoding build needs
+an independent review, never auto-refresh the pins from a failed run.
+Use clean output folders and preserve prior reports before re-running.

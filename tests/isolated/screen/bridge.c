@@ -7,6 +7,8 @@
 #include "plan.h"
 #include <unistd.h>
 #include <errno.h>
+#include <poll.h>
+#include <fcntl.h>
 #include <sys/resource.h>
 
 /* No home page in this executable. Only the exact HTTPS plan is used. */
@@ -23,7 +25,7 @@ static int io(void *bytes,size_t n,int output){
     return 1;
 }
 typedef struct {
-    const char *origin,*mime;
+    const char *origin,*mime,*etag;
     guint receipts;
     int valid;
     SoupMessage *bound;
@@ -36,7 +38,8 @@ static void headers(SoupMessage *msg,gpointer pointer){
     const char *type=soup_message_headers_get_list(h,"Content-Type");
     check->receipts++;
     check->valid=soup_message_get_status(msg)==200&&!g_strcmp0(check->origin,cors)&&
-        !g_strcmp0(type,check->mime)&&!soup_message_headers_get_one(h,"Content-Encoding")&&
+        !g_strcmp0(type,check->mime)&&
+        (!check->etag||!g_strcmp0(check->etag,soup_message_headers_get_list(h,"ETag")))&&!soup_message_headers_get_one(h,"Content-Encoding")&&
         !soup_message_headers_get_one(h,"Set-Cookie")&&!soup_message_headers_get_one(h,"Refresh")&&
         soup_message_get_tls_peer_certificate(msg)&&!soup_message_get_tls_peer_certificate_errors(msg);
 }
@@ -49,6 +52,7 @@ static void queued(SoupSession *s,SoupMessage *msg,gpointer check){
 }
 typedef struct {
     SoupSession *session;
+    GCancellable *cancel;
     guint slots;
     gsize left;
     gint64 until;
@@ -59,10 +63,10 @@ static Response *read_one(Lane *lane,const char *url,const char *owner,const cha
     gint64 wait=MIN(650*G_TIME_SPAN_MILLISECOND,lane->until-g_get_monotonic_time());
     if(wait<=0||!lane->slots||!lane->left)return NULL;
     lane->slots--;
-    Check check={.origin=origin,.mime=mime};
+    Check check={.origin=origin,.mime=mime,.etag=!strcmp(mime,"video/mp4")?FILM_TAG:NULL};
     gulong handler=g_signal_connect(lane->session,"request-queued",G_CALLBACK(queued),&check);
     ResourceBudget budget;
-    budget_start(&budget,NULL,wait,lane->left,1);
+    budget_start(&budget,lane->cancel,wait,lane->left,1);
     Response *r=request_with_origin(url,owner,MIN(max,lane->left),lane->session,NULL,NULL,origin,&budget);
     int ok=budget_finish(&budget);
     g_signal_handler_disconnect(lane->session,handler);
@@ -89,7 +93,7 @@ static int article(Lane *lane,const Plan *p){
     js=read_one(lane,p->asset,p->site,NULL,"text/javascript",SCRIPT_MAX_BYTES);
     if(!js||js->csp)goto done;
     const guint8 *program=g_bytes_get_data(js->body,&len);
-    if(!approved_source(program,len))goto done;
+    if(!approved_source(p,program,len))goto done;
     Record body=rec(p->boot,MANIFEST,0,(unsigned)n,(unsigned)len,(unsigned)strlen(page->csp),2);
     ok=io(&body,sizeof body,1)&&io((void *)html,n,1)&&io((void *)program,len,1)&&
        io(page->csp,body.c,1);
@@ -110,6 +114,53 @@ static int data(Lane *lane,const Plan *p,Record query){
     free_response(r);
     return ok;
 }
+/* During an outstanding media request a second request is not permitted.
+ * The private controller cancels by closing its write end. A dedicated
+ * poll watcher interrupts synchronous TLS I/O without waiting for GTK, a
+ * server response or the normal 650-ms deadline. */
+typedef struct {int stop; GCancellable *cancel;} StopWatch;
+static gpointer monitor_close(gpointer pointer){
+    StopWatch *w=pointer;
+    struct pollfd io[]={{0,POLLIN,0},{w->stop,POLLIN,0}};
+    int status;
+    do status=poll(io,2,700);while(status<0&&errno==EINTR);
+    if(status<=0||io[0].revents||!(io[1].revents&POLLHUP))g_cancellable_cancel(w->cancel);
+    return NULL;
+}
+static int preload(Lane *lane,const Plan *p){
+    g_autoptr(GChecksum) actual=g_checksum_new(G_CHECKSUM_SHA256);
+    if(!actual)return 7;
+    for(unsigned i=0;i<FILM_PARTS;i++){
+        Record query;
+        if(!io(&query,sizeof query,0)||!match(query,p->boot,FETCH,0)||
+           query.a!=MOVIE_SLOT||query.b!=i+1||query.c||query.d)return 6;
+        char url[128];
+        g_snprintf(url,sizeof url,"%s%u",p->resource,i);
+        int notify[2];
+        if(pipe2(notify,O_CLOEXEC))return 7;
+        StopWatch watch={notify[0],lane->cancel};
+        GThread *thread=g_thread_try_new("lilt-cancel",monitor_close,&watch,NULL);
+        if(!thread){close(notify[0]);close(notify[1]);return 7;}
+        Response *r=read_one(lane,url,p->peer,p->site,"video/mp4",part_size(i));
+        close(notify[1]);g_thread_join(thread);close(notify[0]);
+        if(g_cancellable_is_cancelled(lane->cancel)){free_response(r);return 9;}
+        gsize n=0;
+        const guint8 *bytes=r?g_bytes_get_data(r->body,&n):NULL;
+        int valid=bytes&&!r->csp&&pinned_part(i,bytes,n);
+        if(valid){
+            g_checksum_update(actual,bytes,n);
+            if(i+1==FILM_PARTS)valid=!strcmp(g_checksum_get_string(actual),FILM_HASH);
+        }
+        Record reply=rec(p->boot,RESPONSE,0,MOVIE_SLOT,i+1,valid?200:0,valid?(unsigned)n:0);
+        int ok=io(&reply,sizeof reply,1)&&(!valid||io((void *)bytes,n,1));
+        free_response(r);
+        if(!ok)return 7;
+        if(!valid)break;
+    }
+    char extra;
+    return read(0,&extra,1)==0?0:8;
+}
+
 int main(int argc,char **argv){
     (void)argv;
     (void)classic_document;(void)inline_source;(void)classic_source;
@@ -126,8 +177,12 @@ int main(int argc,char **argv){
     soup_session_set_proxy_resolver(session,NULL);
     soup_session_set_tls_database(session,db);
     soup_session_remove_feature_by_type(session,SOUP_TYPE_CONTENT_DECODER);
-    Lane lane={session,3,PAGE_MAX+SCRIPT_MAX_BYTES+DATA_MAX,g_get_monotonic_time()+4800000};
+    g_autoptr(GCancellable) cancel=g_cancellable_new();
+    int movie=boot.c==FILM;
+    Lane lane={session,cancel,2+(movie?FILM_PARTS:1),
+               PAGE_MAX+SCRIPT_MAX_BYTES+(movie?FILM_BYTES:DATA_MAX),g_get_monotonic_time()+4800000};
     if(!article(&lane,&p))return 5;
+    if(movie)return preload(&lane,&p);
     /* Only the trusted host can provide this event. Never accept a URI
      * from a renderer, and use no part of the event as a destination. */
     if(!io(&consent,sizeof consent,0)||!valid_input(consent,boot,consent.seq,0)||consent.a!=TAP||

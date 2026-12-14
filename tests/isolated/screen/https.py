@@ -69,11 +69,11 @@ class Server(BaseHTTPRequestHandler):
         except (BrokenPipeError,ConnectionResetError):pass
 
 @contextmanager
-def endpoints():
+def endpoints(handler=Server):
     with ExitStack() as stack:
         root=Path(stack.enter_context(tempfile.TemporaryDirectory(dir='tmp'))).resolve()
         tls=test_context(root)
-        servers=[stack.enter_context(ThreadingHTTPServer(('127.0.0.1',0),Server)) for _ in range(2)]
+        servers=[stack.enter_context(ThreadingHTTPServer(('127.0.0.1',0),handler)) for _ in range(2)]
         for srv in servers:
             srv.socket=tls.wrap_socket(srv.socket,server_side=True)
             srv.waiting=Event()

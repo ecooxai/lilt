@@ -1,0 +1,535 @@
+{
+  "utc": "2026-12-14T21:56:36.047704+00:00",
+  "cases": [
+    {
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [],
+      "inputs": [],
+      "reaped": true,
+      "case": "cancel",
+      "requests": [
+        2,
+        3
+      ],
+      "presented": 0,
+      "cancel_ms": 2.04,
+      "mse_sha256": null,
+      "direction": "A->B"
+    },
+    {
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T21:56:31.583861+00:00",
+          "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b",
+          "captured": "2026-12-14T21:56:31.594878+00:00",
+          "file": "before.png",
+          "png": "89b89fba16e0447edec240694750ad9202b946ad7f3937990566162719539a7c",
+          "state": "ready",
+          "progress": 0
+        },
+        {
+          "phase": 1,
+          "acknowledged": "2026-12-14T21:56:31.811370+00:00",
+          "rgb": "7b05239f367d054e68e4f81eab8f9875e1fe2c261d9a75f27ef3f83dbb159a8f",
+          "captured": "2026-12-14T21:56:31.822581+00:00",
+          "file": "frame-0.png",
+          "png": "a9d0fbc25aa1ecd83ed8175322f15d57ac0694599cb00087a56438492675678c",
+          "state": "playing",
+          "progress": 8,
+          "video_rgb": "711bd6c7fef8fcd263b970d1b02a7f50dc0d9ff80a085287021c484baf3c30a3",
+          "pts_us": 0,
+          "index": 0,
+          "elapsed_us": 171122
+        },
+        {
+          "phase": 2,
+          "acknowledged": "2026-12-14T21:56:32.029893+00:00",
+          "rgb": "913d5a513d25a1cd65e67142b2c104b7be526b4d60ebcbff4cb0cf80b076b951",
+          "captured": "2026-12-14T21:56:32.040788+00:00",
+          "file": "frame-6.png",
+          "png": "71a4089a5ae98af63e01a8e0eb34d201d04df91a879874cac899acf9f071793c",
+          "state": "playing",
+          "progress": 114,
+          "video_rgb": "ef6265c652f29d169a65bb5bcf0c8b305f0c78aaefb9caf12def0bdf338b3c4d",
+          "pts_us": 250000,
+          "index": 6,
+          "elapsed_us": 388093
+        },
+        {
+          "phase": 3,
+          "acknowledged": "2026-12-14T21:56:32.279977+00:00",
+          "rgb": "7b002193a5bf9faacac8249486237ce898d7dc09d75363580a8ee1b1e7f280fe",
+          "captured": "2026-12-14T21:56:32.290760+00:00",
+          "file": "frame-12.png",
+          "png": "08c41dfd5b2d23b0f1e7fda3d96f1ef53574fba478708366c9d6bf2357f93dba",
+          "state": "playing",
+          "progress": 228,
+          "video_rgb": "20ae10d1b2f7f3a3a811fc7f6fcbadb84d72e28892df03bf8e369593b255687c",
+          "pts_us": 500000,
+          "index": 12,
+          "elapsed_us": 638857
+        },
+        {
+          "phase": 4,
+          "acknowledged": "2026-12-14T21:56:32.530138+00:00",
+          "rgb": "c279fce63c44463afbb6434fc907a54f85ef515f94082ba3cc596a62f2c77e92",
+          "captured": "2026-12-14T21:56:32.541021+00:00",
+          "file": "frame-18.png",
+          "png": "8761e51508add8de54719ce031dcbce446e33add220c6459ad0ac4de20d3a398",
+          "state": "playing",
+          "progress": 342,
+          "video_rgb": "80efd89aeec6c507b6b9a9dfcb53723975b9b598128c99de8c0f3c8dfda06ef6",
+          "pts_us": 750000,
+          "index": 18,
+          "elapsed_us": 890152
+        },
+        {
+          "phase": 5,
+          "acknowledged": "2026-12-14T21:56:32.781913+00:00",
+          "rgb": "a121b4b879d26e7ea3be096b264b9f906d4768bb9a5aa9662cb0fefe0d77f348",
+          "captured": "2026-12-14T21:56:32.792750+00:00",
+          "file": "end.png",
+          "png": "7334ddc081d019b8d892541aa300c85e2ad743fb48c83e7bb394499d5e379c07",
+          "state": "ended",
+          "progress": 456,
+          "video_rgb": "80efd89aeec6c507b6b9a9dfcb53723975b9b598128c99de8c0f3c8dfda06ef6",
+          "pts_us": 1000000,
+          "elapsed_us": 1141150
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 400,
+          "y": 276
+        }
+      ],
+      "reaped": true,
+      "case": "reload",
+      "requests": [
+        2,
+        6
+      ],
+      "presented": 6,
+      "cancel_ms": null,
+      "mse_sha256": "41cf22be519eb05f1f212143dac12e470da2e2b9f54004608c68f1c19eaa1faf",
+      "direction": "B->A"
+    },
+    {
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T21:56:33.085135+00:00",
+          "rgb": "9518cf7cbd803e15f0306ec92a6a4dc0081e9870d09368f8ca8b3c581d4e8434",
+          "state": "blocked",
+          "progress": 0
+        }
+      ],
+      "inputs": [],
+      "reaped": true,
+      "case": "rotate",
+      "requests": [
+        2,
+        3
+      ],
+      "presented": 1,
+      "cancel_ms": null,
+      "mse_sha256": null,
+      "direction": "A->B"
+    },
+    {
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T21:56:33.297470+00:00",
+          "rgb": "9518cf7cbd803e15f0306ec92a6a4dc0081e9870d09368f8ca8b3c581d4e8434",
+          "state": "blocked",
+          "progress": 0
+        }
+      ],
+      "inputs": [],
+      "reaped": true,
+      "case": "changed",
+      "requests": [
+        2,
+        3
+      ],
+      "presented": 1,
+      "cancel_ms": null,
+      "mse_sha256": null,
+      "direction": "B->A"
+    },
+    {
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T21:56:33.514679+00:00",
+          "rgb": "9518cf7cbd803e15f0306ec92a6a4dc0081e9870d09368f8ca8b3c581d4e8434",
+          "state": "blocked",
+          "progress": 0
+        }
+      ],
+      "inputs": [],
+      "reaped": true,
+      "case": "no-cors",
+      "requests": [
+        2,
+        3
+      ],
+      "presented": 1,
+      "cancel_ms": null,
+      "mse_sha256": null,
+      "direction": "A->B"
+    },
+    {
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T21:56:33.725799+00:00",
+          "rgb": "9518cf7cbd803e15f0306ec92a6a4dc0081e9870d09368f8ca8b3c581d4e8434",
+          "state": "blocked",
+          "progress": 0
+        }
+      ],
+      "inputs": [],
+      "reaped": true,
+      "case": "truncated",
+      "requests": [
+        2,
+        3
+      ],
+      "presented": 1,
+      "cancel_ms": null,
+      "mse_sha256": null,
+      "direction": "B->A"
+    },
+    {
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [],
+      "inputs": [],
+      "reaped": true,
+      "case": "stale",
+      "requests": [
+        2,
+        2
+      ],
+      "presented": 0,
+      "cancel_ms": null,
+      "mse_sha256": null,
+      "direction": "A->B"
+    },
+    {
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [],
+      "inputs": [],
+      "reaped": true,
+      "case": "skip",
+      "requests": [
+        2,
+        2
+      ],
+      "presented": 0,
+      "cancel_ms": null,
+      "mse_sha256": null,
+      "direction": "B->A"
+    },
+    {
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [],
+      "inputs": [],
+      "reaped": true,
+      "case": "stale-response",
+      "requests": [
+        2,
+        3
+      ],
+      "presented": 0,
+      "cancel_ms": null,
+      "mse_sha256": null,
+      "direction": "A->B"
+    },
+    {
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T21:56:34.513046+00:00",
+          "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b",
+          "state": "ready",
+          "progress": 0
+        },
+        {
+          "phase": 1,
+          "acknowledged": "2026-12-14T21:56:34.618984+00:00",
+          "rgb": "7b05239f367d054e68e4f81eab8f9875e1fe2c261d9a75f27ef3f83dbb159a8f",
+          "state": "playing",
+          "progress": 8,
+          "video_rgb": "711bd6c7fef8fcd263b970d1b02a7f50dc0d9ff80a085287021c484baf3c30a3",
+          "pts_us": 0,
+          "index": 0,
+          "elapsed_us": 82636
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 400,
+          "y": 276
+        }
+      ],
+      "reaped": true,
+      "case": "stop",
+      "requests": [
+        2,
+        6
+      ],
+      "presented": 2,
+      "cancel_ms": 2.67,
+      "mse_sha256": "41cf22be519eb05f1f212143dac12e470da2e2b9f54004608c68f1c19eaa1faf",
+      "direction": "B->A"
+    },
+    {
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T21:56:34.903897+00:00",
+          "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b",
+          "state": "ready",
+          "progress": 0
+        },
+        {
+          "phase": 1,
+          "acknowledged": "2026-12-14T21:56:35.009372+00:00",
+          "rgb": "7b05239f367d054e68e4f81eab8f9875e1fe2c261d9a75f27ef3f83dbb159a8f",
+          "state": "playing",
+          "progress": 8,
+          "video_rgb": "711bd6c7fef8fcd263b970d1b02a7f50dc0d9ff80a085287021c484baf3c30a3",
+          "pts_us": 0,
+          "index": 0,
+          "elapsed_us": 82474
+        },
+        {
+          "phase": 2,
+          "acknowledged": "2026-12-14T21:56:35.229144+00:00",
+          "rgb": "913d5a513d25a1cd65e67142b2c104b7be526b4d60ebcbff4cb0cf80b076b951",
+          "state": "playing",
+          "progress": 114,
+          "video_rgb": "ef6265c652f29d169a65bb5bcf0c8b305f0c78aaefb9caf12def0bdf338b3c4d",
+          "pts_us": 250000,
+          "index": 6,
+          "elapsed_us": 302132
+        },
+        {
+          "phase": 3,
+          "acknowledged": "2026-12-14T21:56:35.480481+00:00",
+          "rgb": "7b002193a5bf9faacac8249486237ce898d7dc09d75363580a8ee1b1e7f280fe",
+          "state": "playing",
+          "progress": 228,
+          "video_rgb": "20ae10d1b2f7f3a3a811fc7f6fcbadb84d72e28892df03bf8e369593b255687c",
+          "pts_us": 500000,
+          "index": 12,
+          "elapsed_us": 553551
+        },
+        {
+          "phase": 4,
+          "acknowledged": "2026-12-14T21:56:35.729030+00:00",
+          "rgb": "c279fce63c44463afbb6434fc907a54f85ef515f94082ba3cc596a62f2c77e92",
+          "state": "playing",
+          "progress": 342,
+          "video_rgb": "80efd89aeec6c507b6b9a9dfcb53723975b9b598128c99de8c0f3c8dfda06ef6",
+          "pts_us": 750000,
+          "index": 18,
+          "elapsed_us": 801988
+        },
+        {
+          "phase": 5,
+          "acknowledged": "2026-12-14T21:56:35.981268+00:00",
+          "rgb": "a121b4b879d26e7ea3be096b264b9f906d4768bb9a5aa9662cb0fefe0d77f348",
+          "state": "ended",
+          "progress": 456,
+          "video_rgb": "80efd89aeec6c507b6b9a9dfcb53723975b9b598128c99de8c0f3c8dfda06ef6",
+          "pts_us": 1000000,
+          "elapsed_us": 1054293
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 400,
+          "y": 276
+        }
+      ],
+      "reaped": true,
+      "case": "fresh",
+      "requests": [
+        2,
+        6
+      ],
+      "presented": 6,
+      "cancel_ms": null,
+      "mse_sha256": "41cf22be519eb05f1f212143dac12e470da2e2b9f54004608c68f1c19eaa1faf",
+      "direction": "A->B"
+    }
+  ],
+  "images": {
+    "lilt-guest": "e2ea3e3aaf2d6293bd69e43abb739dda553dcde28389df832c8f6987b7fc2b04",
+    "lilt-bridge": "15726ec7af2496612f156f30e163a9a660f505838ce74bf93e4321c5bd7d457c",
+    "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915",
+    "lilt-screen-viewer": "210e0bac95bf80f8b1789cf603944b62c65e399786ccda015c65f3f2d6fdb0b7",
+    "lilt-screen-player": "cbfc2c4fd48109d83d0d890ab53311db924e0d33aa10aac828083dc248a2b200",
+    "lilt-media": "d46ae9be2f26f55cce02c658e61fe403a3b6723673d0634dbcc6bf1488d257c7"
+  },
+  "scope": "One synthetic app. Two ephemeral loopback TLS ports, six ordered GETs, sealed AVC, one genuine X button event per play. Silent; no public ingress, audio, continuous playback or adaptive stream.",
+  "monitor": [
+    {
+      "name": "movie86-encode",
+      "wall_seconds": 0.229,
+      "cpu_s": 0.181,
+      "mean_percent": 79.1,
+      "sampled_pss_MiB": 6.65,
+      "peak_single_rss_KiB": 57088,
+      "write_MiB": 0.078,
+      "artifacts_MiB": 0.078,
+      "samples": 1,
+      "min_ram_free_MiB": 119602.1,
+      "min_disk_free_MiB": 998420.8,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "movie86-probe",
+      "wall_seconds": 0.079,
+      "cpu_s": 0.069,
+      "mean_percent": 86.8,
+      "sampled_pss_MiB": 6.95,
+      "peak_single_rss_KiB": 50564,
+      "write_MiB": 0.004,
+      "artifacts_MiB": 0.002,
+      "samples": 1,
+      "min_ram_free_MiB": 119650.2,
+      "min_disk_free_MiB": 998420.8,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "movie86b-build",
+      "wall_seconds": 1.931,
+      "cpu_s": 1.919,
+      "mean_percent": 99.4,
+      "sampled_pss_MiB": 98.74,
+      "peak_single_rss_KiB": 103816,
+      "write_MiB": 2.117,
+      "artifacts_MiB": 0.103,
+      "samples": 2,
+      "min_ram_free_MiB": 119598.3,
+      "min_disk_free_MiB": 998420.71,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "movie86c-build",
+      "wall_seconds": 12.885,
+      "cpu_s": 12.87,
+      "mean_percent": 99.9,
+      "sampled_pss_MiB": 254.55,
+      "peak_single_rss_KiB": 264868,
+      "write_MiB": 8.758,
+      "artifacts_MiB": 0.043,
+      "samples": 13,
+      "min_ram_free_MiB": 119431.2,
+      "min_disk_free_MiB": 998420.63,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "movie86c-tls",
+      "wall_seconds": 4.833,
+      "cpu_s": 3.227,
+      "mean_percent": 66.8,
+      "sampled_pss_MiB": 95.78,
+      "peak_single_rss_KiB": 38044,
+      "write_MiB": 0.223,
+      "artifacts_MiB": 0,
+      "samples": 5,
+      "min_ram_free_MiB": 119541.2,
+      "min_disk_free_MiB": 998420.78,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "movie86d-play",
+      "wall_seconds": 5.836,
+      "cpu_s": 3.28,
+      "mean_percent": 56.2,
+      "sampled_pss_MiB": 104.32,
+      "peak_single_rss_KiB": 39264,
+      "write_MiB": 0.387,
+      "artifacts_MiB": 0.194,
+      "samples": 6,
+      "min_ram_free_MiB": 119435.7,
+      "min_disk_free_MiB": 998420.55,
+      "flags": [],
+      "exit": 0
+    }
+  ],
+  "probe": [
+    0,
+    41667,
+    83333,
+    125000,
+    166667,
+    208333,
+    250000,
+    291667,
+    333333,
+    375000,
+    416667,
+    458333,
+    500000,
+    541667,
+    583333,
+    625000,
+    666667,
+    708333,
+    750000,
+    791667,
+    833333,
+    875000,
+    916667,
+    958333
+  ],
+  "input": {
+    "bytes": 81659,
+    "hash": "41cf22be519eb05f1f212143dac12e470da2e2b9f54004608c68f1c19eaa1faf",
+    "avc": "42c01e",
+    "pieces": [
+      "be7f0f1c5ef9a7375c34707f828ce425400695b41180684498ecb9e0cb18735a",
+      "8ad050aa29c31fdfc578eb11c338b186bed0d3df0a89079ce194191cf47f0a01",
+      "2e05cff97dc9f8021e7608bca9c75eddbbc8ddb99af350d0a764eaef44e3d810",
+      "1a43332f986415597370986ce5908eb594e90484e3438febff2e3c1902f7a6c2",
+      "c70f43af3fb15558025e1ca76df22ff218f4dbdb77bc8515efc61beedd56233c",
+      "b2be1fc64f0840f6fbad760b2f6d0e891d68bda99ebca8e9422d7888d257e25c"
+    ]
+  }
+}
