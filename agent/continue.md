@@ -448,6 +448,16 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   PSS 510.62 MiB, +5.257 MiB artifacts and 64.023 MiB writes, no flags.
   Matched evidence/standards/hd48.json: no recorded timeouts; 57 common/7
   Chrome-only media checks. Not a public site or complete WPT.
+- f611db4 60/100: Navigation-owned sessions and visible-only synthetic input.
+  One TLS session per page and its resources, cumulative transfer deadline.
+  The private loopback integration accounted for 16 requests across two
+  origins, unsupported MIME, a 320ms slow-body deadline, pre-parse
+  cancellation, a slow stylesheet replaced without stale UI, sibling
+  stability and fresh scripts, CSS, PNG and video posters. Input revoked on
+  switch/minimize. Linux smoke 52.236s, 147.501 CPU-s, peak sampled PSS
+  571.91 MiB, +5.258 MiB artifacts and 68.703 MiB writes, no flags. Paired
+  evidence/standards/nav49.json and three static tabs, no public script
+  execution.
 
 ## Next priorities
 

@@ -466,5 +466,11 @@
     60,
     "Private HTTPS VP9/Opus byte windows through a 720p GTK player",
     "18 same-origin 206 ranges, 1,146,566 bytes, 3 append batches, 6s of synthetic VP9/Opus. Mapped GTK states were sampled at decoder positions .387/2.715/4.651s. Pause, 1.473s starvation hold, resume, 144000 timed PCM samples at the dummy sink, origin teardown. Changed ETag refused before sixth append. 568 private cases. Full smoke 49.385s, 133.493 CPU-s, sampled PSS 510.62 MiB, +5.257 MiB artifacts and 64.023 MiB writes, no flags. Matched evidence/standards/hd48.json: no recorded timeouts; 57 common/7 Chrome-only media checks. Not a public site or complete WPT."
+  ],
+  [
+    "f611db4",
+    60,
+    "Navigation-owned sessions and visible-only synthetic input",
+    "One TLS session per page and its resources, cumulative transfer deadline. The private loopback integration accounted for 16 requests across two origins, unsupported MIME, a 320ms slow-body deadline, pre-parse cancellation, a slow stylesheet replaced without stale UI, sibling stability and fresh scripts, CSS, PNG and video posters. Input revoked on switch/minimize. Linux smoke 52.236s, 147.501 CPU-s, peak sampled PSS 571.91 MiB, +5.258 MiB artifacts and 68.703 MiB writes, no flags. Paired evidence/standards/nav49.json and three static tabs, no public script execution."
   ]
 ]

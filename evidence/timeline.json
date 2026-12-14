@@ -858,6 +858,17 @@
       "pacific": "2026-12-14 08:07:20 PST",
       "elapsed_seconds": 25513,
       "elapsed": "07:05:13"
+    },
+    {
+      "commit": "f611db4e64242089e72774f0c0baa7684d64065b",
+      "score": 60,
+      "title": "Navigation-owned sessions and visible-only synthetic input",
+      "proof": "One TLS session per page and its resources, cumulative transfer deadline. The private loopback integration accounted for 16 requests across two origins, unsupported MIME, a 320ms slow-body deadline, pre-parse cancellation, a slow stylesheet replaced without stale UI, sibling stability and fresh scripts, CSS, PNG and video posters. Input revoked on switch/minimize. Linux smoke 52.236s, 147.501 CPU-s, peak sampled PSS 571.91 MiB, +5.258 MiB artifacts and 68.703 MiB writes, no flags. Paired evidence/standards/nav49.json and three static tabs, no public script execution.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 16:13:56 UTC",
+      "pacific": "2026-12-14 08:13:56 PST",
+      "elapsed_seconds": 25909,
+      "elapsed": "07:11:49"
     }
   ],
   "visuals": [
