@@ -10,4 +10,7 @@ LiltProgress *lilt_progress_open_role(const char *container,gboolean audio,
                                       gboolean single_track,GError **err);
 LiltPresenter *lilt_presenter_open_role(const char *container,gboolean audio,
                                         gboolean single_track,GError **err);
+/* Atomic snapshot of output and producer readiness at one presentation time. */
+LiltPresentationState lilt_presenter_sample(LiltPresenter *p,gint64 now,
+                                             LiltPresentation *out,gboolean *quiet);
 #endif

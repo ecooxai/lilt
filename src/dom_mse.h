@@ -41,7 +41,9 @@ static JSValue request_playback(JSContext *c,int id,int pause){
             page.media_action=MEDIA_NONE;
             return finish_play(c,1)<0?JS_EXCEPTION:JS_UNDEFINED;
         }
-        if((playback[id].flags&PLAY_FRAME)&&!(playback[id].flags&PLAY_PAUSED))page.media_action=MEDIA_PAUSE;
+        if((playback[id].flags&PLAY_FRAME)&&!(playback[id].flags&PLAY_PAUSED)){
+            page.media_action=MEDIA_PAUSE;page.media_seek_us=0;
+        }
         return JS_UNDEFINED;
     }
     if(JS_IsObject(mse.play_promise))return JS_DupValue(c,mse.play_promise);
@@ -50,7 +52,7 @@ static JSValue request_playback(JSContext *c,int id,int pause){
         return media_reject(c,"NotAllowedError","Use a visible playback control");
     mse.play_promise=JS_NewPromiseCapability(c,mse.play_handlers);
     if(JS_IsException(mse.play_promise))return JS_EXCEPTION;
-    activation_available=0;page.media_action=MEDIA_START;
+    activation_available=0;page.media_action=MEDIA_START;page.media_seek_us=0;
     return JS_DupValue(c,mse.play_promise);
 }
 static JSValue ms_proto,sb_proto;

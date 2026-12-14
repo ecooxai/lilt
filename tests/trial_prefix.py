@@ -21,7 +21,7 @@ def pieces(data,fmt):
     assert all(16<len(x)<=16384 for x in out)
     return out
 
-def site(folder,fmt,paired=False):
+def site(folder,fmt,paired=False,seek=False):
     data=(folder/(('video.' if paired else 'segments.')+fmt)).read_bytes()
     parts=pieces(data,fmt)
     mime='video/mp4; codecs="avc1.42E01E,mp4a.40.2"' if fmt=='mp4' else 'video/webm; codecs="vp9,opus"'
@@ -86,6 +86,34 @@ def site(folder,fmt,paired=False):
           }catch(e){document.title='audio-error:'+e.name}
         };
         sound.onupdateend=()=>{""".replace('AUDIO',sound))
+    if seek:
+        script=script.replace("button.onclick=()=>{","""
+        let jumps=0,landings=0,earlier;
+        display.onseeking=()=>show('Seeking');
+        display.onseeked=()=>{
+          landings++;
+          if(display.seeking||display.seekable.length!==1||display.seekable.start(0)!==0||
+             display.seekable.end(0)<1.25||earlier.end(0)>0.7)throw Error('seek bounds');
+          if(landings===2){
+            if(!display.paused||Math.abs(display.currentTime-.25)>.001)throw Error('seek pause');
+            show('Rewound')
+          }
+        };
+        button.onclick=()=>{
+          if(!canPlay&&loaded===1&&jumps===0){
+            earlier=display.buffered;
+            if(earlier.length!==1||earlier.start(0)!==0||earlier.end(0)<.4||earlier.end(0)>.7)
+              throw Error('prefix');
+            let denied=false;
+            try{earlier.end(1)}catch(e){denied=e.name==='IndexSizeError'}
+            if(!denied)throw Error('invalid index');
+            display.currentTime=1.25;jumps++;return
+          }
+          if(loaded===3&&jumps===1){
+            if(landings!==1||!display.paused)throw Error('missing first seek');
+            display.currentTime=.25;jumps++;return
+          }
+        """)
     script=script.encode()
     page="""<!doctype html><meta charset=utf-8><title>Opening</title>
     <style>body{background:#101a29;color:#e6f0ff;margin:40px;font-family:Sans}
@@ -109,7 +137,8 @@ def site(folder,fmt,paired=False):
 def main():
     opts=argparse.ArgumentParser()
     opts.add_argument('--split',action='store_true')
-    paired=opts.parse_args().split
+    opts.add_argument('--seek',action='store_true')
+    args=opts.parse_args();paired=args.split
     start=time.monotonic()
     with ExitStack() as stack:
         folder=Path(stack.enter_context(tempfile.TemporaryDirectory(prefix='dual-prefix-' if paired else 'mse-prefix-',dir='tmp')))
@@ -117,13 +146,14 @@ def main():
         tls=test_context(folder.resolve());ports=[];servers=[]
         for fmt in ('mp4','webm'):
             server=stack.enter_context(ThreadingHTTPServer(('127.0.0.1',0),Sender))
-            server.files=site(folder,fmt,paired);server.paths=[]
+            server.files=site(folder,fmt,paired,args.seek);server.paths=[]
             server.socket=tls.wrap_socket(server.socket,server_side=True)
             Thread(target=server.serve_forever,args=(.05,),daemon=True).start()
             stack.callback(server.shutdown)
             servers.append(server);ports.append(str(server.server_port))
         env={**os.environ,'no_proxy':'127.0.0.1','NO_PROXY':'127.0.0.1',
-             'NO_AT_BRIDGE':'1','SDL_AUDIODRIVER':'dummy','XDG_CONFIG_HOME':str(folder.resolve()),'LILT_PAIR_CHECK':str(int(paired))}
+             'NO_AT_BRIDGE':'1','SDL_AUDIODRIVER':'dummy','XDG_CONFIG_HOME':str(folder.resolve()),'LILT_PAIR_CHECK':str(int(paired)),
+             'LILT_SEEK_CHECK':str(int(args.seek))}
         p=subprocess.run(['./build/trial-gtk',*ports,str((folder/'root.pem').resolve()),'progressive'],
                          timeout=23,env=env,stdout=subprocess.PIPE,text=True)
         print(p.stdout,flush=True)
@@ -133,6 +163,9 @@ def main():
         assert p.stdout.count('Prefix visible before final:')==4
         assert p.stdout.count('Prefix clock held:')==2
         assert p.stdout.count('Prefix ended:')==2
+    if args.seek:
+        for marker in ['Pending jump held','Paused red after rewind','Visible replay after EOF']:
+            assert p.stdout.count(marker)==2
     if paired:
         assert p.stdout.count('Timed PCM before EOF:')==4
         assert p.stdout.count('Timed PCM ended:')==2

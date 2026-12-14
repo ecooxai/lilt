@@ -25,6 +25,7 @@ struct LiltPresenter {
     gint64 last_video,end_us;
     /* Only the owner replaces front or advances the presentation clock. */
     Item *front;
+    Item *blocked; /* borrowed only while the producer waits under lock */
     gint64 at_us,last_tick;
     guint displayed,consumed;
 };
@@ -50,7 +51,11 @@ static gboolean deliver(LiltPresenter *p,const LiltProgressEvent *e,GError **err
                  .size=(guint)e->size,.samples=e->samples};
     memcpy(item->data,e->data,e->size);
     g_mutex_lock(&p->lock);
-    while (!p->closing && (p->paused || full(p,item))) g_cond_wait(&p->wake,&p->lock);
+    while (!p->closing && (p->paused || full(p,item))) {
+        p->blocked=item;
+        g_cond_wait(&p->wake,&p->lock);
+        p->blocked=NULL;
+    }
     if (p->closing) {
         g_mutex_unlock(&p->lock);
         g_free(item);
@@ -262,6 +267,11 @@ static guint advance(LiltPresenter *p,gint64 now) {
     return peak;
 }
 LiltPresentationState lilt_presenter_tick(LiltPresenter *p,gint64 now,LiltPresentation *out) {
+    return lilt_presenter_sample(p,now,out,NULL);
+}
+LiltPresentationState lilt_presenter_sample(LiltPresenter *p,gint64 now,
+                                             LiltPresentation *out,gboolean *quiet) {
+    if (quiet) *quiet=FALSE;
     if (!p || !out) {
         if (out) *out=(LiltPresentation){.frame_us=-1,.error="Missing presenter."};
         return LILT_PRESENTATION_FAILED;
@@ -271,6 +281,9 @@ LiltPresentationState lilt_presenter_tick(LiltPresenter *p,gint64 now,LiltPresen
     gboolean demand=p->waiting && !p->pending && !p->finish_requested;
     guint peak=0;
     if (!p->error && !p->paused) peak=advance(p,now);
+    /* A replay seek must not confuse the first decoded track reaching
+     * the target with all interleaved packets being ready at that time. */
+    if (quiet) *quiet=p->done || demand || (p->blocked && full(p,p->blocked));
     LiltPresentationState state=
         p->error ? LILT_PRESENTATION_FAILED :
         p->done && p->at_us>=p->end_us && !p->frames.length && !p->audio.length ?

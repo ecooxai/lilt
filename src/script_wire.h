@@ -9,7 +9,7 @@ static inline int script_data_name(const char *key){
     return 1;
 }
 #include "script_action.h"
-#define SCRIPT_ABI 0x4c4c0013U
+#define SCRIPT_ABI 0x4c4c0014U
 enum { SCRIPT_CLIP_PARTS=64, SCRIPT_CLIP_MAX=4*1024*1024 };
 typedef struct {
     uint32_t bytes,count,node,pieces[SCRIPT_CLIP_PARTS];
@@ -37,6 +37,7 @@ typedef struct {
     char origin[320],address[8193];
     uint32_t abi,count,scripts,timer_ms,mse_allowed;
     uint32_t media_action,progressive,prefix_offset,prefix_bytes,audio_offset,audio_bytes;
+    int64_t media_seek_us;
     ScriptClip clip,audio;
     uint32_t offsets[SCRIPT_LIMIT+1];
     char title[TITLE],agent[513],onload[1024];

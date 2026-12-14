@@ -10,8 +10,8 @@ from pathlib import Path
 from trial_prefix import site
 
 
-def make_page(folder,fmt,paired=False):
-    sources=site(folder,fmt,paired)
+def make_page(folder,fmt,paired=False,seek=False):
+    sources=site(folder,fmt,paired,seek)
     chunks=[list(sources['/piece/'+str(i)][1]) for i in range(4)]
     program='const localParts='+json.dumps(chunks,separators=(',',':'))+';\n'
     js=sources['/app.js'][1].decode()
@@ -35,7 +35,7 @@ def make_page(folder,fmt,paired=False):
     return path
 
 
-def drive(folder,page):
+def drive(folder,page,seek=False):
     from PIL import Image
     fmt=page.stem[6:]
     def x(*args):
@@ -56,6 +56,9 @@ def drive(folder,page):
     def click():
         assert x('getwindowpid',win)==str(proc.pid)
         x('mousemove','--window',win,'135','567','click','1')
+    def toggle():
+        assert x('getwindowpid',win)==str(proc.pid)
+        x('mousemove','--window',win,'290','300','click','1')
     def frame(phase):
         assert x('getwindowpid',win)==str(proc.pid)
         path=folder/(fmt+'-'+phase+'.png')
@@ -64,11 +67,14 @@ def drive(folder,page):
             r,g,b=screen.convert('RGB').getpixel((290,300))
             red=r>=220 and max(g,b)<45
             blue=b>=220 and max(g,r)<45
-            assert red if phase=='red' else blue,(phase,r,g,b)
+            assert red if phase!='blue' else blue,(phase,r,g,b)
             # Text on the native light button must be legible on a dark page.
             region=screen.convert('RGB').crop((70,558,275,578))
             ink=sum(max(region.getpixel((x,y)))<100 for y in range(region.height) for x in range(region.width))
             assert ink>45,('missing button ink',ink)
+        if seek and fmt=='mp4' and os.environ.get('LILT_TEST_VISUALS')=='1':
+            target=Path('tmp')/('replay-'+phase+'.png')
+            target.write_bytes(path.read_bytes())
         print(fmt,phase,(r,g,b),'button ink',ink,flush=True)
     env=dict(os.environ,XDG_CONFIG_HOME=str(folder/'profile'),NO_AT_BRIDGE='1',SDL_AUDIODRIVER='dummy')
     proc=subprocess.Popen(['./build/lilt','--cpu','--enable-local-scripts',str(page.resolve())],
@@ -91,11 +97,31 @@ def drive(folder,page):
         held=awaiting('Playing:1:1:',at)
         time.sleep(.16)
         assert awaiting('Playing:1:1:',at)==held and at<=held<625
+        if seek:
+            click()
+            awaiting('Seeking:1:1:')
+            time.sleep(.18)
+            awaiting('Seeking:1:1:')
+            frame('pending')
         click()
-        assert awaiting('Playing:3:1:',1180)>held
+        assert awaiting('Playing:3:1:',1250 if seek else 1180)>held
         frame('blue')
+        if seek:
+            toggle()
+            awaiting('Paused:3:1:')
+            click()
+            assert awaiting('Rewound:3:1:')==250
+            frame('rewound')
+            time.sleep(.2)
+            assert awaiting('Rewound:3:1:')==250
+            toggle()
+            awaiting('Playing:3:1:',320)
         click()
         assert 1900<=awaiting('Ended:4:1:')<=2250
+        if seek:
+            toggle()
+            assert 0<awaiting('Playing:4:1:',60)<900
+            frame('replay')
         x('key','ctrl+w')
         assert proc.wait(timeout=4)==0
     finally:
@@ -108,6 +134,7 @@ def drive(folder,page):
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--split',action='store_true',help='separate muted PCM and video sources')
+    ap.add_argument('--seek',action='store_true',help='verify seek, paused rewind and post-EOF replay')
     ap.add_argument('--write-demo',action='store_true',help='emit demo files without starting X or the app')
     args=ap.parse_args()
     if not args.write_demo:
@@ -120,9 +147,9 @@ def main():
     try:
         subprocess.run(['sh','media/dual/fixtures.sh' if args.split else 'media/mse/fixtures.sh',str(folder)],check=True,timeout=18)
         for fmt in ('mp4','webm'):
-            page=make_page(folder,fmt,args.split)
+            page=make_page(folder,fmt,args.split,args.seek)
             if args.write_demo:print('./build/lilt --enable-local-scripts',page)
-            else:drive(folder,page)
+            else:drive(folder,page,args.seek)
     finally:
         if tmp:tmp.cleanup()
 

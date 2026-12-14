@@ -27,5 +27,7 @@ gboolean stream_playing(const Stream *s);
 ScriptPlayback stream_snapshot(const Stream *s);
 gint64 stream_position(const Stream *s);
 gint64 stream_duration(const Stream *s);
+/* Seek bar spans the decoded prefix until a real duration is available. */
+gint64 stream_extent(const Stream *s);
 void stream_paint(Stream *s,cairo_t *cr,double x,double y,double w,double h);
 #endif

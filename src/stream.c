@@ -1,8 +1,7 @@
 #include "stream.h"
 #include "media_feed.h"
 #ifdef LILT_MEDIA_ISOLATED
-#include "media/incremental/presenter.h"
-#include "media/splitprogress/split.h"
+#include "media/replay/replay.h"
 #endif
 #include "media/speaker.h"
 #include <math.h>
@@ -15,17 +14,16 @@ struct Stream {
     LiltVideo *decoder;
     LiltFeed *feed;
 #ifdef LILT_MEDIA_ISOLATED
-    LiltPresenter *live;
-    LiltSplit *split;
+    LiltReplay *replay;
     LiltPresentationState live_state;
-    guint part[2],live_frames,live_samples;
+    guint part[2],live_frames,live_samples,generation;
     gsize part_offset[2];
     gboolean source_end[2];
 #endif
     StreamChange changed;
     gpointer user;
     cairo_surface_t *front,*back;
-    gint64 pos,duration,next_pts,base,seek_to,worker_seek;
+    gint64 pos,duration,buffered_us,next_pts,base,seek_to,worker_seek;
     gboolean busy,stopped,paused,ended,queued,seeking,failed;
     guint timer;
     guint32 device;
@@ -62,8 +60,7 @@ static void discard(Stream *s){
     if(s->back)cairo_surface_destroy(s->back);
     if(s->decoder)lilt_video_free(s->decoder);
 #ifdef LILT_MEDIA_ISOLATED
-    if(s->live)lilt_presenter_free(s->live);
-    if(s->split)lilt_split_free(s->split);
+    if(s->replay)lilt_replay_free(s->replay);
     feed_release(s->feed);
 #endif
     g_free(s);
@@ -190,6 +187,9 @@ Stream *stream_new(LiltVideo *decoder,StreamChange notify,gpointer user){
 gboolean stream_playing(const Stream *s){return s&&!s->paused&&!s->ended&&!s->stopped;}
 gint64 stream_position(const Stream *s){return s?s->pos:0;}
 gint64 stream_duration(const Stream *s){return s?s->duration:-1;}
+gint64 stream_extent(const Stream *s){
+    return !s?0:s->duration>0?s->duration:s->buffered_us;
+}
 ScriptPlayback stream_snapshot(const Stream *s){
     if(!s)return (ScriptPlayback){.duration_us=-1,.flags=PLAY_MUTED|PLAY_PAUSED};
     ScriptPlayback p={.pts_us=MAX((gint64)0,s->pos),.duration_us=s->duration>0?s->duration:-1};
@@ -198,6 +198,10 @@ ScriptPlayback stream_snapshot(const Stream *s){
     if(s->failed)p.flags|=PLAY_ERROR;
     else if(s->ended){p.flags|=PLAY_ENDED;if(p.duration_us>0)p.pts_us=p.duration_us;}
     if(s->seeking)p.flags|=PLAY_SEEKING;
+    if(s->feed){
+        p.flags|=PLAY_PROGRESSIVE;p.buffered_us=s->buffered_us;
+        if(stream_starved(s))p.flags|=PLAY_WAITING;
+    }
     if(s->front){
         p.width=(uint32_t)cairo_image_surface_get_width(s->front);
         p.height=(uint32_t)cairo_image_surface_get_height(s->front);
@@ -207,18 +211,20 @@ ScriptPlayback stream_snapshot(const Stream *s){
 }
 void stream_pause(Stream *s){
     if(!stream_playing(s))return;
-    s->paused=TRUE;stop_timer(s);
+    s->paused=TRUE;
 #ifdef LILT_MEDIA_ISOLATED
-    if(s->live)lilt_presenter_pause(s->live,TRUE);
-    if(s->split)lilt_split_pause(s->split,TRUE);
+    if(s->replay)lilt_replay_pause(s->replay,TRUE);
 #endif
+    if(!s->seeking||!s->feed)stop_timer(s);
     if(s->device)output.PauseAudioDevice(s->device,1);
     s->audio_wait=0;
     s->changed(s->user,"Paused · click to resume");
 }
 void stream_seek(Stream *s,gint64 t){
     if(!s||s->stopped)return;
-    if(s->feed){s->changed(s->user,"Seeking is unavailable while streaming");return;}
+#ifdef LILT_MEDIA_ISOLATED
+    if(s->feed){prefix_seek(s,t,FALSE);return;}
+#endif
     stop_timer(s);
     if(s->device){
         output.PauseAudioDevice(s->device,1);
@@ -232,14 +238,16 @@ void stream_seek(Stream *s,gint64 t){
 }
 void stream_toggle(Stream *s){
     if(!s||s->stopped)return;
+#ifdef LILT_MEDIA_ISOLATED
+    if(s->ended&&s->feed){prefix_seek(s,0,TRUE);return;}
+#endif
     if(s->ended){stream_seek(s,0);return;}
     if(!s->paused){stream_pause(s);return;}
     s->paused=FALSE;s->base=g_get_monotonic_time()-s->pos;
 #ifdef LILT_MEDIA_ISOLATED
-    if(s->live||s->split){
-        if(s->split)lilt_split_pause(s->split,FALSE);
-        else lilt_presenter_pause(s->live,FALSE);
-        s->timer=g_timeout_add(16,prefix_tick,s);
+    if(s->replay){
+        lilt_replay_pause(s->replay,FALSE);
+        if(!s->timer)s->timer=g_timeout_add(16,prefix_tick,s);
         s->changed(s->user,"Playing as segments arrive · muted");return;
     }
 #endif
@@ -273,11 +281,15 @@ void stream_paint(Stream *s,cairo_t *cr,double x,double y,double w,double h){
         g_snprintf(both,sizeof both,"%s / %s",cur,s->duration>0?end:"--:--");
         cairo_select_font_face(cr,"Sans",CAIRO_FONT_SLANT_NORMAL,CAIRO_FONT_WEIGHT_NORMAL);
         cairo_set_font_size(cr,12);cairo_move_to(cr,30,h-11);cairo_show_text(cr,both);
-        if(w>230&&s->duration>0&&!s->feed){
+        gint64 length=stream_extent(s);
+        if(w>230&&length>0){
             cairo_set_source_rgba(cr,1,1,1,.32);cairo_rectangle(cr,130,h-18,w-195,4);cairo_fill(cr);
             cairo_set_source_rgb(cr,.4,.94,.77);
-            cairo_rectangle(cr,130,h-18,(w-195)*CLAMP((double)s->pos/s->duration,0,1),4);cairo_fill(cr);
-            cairo_move_to(cr,w-54,h-11);cairo_show_text(cr,stream_muted(s)?"Muted":"Sound");
+            double x=130+(w-195)*CLAMP((double)s->pos/length,0,1);
+            cairo_rectangle(cr,130,h-18,x-130,4);cairo_fill(cr);
+            cairo_arc(cr,x,h-16,4.,0.,2*G_PI);cairo_fill(cr);
+            cairo_move_to(cr,w-54,h-11);
+            cairo_show_text(cr,s->feed?(s->seeking?"Seek":"Silent"):stream_muted(s)?"Muted":"Sound");
         }
     }
     cairo_restore(cr);

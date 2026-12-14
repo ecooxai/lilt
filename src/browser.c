@@ -623,9 +623,9 @@ static void clip_ready(GObject *source,GAsyncResult *result,gpointer ptr){
 }
 static void play_clip(Tab *t,Node *n,gboolean popup){
     if(!popup&&t->stream&&n==t->movie){
-        gboolean replay=stream_is_progressive(t->stream)&&t->doc->buffered_clip&&
-            !!(stream_snapshot(t->stream).flags&(PLAY_ENDED|PLAY_ERROR));
-        if(!replay){stream_toggle(t->stream);return;}
+        gboolean recover=stream_is_progressive(t->stream)&&t->doc->buffered_clip&&
+            !!(stream_snapshot(t->stream).flags&PLAY_ERROR);
+        if(!recover){stream_toggle(t->stream);return;}
     }
     if(t->doc->feed&&t->doc->buffered_video==n&&!t->doc->buffered_clip){
         if(popup){status(t,"Wait for all segments before opening the player");return;}
@@ -708,6 +708,9 @@ static void action_done(GObject *src,GAsyncResult *result,gpointer data){
             unsigned request=t->doc->media_action;t->doc->media_action=MEDIA_NONE;
             Node *n=t->doc->buffered_video;
             if(n&&t->movie==n&&t->stream&&request==MEDIA_PAUSE)stream_pause(t->stream);
+            if(n&&t->movie==n&&t->stream&&request==MEDIA_SEEK&&stream_is_progressive(t->stream))
+                stream_seek(t->stream,t->doc->media_seek_us);
+            t->doc->media_seek_us=0;
             if(n&&request==MEDIA_START){
                 if(current(t->app)!=t||!n->parent||n->virtual_frame||t->cancel||t->clip){
                     ScriptPlayback denied=stream_snapshot(NULL);denied.flags|=PLAY_ERROR;
@@ -835,7 +838,7 @@ static gboolean click(GtkWidget *view,GdkEventButton *e,gpointer ptr){
             if(control->virtual_frame){status(t,"Virtual video · Stop using the toolbar");return TRUE;}
             gboolean popout=e->button==2||(e->state&GDK_SHIFT_MASK);
             if(popout){play_clip(t,control,TRUE);return TRUE;}
-            if(t->stream&&!stream_is_progressive(t->stream)&&t->movie==control&&control->w>230&&control->h>=55&&stream_duration(t->stream)>0){
+            if(t->stream&&t->movie==control&&control->w>230&&control->h>=55&&stream_extent(t->stream)>0){
                 double dx=e->x/t->zoom-control->x;
                 double dy=e->y/t->zoom+gtk_adjustment_get_value(t->scroll)-control->y;
                 if(dx>control->w-65&&dy>=control->h-32){
@@ -844,7 +847,7 @@ static gboolean click(GtkWidget *view,GdkEventButton *e,gpointer ptr){
                 }
                 if(dx>=130&&dx<=control->w-65&&dy>=control->h-28){
                     double fraction=(dx-130)/(control->w-195);
-                    stream_seek(t->stream,(gint64)(stream_duration(t->stream)*fraction));return TRUE;
+                    stream_seek(t->stream,(gint64)(stream_extent(t->stream)*fraction));return TRUE;
                 }
             }
         }

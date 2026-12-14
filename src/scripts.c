@@ -519,13 +519,15 @@ gboolean scripts_finish(Document *d,GAsyncResult *res){
     if(!s||!g_task_is_valid(res,s->proc))return FALSE;
     ClickState *click=g_task_get_task_data(G_TASK(res));
     unsigned request=click->frame->media_action;
-    if(request>MEDIA_PAUSE||(request&&(!s->before->mse_allowed||(!d->buffered_clip&&!d->feed)||!d->buffered_video))||
+    gint64 seek=click->frame->media_seek_us;
+    if((request==MEDIA_SEEK?(!d->feed||seek<0||seek>60000000):seek!=0)||
+       request>MEDIA_SEEK||(request&&(!s->before->mse_allowed||(!d->buffered_clip&&!d->feed)||!d->buffered_video))||
        (request==MEDIA_START&&click->action.event!=SCRIPT_CLICK)||
        s->sequence!=click->action.sequence||!g_task_propagate_boolean(G_TASK(res),NULL)||
        !apply_page(d,s->before,click->frame,s->published,click->video,click->audio)){
         scripts_close(d);return FALSE;
     }
-    d->media_action=request;
+    d->media_action=request;d->media_seek_us=seek;
     g_free(s->before);s->before=g_steal_pointer(&click->frame);
     d->action_limit=s->sequence>=SCRIPT_ACTIONS;
     if(d->action_limit||(!s->has_controls&&!s->before->timer_ms))scripts_close(d);
@@ -575,7 +577,7 @@ static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
     deadline_stop(timer);
     if(!ok)g_subprocess_force_exit(proc);
     if(!interactive)ok=g_subprocess_wait_check(proc,NULL,NULL)&&ok;
-    if(ok&&!result->media_action&&apply_page(doc,p,result,published,video,audio)){
+    if(ok&&!result->media_action&&!result->media_seek_us&&apply_page(doc,p,result,published,video,audio)){
         doc->script_status=active+!!*p->onload;
         if(interactive&&(has_controls||result->timer_ms)){
             ScriptSession *s=doc->session=g_new0(ScriptSession,1);

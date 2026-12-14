@@ -4,7 +4,7 @@
  * on decoder IO. No speaker or device is opened on this path. */
 #ifdef LILT_MEDIA_ISOLATED
 static gboolean prefix_fail(Stream *s,const char *msg){
-    s->timer=0;s->failed=s->ended=TRUE;
+    s->timer=0;s->failed=s->ended=TRUE;s->seeking=FALSE;
     s->changed(s->user,msg);return G_SOURCE_REMOVE;
 }
 static gboolean prefix_feed(Stream *s,LiltFeed *q,guint track,GError **err){
@@ -12,21 +12,18 @@ static gboolean prefix_feed(Stream *s,LiltFeed *q,guint track,GError **err){
     if(q->failed)return FALSE;
     if(*part<q->pieces->len){
         GBytes *bytes=g_ptr_array_index(q->pieces,*part);gsize n=0;
-        const guint8 *p=g_bytes_get_data(bytes,&n);
-        gsize capacity=s->split?lilt_split_capacity(s->split,track):lilt_presenter_capacity(s->live);
+        n=g_bytes_get_size(bytes);
+        gsize capacity=lilt_replay_capacity(s->replay,track);
         gsize take=MIN(n-*offset,capacity);
         take=MIN((gsize)65536,take);
         if(take){
-            gboolean sent=s->split?lilt_split_append(s->split,track,p+*offset,take,err):
-                                    lilt_presenter_append(s->live,p+*offset,take,err);
-            if(!sent)return FALSE;
+            if(!lilt_replay_append_bytes(s->replay,track,bytes,*offset,take,err))return FALSE;
             *offset+=take;
             if(*offset==n){*offset=0;(*part)++;}
         }
     }
     if(q->finished&&!s->source_end[track]&&*part==q->pieces->len){
-        gboolean done=s->split?lilt_split_finish(s->split,track,err):lilt_presenter_finish(s->live,err);
-        if(!done)return FALSE;
+        if(!lilt_replay_finish(s->replay,track,err))return FALSE;
         s->source_end[track]=TRUE;
     }
     return TRUE;
@@ -37,13 +34,14 @@ static gboolean prefix_tick(gpointer data){
     if(!prefix_feed(s,q,0,&err)||(q->audio&&!prefix_feed(s,q->audio,1,&err))){
         g_clear_error(&err);return prefix_fail(s,"Source buffer unavailable or closed before its final segment");
     }
-    LiltPresentation p={0};LiltPresentationState st;
-    if(s->split){
-        LiltSplitPresentation pair={0};
-        st=lilt_split_tick(s->split,0,&pair);p=pair.media;s->live_samples=p.samples;
-    }else st=lilt_presenter_tick(s->live,0,&p);
+    LiltReplayView view={0};
+    LiltPresentationState st=lilt_replay_tick(s->replay,0,&view);
+    LiltPresentation p=view.media;
     if(st==LILT_PRESENTATION_FAILED)return prefix_fail(s,"Stream decoding failed");
-    gboolean advanced=p.pixels&&p.frames!=s->live_frames;
+    gboolean landed=view.generation!=s->generation;
+    s->generation=view.generation;s->seeking=view.seeking;
+    s->live_samples=p.samples;s->buffered_us=p.buffered_until_us;
+    gboolean advanced=p.pixels&&(landed||p.frames!=s->live_frames);
     const char *message=NULL;
     if(advanced){
         if(!p.width||!p.height||p.stride!=4*p.width||p.width>640||p.height>360)
@@ -65,13 +63,28 @@ static gboolean prefix_tick(gpointer data){
         if(st==LILT_PRESENTATION_STARVED)message="Waiting for the next segment…";
         else if(st==LILT_PRESENTATION_PLAYING)message="Playing as segments arrive · muted · click to pause";
     }
+    if(landed)message=s->paused?"Seek complete · paused":"Seek complete · playing muted";
     s->live_state=st;s->pos=p.position_us;
     if(st==LILT_PRESENTATION_ENDED){
         s->timer=0;s->ended=TRUE;s->duration=s->pos;
         s->changed(s->user,"Stream ended · click to replay");return G_SOURCE_REMOVE;
     }
-    if(advanced||message)s->changed(s->user,message);
-    return G_SOURCE_CONTINUE;
+    gboolean hold=s->paused&&!s->seeking;
+    if(hold)s->timer=0;
+    if(advanced||message||landed)s->changed(s->user,message);
+    return hold?G_SOURCE_REMOVE:G_SOURCE_CONTINUE;
+}
+static void prefix_seek(Stream *s,gint64 t,gboolean restart){
+    if(s->failed||!s->replay)return;
+    t=CLAMP(t,(gint64)0,(gint64)60000000);
+    if(s->duration>0)t=MIN(t,s->duration);
+    gboolean paused=!restart&&(s->paused||s->ended);
+    gboolean ok=restart?lilt_replay_restart(s->replay,NULL):lilt_replay_seek(s->replay,t,NULL);
+    if(!ok){s->changed(s->user,"Cannot seek this source");return;}
+    s->paused=paused;s->ended=FALSE;s->seeking=TRUE;
+    lilt_replay_pause(s->replay,paused);
+    if(!s->timer)s->timer=g_timeout_add(16,prefix_tick,s);
+    s->changed(s->user,t>s->buffered_us?"Seeking · waiting for the next segment":"Seeking…");
 }
 #endif
 gboolean stream_is_progressive(const Stream *s){return s&&s->feed!=NULL;}
@@ -93,11 +106,11 @@ Stream *stream_progressive(LiltFeed *q,StreamChange notify,gpointer user,GError 
 #ifdef LILT_MEDIA_ISOLATED
     if(!q||q->failed||q->finished||!q->size||!notify)return NULL;
     if(q->audio&&(q->audio->failed||!q->audio->size))return NULL;
-    LiltSplit *pair=q->audio?lilt_split_new(q->mime,q->audio->mime,0,err):NULL;
-    LiltPresenter *p=q->audio?NULL:lilt_presenter_new(lilt_mse_container(q->family),FALSE,err);
-    if(!p&&!pair)return NULL;
+    LiltReplay *p=q->audio?lilt_replay_new_split(q->mime,q->audio->mime,0,err):
+        lilt_replay_new(lilt_mse_container(q->family),FALSE,err);
+    if(!p)return NULL;
     Stream *s=g_new0(Stream,1);
-    s->feed=feed_ref(q);s->live=p;s->split=pair;s->changed=notify;s->user=user;
+    s->feed=feed_ref(q);s->replay=p;s->changed=notify;s->user=user;
     s->duration=s->seek_to=-1;s->timer=g_timeout_add(16,prefix_tick,s);
     return s;
 #else

@@ -32,6 +32,7 @@ static int notify_control(JSContext *c,JSValueConst target,const char *name){
 static int playback_action(JSContext *c,unsigned i,const ScriptPlayback *state){
     if(!page.mse_allowed||strcmp(page.nodes[i].name,"video")||state->flags>PLAY_ALL||
        state->width>1280||state->height>720||state->pts_us<0||state->duration_us < -1||
+       state->buffered_us<0||state->buffered_us>65000000||
        !!(state->flags&PLAY_FRAME)!=!!(state->width&&state->height))return -1;
     if(video_attached[i])return 0;
     ScriptPlayback old=playback[i];
@@ -41,6 +42,7 @@ static int playback_action(JSContext *c,unsigned i,const ScriptPlayback *state){
     int prev_paused=first||(old.flags&PLAY_PAUSED),paused=!!(state->flags&PLAY_PAUSED);
     int seeking=!!(state->flags&PLAY_SEEKING),was_seeking=!!(old.flags&PLAY_SEEKING);
     int ended=!!(state->flags&PLAY_ENDED);
+    int waiting=!!(state->flags&PLAY_WAITING),was_waiting=!!(old.flags&PLAY_WAITING);
     if(playback_owns_src((int)i)){
         if((state->flags&PLAY_ERROR)||(!has&&!first)||ended){
             if(finish_play(c,1))return -1;
@@ -51,11 +53,13 @@ static int playback_action(JSContext *c,unsigned i,const ScriptPlayback *state){
     if((first||old.duration_us!=state->duration_us)&&mse_fire(c,target,"durationchange"))return -1;
     if((first||old.width!=state->width||old.height!=state->height)&&mse_fire(c,target,"resize"))return -1;
     if(first&&(mse_fire(c,target,"loadedmetadata")||mse_fire(c,target,"loadeddata")||
-               mse_fire(c,target,"canplay")||mse_fire(c,target,"canplaythrough")))return -1;
+               mse_fire(c,target,"canplay")||(!(state->flags&PLAY_PROGRESSIVE)&&mse_fire(c,target,"canplaythrough"))))return -1;
+    if(state->buffered_us>old.buffered_us&&mse_fire(c,target,"progress"))return -1;
+    if(waiting&&!was_waiting&&!paused&&mse_fire(c,target,"waiting"))return -1;
     if(seeking&&!was_seeking&&mse_fire(c,target,"seeking"))return -1;
     if(!first&&((old.flags^state->flags)&PLAY_MUTED)&&mse_fire(c,target,"volumechange"))return -1;
     if(!paused&&prev_paused&&mse_fire(c,target,"play"))return -1;
-    if(!paused&&!seeking&&(prev_paused||was_seeking)&&mse_fire(c,target,"playing"))return -1;
+    if(!paused&&!seeking&&!waiting&&(prev_paused||was_seeking||was_waiting)&&mse_fire(c,target,"playing"))return -1;
     if(!seeking&&(was_seeking||old.pts_us!=state->pts_us||ended)&&mse_fire(c,target,"timeupdate"))return -1;
     if(!seeking&&was_seeking&&mse_fire(c,target,"seeked"))return -1;
     if(paused&&!prev_paused&&mse_fire(c,target,"pause"))return -1;
@@ -97,7 +101,7 @@ static int run_local_events(JSContext *c,JSRuntime *rt,JSValue doc,unsigned orig
         if(transfer(&act,sizeof act,0))return 0;
         if(act.document_id!=page.document_id||act.abi!=SCRIPT_ABI||act.sequence!=step||!memchr(act.value,0,sizeof act.value))return -1;
         if(clock_gettime(CLOCK_MONOTONIC,&start))return -1;
-        page.media_action=MEDIA_NONE;
+        page.media_action=MEDIA_NONE;page.media_seek_us=0;
         if(act.sources>SOURCE_ALL||media_set_flags(c,(int)act.sources))return -1;
         if(act.event==SCRIPT_SOURCES){
             if(act.target!=UINT32_MAX||*act.value)return -1;

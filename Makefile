@@ -9,7 +9,7 @@ ENGINE = src/origin.c src/stream.c src/record.c src/controls.c src/identity.c sr
 MEDIA = $(wildcard media/*.c) media/mse/mse.c media/dual/dual.c
 ISOLATION_READY := $(shell test -r media/decoder/build.sh && sh media/decoder/build.sh --available && echo yes)
 ifeq ($(ISOLATION_READY),yes)
-MEDIA += media/incremental/progress.c media/incremental/presenter.c media/splitprogress/split.c
+MEDIA += media/incremental/progress.c media/incremental/presenter.c media/splitprogress/split.c media/replay/replay.c
 endif
 ifneq ($(MEDIA),)
 CPPFLAGS += -DLILT_MEDIA
@@ -162,12 +162,17 @@ ifneq ($(MEDIA_ISOLATION),)
 	sh media/incremental/check.sh
 	sh media/incremental/presenter.sh
 	sh media/splitprogress/check.sh
+	sh media/replay/check.sh
 	/usr/bin/python3 tests/mse.py --gui
 	/usr/bin/python3 tests/trial_gtk.py
 	/usr/bin/python3 tests/trial_prefix.py
 	/usr/bin/python3 tests/trial_prefix.py --split
+	/usr/bin/python3 tests/trial_prefix.py --seek
+	/usr/bin/python3 tests/trial_prefix.py --seek --split
 	LILT_ISOLATED_SMOKE=1 /usr/bin/python3 tests/local_prefix.py
 	LILT_ISOLATED_SMOKE=1 /usr/bin/python3 tests/local_prefix.py --split
+	LILT_ISOLATED_SMOKE=1 /usr/bin/python3 tests/local_prefix.py --seek
+	LILT_ISOLATED_SMOKE=1 /usr/bin/python3 tests/local_prefix.py --split --seek
 else
 	sh media/tests/inline-video.sh
 	sh media/tests/stream-audio.sh
