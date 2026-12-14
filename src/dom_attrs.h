@@ -48,6 +48,11 @@ static AttrHandle *attached_attr(unsigned i,DomAttr *a){
 }
 static int write_attr_from(JSContext *c,unsigned i,DomAttr *a,const char *ns,const char *name,
                            const char *value,AttrHandle *replacement){
+#ifdef LILT_ISOLATED_ENTRY
+    if(value&&(!strncasecmp(name,"on",2)||!strcasecmp(name,"srcdoc"))){
+        JS_ThrowTypeError(c,"String handler is not supported");return -1;
+    }
+#endif
     AttrHandle *bound=attached_attr(i,a);
     AttrMap *m=&attr_maps[i];
     DomAttr prior;

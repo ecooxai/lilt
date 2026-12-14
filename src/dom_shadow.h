@@ -217,6 +217,9 @@ static JSValue parser_new(JSContext *c,JSValueConst self,int argc,JSValueConst *
 }
 static JSValue parse_detached(JSContext *c,JSValueConst self,int argc,JSValueConst *args,int mode){
     (void)self;(void)mode;
+#ifdef LILT_ISOLATED_ENTRY
+    return JS_ThrowTypeError(c,"TrustedHTML is required");
+#endif
     if(argc<2)return JS_ThrowTypeError(c,"Expected markup and MIME type");
     char type[64];if(!attr_copy(c,type,sizeof type,args[1]))return JS_EXCEPTION;
     if(strcasecmp(type,"text/html"))return JS_ThrowTypeError(c,"Only HTML documents are available");

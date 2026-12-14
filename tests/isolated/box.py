@@ -1,0 +1,100 @@
+"""Private mount/network/user/PID namespaces around Lilt's input-denying worker."""
+from pathlib import Path
+import os,sys,time,select,struct,subprocess,hashlib,signal
+sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'observer'))
+import check as iso
+from synthetic import examples
+
+require=iso.require
+def invocation(binary):
+    # Collect dependencies ONLY on our just-built local trusted binary, not downloaded code.
+    libs=subprocess.run(['/usr/bin/ldd',str(binary)],env={'PATH':'/usr/bin:/bin'},stdout=subprocess.PIPE,
+                        stderr=subprocess.DEVNULL,text=True,check=True,timeout=3).stdout
+    files=[]
+    for l in libs.splitlines():
+        l=l.strip()
+        if l.startswith('linux-vdso.so.1'):continue
+        path=l.split(' => ')[-1].split(' (0x')[0]
+        f=Path(path);st=f.stat()
+        require(f.is_absolute() and f.is_file() and f.resolve().is_relative_to('/usr/lib') and
+                st.st_uid==0 and not (st.st_mode & 0o022),'dependency not system-owned')
+        if path not in files:files.append(path)
+    require(2<len(files)<250)
+    clean=Path('build/isolated/clean').resolve()
+    iso.executable_id(clean)
+    cmd=['/usr/bin/bwrap','--unshare-all','--unshare-user','--clearenv','--new-session',
+         '--die-with-parent','--cap-drop','ALL','--ro-bind',str(binary),'/lilt','--ro-bind',str(clean),'/clean']
+    for path in sorted(files):
+        cmd+=['--ro-bind',path,path]
+    cmd+=['--remount-ro','/','--','/clean']
+    return cmd
+
+def worker(top,binary):
+    ids=[top]
+    for i in range(4):
+        x=ids[-1]
+        p=Path('/proc')/str(x)
+        if os.path.samefile(p/'exe',binary):return x
+        children=(p/'task'/str(x)/'children').read_text().split()
+        require(len(children)==1,'worker hierarchy')
+        ids.append(int(children[0]))
+    raise RuntimeError('child PID not found')
+
+def verify(pid,binary,digest):
+    iso.BINARY=binary
+    iso.verify(pid,digest)
+    root=Path('/proc')/str(pid)
+    for ns in ('user','net','mnt','pid','ipc','uts'):
+        require(os.readlink(root/'ns'/ns)!=os.readlink(Path('/proc/self/ns')/ns),'namespace '+ns)
+    entries={x.name for x in (root/'root').iterdir()}
+    require(entries <= {'lilt','clean','usr','lib','lib64'} and 'lilt' in entries, 'mount contents '+str(len(entries)))
+    require(not (root/'root'/'dev').exists())
+    lines=(root/'net'/'dev').read_text().splitlines()[2:]
+    require(len(lines)==1 and lines[0].strip().startswith('lo:') and
+            not any(int(x) for x in lines[0].split(':',1)[1].split()),'network isolation')
+
+def probe(binary,cmd,digest,payload,timeout=4.5):
+    due=time.monotonic()+timeout
+    p=subprocess.Popen(cmd,cwd='/',env={},close_fds=True,stdin=subprocess.PIPE,stdout=subprocess.PIPE,
+                       stderr=subprocess.DEVNULL,bufsize=0)
+    target=None
+    try:
+        raw=iso.take(p,16,due)
+        require(len(raw)==16 and struct.unpack('=4I',raw)==iso.READY,('worker readiness',p.poll()))
+        target=worker(p.pid,binary)
+        verify(target,binary,digest)
+        src=memoryview(payload)
+        while src:
+            require(select.select([],[p.stdin],[],max(0,due-time.monotonic()))[1],'input deadline')
+            n=os.write(p.stdin.fileno(),src[:select.PIPE_BUF])
+            require(n>0,'pipe closed');src=src[n:]
+        p.stdin.close()
+        raw=iso.take(p,33,due)
+        result=p.wait(timeout=max(.05,due-time.monotonic()))
+        require(result==0 and len(raw)==32,('worker result',result,len(raw)))
+        answer=struct.unpack('=8I',raw)
+        require(answer[0]==iso.DONE and answer[1]<=4 and answer[2]<=96 and
+            answer[2]==sum(answer[3:6]) and answer[6]<=96 and answer[7]<=31,'result values')
+        require(not (Path('/proc')/str(target)).exists(),'worker reaping')
+        return answer[1:]
+    finally:
+        if p.poll() is None:p.kill()
+        p.wait(timeout=1)
+        if target:
+            until=time.monotonic()+0.35
+            while (Path('/proc')/str(target)).exists() and time.monotonic()<until:time.sleep(.01)
+            require(not (Path('/proc')/str(target)).exists(),'lingering renderer')
+        p.stdin.close();p.stdout.close()
+
+def check():
+    binary=Path("build/observer/lilt-observer").resolve()
+    digest=iso.executable_id(binary);cmd=invocation(binary)
+    cases=examples()
+    for name in ('apply','load-a','load-b'):
+        data,expected=cases[name]
+        require(probe(binary,cmd,digest,data)==expected,name)
+        print('confined',name,len(data),'bytes approved',flush=True)
+    require(digest==iso.executable_id(binary))
+    print('PASS: private worker namespaces, no host or device paths, no network, CPU/FD/memory limits, seccomp before input, zero survivors')
+
+if __name__=='__main__':check()

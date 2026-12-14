@@ -1,0 +1,137 @@
+/* Disposable document-only delivery. Host parsing, JS and validated
+ * mutation commits are already behind seccomp and the namespace boundary.
+ * Exact document origins are provided by the test plan, never by JS.
+ * No output contains strings, input content, console or addresses. */
+#include "src/dom.c"
+#include "src/scripts.c"
+#include "src/classic_policy.h"
+#include "tests/observer/observe.h"
+#include "targets.h"
+
+/* For this standalone test, no script obtained from an untrusted string
+ * sink is ever supported. Parser-supplied static scripts require an
+ * effective, document-level nonce. Even a permissive unsafe-inline token
+ * cannot authorize an unmarked source. Policy-bearing metadata can only
+ * narrow the host's entry capability. No navigation or subresource APIs. */
+static int entry_policy(const char *policy,const char *nonce){
+    if(!policy||!*policy||strlen(policy)>16384)return 0;
+    g_auto(GStrv) layers=g_strsplit(policy,",",17);
+    guint authorized=0;
+    if(nonce&&(!*nonce||strlen(nonce)>=1024))return 0;
+    g_autofree char *asked=nonce?g_strdup_printf("'nonce-%s'",nonce):NULL;
+    for(guint i=0;layers[i];i++){
+        if(i==16)return 0;
+        guint lists=0,nonces=0,matched=0,strict=0;
+        g_auto(GStrv) dirs=g_strsplit(layers[i],";",-1);
+        for(guint j=0;dirs[j];j++){
+            char *line=g_strstrip(dirs[j]);if(!*line)continue;
+            g_auto(GStrv) words=g_strsplit_set(line," \t\r\n\f",-1);
+            if(!g_ascii_strcasecmp(words[0],"sandbox")||!g_ascii_strcasecmp(words[0],"script-src-elem")||
+               !g_ascii_strcasecmp(words[0],"require-sri-for"))return 0;
+            if(g_ascii_strcasecmp(words[0],"script-src"))continue;
+            lists++;
+            for(unsigned k=1;words[k];k++){
+                if(!g_ascii_strcasecmp(words[k],"'strict-dynamic'"))strict=1;
+                if(!g_ascii_strncasecmp(words[k],"'nonce-",7)&&classic_digest(words[k])){
+                    nonces++;
+                    if(asked&&!strcmp(words[k],asked))matched++;
+                }
+            }
+        }
+        if(lists>1||(strict&&!nonces)||(asked&&nonces&&!matched))return 0;
+        if(nonces)authorized++;
+    }
+    /* policy_inline() intersects all applicable source lists independently. */
+    return authorized>0;
+}
+
+static unsigned document_issue(Document *d,const Response *r){
+    if(!d)return 1;
+    if(d->truncated)return 2;
+    if(d->policy_incomplete)return 3;
+    if(!d->origin.document_id||!origin_allows(&d->origin,r->url))return 4;
+    if(!d->base||!origin_allows(&d->origin,d->base))return 5;
+    unsigned bases=0;
+    if(g_ascii_strcasecmp(r->mime,"text/html"))return 6;
+    for(guint j=0;j<d->nodes->len;j++){
+        Node *n=g_ptr_array_index(d->nodes,j);
+        if(template_content(n))continue;
+        if(tag(n,"base")&&field_has(n,"href")){
+            g_autofree char *base=resolve_url(d->url,attr(n,"href"));
+            if(++bases>1||!base||!origin_allows(&d->origin,base)||
+               !policy_url(d,CSP_BASE,base)||strcmp(d->base,base))return 7;
+        }
+        if(tag(n,"meta")&&!g_ascii_strcasecmp(attr(n,"http-equiv"),"content-security-policy")&&
+           !classic_policy(attr(n,"content")))return 8;
+    }
+    return 0;
+}
+static int run_page(Document *d,ObserverResult *out){
+    g_autoptr(GArray) programs=g_array_new(FALSE,TRUE,sizeof(ProgramInfo));
+    ProgramSet set={.info=programs};
+    g_autofree ScriptPage *p=g_new0(ScriptPage,1);
+    if(!collect_page(d,p,&set)||p->scripts!=out->accepted||!wire_seal(p,FRAME_DOCUMENT,0))return 0;
+    Node *nodes[NODES]={0};
+    for(unsigned i=0;i<p->count;i++)nodes[i]=g_ptr_array_index(d->nodes,p->nodes[i].index);
+    ScriptPage *r=NULL;
+    out->marker|=1;
+    if(!run_realm(p,(const ProgramInfo *)programs->data,set.text,&r)||
+       !wire_identify(r,FRAME_INITIAL,p->document_id,0))return 0;
+    out->marker|=2;
+    out->faults=r->faults;
+    if(r->media_action||r->media_seek_us||!apply_page(d,p,r,nodes,NULL,NULL))return 0;
+    out->marker|=4;
+    if(r->count!=p->count||g_strcmp0(r->title,p->title))out->marker|=8;
+    for(Node *n=d->body?d->body->first:NULL;n;n=n->next){
+        if(!tag(n,"div")||strcmp(attr(n,"id"),"marker"))continue;
+        if(n->first&&n->first==n->last&&tag(n->first,"#text")&&
+           !g_strcmp0(n->first->text,"Ready")&&!strcmp(d->title,"Rendered"))out->marker|=16;
+    }
+    return 1;
+}
+
+void observe_transcript(const unsigned char *buf,const ObserverInput *in,ObserverResult *out){
+    (void)classic_source; /* no external catalog in the first gate */
+    guint32 meta[6];
+    out->status=OBS_MALFORMED;
+    if(in->count!=1||in->bytes<sizeof meta)return;
+    memcpy(meta,buf,sizeof meta);buf+=sizeof meta;
+    if(meta[0]!=200||meta[1]!=0||!meta[2]||meta[2]>=128||meta[3]!=9||
+       meta[4]>16384||!meta[5]||meta[5]>MAX_TRANSCRIPT||
+       sizeof meta+meta[2]+meta[3]+meta[4]+meta[5]!=in->bytes||
+       !g_utf8_validate((const char *)buf,in->bytes-sizeof meta,NULL))return;
+    g_autofree char *url=g_strndup((const char *)buf,meta[2]);buf+=meta[2];
+    if(memcmp(buf,"text/html",9))return;
+    buf+=9;
+    g_autofree char *policy=g_strndup((const char *)buf,meta[4]);buf+=meta[4];
+    gboolean fixture=!strcmp(url,"https://lilt.invalid/lesson");
+    out->status=OBS_UNPINNED;
+    if(!fixture&&strcmp("https://lilt.invalid/manual",url)&&strcmp(pages[0],url)&&strcmp(pages[1],url))return;
+    g_autoptr(GBytes) body=g_bytes_new_static(buf,meta[5]);
+    Response r={.url=url,.mime="text/html",.csp=policy,.body=body,.status=200};
+    out->status=OBS_POLICY;
+    Document *d=parse_mode(url,(const char *)buf,meta[5],FALSE,policy,FALSE,NULL,NULL);
+    unsigned why=document_issue(d,&r);
+    if(!why&&(fixture?!classic_document(d,&r):!entry_policy(policy,NULL)))why=9;
+    if(why){out->marker=fixture?0:why;goto done;}
+    for(guint j=0;j<d->nodes->len;j++){
+        Node *n=g_ptr_array_index(d->nodes,j);
+        if(!tag(n,"script")||template_content(n))continue;
+        if(out->candidates==SCRIPT_LIMIT)goto done;
+        out->candidates++;
+        if(field_has(n,"nomodule")||(*attr(n,"type")&&!classic_mime(attr(n,"type")))){
+            out->denied++;continue;
+        }
+        if(field_has(n,"src")){
+            /* This gate intentionally has NO subresource channel. */
+            out->missing++;continue;
+        }
+        if(!entry_policy(policy,attr(n,"nonce"))){out->denied++;continue;}
+        n->script=inline_source(d,&r,n,PROGRAM);
+        if(!n->script)out->denied++;else out->accepted++;
+    }
+    out->status=OBS_OK;
+    if(out->accepted&&!run_page(d,out))out->status=OBS_REJECTED;
+done:
+    free_document(d);
+}

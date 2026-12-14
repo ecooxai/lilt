@@ -246,6 +246,10 @@ static JSValue fragment_html(JSContext *c,JSValueConst self,int argc,JSValueCons
         JSValue out=rc?JS_ThrowRangeError(c,"HTML serialization budget"):JS_NewStringLen(c,w->data,w->len);
         js_free(c,w);return out;
     }
+#ifdef LILT_ISOLATED_ENTRY
+    /* No TrustedHTML policy factory or trusted values in a one-shot realm. */
+    return JS_ThrowTypeError(c,"TrustedHTML is required");
+#endif
     if(!argc)return JS_ThrowTypeError(c,"Missing markup");
     int clear=JS_IsNull(argv[0]);size_t len=0;
     const char *text=clear?"":JS_ToCStringLen(c,&len,argv[0]);

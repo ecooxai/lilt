@@ -1,0 +1,18 @@
+# Deliberately separate from packaged browser and persistent preview.
+ISO := build/isolated
+.PHONY: isolated-page isolated-loader
+isolated-loader: $(ISO)/loader $(ISO)/clean
+isolated-page: isolated-loader $(ISO)/lilt-page
+$(ISO):
+	mkdir -p $@
+$(ISO)/clean: tests/isolated/clean.c | $(ISO)
+	$(CC) -std=c11 -Wall -Wextra -Werror -O2 $< -o $@
+$(ISO)/loader: tests/isolated/loader.c tests/isolated/targets.h tests/observer/observe.h src/identity.c src/identity.h tests/isolated/build.mk | $(ISO)
+	$(CC) -I. $(CFLAGS) $(shell pkg-config --cflags libsoup-3.0) $< src/identity.c $(shell pkg-config --libs libsoup-3.0) -o $@
+$(ISO)/page.o: tests/isolated/page.c tests/isolated/build.mk | $(ISO)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -ffunction-sections -fdata-sections -MMD -MP -c $< -o $@
+$(ISO)/realm.o: tests/observer/realm.c tests/isolated/build.mk build/deps/qjs-policy.o | $(ISO)
+	$(CC) -I. $(JS_CFLAGS) -DLILT_ISOLATED_ENTRY -ffunction-sections -fdata-sections -MMD -MP -c $< -o $@
+$(ISO)/lilt-page: $(OBSERVER)/main.o $(ISO)/page.o $(ISO)/realm.o $(OBS_LINK) build/deps/qjs-policy.o build/deps/libqjs-core.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -Wl,--gc-sections,-z,now $^ $(JS_LIBS) $(shell pkg-config --libs gdk-3.0 gio-2.0) -Wl,--no-export-dynamic -o $@
+-include $(ISO)/page.d $(ISO)/realm.d

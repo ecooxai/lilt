@@ -200,6 +200,12 @@ static JSValue create_element(JSContext *c,JSValueConst self,int argc,JSValueCon
     if(len>=(mode?TEXT:64)||memchr(s,0,len)||(!mode&&(!len||s[0]=='#'))){
         JS_FreeCString(c,s);return JS_ThrowRangeError(c,"Invalid element");
     }
+#ifdef LILT_ISOLATED_ENTRY
+    /* No dynamic script, child browsing context or script URL authority. */
+    if(!mode&&(!strcasecmp(s,"script")||!strcasecmp(s,"iframe")||!strcasecmp(s,"object")||!strcasecmp(s,"embed"))){
+        JS_FreeCString(c,s);return JS_ThrowTypeError(c,"Dynamic resource disabled");
+    }
+#endif
     unsigned i=page.count++;JNode *n=&page.nodes[i];memset(n,0,sizeof *n);
     n->index=ORIGINAL_ROOT;n->parent=DETACHED;n->order=++serial;
     if(mode){memcpy(n->name,"#text",6);memcpy(n->text,s,len);}
