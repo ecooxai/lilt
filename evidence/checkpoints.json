@@ -652,5 +652,47 @@
     68,
     "Launch the verified dual desktop build on display :100",
     "34 monitored stages, 219.87 s cumulative, peak sampled PSS 709.15 MiB, zero resource flags. Nine local canvas images identical under both VMs across T4, CPU Vulkan and unavailable-adapter paths. Twenty selected mixed cohorts: 1,316 both, 16 Lilt-only, 57 Chrome-only, 9 neither, zero timeouts (raw outcomes, not total WPT). Mapped :100, V8 selected, SHA e042260d53fa. YouTube, ChatGPT and Google responded HTTP 200, remote scripts off. No site workflow passed. See evidence/standards/dual71.json."
+  ],
+  [
+    "68e2ae0",
+    68,
+    "Project admitted script elements into the worker DOM",
+    "The local script snapshot made document.currentScript, document.scripts and basic HTMLScriptElement reflection observable. An independent selected WPT cohort then found only 18/35 strict passes. The result was not promoted."
+  ],
+  [
+    "bc2af99",
+    68,
+    "Freeze script lifecycle checks and a separate native timing trace",
+    "Archive tools/wpt-script documents both initial worker hashes, the upstream assertions and the separate project traces for parser, nested, deferred and loaded script identity."
+  ],
+  [
+    "61c0d54",
+    68,
+    "Retain the right script through classic microtask checkpoints",
+    "Both workers and Chrome passed 35/35 selected script tests. Twenty-three independent local probes each, including bounds and policy negatives. Generated inline scripts are limited to opted-in local files; no remote activation."
+  ],
+  [
+    "8523c36",
+    68,
+    "Reduce disk-accounting overhead without skipping artifacts",
+    "Identical 192,779 regular file records and byte totals on a stable tree. Per-scan old 1.483/1.410 s, new 1.035/0.948 s. Timing is for the monitor only; CPU, memory and device writes continue to be sampled every second."
+  ],
+  [
+    "b7c8c31",
+    68,
+    "Freeze the CSSOM View and media-query baseline",
+    "Independent comparison before implementation: 0/50 in both Lilt workers, Chrome 50/50 raw and 49 positive assertions. Twelve separate project controls not WPT."
+  ],
+  [
+    "51701ba",
+    68,
+    "Refresh the dedicated preview after validating script lifecycle",
+    "37 monitored stages passed, 231.68 s aggregate test wall duration and peak sampled process-tree PSS 846.54 MiB. No regression across the prior twenty selected suites. QuickJS and V8 matched on nine restricted local GPU fixtures. Desktop PID 1946866, :100 XID 0x400007, binary SHA-256 681c98a00829… at refresh; yes to mapped window, no claim of functional site support. See evidence/standards/script72b.json."
+  ],
+  [
+    "a6acbe0",
+    68,
+    "Recheck the two anonymous YouTube entries in the isolated QuickJS profile",
+    "19:41:13–15 UTC. Watch dispatched 46 of 46 admitted scripts, reported three errors, and changed three DOM rows. Search dispatched 38 of 38, reported two errors, and changed one row. The first issue in both runs was the 7th script reading .prototype on undefined; no causal interface identified. No player, accepted media request, playback or confirmed results. No V8 replay. See evidence/diagnostics/20261214-isolated-entry/script72-quickjs.json."
   ]
 ]

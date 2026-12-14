@@ -8,6 +8,17 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 
 ## Verified
 
+- 19:40 UTC · 51701ba desktop promotion **68/100**. Script lifecycle
+  matches the 35 selected WPT cases in both VMs and Chrome, not all WPT.
+  The 37-stage gate had no monitor flags. Preview on :100 uses V8,
+  switched on only for explicitly authorized execution contexts.
+  [Gate](../evidence/standards/script72b.json).
+- 19:41 UTC · a6acbe0: watch/search retested once, anonymously, in the
+  disconnected QuickJS observer. Both still first fail at script 7,
+  undefined receiver for .prototype. No proven page result, absolutely
+  no claim of video playback. Keep existing bounds and no V8 retry.
+  [Diagnostic](../evidence/diagnostics/20261214-isolated-entry/script72-quickjs.json).
+
 - 19:08 UTC · 5bada27 primary desktop promotion **68/100**.
   Desktop defaults to the V8 worker with QuickJS selectable. A fresh
   mapped display :100 launch showed the three requested tabs in order,
@@ -602,6 +613,14 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 - 6c07ac0 67/100: Integrate selectable standalone V8 and QuickJS packages.
 - 633834a 67/100: Compare isolated realms and identify the chosen runtime.
 - 5bada27 68/100: Launch the verified dual desktop build on display :100.
+
+- 68e2ae0 68/100: Project admitted script elements into the worker DOM.
+- bc2af99 68/100: Freeze script lifecycle checks and a separate native timing trace.
+- 61c0d54 68/100: Retain the right script through classic microtask checkpoints.
+- 8523c36 68/100: Reduce disk-accounting overhead without skipping artifacts.
+- b7c8c31 68/100: Freeze the CSSOM View and media-query baseline.
+- 51701ba 68/100: Refresh the dedicated preview after validating script lifecycle.
+- a6acbe0 68/100: Recheck the two anonymous YouTube entries in the isolated QuickJS profile.
 
 ## Next priorities
 
