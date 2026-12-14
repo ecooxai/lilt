@@ -1,0 +1,267 @@
+#include "lilt.h"
+#include <math.h>
+#include <string.h>
+
+enum { T, R, B, L };
+typedef enum { PAINT_BOX, PAINT_TEXT, PAINT_IMAGE, PAINT_CLIP, END_CLIP, PAINT_DOT } Kind;
+typedef struct { Kind kind; Node *n; PangoLayout *layout; double x,y,w,h; } Item;
+typedef struct { int start,end;const char *href; } Span;
+typedef struct {
+    Document *doc;
+    cairo_t *cr;
+    GArray *ops;
+    size_t paint_count;
+} Frame;
+typedef struct {
+    Frame *frame;
+    Node *parent;
+    GString *text;
+    PangoAttrList *attrs;
+    GArray *spans;
+    gboolean space;
+    double x,y,w,pending;
+} Flow;
+static Item *emit(Frame *f,Kind kind,Node *n,double x,double y,double w,double h){
+    Item it={kind,n,NULL,x,y,w,h};
+    g_array_append_val(f->ops,it);return &g_array_index(f->ops,Item,f->ops->len-1);
+}
+static void insert(PangoAttrList *attrs,PangoAttribute *v,int start,int end){
+    v->start_index=start;v->end_index=end;pango_attr_list_insert(attrs,v);
+}
+static void style_text(Flow *f,Style *s,int a,int b,const char *href){
+    if(b<=a)return;
+    PangoFontDescription *fd=pango_font_description_new();
+    pango_font_description_set_family(fd,s->family);
+    pango_font_description_set_absolute_size(fd,s->font*PANGO_SCALE);
+    if(s->bold)pango_font_description_set_weight(fd,PANGO_WEIGHT_BOLD);
+    if(s->italic)pango_font_description_set_style(fd,PANGO_STYLE_ITALIC);
+    insert(f->attrs,pango_attr_font_desc_new(fd),a,b);
+    pango_font_description_free(fd);
+    GdkRGBA c=s->color;
+    insert(f->attrs,pango_attr_foreground_new(c.red*65535,c.green*65535,c.blue*65535),a,b);
+    if(s->invisible||c.alpha<1)
+        insert(f->attrs,pango_attr_foreground_alpha_new(s->invisible?1:c.alpha*65535),a,b);
+    if(s->bg.alpha>0 && s->display==INLINE){
+        GdkRGBA bg=s->bg;
+        insert(f->attrs,pango_attr_background_new(bg.red*65535,bg.green*65535,bg.blue*65535),a,b);
+        if(bg.alpha<1)insert(f->attrs,pango_attr_background_alpha_new(bg.alpha*65535),a,b);
+    }
+    if(s->underline)insert(f->attrs,pango_attr_underline_new(PANGO_UNDERLINE_SINGLE),a,b);
+#if PANGO_VERSION_CHECK(1,50,0)
+    if(s->line>0)insert(f->attrs,pango_attr_line_height_new_absolute(s->line*PANGO_SCALE),a,b);
+#endif
+    if(href&&*href&&!s->invisible){Span span={a,b,href};g_array_append_val(f->spans,span);}
+}
+static void inline_text(Flow *f,Style *s,const char *text,const char *href){
+    if(!text||!s->font)return;
+    int start=f->text->len;
+    if(s->pre){g_string_append(f->text,text);f->space=FALSE;}
+    else while(*text){
+        if(g_ascii_isspace(*text)){
+            f->space=f->text->len>0 && f->text->str[f->text->len-1]!='\n';text++;
+        }else{
+            if(f->space){g_string_append_c(f->text,' ');f->space=FALSE;}
+            const char *p=text;while(*text&&!g_ascii_isspace(*text))text++;
+            g_string_append_len(f->text,p,text-p);
+        }
+    }
+    style_text(f,s,start,f->text->len,href);
+}
+static void record_links(Flow *f,PangoLayout *layout,double x,double y){
+    if(!f->spans->len)return;
+    PangoLayoutIter *iter=pango_layout_get_iter(layout);
+    guint first=0;
+    do {
+        PangoLayoutLine *line=pango_layout_iter_get_line_readonly(iter);
+        PangoRectangle logical;pango_layout_iter_get_line_extents(iter,NULL,&logical);
+        int a=line->start_index,b=a+line->length;
+        while(first<f->spans->len&&g_array_index(f->spans,Span,first).end<=a)first++;
+        for(guint i=first;i<f->spans->len;i++){
+            Span sp=g_array_index(f->spans,Span,i);if(sp.start>=b)break;
+            int from=MAX(a,sp.start),to=MIN(b,sp.end),left,right;
+            if(to<=from)continue;
+            pango_layout_line_index_to_x(line,from,FALSE,&left);
+            pango_layout_line_index_to_x(line,to,FALSE,&right);
+            Link hit={x+(logical.x+MIN(left,right))/(double)PANGO_SCALE,y+logical.y/(double)PANGO_SCALE,
+                fabs((double)right-left)/PANGO_SCALE,logical.height/(double)PANGO_SCALE,sp.href};
+            g_array_append_val(f->frame->doc->links,hit);
+        }
+    }while(pango_layout_iter_next_line(iter));
+    pango_layout_iter_free(iter);
+}
+static void flush(Flow *f){
+    f->space=FALSE;
+    if(!f->text->len)return;
+    f->y+=f->pending;f->pending=0;
+    PangoLayout *layout=pango_cairo_create_layout(f->frame->cr);
+    pango_layout_set_attributes(layout,f->attrs);
+    pango_layout_set_text(layout,f->text->str,(int)f->text->len);
+    if(!f->parent->style.nowrap){
+        pango_layout_set_width(layout,MAX(1,f->w)*PANGO_SCALE);
+        pango_layout_set_wrap(layout,PANGO_WRAP_WORD_CHAR);
+    }
+    if(f->parent->style.center)pango_layout_set_alignment(layout,PANGO_ALIGN_CENTER);
+    int width,height;pango_layout_get_pixel_size(layout,&width,&height);
+    Item *op=emit(f->frame,PAINT_TEXT,f->parent,f->x,f->y,width,height);
+    op->layout=layout;
+    record_links(f,layout,f->x,f->y);
+    f->y+=height;
+    g_string_truncate(f->text,0);
+    g_array_set_size(f->spans,0);
+    pango_attr_list_unref(f->attrs);f->attrs=pango_attr_list_new();
+}
+static double collapse(double a,double b){return MAX(MAX(a,b),0)+MIN(MIN(a,b),0);}
+static void visit(Flow *f,Node *n,const char *href);
+static void block(Flow *outer,Node *n,const char *href){
+    Frame *fr=outer->frame;Style *s=&n->style;
+    flush(outer);
+    double ex=s->border[L]+s->border[R]+s->padding[L]+s->padding[R];
+    double ey=s->border[T]+s->border[B]+s->padding[T]+s->padding[B];
+    double w=n->w,total=w+ex;
+    double x=outer->x+s->margin[L];
+    if(s->auto_left)x+=MAX(0,outer->w-total-s->margin[R])/(s->auto_right?2:1);
+    double y=outer->y+collapse(outer->pending,s->margin[T]);
+    double flow_y=y;
+    if(s->position>=ABSOLUTE_BOX){
+        Node *container=n->parent;
+        while(container && container->style.position==STATIC_BOX)container=container->parent;
+        if(s->position==FIXED_BOX)container=NULL;
+        x=(container?container->x+container->style.border[L]:0)+s->left+s->margin[L];
+        y=(container?container->y+container->style.border[T]:0)+s->top+s->margin[T];
+    }else if(s->position==RELATIVE_BOX){x+=s->left;y+=s->top;}
+    n->x=x;n->y=y;
+    guint slot=fr->ops->len;
+    emit(fr,PAINT_BOX,n,x,y,total,0);
+    if(s->clip)emit(fr,PAINT_CLIP,n,x,y,total,0);
+    if(s->display==LIST)emit(fr,PAINT_DOT,n,x-11,y+s->font*.6,2,2);
+    double top=y+s->border[T]+s->padding[T];
+    Flow child={fr,n,g_string_new(NULL),pango_attr_list_new(),g_array_new(FALSE,FALSE,sizeof(Span)),FALSE,
+                x+s->border[L]+s->padding[L],top,w,0};
+    if(tag(n,"body")&&!s->border[T]&&!s->padding[T]) {
+        child.pending=MAX(0,s->margin[T]);child.y-=child.pending;
+    }
+    if(tag(n,"tr")){
+        double bottom=top,gap=n->parent?n->parent->style.spacing_x:0;
+        for(Node *k=n->first;k;k=k->next)if(tag(k,"td")||tag(k,"th")){
+            child.y=top;child.pending=0;child.w=k->intrinsic;
+            visit(&child,k,href);bottom=MAX(bottom,child.y);child.x+=k->intrinsic+gap;
+        }
+        child.y=bottom;
+    }else{
+        gboolean had_row=FALSE;
+        for(Node *k=n->first;k;k=k->next){
+            if(tag(n,"table")&&tag(k,"tr")){if(had_row)child.y+=s->spacing_y;had_row=TRUE;}
+            visit(&child,k,href);
+        }
+    }
+    flush(&child);
+    double natural=MAX(0,child.y+child.pending-top);
+    g_string_free(child.text,TRUE);pango_attr_list_unref(child.attrs);g_array_unref(child.spans);
+    double content=s->height<0?natural:MAX(0,s->height-(s->border_box?ey:0));
+    content=MAX(s->minheight,MIN(content,s->maxheight));
+    n->h=MAX(0,content)+ey;
+    g_array_index(fr->ops,Item,slot).h=n->h;
+    if(s->clip){
+        g_array_index(fr->ops,Item,slot+1).h=n->h;
+        emit(fr,END_CLIP,n,0,0,0,0);
+    }
+    if(s->position<ABSOLUTE_BOX){outer->y=flow_y+n->h;outer->pending=s->margin[B];}
+}
+static void visit(Flow *f,Node *n,const char *href){
+    if(f->y>LILT_MAX_HEIGHT||f->frame->paint_count++>LILT_MAX_NODES*2){f->frame->doc->truncated=TRUE;return;}
+    Style *s=&n->style;
+    if(s->display==HIDDEN)return;
+    if(n->text){inline_text(f,&n->parent->style,n->text,href);return;}
+    if(tag(n,"a")&&*attr(n,"href"))href=attr(n,"href");
+    if(s->display==BREAK){g_string_append_c(f->text,'\n');f->space=FALSE;return;}
+    if(s->display==IMAGE){
+        if(!n->pix){inline_text(f,s,attr(n,"alt"),href);return;}
+        flush(f);f->y+=f->pending;f->pending=0;
+        double ow=gdk_pixbuf_get_width(n->pix),oh=gdk_pixbuf_get_height(n->pix);
+        double w=s->width>=0?s->width:(s->height>=0?s->height*ow/oh:ow);
+        w=MIN(s->maxwidth,w);
+        double h=s->height>=0?s->height:w*oh/ow;
+        if(w<=0||h<=0)return;
+        double x=f->x+(f->parent->style.center?(f->w-w)/2:0);
+        emit(f->frame,PAINT_IMAGE,n,x,f->y,w,h);
+        if(href&&!s->invisible){Link hit={x,f->y,w,h,href};g_array_append_val(f->frame->doc->links,hit);}
+        f->y+=h;return;
+    }
+    if(s->display==BLOCK||s->display==RULE||s->display==LIST){block(f,n,href);return;}
+    for(Node *k=n->first;k;k=k->next)visit(f,k,href);
+}
+
+static void rounded(cairo_t *c,double x,double y,double w,double h,double r){
+    r=MAX(0,MIN(r,MIN(w,h)/2));
+    if(!r){cairo_rectangle(c,x,y,w,h);return;}
+    cairo_new_sub_path(c);
+    cairo_arc(c,x+w-r,y+r,r,-G_PI_2,0);
+    cairo_arc(c,x+w-r,y+h-r,r,0,G_PI_2);
+    cairo_arc(c,x+r,y+h-r,r,G_PI_2,G_PI);
+    cairo_arc(c,x+r,y+r,r,G_PI,3*G_PI_2);
+    cairo_close_path(c);
+}
+static void rect(cairo_t *cr,GdkRGBA c,double x,double y,double w,double h){
+    if(w<=0||h<=0||c.alpha<=0)return;
+    gdk_cairo_set_source_rgba(cr,&c);cairo_rectangle(cr,x,y,w,h);cairo_fill(cr);
+}
+static void paint(Frame *f,Item *op){
+    Node *n=op->n;Style *s=&n->style;cairo_t *cr=f->cr;
+    double x=op->x,y=op->y,w=op->w,h=op->h;
+    if(op->kind==END_CLIP){cairo_restore(cr);return;}
+    if(op->kind==PAINT_CLIP){cairo_save(cr);rounded(cr,x,y,w,h,s->radius);cairo_clip(cr);return;}
+    if(op->kind==PAINT_TEXT){
+        cairo_move_to(cr,x,y);cairo_set_source_rgb(cr,0,0,0);pango_cairo_show_layout(cr,op->layout);
+        g_object_unref(op->layout);return;
+    }
+    if(s->invisible)return;
+    if(op->kind==PAINT_DOT){gdk_cairo_set_source_rgba(cr,&s->color);cairo_arc(cr,x,y,w,0,2*G_PI);cairo_fill(cr);return;}
+    if(op->kind==PAINT_IMAGE){
+        cairo_save(cr);cairo_translate(cr,x,y);
+        cairo_scale(cr,w/gdk_pixbuf_get_width(n->pix),h/gdk_pixbuf_get_height(n->pix));
+        gdk_cairo_set_source_pixbuf(cr,n->pix,0,0);cairo_paint(cr);cairo_restore(cr);return;
+    }
+    if(w<=0||h<=0)return;
+    gboolean rootfill=n==f->doc->html || (n==f->doc->body&&(!f->doc->html||!f->doc->html->style.bg.alpha));
+    if(s->radius>0){cairo_save(cr);rounded(cr,x,y,w,h,s->radius);cairo_clip(cr);}
+    if(!rootfill)rect(cr,s->bg,x,y,w,h);
+    rect(cr,s->edge[T],x,y,w,s->border[T]);
+    rect(cr,s->edge[B],x,y+h-s->border[B],w,s->border[B]);
+    rect(cr,s->edge[L],x,y,s->border[L],h);
+    rect(cr,s->edge[R],x+w-s->border[R],y,s->border[R],h);
+    if(s->radius>0)cairo_restore(cr);
+}
+void render(Document *d,cairo_t *cr,int width,int height){
+    g_array_set_size(d->links,0);
+    compute_styles(d,width,height);
+    cairo_save(cr);
+    cairo_set_source_rgb(cr,1,1,1);cairo_paint(cr);
+    Node *canvas=d->html&&d->html->style.bg.alpha?d->html:d->body;
+    if(canvas&&canvas->style.bg.alpha>0){
+        gdk_cairo_set_source_rgba(cr,&canvas->style.bg);cairo_paint(cr);
+    }
+    Frame frame={d,cr,g_array_new(FALSE,FALSE,sizeof(Item)),0};
+    Flow outer={&frame,d->root,g_string_new(NULL),pango_attr_list_new(),g_array_new(FALSE,FALSE,sizeof(Span)),FALSE,0,0,width,0};
+    block(&outer,d->root,NULL);
+    d->height=CLAMP(ceil(outer.y+outer.pending),height,LILT_MAX_HEIGHT);
+    for(guint i=0;i<frame.ops->len;i++)paint(&frame,&g_array_index(frame.ops,Item,i));
+    g_array_unref(frame.ops);g_array_unref(outer.spans);g_string_free(outer.text,TRUE);pango_attr_list_unref(outer.attrs);
+    cairo_restore(cr);
+}
+const char *link_at(Document *d,double x,double y){
+    for(guint i=0;i<d->links->len;i++){
+        Link a=g_array_index(d->links,Link,i);
+        if(x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h)return a.href;
+    }
+    return NULL;
+}
+gboolean snapshot(Document *d,const char *path,int width,int height,GError **err){
+    cairo_surface_t *surf=cairo_image_surface_create(CAIRO_FORMAT_RGB24,width,height);
+    cairo_t *cr=cairo_create(surf);render(d,cr,width,height);
+    cairo_status_t state=cairo_status(cr);cairo_destroy(cr);
+    if(!state)state=cairo_surface_write_to_png(surf,path);
+    cairo_surface_destroy(surf);
+    if(state)g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_FAILED,cairo_status_to_string(state));
+    return !state;
+}
+

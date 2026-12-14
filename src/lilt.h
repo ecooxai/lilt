@@ -1,0 +1,68 @@
+#ifndef LILT_H
+#define LILT_H
+#include <gtk/gtk.h>
+
+#define LILT_VERSION "0.1.0"
+#define LILT_MAX_BODY (4u * 1024u * 1024u)
+#define LILT_MAX_NODES 16000
+#define LILT_MAX_DEPTH 128
+#define LILT_MAX_RULES 1024
+#define LILT_MAX_HEIGHT 1000000
+#define LILT_MAX_TEXT 500000
+#define LILT_MAX_URI 8192
+
+typedef struct Document Document;
+typedef struct {
+    char *url, *mime;
+    GBytes *body;
+    long status;
+} Response;
+typedef struct {
+    GdkRGBA color, bg, edge[4];
+    double margin[4], padding[4], border[4];
+    double width, height, minwidth, minheight, maxwidth, maxheight, font, line, radius;
+    enum { INLINE, BLOCK, HIDDEN, BREAK, IMAGE, RULE, LIST } display;
+    gboolean auto_left, auto_right, border_box, bold, italic, mono, underline, center, pre, nowrap, invisible, clip;
+    enum { STATIC_BOX, RELATIVE_BOX, ABSOLUTE_BOX, FIXED_BOX } position;
+    double top,left,spacing_x,spacing_y;
+    char family[64];
+} Style;
+typedef struct Node {
+    char *name, *text;
+    GHashTable *attr;
+    struct Node *parent, *first, *last, *next, *prev;
+    Style style;
+    double x, y, w, h, intrinsic;
+    GdkPixbuf *pix;
+} Node;
+typedef struct { char *selector, *body; unsigned priority, order; } Rule;
+typedef struct { double x,y,w,h; const char *href; } Link;
+struct Document {
+    GPtrArray *nodes, *rules;
+    GArray *links;
+    Node *root,*body, *html;
+    char *title,*url,*base;
+    int viewport_w,viewport_h,height;
+    gboolean truncated;
+    size_t text_bytes,work;
+    int image_count;
+};
+const char *attr(const Node *node,const char *key);
+gboolean tag(const Node *node,const char *name);
+Document *parse_document(const char *url,const char *source,size_t size);
+void free_document(Document *d);
+Document *document_from_response(Response *r,GError **err);
+void add_css(Document *doc,const char *text);
+void compute_styles(Document *doc,int width,int height);
+void render(Document *doc,cairo_t *cr,int width,int height);
+const char *link_at(Document *doc,double x,double y);
+gboolean snapshot(Document *doc,const char *path,int width,int height,GError **err);
+char *resolve_url(const char *base,const char *uri);
+char *navigation_url(const char *base,const char *uri);
+Response *fetch(const char *uri,GCancellable *cancel,GError **err);
+void free_response(Response *r);
+void load_resources(Document *doc,GCancellable *cancel);
+int browser(int argc,char **argv,const char *url);
+extern const char *start_page;
+#endif
+

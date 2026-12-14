@@ -1,0 +1,181 @@
+#include "lilt.h"
+#include <string.h>
+#include <stdlib.h>
+#include <math.h>
+
+const char *attr(const Node *n,const char *key) {
+    const char *s=n && n->attr ? g_hash_table_lookup(n->attr,key):NULL;
+    return s?s:"";
+}
+gboolean tag(const Node *n,const char *name){ return n && !strcmp(n->name,name); }
+static void drop_node(gpointer ptr){
+    Node *n=ptr; g_free(n->name);g_free(n->text);
+    if(n->attr) g_hash_table_unref(n->attr);
+    g_clear_object(&n->pix);
+    g_free(n);
+}
+static void drop_rule(gpointer ptr){
+    Rule *r=ptr;g_free(r->selector);g_free(r->body);g_free(r);
+}
+void free_document(Document *d){
+    if(!d)return;
+    g_free(d->url);g_free(d->base);g_free(d->title);
+    g_ptr_array_unref(d->nodes);g_ptr_array_unref(d->rules);
+    g_array_unref(d->links);g_free(d);
+}
+static Node *child(Document *d,Node *parent,const char *name){
+    Node *n=g_new0(Node,1);
+    n->parent=parent;n->name=g_strdup(name);
+    if(parent) {
+        if(parent->last){parent->last->next=n;n->prev=parent->last;}
+        else parent->first=n;
+        parent->last=n;
+    }
+    g_ptr_array_add(d->nodes,n);
+    return n;
+}
+static char *unescape(const char *s,size_t len){
+    if(!memchr(s,'&',len))return g_strndup(s,len);
+    GString *out=g_string_sized_new(len+1);
+    const char *end=s+len;
+    static const struct {const char *name;gunichar value;} names[]={
+        {"amp",38},{"AMP",38},{"lt",60},{"gt",62},{"quot",34},{"apos",39},
+        {"nbsp",160},{"copy",169},{"reg",174},{"trade",8482},{"hellip",8230},
+        {"ndash",8211},{"mdash",8212},{"middot",183},{"bull",8226},{"lsquo",8216},
+        {"rsquo",8217},{"ldquo",8220},{"rdquo",8221},{"laquo",171},{"raquo",187},
+        {"rarr",8594},{"larr",8592},{"times",215},{"euro",8364},{"pound",163}
+    };
+    while(s<end){
+        if(*s=='&'){
+            const char *semi=memchr(s,';',MIN((size_t)(end-s),18u));
+            if(semi && semi>s+1){
+                char name[20];size_t l=(size_t)(semi-s-1);
+                memcpy(name,s+1,l);name[l]=0;gunichar c=0;
+                if(name[0]=='#'){
+                    gboolean hex=name[1]=='x'||name[1]=='X';
+                    char *a=name+(hex?2:1),*b=NULL;
+                    guint64 cp=g_ascii_strtoull(a,&b,hex?16:10);
+                    if(b>a && !*b) c=cp>0 && cp<=0x10ffff && g_unichar_validate((gunichar)cp)?(gunichar)cp:0xfffd;
+                } else for(size_t i=0;i<G_N_ELEMENTS(names);i++)if(!strcmp(name,names[i].name)){c=names[i].value;break;}
+                if(c){g_string_append_unichar(out,c);s=semi+1;continue;}
+            }
+        }
+        g_string_append_c(out,*s++);
+    }
+    return g_string_free(out,FALSE);
+}
+static gboolean among(const char *name,const char *set){
+    size_t n=strlen(name);if(!n || n>48)return FALSE;
+    while(*set){
+        const char *e=strchr(set,' ');size_t k=e?(size_t)(e-set):strlen(set);
+        if(n==k && !memcmp(set,name,n))return TRUE;
+        if(!e)break;
+        set=e+1;
+    }
+    return FALSE;
+}
+static const char *spaces(const char *s){while(*s && g_ascii_isspace(*s))s++;return s;}
+static gboolean name_char(char c){return g_ascii_isalnum(c)||c=='-'||c=='_'||c==':';}
+static const char *raw_end(const char *s,const char *name){
+    size_t k=strlen(name);
+    while((s=strchr(s,'<'))!=NULL){
+        if(s[1]=='/' && !g_ascii_strncasecmp(s+2,name,k) &&
+            (s[2+k]=='>'||g_ascii_isspace(s[2+k])))return s;
+        s++;
+    }
+    return NULL;
+}
+static void text_node(Document *d,Node *parent,const char *s,size_t count){
+    if(!count)return;
+    if(d->text_bytes+count>LILT_MAX_TEXT){ d->truncated=TRUE;return; }
+    Node *t=child(d,parent,"#text");t->text=unescape(s,count);
+    d->text_bytes+=count;
+}
+Document *parse_document(const char *url,const char *source,size_t size){
+    Document *d=g_new0(Document,1);
+    d->nodes=g_ptr_array_new_with_free_func(drop_node);
+    d->rules=g_ptr_array_new_with_free_func(drop_rule);
+    d->links=g_array_new(FALSE,FALSE,sizeof(Link));
+    d->url=g_strdup(url);d->base=g_strdup(url);d->title=g_strdup("");
+    d->root=child(d,NULL,"#document");
+    char *buf=g_utf8_make_valid(source,(gssize)MIN(size,LILT_MAX_BODY));
+    const char *p=buf;
+    Node *parent=d->root;
+    unsigned depth=0;
+    while(*p){
+        if(d->nodes->len>=LILT_MAX_NODES || depth>=LILT_MAX_DEPTH || d->truncated){ d->truncated=TRUE;break; }
+        if(*p!='<' || (!g_ascii_isalpha(p[1]) && p[1]!='!'&&p[1]!='?'&&p[1]!='/')){
+            const char *e=strchr(p+1,'<'); if(!e)e=p+strlen(p);
+            text_node(d,parent,p,(size_t)(e-p));p=e;continue;
+        }
+        if(g_str_has_prefix(p,"<!--")){const char *e=strstr(p+4,"-->");if(!e)break;p=e+3;continue;}
+        if(p[1]=='!'||p[1]=='?'){const char *e=strchr(p,'>');if(!e)break;p=e+1;continue;}
+        p++;
+        gboolean close=*p=='/'; if(close)p++;
+        const char *name=p;while(name_char(*p))p++;
+        if(p==name||p-name>100){const char *e=strchr(p,'>');if(!e)break;p=e+1;continue;}
+        char *lower=g_ascii_strdown(name,(gssize)(p-name));
+        if(close){
+            Node *n=parent;unsigned k=depth;
+            while(n!=d->root && !tag(n,lower)){n=n->parent;k--;}
+            if(n!=d->root){parent=n->parent;depth=k-1;}
+            g_free(lower);const char *e=strchr(p,'>');if(!e)break;p=e+1;continue;
+        }
+        if((tag(parent,"p") && among(lower,"p div h1 h2 h3 h4 h5 h6 section table ul ol pre hr article header footer")) ||
+           (tag(parent,"li") && !strcmp(lower,"li")) || (tag(parent,"head") && !strcmp(lower,"body"))){
+            parent=parent->parent;depth--;
+        }
+        Node *n=child(d,parent,lower);g_free(lower);
+        if(tag(n,"body")&&!d->body)d->body=n;
+        if(tag(n,"html")&&!d->html)d->html=n;
+        unsigned attrs=0;gboolean self=FALSE;
+        while(*p){
+            p=spaces(p);if(!*p)break;
+            if(*p=='>'){p++;break;}
+            if(*p=='/'&&p[1]=='>'){p+=2;self=TRUE;break;}
+            if(!name_char(*p)){p++;continue;}
+            const char *a=p;while(name_char(*p))p++;
+            size_t l=(size_t)(p-a);p=spaces(p);
+            const char *value="";size_t vlen=0;
+            if(*p=='='){
+                p=spaces(p+1);char quote=(*p=='\''||*p=='"')?*p++:0;
+                value=p;
+                while(*p && (quote?*p!=quote:!g_ascii_isspace(*p)&&*p!='>'))p++;
+                vlen=(size_t)(p-value);if(*p && quote)p++;
+            }
+            if(attrs++>=64 || l>128 || vlen>262144)continue;
+            if(!n->attr)n->attr=g_hash_table_new_full(g_str_hash,g_str_equal,g_free,g_free);
+            char *k=g_ascii_strdown(a,(gssize)l);
+            if(g_hash_table_contains(n->attr,k))g_free(k);
+            else g_hash_table_insert(n->attr,k,unescape(value,vlen));
+        }
+        if(tag(n,"base") && *attr(n,"href") && !strcmp(d->base,url)){
+            char *base=resolve_url(url,attr(n,"href"));
+            if(base){g_free(d->base);d->base=base;}
+        }
+        if(among(n->name,"script style title textarea")){
+            const char *e=raw_end(p,n->name);if(!e)e=p+strlen(p);
+            if(tag(n,"style") && e-p<=262144){char *css=g_strndup(p,(gsize)(e-p));add_css(d,css);g_free(css);}
+            if(tag(n,"title") && !*d->title && e-p<=4096){g_free(d->title);d->title=g_strstrip(unescape(p,e-p));}
+            if(tag(n,"textarea"))text_node(d,n,p,(size_t)(e-p));
+            p=e;continue;
+        }
+        if(!self && !among(n->name,"area base br col embed hr img input link meta param source track wbr")){
+            parent=n;depth++;
+        }
+    }
+    g_free(buf);return d;
+}
+Document *document_from_response(Response *r,GError **err){
+    gsize n=0;const char *p=g_bytes_get_data(r->body,&n);
+    if(!p)p="";
+    if(!g_ascii_strcasecmp(r->mime,"text/html") || !g_ascii_strcasecmp(r->mime,"application/xhtml+xml"))
+        return parse_document(r->url,p,n);
+    if(g_str_has_prefix(r->mime,"text/") || !strcmp(r->mime,"application/json")){
+        char *valid=g_utf8_make_valid(p,MIN(n,LILT_MAX_TEXT/6));
+        char *escaped=g_markup_escape_text(valid,-1);char *body=g_strdup_printf("<body><pre>%s</pre></body>",escaped);
+        Document *doc=parse_document(r->url,body,strlen(body));g_free(valid);g_free(escaped);g_free(body);return doc;
+    }
+    g_set_error(err,G_IO_ERROR,G_IO_ERROR_NOT_SUPPORTED,"Unsupported type: %s",r->mime);return NULL;
+}
+
