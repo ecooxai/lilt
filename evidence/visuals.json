@@ -593,5 +593,12 @@
     "checkpoint": "768d433",
     "title": "Wider layout · one line",
     "description": "Controlled offline C presentation, synthetic content only"
+  },
+  {
+    "file": "diagnostics/20261214-still-channel/watch-0.png",
+    "captured": "2026-12-14T23:39:12.545408+00:00",
+    "checkpoint": "4bb9790",
+    "title": "Signed-out static shell · no video",
+    "description": "Diagnostic only. Private Lilt window showing three pale placeholders, no scripts, assets or playback."
   }
 ]

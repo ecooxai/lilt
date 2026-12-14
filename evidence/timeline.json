@@ -1595,6 +1595,17 @@
       "pacific": "2026-12-14 15:28:12 PST",
       "elapsed_seconds": 51965,
       "elapsed": "14:26:05"
+    },
+    {
+      "commit": "4bb979016218e17a574b5ffe447db85035ae6138",
+      "score": 68,
+      "title": "Deliver one static signed-out page to a separate native window",
+      "proof": "[Watch diagnostic](diagnostics/20261214-still-channel/checks.json) · 25/25 synthetic profiles twice. Three gray placeholders only, not playback. No JS or media.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 23:38:03 UTC",
+      "pacific": "2026-12-14 15:38:03 PST",
+      "elapsed_seconds": 52556,
+      "elapsed": "14:35:56"
     }
   ],
   "visuals": [
@@ -2617,6 +2628,18 @@
       "elapsed_seconds": 51080,
       "elapsed": "14:11:20",
       "sha256": "18ee88dc5cf84fc6ec522d1c4791b35210ef82d58d5c026e49fc5fe44f774217"
+    },
+    {
+      "file": "diagnostics/20261214-still-channel/watch-0.png",
+      "captured": "2026-12-14T23:39:12.545408+00:00",
+      "checkpoint": "4bb9790",
+      "title": "Signed-out static shell · no video",
+      "description": "Diagnostic only. Private Lilt window showing three pale placeholders, no scripts, assets or playback.",
+      "utc": "2026-12-14 23:39:12 UTC",
+      "pacific": "2026-12-14 15:39:12 PST",
+      "elapsed_seconds": 52625,
+      "elapsed": "14:37:05",
+      "sha256": "9adbed3c910600cc2906bbd0a29a628fec5ceb294ccbfdbcc9e4aedbd631824e"
     }
   ],
   "firsts": {

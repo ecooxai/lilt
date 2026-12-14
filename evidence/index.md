@@ -170,6 +170,7 @@ Timestamps are exact Git commit records, not claims about first frame or exact t
 | 2026-12-14 23:16:24 | 2026-12-14 15:16:24 | 14:14:17 | 768d4339 | 68/100 | **Read inert JSON without evaluating it and reflow multilingual text**. [Sealed C text and data gate](diagnostics/20261214-state-and-text/checks.json) · 15/15 twice, 11 native readbacks each; synthetic only |
 | 2026-12-14 23:22:53 | 2026-12-14 15:22:53 | 14:20:46 | 20af8e6d | 68/100 | **Check script eligibility apart from layout**. [Synthetic preflight](diagnostics/20261214-admission/checks.json) · 23/23 inputs twice and 10/10 fixed-record controls. No script VM or viewer. |
 | 2026-12-14 23:28:12 | 2026-12-14 15:28:12 | 14:26:05 | 1918f429 | 68/100 | **Measure one anonymous watch document without executing or painting it**. [One-response assessment](diagnostics/20261214-geometry/checks.json) · 800×600 box sizing completed. Active admission rejected. No viewer, media, assets or site milestone. |
+| 2026-12-14 23:38:03 | 2026-12-14 15:38:03 | 14:35:56 | 4bb97901 | 68/100 | **Deliver one static signed-out page to a separate native window**. [Watch diagnostic](diagnostics/20261214-still-channel/checks.json) · 25/25 synthetic profiles twice. Three gray placeholders only, not playback. No JS or media. |
 
 ## Original safe visuals
 
@@ -260,5 +261,6 @@ Approximate capture times for archived images are original file modification tim
 - [Private journal after data](diagnostics/20261214-state-and-text/reading-1.png) · Controlled offline C presentation, synthetic content only · 2026-12-14 23:13:26 UTC / 2026-12-14 15:13:26 PST · +14:11:19 · related 768d433
 - [Narrow layout · three lines](diagnostics/20261214-state-and-text/wrap-0.png) · Controlled offline C presentation, synthetic content only · 2026-12-14 23:13:27 UTC / 2026-12-14 15:13:27 PST · +14:11:20 · related 768d433
 - [Wider layout · one line](diagnostics/20261214-state-and-text/wrap-1.png) · Controlled offline C presentation, synthetic content only · 2026-12-14 23:13:27 UTC / 2026-12-14 15:13:27 PST · +14:11:20 · related 768d433
+- [Signed-out static shell · no video](diagnostics/20261214-still-channel/watch-0.png) · Diagnostic only. Private Lilt window showing three pale placeholders, no scripts, assets or playback. · 2026-12-14 23:39:12 UTC / 2026-12-14 15:39:12 PST · +14:37:05 · related 4bb9790
 
 Full hashes, UTC timestamps and proofs: [timeline.json](timeline.json). Refresh after review with `/usr/bin/python3 tools/timeline.py`.

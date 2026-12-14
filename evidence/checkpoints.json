@@ -868,5 +868,11 @@
     68,
     "Measure one anonymous watch document without executing or painting it",
     "[One-response assessment](diagnostics/20261214-geometry/checks.json) · 800×600 box sizing completed. Active admission rejected. No viewer, media, assets or site milestone."
+  ],
+  [
+    "4bb9790",
+    68,
+    "Deliver one static signed-out page to a separate native window",
+    "[Watch diagnostic](diagnostics/20261214-still-channel/checks.json) · 25/25 synthetic profiles twice. Three gray placeholders only, not playback. No JS or media."
   ]
 ]
