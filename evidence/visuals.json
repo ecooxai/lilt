@@ -453,5 +453,47 @@
     "title": "Controlled MediaSource · ended",
     "captured": "2026-12-14T21:56:32.792750+00:00",
     "description": "Private GTK window. The silent testsrc2 movie came from two ephemeral HTTPS ports. The colored progress state is updated by DOM events, not a public site."
+  },
+  {
+    "file": "diagnostics/20261214-screen-stream/stream-ready.png",
+    "checkpoint": "8580e1e",
+    "title": "Synthetic streaming · ready before Play",
+    "captured": "2026-12-14T22:15:30.088009+00:00",
+    "description": "Private Xvfb GTK window only. Two temporary HTTPS ports and a generated H.264/AAC source. Sampled state, not public playback."
+  },
+  {
+    "file": "diagnostics/20261214-screen-stream/stream-0.png",
+    "checkpoint": "8580e1e",
+    "title": "Synthetic streaming · 0 ms",
+    "captured": "2026-12-14T22:15:30.284400+00:00",
+    "description": "Private Xvfb GTK window only. Two temporary HTTPS ports and a generated H.264/AAC source. First frame, before the last two GETs."
+  },
+  {
+    "file": "diagnostics/20261214-screen-stream/stream-6.png",
+    "checkpoint": "8580e1e",
+    "title": "Synthetic streaming · 250 ms",
+    "captured": "2026-12-14T22:15:30.524880+00:00",
+    "description": "Private Xvfb GTK window only. Two temporary HTTPS ports and a generated H.264/AAC source. Sampled state, not public playback."
+  },
+  {
+    "file": "diagnostics/20261214-screen-stream/stream-12.png",
+    "checkpoint": "8580e1e",
+    "title": "Synthetic streaming · 500 ms",
+    "captured": "2026-12-14T22:15:30.752688+00:00",
+    "description": "Private Xvfb GTK window only. Two temporary HTTPS ports and a generated H.264/AAC source. Sampled state, not public playback."
+  },
+  {
+    "file": "diagnostics/20261214-screen-stream/stream-18.png",
+    "checkpoint": "8580e1e",
+    "title": "Synthetic streaming · 750 ms",
+    "captured": "2026-12-14T22:15:31.000889+00:00",
+    "description": "Private Xvfb GTK window only. Two temporary HTTPS ports and a generated H.264/AAC source. Sampled state, not public playback."
+  },
+  {
+    "file": "diagnostics/20261214-screen-stream/stream-end.png",
+    "checkpoint": "8580e1e",
+    "title": "Synthetic streaming · 1000 ms",
+    "captured": "2026-12-14T22:15:31.251167+00:00",
+    "description": "Private Xvfb GTK window only. Two temporary HTTPS ports and a generated H.264/AAC source. Sampled state, not public playback."
   }
 ]

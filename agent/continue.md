@@ -7,6 +7,22 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 100. This record is a development checkpoint, **not completion**.
 
 ## Verified
+- 22:16 UTC · 8580e1e **68/100**, Linux x86-64. Strictly synthetic
+  [pre-EOF A/V](../evidence/diagnostics/20261214-screen-stream/report.json) and
+  [monitor/acceptance history](../evidence/diagnostics/20261214-screen-stream/checks.json).
+  One GTK tap, 4/6 CORS GETs at first paint, 7 pictures and 6,128
+  muted samples before the final seal, 24 and 24,064 at EOF. Held
+  fifth response interrupted by F5, GTK surface blanked, same XID
+  session rekeyed and played the exact same bytes. 11/11 stream
+  cases, 11/11 sealed, 14/14 JSON, 11 smoke lanes, no resource flags.
+  The only production helper change recognizes one AAC block ending
+  exactly at t=0. Desktop and public script flags unchanged. No
+  public success. Next: move the trusted finite per-session routing
+  out of test instrumentation into a separate C-owned local runner.
+  Preserve the two pinned authorities, private X server, identities,
+  containment and explicit cancellation. Do not widen network scope.
+  [Previous handoff](archive/continue-20261214-2216-stream.md).
+
 
 - 21:58 UTC · 8149ec9 **68/100**. Synthetic-only Linux evidence:
   [private MediaSource](../evidence/diagnostics/20261214-screen-movie/report.json),
@@ -17,8 +33,7 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   native video tap, checked four decoded RGB samples at 0/250/500/750 ms
   plus EOF. Interrupt tests cover a held GET and playback. This is a silent
   clip with no pre-EOF playback. See tests/isolated/screen/README.md for
-  the exact scope. Next: stream through the same constrained path before
-  the last bytes arrive, maintaining a real cancel/reload lifecycle.
+  the exact scope. The incremental follow-up is covered above.
   Do not increase network authority, run public scripts or use :100 for
   tests. No promotion, no new real site success. Dedicated :100 uses the
   last accepted production code (f11ab68); recheck identity before restart.

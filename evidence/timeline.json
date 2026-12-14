@@ -1518,6 +1518,17 @@
       "pacific": "2026-12-14 13:58:02 PST",
       "elapsed_seconds": 46555,
       "elapsed": "12:55:55"
+    },
+    {
+      "commit": "8580e1ef25a2539856bc756424205ac8f9d82feb",
+      "score": 68,
+      "title": "Play the first verified image before fetching the final two private HTTPS media segments.",
+      "proof": "Synthetic Lilt stream: 11/11 controls. Native F5 interrupts pending GET 5 and resets the same GTK window. Full decoded sample/pixel reference comparison; not a site result.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 22:16:48 UTC",
+      "pacific": "2026-12-14 14:16:48 PST",
+      "elapsed_seconds": 47681,
+      "elapsed": "13:14:41"
     }
   ],
   "visuals": [
@@ -2300,6 +2311,78 @@
       "elapsed_seconds": 46465,
       "elapsed": "12:54:25",
       "sha256": "7334ddc081d019b8d892541aa300c85e2ad743fb48c83e7bb394499d5e379c07"
+    },
+    {
+      "file": "diagnostics/20261214-screen-stream/stream-ready.png",
+      "checkpoint": "8580e1e",
+      "title": "Synthetic streaming · ready before Play",
+      "captured": "2026-12-14T22:15:30.088009+00:00",
+      "description": "Private Xvfb GTK window only. Two temporary HTTPS ports and a generated H.264/AAC source. Sampled state, not public playback.",
+      "utc": "2026-12-14 22:15:30 UTC",
+      "pacific": "2026-12-14 14:15:30 PST",
+      "elapsed_seconds": 47603,
+      "elapsed": "13:13:23",
+      "sha256": "89b89fba16e0447edec240694750ad9202b946ad7f3937990566162719539a7c"
+    },
+    {
+      "file": "diagnostics/20261214-screen-stream/stream-0.png",
+      "checkpoint": "8580e1e",
+      "title": "Synthetic streaming · 0 ms",
+      "captured": "2026-12-14T22:15:30.284400+00:00",
+      "description": "Private Xvfb GTK window only. Two temporary HTTPS ports and a generated H.264/AAC source. First frame, before the last two GETs.",
+      "utc": "2026-12-14 22:15:30 UTC",
+      "pacific": "2026-12-14 14:15:30 PST",
+      "elapsed_seconds": 47603,
+      "elapsed": "13:13:23",
+      "sha256": "481c25fe1bcccca561f2d6824436cd2408a479698bdd08c68f18440e66ce682f"
+    },
+    {
+      "file": "diagnostics/20261214-screen-stream/stream-6.png",
+      "checkpoint": "8580e1e",
+      "title": "Synthetic streaming · 250 ms",
+      "captured": "2026-12-14T22:15:30.524880+00:00",
+      "description": "Private Xvfb GTK window only. Two temporary HTTPS ports and a generated H.264/AAC source. Sampled state, not public playback.",
+      "utc": "2026-12-14 22:15:30 UTC",
+      "pacific": "2026-12-14 14:15:30 PST",
+      "elapsed_seconds": 47603,
+      "elapsed": "13:13:23",
+      "sha256": "e74023eb3368fb34f334f00d70d055709e1c2aad19bab8fb777da3b1ca18ea72"
+    },
+    {
+      "file": "diagnostics/20261214-screen-stream/stream-12.png",
+      "checkpoint": "8580e1e",
+      "title": "Synthetic streaming · 500 ms",
+      "captured": "2026-12-14T22:15:30.752688+00:00",
+      "description": "Private Xvfb GTK window only. Two temporary HTTPS ports and a generated H.264/AAC source. Sampled state, not public playback.",
+      "utc": "2026-12-14 22:15:30 UTC",
+      "pacific": "2026-12-14 14:15:30 PST",
+      "elapsed_seconds": 47603,
+      "elapsed": "13:13:23",
+      "sha256": "80518a04b4a04f73f4229390fbfe2ce3baa498241975b033cc998b8ece158aa3"
+    },
+    {
+      "file": "diagnostics/20261214-screen-stream/stream-18.png",
+      "checkpoint": "8580e1e",
+      "title": "Synthetic streaming · 750 ms",
+      "captured": "2026-12-14T22:15:31.000889+00:00",
+      "description": "Private Xvfb GTK window only. Two temporary HTTPS ports and a generated H.264/AAC source. Sampled state, not public playback.",
+      "utc": "2026-12-14 22:15:31 UTC",
+      "pacific": "2026-12-14 14:15:31 PST",
+      "elapsed_seconds": 47604,
+      "elapsed": "13:13:24",
+      "sha256": "45fa58f5dc25671d52e54fe502d8ae58f044e20f34730763899952c9648e50c9"
+    },
+    {
+      "file": "diagnostics/20261214-screen-stream/stream-end.png",
+      "checkpoint": "8580e1e",
+      "title": "Synthetic streaming · 1000 ms",
+      "captured": "2026-12-14T22:15:31.251167+00:00",
+      "description": "Private Xvfb GTK window only. Two temporary HTTPS ports and a generated H.264/AAC source. Sampled state, not public playback.",
+      "utc": "2026-12-14 22:15:31 UTC",
+      "pacific": "2026-12-14 14:15:31 PST",
+      "elapsed_seconds": 47604,
+      "elapsed": "13:13:24",
+      "sha256": "d4436ed9d647b77e08a1645a0537c51594e56f12ec228618d0eee32d08ce7048"
     }
   ],
   "firsts": {

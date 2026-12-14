@@ -826,5 +826,11 @@
     68,
     "Fetch six ordered HTTPS media pieces, play sealed MediaSource in a disconnected GTK view, cancel and reload",
     "11 private cases and 62 HTTPS requests; 18 displayed states. Two full one-second silent runs from one native tap each, 24 frames decoded per run, four displayed at 0/250/500/750 ms plus EOF. Pending third response cancelled in 2.04 ms; decoder stopped in 2.67 ms. No public site or continuous fps claim. See diagnostics/20261214-screen-movie/report.json."
+  ],
+  [
+    "8580e1e",
+    68,
+    "Play the first verified image before fetching the final two private HTTPS media segments.",
+    "Synthetic Lilt stream: 11/11 controls. Native F5 interrupts pending GET 5 and resets the same GTK window. Full decoded sample/pixel reference comparison; not a site result."
   ]
 ]
