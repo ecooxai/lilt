@@ -924,6 +924,17 @@
       "pacific": "2026-12-14 09:10:15 PST",
       "elapsed_seconds": 29288,
       "elapsed": "08:08:08"
+    },
+    {
+      "commit": "b604c48cc9233904795b9f4bbadaf8ef802d83ee",
+      "score": 64,
+      "title": "Scoped Shadow DOM, assigned controls and composed events",
+      "proof": "Selected Shadow DOM WPT 42/42 on both engines, all 12/12 independent project controls, 20 local cases and five exact full-frame RGB projections. Includes mixed text sibling order, slot-change coalescing, manual distribution and retargeting. Private HTTPS WebM ran in a custom element with the video under a shadow root and control in a light slot; 16 media parts, 13 states, 5 rendered frames, dummy audio. 19 paired reports: evidence/standards/shadow55.json. Build 22.48s; smoke 48.23s, 576.31 MiB PSS peak sampled, 66.44 MiB writes, no flags. Preview :100 mapped; three HTTP 200 tabs / remote scripts disabled.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 17:28:38 UTC",
+      "pacific": "2026-12-14 09:28:38 PST",
+      "elapsed_seconds": 30391,
+      "elapsed": "08:26:31"
     }
   ],
   "visuals": [

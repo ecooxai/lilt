@@ -502,6 +502,16 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   PSS, 62.31 MiB writes, clean monitoring. Paired:
   evidence/standards/template54.json. Preview :100 mapped, three tabs HTTP
   200 / no page code.
+- b604c48 64/100: Scoped Shadow DOM, assigned controls and composed events.
+  Selected Shadow DOM WPT 42/42 on both engines, all 12/12 independent
+  project controls, 20 local cases and five exact full-frame RGB projections.
+  Includes mixed text sibling order, slot-change coalescing, manual
+  distribution and retargeting. Private HTTPS WebM ran in a custom element
+  with the video under a shadow root and control in a light slot; 16 media
+  parts, 13 states, 5 rendered frames, dummy audio. 19 paired reports:
+  evidence/standards/shadow55.json. Build 22.48s; smoke 48.23s, 576.31 MiB
+  PSS peak sampled, 66.44 MiB writes, no flags. Preview :100 mapped; three
+  HTTP 200 tabs / remote scripts disabled.
 
 ## Next priorities
 

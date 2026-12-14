@@ -502,5 +502,11 @@
     63,
     "Inert HTML templates and native component import",
     "Selected template WPT 21/21 Lilt and 20/21 Chrome (20 shared positive; one inert-owner document class difference), 16/16 independent controls each. 14 additional local checks. Imported the WebM video and real control from inert content in the private component fixture. 20 TLS requests, 16 media parts, 13 states, five rendered frames, dummy audio, no unused scripts/styles/images requested. Smoke 45.536s, 572.58 MiB peak sampled PSS, 62.31 MiB writes, clean monitoring. Paired: evidence/standards/template54.json. Preview :100 mapped, three tabs HTTP 200 / no page code."
+  ],
+  [
+    "b604c48",
+    64,
+    "Scoped Shadow DOM, assigned controls and composed events",
+    "Selected Shadow DOM WPT 42/42 on both engines, all 12/12 independent project controls, 20 local cases and five exact full-frame RGB projections. Includes mixed text sibling order, slot-change coalescing, manual distribution and retargeting. Private HTTPS WebM ran in a custom element with the video under a shadow root and control in a light slot; 16 media parts, 13 states, 5 rendered frames, dummy audio. 19 paired reports: evidence/standards/shadow55.json. Build 22.48s; smoke 48.23s, 576.31 MiB PSS peak sampled, 66.44 MiB writes, no flags. Preview :100 mapped; three HTTP 200 tabs / remote scripts disabled."
   ]
 ]
