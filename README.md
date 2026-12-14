@@ -83,6 +83,11 @@ matching previous build to close gracefully. It neither installs autostart
 nor manages an unrelated browser. A restart uses a new executable hash.
 Preview startup never enables page scripts.
 
+- The **⋮ More** menu groups New tab, Home, Open file, Find, recording,
+  Console and Settings. Its compact layout preserves the address field at
+  320 and 375 logical-pixel desktop window widths. The version is beside Lilt
+  in Settings. A running tab recording or active virtual input keeps its
+  stop control visible outside the menu.
 - Ctrl+L focuses the address bar. Ctrl+O opens a document or trusted local
   MP4/WebM file. Ctrl+T opens a tab; middle-click opens a link in a new tab.
 - Ctrl+Tab switches tabs; Ctrl+W closes the current one. Alt+Left/Right goes

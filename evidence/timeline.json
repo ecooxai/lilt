@@ -1375,6 +1375,61 @@
       "pacific": "2026-12-14 12:38:01 PST",
       "elapsed_seconds": 41754,
       "elapsed": "11:35:54"
+    },
+    {
+      "commit": "de55308e179bedf34ef8d1b362d4fec2537c52d2",
+      "score": 68,
+      "title": "Locate the first failing syntax category without exporting source",
+      "proof": "An opt-in, disconnected QuickJS watch/search comparison: 47 and 38 script dispatches, respectively. First undefined prototype receiver reported as a bare identifier in each. No player, media, or confirmed results. See diagnostics/20261214-isolated-entry/receiver77-quickjs.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 20:43:17 UTC",
+      "pacific": "2026-12-14 12:43:17 PST",
+      "elapsed_seconds": 42070,
+      "elapsed": "11:41:10"
+    },
+    {
+      "commit": "3bc3c40cb7f2c6d8663b294f1ffe5aa94e16782f",
+      "score": 68,
+      "title": "Check an allowlisted browser vocabulary without executing site code",
+      "proof": "Source-only search snapshot: one eligible external program through dispatch seven. No direct hit among 120 predeclared names. Not proof a browser API is present or absent. See diagnostics/20261214-isolated-entry/vocabulary78.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 20:50:04 UTC",
+      "pacific": "2026-12-14 12:50:04 PST",
+      "elapsed_seconds": 42477,
+      "elapsed": "11:47:57"
+    },
+    {
+      "commit": "87c604d9de85535378b2cae8f40c3def296629f9",
+      "score": 68,
+      "title": "Condense the toolbar and move the wordmark into Settings",
+      "proof": "Private synthetic GTK fixture at 320, 375 and desktop widths. More menu with keyboard focus, record stop, active virtual controls and Settings version. Linux GUI, not Android or macOS.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 20:52:17 UTC",
+      "pacific": "2026-12-14 12:52:17 PST",
+      "elapsed_seconds": 42610,
+      "elapsed": "11:50:10"
+    },
+    {
+      "commit": "aee9237c9ce9faca3997ef0a6519a74398c49a63",
+      "score": 68,
+      "title": "Measure the native viewport before scripts compute observer margins",
+      "proof": "Initial observer regression on merged toolbar: stale 1106 by 702 fallback caused two script errors. Real widget allocation now precedes startup. The same ten states, six pixels, five intersections and four resizes pass on both engines at 1280 by 900 and 860 by 625.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 21:02:20 UTC",
+      "pacific": "2026-12-14 13:02:20 PST",
+      "elapsed_seconds": 43213,
+      "elapsed": "12:00:13"
+    },
+    {
+      "commit": "f11ab68cd3823eba6855dfa25570bb852a0dfb05",
+      "score": 68,
+      "title": "Refresh the dedicated preview after the full shell gate",
+      "proof": "56 monitored stages, 24 paired samples in 328s. No lost shared case or resource flags. Peak sampled job PSS 516.39 MiB. Signed-out preview pages remain static. See standards/shell80s.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 21:08:24 UTC",
+      "pacific": "2026-12-14 13:08:24 PST",
+      "elapsed_seconds": 43577,
+      "elapsed": "12:06:17"
     }
   ],
   "visuals": [
@@ -1905,6 +1960,30 @@
       "elapsed_seconds": 41703,
       "elapsed": "11:35:03",
       "sha256": "e619ea38db33f8db2b32fc3a25e057b41cfa01db71302744eaa0eee381c2f28c"
+    },
+    {
+      "file": "diagnostics/20261214-shell/compactmore.png",
+      "checkpoint": "87c604d",
+      "title": "More menu · compact width",
+      "captured": "2026-12-14T20:50:56.157450+00:00",
+      "description": "Original private GTK fixture from the UI worktree before integration. Synthetic content. Not a report of a live website or mobile platform test.",
+      "utc": "2026-12-14 20:50:56 UTC",
+      "pacific": "2026-12-14 12:50:56 PST",
+      "elapsed_seconds": 42529,
+      "elapsed": "11:48:49",
+      "sha256": "2f97ec3e31e695ed2c6091a4f618f4b1b05a902b64d16988cc9a009f7cd6b5fc"
+    },
+    {
+      "file": "diagnostics/20261214-shell/compactsettings.png",
+      "checkpoint": "87c604d",
+      "title": "Settings · version and engine",
+      "captured": "2026-12-14T20:50:57.048455+00:00",
+      "description": "Original private GTK fixture from the UI worktree before integration. Synthetic content. Not a report of a live website or mobile platform test.",
+      "utc": "2026-12-14 20:50:57 UTC",
+      "pacific": "2026-12-14 12:50:57 PST",
+      "elapsed_seconds": 42530,
+      "elapsed": "11:48:50",
+      "sha256": "66d31b18565f6f7aef47c538d45adb1eecb3904876fb38118283f8689ff5af5c"
     }
   ],
   "firsts": {

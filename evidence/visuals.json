@@ -306,5 +306,19 @@
     "title": "Synthetic stage · after layout check",
     "captured": "2026-12-14T20:37:10.435224+00:00",
     "description": "One local script. The stage passed its native box and style checks and changed a class. Not media playback. Local CLI reference image only; exact RGB digest matched inside two sealed runs."
+  },
+  {
+    "file": "diagnostics/20261214-shell/compactmore.png",
+    "checkpoint": "87c604d",
+    "title": "More menu · compact width",
+    "captured": "2026-12-14T20:50:56.157450+00:00",
+    "description": "Original private GTK fixture from the UI worktree before integration. Synthetic content. Not a report of a live website or mobile platform test."
+  },
+  {
+    "file": "diagnostics/20261214-shell/compactsettings.png",
+    "checkpoint": "87c604d",
+    "title": "Settings · version and engine",
+    "captured": "2026-12-14T20:50:57.048455+00:00",
+    "description": "Original private GTK fixture from the UI worktree before integration. Synthetic content. Not a report of a live website or mobile platform test."
   }
 ]
