@@ -428,6 +428,17 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   exact independent RGBA values. Oversize media and missing workers fail
   closed. Local build 4.583 s, markup 2.027 s, raster 1.092 s; first pass
   only. Broad promotion deferred under shared CPU contention.
+- 32b76d9 59/100: Permission lifetimes, ordered script loading and HD controller.
+  Three tabs on :100; production scripts still off for public origins. 536
+  isolated trial documents verified, including synthetic only camera and
+  microphone status/revocation and insertion-time script metadata. Private
+  policy HTTP 20/20, file 24/24 both engines. HD controller only: all 144
+  distinct VP9 pictures and 144000 Opus timed samples, 4 seeks in a 6s local
+  clip. The previous GTK adapter still caps its output. Full smoke 48.736s,
+  121.418 CPU-s, sampled PSS 479.23 MiB, +5.245 MiB artifacts, no flags.
+  Paired ID report evidence/standards/fifo46.json: wide 119 common, 4
+  Chrome-only, 5 Lilt-only, 1 neither; media 57 common, 7 Chrome-only. No
+  recorded case timeout; not a whole-WPT result.
 
 ## Next priorities
 

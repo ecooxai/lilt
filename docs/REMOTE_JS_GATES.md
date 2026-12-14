@@ -205,6 +205,13 @@ for these checks. Keep the ordinary :100 preview script-free during development.
   remain host-side. PNG/JPEG codec helpers cannot open files or destinations,
   while trusted local files and internal pages retain the direct scanner.
   This is not full browser process isolation or approval to run public code.
+* **32b76d9:** Network documents cannot receive device grants. PermissionStatus updates
+  synchronously reflect host-selected synthetic grants in the local input lab.
+  Permissions-Policy support covers the capture subset of top-level documents
+  only. In private fixtures, script insertion freezes source and integrity on
+  connection, then the broker dispatches script and data tasks in submission
+  order; this is not a general asynchronous event loop. The six-second VP9
+  fixture verified the controller, not yet browser-surface playback.
 * **Next:** advance streaming, task execution and policy-enforced resource
   loaders using controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any
