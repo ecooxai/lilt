@@ -11,7 +11,11 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#ifdef LILT_MEDIA_ISOLATED
+#include "decoder/launch.h"
+#else
 #include "runtime.h"
+#endif
 #ifdef __linux__
 #include <sys/mman.h>
 #include <sys/resource.h>
@@ -147,6 +151,10 @@ static gboolean launch_decoder(LiltVideo *v, gboolean probe, GError **err) {
 #ifdef __linux__
     g_subprocess_launcher_set_child_setup(launcher,child_bounds,NULL,NULL);
 #endif
+#ifdef LILT_MEDIA_ISOLATED
+    v->child=lilt_decode_spawn(launcher,probe ? "probe" : v->owner ? "pcm" : "frames",
+                              v->mov,g_bytes_get_size(v->bytes),v->index,v->width,v->height,err);
+#else
     /* The demuxer is fixed, not guessed from the input. Each decoder gets a
      * separate, seekable snapshot, not a writable pipe requiring a producer. */
     const char *args[80]={
@@ -205,6 +213,7 @@ static gboolean launch_decoder(LiltVideo *v, gboolean probe, GError **err) {
         memcpy(args+n,tail,sizeof tail);
     }
     v->child=lilt_media_spawn(launcher,args,err);
+#endif
     g_object_unref(launcher);
     if (!v->child) { close(p[0]); return FALSE; }
     v->fd=p[0];

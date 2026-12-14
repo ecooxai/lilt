@@ -6,6 +6,11 @@ export SDL_AUDIODRIVER=dummy
 mkdir -p tmp
 dir=$(mktemp -d "$PWD/tmp/inline-av.XXXXXX")
 echo "Private synthetic clips: $dir"
+for flag in "$@"; do
+    if [ "$flag" = -DLILT_MEDIA_ISOLATED ]; then
+        cp build/lilt-media "$dir/lilt-media"
+    fi
+done
 cc -std=c11 -g -O1 -Wall -Wextra -Wpedantic -Werror -I. "$@" \
     media/tests/test_stream_audio.c media/inline_video.c \
     $(pkg-config --cflags --libs gio-2.0 cairo) -lm -o "$dir/test-stream"

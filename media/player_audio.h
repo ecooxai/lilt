@@ -86,7 +86,13 @@ static void sound_on(LocalMovie *m) {
     };
     g_assert(n+G_N_ELEMENTS(tail)<=G_N_ELEMENTS(args));
     memcpy(args+n,tail,sizeof tail);
-    a->proc=lilt_media_spawn(launcher,args,NULL);
+#ifdef LILT_MEDIA_ISOLATED
+    if (m->bytes)
+        a->proc=lilt_decode_spawn(launcher,"pcm",m->mov,g_bytes_get_size(m->bytes),
+                                  m->frame,0,0,NULL);
+    else
+#endif
+        a->proc=lilt_media_spawn(launcher,args,NULL);
     g_object_unref(launcher);
     if (!a->proc) goto unavailable;
     a->cancel=g_cancellable_new();

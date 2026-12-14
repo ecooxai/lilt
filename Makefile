@@ -81,6 +81,26 @@ build/live-test: tests/live.c src/browser.c $(APP_SUPPORT) src/lilt.h
 	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< $(APP_SUPPORT) $(LDLIBS) -o $@
 TEST_BINS := build/live-test build/preview-test build/check build/gui-test build/gl-test build/ua-test build/controls build/controls-gui build/record-gui
 -include $(TEST_BINS:=.d)
+# Optional process-isolated HTML media path. No network or package installation
+# is performed by this dependency probe. Fallback builds retain the existing
+# bounded, local-only FFmpeg path; never emit the worker in a web document.
+MEDIA_ISOLATION :=
+ifeq ($(shell test -r media/decoder/build.sh && sh media/decoder/build.sh --available && echo yes),yes)
+MEDIA_ISOLATION := -DLILT_MEDIA_ISOLATED
+build/media/inline_video.o build/media/player.o: CPPFLAGS += $(MEDIA_ISOLATION)
+build/lilt-media: media/decoder/main.c media/decoder/isolate.h media/decoder/build.sh
+	@mkdir -p build
+	sh media/decoder/build.sh $@
+$(TEST_BINS) build/lilt: | build/lilt-media
+endif
+
+.PHONY: FORCE_MEDIA
+FORCE_MEDIA:
+build/.media-mode: FORCE_MEDIA
+	@mkdir -p build
+	@printf '%s\n' '$(MEDIA_ISOLATION)' | cmp -s - $@ || printf '%s\n' '$(MEDIA_ISOLATION)' > $@
+build/media/inline_video.o build/media/player.o: build/.media-mode
+
 .PHONY: test-build smoke
 test-build: all scripts $(TEST_BINS)
 smoke: test-build
@@ -97,10 +117,14 @@ smoke: test-build
 	/usr/bin/python3 tests/record_page.py
 	sh media/tests/run.sh
 	sh media/tests/clips.sh
-	sh media/tests/player.sh
-	sh media/tests/player-audio.sh
+	sh media/tests/player.sh $(MEDIA_ISOLATION)
+	sh media/tests/player-audio.sh $(MEDIA_ISOLATION)
+ifneq ($(MEDIA_ISOLATION),)
+	sh media/tests/isolated.sh
+else
 	sh media/tests/inline-video.sh
 	sh media/tests/stream-audio.sh
+endif
 	/usr/bin/python3 tests/controls_loopback.py
 build/preview-test: tests/preview.c src/browser.c $(APP_SUPPORT) src/lilt.h
 	@mkdir -p build

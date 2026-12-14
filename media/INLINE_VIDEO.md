@@ -2,8 +2,9 @@
 
 The backend in inline_video.c accepts GBytes only. It never accepts paths, URLs
 or commands. The **caller** must authorize the source and user gesture before
-decoding. Use only trusted local or loopback fixtures. It is not a sandbox
-or general remote-media capability.
+decoding. Use only trusted local or loopback fixtures. For the optional
+Linux confined worker, exact build requirements and limits, see
+[decoder/README.md](decoder/README.md). Neither mode enables remote media.
 
 ## Integration
 
@@ -28,7 +29,7 @@ GTK context, sound device or media input is needed. Use a dedicated worker:
 
 ## Scope and bounds
 
-Only the FFmpeg runtime was available on the Linux target. This implementation
+In the portable build without LILT_MEDIA_ISOLATED, the implementation
 uses installed ffprobe and ffmpeg subprocesses with fixed arguments, not
 direct libavcodec linking. It feeds an anonymous memory descriptor on Linux,
 or an unlinked temporary file, through a restricted pipe-only protocol. No

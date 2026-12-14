@@ -9,6 +9,9 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include "runtime.h"
+#ifdef LILT_MEDIA_ISOLATED
+#include "decoder/launch.h"
+#endif
 
 enum { PW=640, PH=360, CHANNELS=4, FRAME_BYTES=PW*PH*CHANNELS,
        FPS=24, DURATION_CAP=300, MAX_FILE_BYTES=256*1024*1024 };
@@ -243,7 +246,14 @@ static gboolean start_movie(LocalMovie *m, guint seconds, GError **err) {
     };
     g_assert(n+G_N_ELEMENTS(tail) <= G_N_ELEMENTS(args));
     memcpy(args+n,tail,sizeof tail);
-    GSubprocess *proc = lilt_media_spawn(launcher,args,err);
+    GSubprocess *proc;
+#ifdef LILT_MEDIA_ISOLATED
+    if (m->bytes)
+        proc=lilt_decode_spawn(launcher,"frames",m->mov,g_bytes_get_size(m->bytes),
+                               seconds*FPS,PW,PH,err);
+    else
+#endif
+        proc=lilt_media_spawn(launcher,args,err);
     g_object_unref(launcher);
     if (!proc) return FALSE;
     gboolean resume_audio = m->audio != NULL;

@@ -3,6 +3,11 @@ set -eu
 cd "$(dirname "$0")/../.."
 ulimit -c 0
 mkdir -p build/media-inline
+for flag in "$@"; do
+    if [ "$flag" = -DLILT_MEDIA_ISOLATED ]; then
+        cp build/lilt-media build/media-inline/lilt-media
+    fi
+done
 cc -std=c11 -g -O1 -Wall -Wextra -Wpedantic -Werror "$@" \
     media/tests/test_inline_video.c media/inline_video.c \
     $(pkg-config --cflags --libs gio-2.0) -o build/media-inline/test-inline
