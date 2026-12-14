@@ -6,7 +6,8 @@
  * origin test uses this transport. No filesystem or privileged operations. */
 typedef struct {
     JSValue resolve,reject,signal;
-    unsigned order;
+    Xhr *xhr;
+    unsigned epoch,order;
     TrialQuery query;
 } FetchTask;
 static FetchTask fetch_tasks[TRIAL_OPERATIONS+TRIAL_RANGES];
@@ -14,6 +15,23 @@ static FetchTask fetch_tasks[TRIAL_OPERATIONS+TRIAL_RANGES];
  * Response stream. Don't retain every maximum-size payload in the task list. */
 static TrialResult fetch_reply;
 static unsigned fetch_count,fetch_next,fetch_sent,broker_order,fetch_windows,fetch_normal;
+/* XHR shares the existing GET queue, resource budget, host destination
+ * checks, CSP, CORS and redirect enforcement. No custom headers, upload,
+ * cookies, file loads or additional sockets in this synthetic fixture. */
+static int xhr_enqueue(JSContext *c,Xhr *x){
+    HttpFields *h=JS_GetOpaque(x->headers,headers_class);
+    if(!h||h->fields.count||x->credentials||!x->method_get||
+       fetch_normal>=TRIAL_OPERATIONS||fetch_count>=TRIAL_OPERATIONS+TRIAL_RANGES)return 0;
+    size_t n;const char *url=JS_ToCStringLen(c,&n,x->address);if(!url)return -1;
+    if(!n||n>=TRIAL_URL||memchr(url,0,n)||strpbrk(url,"\\\r\n\t")){
+        JS_FreeCString(c,url);return 0;
+    }
+    FetchTask *f=fetch_tasks+fetch_count++;
+    f->signal=f->resolve=f->reject=JS_UNDEFINED;
+    f->xhr=x;f->epoch=x->epoch;f->order=++broker_order;fetch_normal++;
+    f->query=(TrialQuery){.abi=SCRIPT_ABI,.document_id=page.document_id,.kind=TRIAL_GET,.id=fetch_count,.cors=1};
+    memcpy(f->query.target,url,n+1);JS_FreeCString(c,url);return 1;
+}
 static int range_number(const char **at,uint32_t *value){
     const char *p=*at;
     if(*p<'0'||*p>'9')return 0;
@@ -136,8 +154,9 @@ static int broker_drain(JSContext *c,JSRuntime *rt,unsigned step,int all){
         FetchTask *task=&fetch_tasks[i];TrialResult *r=&fetch_reply;
         /* Recheck after microtasks: cancellation before dispatch must not
          * spend a host wire ID or allow a request to leave the sandbox. */
-        WebSignal *signal=JS_GetOpaque(task->signal,signal_class);
-        if(signal->aborted){
+        if(task->xhr&&!xhr_current(task->xhr,task->epoch))continue;
+        WebSignal *signal=task->xhr?NULL:JS_GetOpaque(task->signal,signal_class);
+        if(!task->xhr&&signal->aborted){
             JSValue output=JS_Call(c,task->reject,JS_UNDEFINED,1,&signal->reason);
             if(JS_IsException(output))return -1;
             JS_FreeValue(c,output);
@@ -160,6 +179,11 @@ static int broker_drain(JSContext *c,JSRuntime *rt,unsigned step,int all){
         if(r->bytes&&transfer(r->data,r->bytes,0))return -1;
         r->data[r->bytes]=0;
         if(clock_gettime(CLOCK_MONOTONIC,&start))return -1;
+        if(task->xhr){
+            if(xhr_deliver(c,task->xhr,task->epoch,r->status,r->url,r->mime,
+                           (const uint8_t *)r->data,r->bytes)||jobs(c,rt)||interrupt(rt,NULL))return -1;
+            continue;
+        }
         JSValue result=r->status?fetch_response(c,task):fetch_error(c,"Fetch denied or unavailable");
         if(JS_IsException(result))return -1;
         JSValue output=JS_Call(c,r->status?task->resolve:task->reject,JS_UNDEFINED,1,&result);

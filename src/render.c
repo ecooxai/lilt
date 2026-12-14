@@ -362,7 +362,7 @@ static void visit(Flow *f,Node *n,const char *href){
     if(tag(n,"a")&&*attr(n,"href"))href=attr(n,"href");
     if(s->display==BREAK){g_string_append_c(f->text,'\n');f->space=FALSE;return;}
     /* display changes the outer flow, not whether an img is replaced. */
-    if(tag(n,"img")){
+    if(tag(n,"img")||(tag(n,"canvas")&&n->pix)){
         if(!n->pix){inline_text(f,s,attr(n,"alt"),href);return;}
         gboolean block_image=s->display==BLOCK&&!s->inline_box;
         if(f->text->len||block_image)flush(f);

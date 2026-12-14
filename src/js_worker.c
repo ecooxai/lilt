@@ -107,7 +107,17 @@ static void dynamic_inert(unsigned id);
 #include "dom_shadow.h"
 static JSValue child_access(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
     (void)argc;(void)argv;
-    int id=node_id(self);if(id<0)return JS_NULL;
+    int id=node_id(self);
+    if(id<0&&identical(self,ev_doc)){
+        if(mode==1)return JS_TRUE;
+        if(mode>=3&&mode<=5){
+            int root=child_after(ORIGINAL_ROOT,0,page.count,1);
+            if(mode==3)return mo_nodes(c,&root,root>=0);
+            return mo_node(c,root);
+        }
+        return JS_NULL;
+    }
+    if(id<0)return JS_ThrowTypeError(c,"Expected node");
     JNode *n=&page.nodes[id];
     if(mode==0||mode==8){
         if(n->parent==ORIGINAL_ROOT&&mode==0)return JS_DupValue(c,ev_doc);
@@ -122,6 +132,15 @@ static JSValue child_access(JSContext *c,JSValueConst self,int argc,JSValueConst
         int p=id;while(shadow_parent(p)<page.count)p=(int)shadow_parent(p);
         return JS_NewBool(c,page.nodes[p].parent==ORIGINAL_ROOT||node_kind(page.nodes[p].name)==9);
     }
+    if(mode==6||mode==7){
+        int sibling=id;
+        for(unsigned hops=0;hops<page.count;hops++){
+            sibling=near_node(sibling,mode==7);
+            if(sibling<0)return JS_NULL;
+            if(*page.nodes[sibling].name!='#')return JS_DupValue(c,elements[sibling]);
+        }
+        return JS_NULL;
+    }
     Selector *tree=calloc(1,sizeof *tree);
     if(!tree||!sel_tree(tree,id)){free(tree);return JS_ThrowRangeError(c,"Child traversal budget exceeded");}
     JSValue found=JS_NULL;
@@ -130,7 +149,7 @@ static JSValue child_access(JSContext *c,JSValueConst self,int argc,JSValueConst
         for(int j=tree->first[id];j>=0;j=tree->next[j])
             if(JS_SetPropertyUint32(c,found,k++,JS_DupValue(c,elements[j]))<0){JS_FreeValue(c,found);found=JS_EXCEPTION;break;}
     }else{
-        int index=mode==5?tree->last[id]:mode==6?tree->prev[id]:mode==7?tree->next[id]:tree->first[id];
+        int index=mode==5?tree->last[id]:tree->first[id];
         if(index>=0)found=JS_DupValue(c,elements[index]);
     }
     free(tree);return found;
@@ -154,6 +173,28 @@ static void mse_element(JSContext *c,JSValue obj);
 #ifdef LILT_TEST_NETWORK
 static void dynamic_element(JSContext *c,JSValue obj);
 #endif
+#ifdef LILT_LOCAL_WEBGPU
+static int lg_web_canvas(JSContext *c,JSValue o,unsigned i);
+#endif
+static int node_prototypes(JSContext *c){
+    if(edit_prototypes(c))return -1;
+    static const char *props[]={"parentNode","isConnected",NULL,"children","firstElementChild","lastElementChild",
+                                "previousElementSibling","nextElementSibling","parentElement","ownerDocument"};
+    for(int k=0;k<10;k++){
+        if(k==2)continue;
+        if(k>=3&&k<=5){
+            if(shadow_property(c,doc_proto,props[k],child_access,k,-1)||
+               shadow_property(c,fragment_proto,props[k],child_access,k,-1)||
+               shadow_property(c,ce_element,props[k],child_access,k,-1))return -1;
+        }else if(k==6||k==7){
+            if(shadow_property(c,ce_element,props[k],child_access,k,-1)||
+               shadow_property(c,ce_data,props[k],child_access,k,-1))return -1;
+        }else if(shadow_property(c,ce_node,props[k],child_access,k,-1))return -1;
+    }
+    method(c,ce_html,"click",dispatch_js,0,1);
+    method(c,ce_element,"getBoundingClientRect",bounding_rect,0,0);
+    return 0;
+}
 static int init_node(JSContext *c,unsigned i){
     JNode *n=&page.nodes[i];int kind=node_kind(n->name);
     int video=!strcmp(n->name,"video"),audio=!strcmp(n->name,"audio");
@@ -161,10 +202,12 @@ static int init_node(JSContext *c,unsigned i){
                                            video?video_proto:audio?audio_proto:ce_proto_for(n->name));
     if(JS_IsException(o))return -1;
     if(video)mse_element(c,o);
+#ifdef LILT_LOCAL_WEBGPU
+    if(!strcmp(n->name,"canvas")&&lg_web_canvas(c,o,i))return -1;
+#endif
 #ifdef LILT_TEST_NETWORK
     if(!strcmp(n->name,"script"))dynamic_element(c,o);
 #endif
-    if(edit_methods(c,o,i))return -1;
     if(n->field){
         setstr(c,o,"value",n->initial);
         if(n->field==SCRIPT_CHECK)JS_SetPropertyStr(c,o,"checked",JS_NewBool(c,n->checked));
@@ -183,21 +226,7 @@ static int init_node(JSContext *c,unsigned i){
     JS_SetPropertyStr(c,o,"style",style);
     token_lists[i]=JS_NewObjectProto(c,token_proto);
     JS_DefinePropertyValueStr(c,o,"classList",JS_DupValue(c,token_lists[i]),JS_PROP_ENUMERABLE|JS_PROP_CONFIGURABLE);
-    static const char *props[]={"parentNode","isConnected","firstChild","children","firstElementChild","lastElementChild",
-                                "previousElementSibling","nextElementSibling","parentElement","ownerDocument"};
-    for(int k=0;k<(kind==9?9:10);k++){
-        if(k==2)continue; /* firstChild includes Text, unlike firstElementChild. */
-        JSAtom attr=JS_NewAtom(c,props[k]);
-        JS_DefinePropertyGetSet(c,o,attr,JS_NewCFunctionMagic(c,child_access,props[k],0,JS_CFUNC_generic_magic,k),JS_UNDEFINED,JS_PROP_ENUMERABLE);
-        JS_FreeAtom(c,attr);
-    }
     if(kind==9)document_hooks(c,o,0);
-    else{
-        selectors(c,o,kind==11);
-        method(c,o,"cloneNode",clone_js,0,0);
-    }
-    method(c,o,"click",dispatch_js,0,1);
-    method(c,o,"getBoundingClientRect",bounding_rect,0,0);
     const char *metrics[]={"offsetLeft","offsetTop","offsetWidth","offsetHeight","clientWidth","clientHeight"};
     const double sizes[]={n->x,n->y,n->w,n->h,n->cw,n->ch};
     for(unsigned i=0;i<6;i++)JS_DefinePropertyValueStr(c,o,metrics[i],JS_NewFloat64(c,round(sizes[i])),JS_PROP_ENUMERABLE);
@@ -332,6 +361,7 @@ static int emit_event(JSContext *c,JSRuntime *rt,JSValue global,JSValue doc,int 
 #include "web_response.h"
 #include "web_abort.h"
 #include "web_request.h"
+#include "web_xhr.h"
 #ifdef LILT_TEST_NETWORK
 #include "fetch_task.h"
 #endif
@@ -339,19 +369,32 @@ static int emit_event(JSContext *c,JSRuntime *rt,JSValue global,JSValue doc,int 
 #include "dom_timer.h"
 #include "dom_session.h"
 #include "web_module.h"
+#ifdef LILT_LOCAL_WEBGPU
+#if defined(LILT_TEST_NETWORK) || defined(LILT_ENTRY_FRAME) || defined(LILT_BUNDLE_FRAME)
+#error Local GPU binding must never be linked with a network or observer realm
+#endif
+#include "../gpu/web_api.h"
+#endif
 static int execute(JSContext *c,JSRuntime *rt,int interactive){
     JSValue global=JS_GetGlobalObject(c),doc=JS_NewObject(c);
     if(JS_IsException(doc))return -1;
     JS_SetPropertyStr(c,global,"document",JS_DupValue(c,doc));
     JS_SetPropertyStr(c,global,"window",JS_DupValue(c,global));
     JS_SetPropertyStr(c,global,"self",JS_DupValue(c,global));
+    JS_DefinePropertyValueStr(c,global,"top",JS_DupValue(c,global),JS_PROP_ENUMERABLE);
+    JS_DefinePropertyValueStr(c,global,"parent",JS_DupValue(c,global),JS_PROP_ENUMERABLE|JS_PROP_CONFIGURABLE);
+    JS_DefinePropertyValueStr(c,global,"frames",JS_DupValue(c,global),JS_PROP_ENUMERABLE|JS_PROP_CONFIGURABLE);
     JS_DefinePropertyValueStr(c,global,"origin",JS_NewString(c,page.origin),JS_PROP_ENUMERABLE);
     JSValue navigator=JS_NewObject(c);
     JS_DefinePropertyValueStr(c,navigator,"userAgent",JS_NewString(c,page.agent),JS_PROP_ENUMERABLE);
     JS_SetPropertyStr(c,global,"navigator",JS_DupValue(c,navigator));
     setstr(c,doc,"title",page.title);setstr(c,doc,"readyState","loading");
     unsigned original=page.count;
-    int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||mo_begin(c,global)||ce_begin(c,global)||visibility_begin(c,doc)||aborts_begin(c,global)||requests_begin(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||shadow_begin(c,global)||timers_begin(c,global)||input_init(c,global,navigator)||permissions_init(c,global,doc,navigator)||mse_begin(c,global);
+    int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||mo_begin(c,global)||ce_begin(c,global)||visibility_begin(c,doc)||aborts_begin(c,global)||requests_begin(c,global,doc)||xhr_begin(c,global)||tokens_start(c,global)||tree_start(c,global,doc)||shadow_begin(c,global)||timers_begin(c,global)||input_init(c,global,navigator)||permissions_init(c,global,doc,navigator)||mse_begin(c,global);
+#ifdef LILT_LOCAL_WEBGPU
+    if(!status)status=lg_web_begin(c,global,navigator);
+#endif
+    if(!status&&JS_SetPrototype(c,navigator,ce_navigator)<0)status=1;
     JS_FreeValue(c,navigator);
 #ifdef LILT_TEST_NETWORK
     if(!status)status=dynamic_begin(c,doc);
@@ -379,7 +422,10 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
 #ifdef LILT_TEST_NETWORK
     fetch_end(c);
 #endif
-    mse_stop(c);shadow_end(c);ce_end(c);mo_end(c);byte_streams_end(c);blob_end(c);codecs_end(c);urls_end(c);params_end(c);permissions_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
+#ifdef LILT_LOCAL_WEBGPU
+    lg_web_end(c);
+#endif
+    xhr_end(c);mse_stop(c);shadow_end(c);ce_end(c);mo_end(c);byte_streams_end(c);blob_end(c);codecs_end(c);urls_end(c);params_end(c);permissions_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
     for(unsigned i=0;i<page.count;i++){JS_FreeValue(c,token_lists[i]);JS_FreeValue(c,elements[i]);}
     attr_finish(c); /* Release detached styles before the wire count shrinks. */
     if(!interactive&&!status)compact_output(original);
@@ -423,6 +469,11 @@ int main(int argc,char **argv){
        page.local_inputs!=(!strcmp(page.address,"file:///index.html"))||
        page.log.count||page.faults||page.hidden>1||page.visibility_listener||page.progressive>1||(page.progressive&&(!interactive||!page.mse_allowed))||page.prefix_offset||page.prefix_bytes||page.audio_offset||page.audio_bytes||
        page.mse_allowed>1||page.clip.bytes||page.clip.count||page.audio.bytes||page.audio.count||page.media_action||page.media_seek_us)return 2;
+#ifdef LILT_LOCAL_WEBGPU
+    static const LgWebFrame blank;
+    if(interactive||!page.local_inputs||!page.web_generation||page.web_mode>LG_SOFTWARE||
+       memcmp(&page.web_output,&blank,sizeof blank))return 2;
+#endif
     if(page.title[TITLE-1]||page.agent[512]||page.onload[1023])return 2;
     for(unsigned i=0;i<page.count;i++){
         JNode *n=&page.nodes[i];

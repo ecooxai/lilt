@@ -3,8 +3,14 @@
 /* Detached subdocuments and fragments live only in the isolated worker.
  * Never export a cloned document, a processing instruction, a comment or a
  * detached worker-only node into the host. No external resource loads. */
-static JSValue doc_proto,fragment_proto,implementation;
+static JSValue doc_proto,html_doc_proto,fragment_proto,implementation;
 static int owner[NODES];
+static unsigned char html_doc_kind[NODES];
+static int html_document(JSContext *c,int id){
+    html_doc_kind[id]=1;return JS_SetPrototype(c,elements[id],html_doc_proto);
+}
+static int ce_interface(JSContext *,JSValue,JSAtom,const char *,JSValue *,JSValueConst,int);
+static int node_prototypes(JSContext *);
 /* A fragment is not an ordinary child of its template, but it participates
  * in host-including hierarchy checks. Zero means no host. */
 static unsigned template_host[NODES],template_fragment[NODES],template_document[NODES+1];
@@ -131,6 +137,7 @@ static JSValue clone_js(JSContext *c,JSValueConst self,int argc,JSValueConst *ar
     if(id<0||node_kind(page.nodes[id].name)==9){
         if(mode)return throw_dom(c,"NotSupportedError","Cannot import a document");
         copy=make_node(c,"#document","",-1);if(copy<0)return JS_EXCEPTION;
+        if((id<0||html_doc_kind[id])&&html_document(c,copy)<0)return JS_EXCEPTION;
         if(deep){
             int root=child_after(id<0?ORIGINAL_ROOT:(unsigned)id,0,end,1);
             if(root>=0){
@@ -149,6 +156,8 @@ static JSValue clone_js(JSContext *c,JSValueConst self,int argc,JSValueConst *ar
 static JSValue doc_child(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
     (void)argc;(void)argv;
     int id=node_id(self);
+    if(!identical(self,ev_doc)&&(id<0||node_kind(page.nodes[id].name)!=9))
+        return JS_ThrowTypeError(c,"Expected a Document");
     if(mode==3){
         unsigned p=id<0?ORIGINAL_ROOT:(unsigned)id;
         for(unsigned j=0;j<page.count;j++)
@@ -186,6 +195,7 @@ static JSValue make_doc(JSContext *c,JSValueConst self,int argc,JSValueConst *ar
     (void)self;
     int id=make_node(c,"#document","",-1);if(id<0)return JS_EXCEPTION;
     if(mode){
+        if(html_document(c,id)<0)return JS_EXCEPTION;
         int type=doctype_new(c,id,"html","","");
         if(type<0||attach_one(c,id,type))return JS_EXCEPTION;
         int html=make_node(c,"html","",id),head=make_node(c,"head","",id),body=make_node(c,"body","",id);
@@ -200,21 +210,32 @@ static JSValue make_doc(JSContext *c,JSValueConst self,int argc,JSValueConst *ar
 }
 static void document_hooks(JSContext *c,JSValue o,int live){
     JS_SetPropertyStr(c,o,"nodeType",JS_NewInt32(c,9));setstr(c,o,"nodeName","#document");
-    JS_SetPropertyStr(c,o,"ownerDocument",JS_NULL);
     JSValue api=JS_NewObjectProto(c,implementation);
     JSValue index=JS_NewInt32(c,live?-1:node_id(o));
     JS_SetPropertyStr(c,api,"createDocumentType",JS_NewCFunctionData(c,doctype_create,3,0,1,&index));
     JS_SetPropertyStr(c,o,"implementation",api);
     JS_SetPropertyStr(c,o,"defaultView",live?JS_DupValue(c,ev_global):JS_NULL);
     if(!live)setstr(c,o,"title","");
+}
+/* One function per interface rather than dozens of duplicate per-node
+ * functions. Validate the receiving Document before calling creation APIs. */
+static JSValue document_factory(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
+    int id=node_id(self);
+    if(!identical(self,ev_doc)&&(id<0||node_kind(page.nodes[id].name)!=9))
+        return JS_ThrowTypeError(c,"Expected a Document");
+    if(mode==0||mode==1)return create_element(c,self,argc,argv,mode);
+    if(mode==2||mode==3)return attr_node_create(c,self,argc,argv,mode-2);
+    return make_special(c,self,argc,argv,mode);
+}
+static void document_prototype(JSContext *c,JSValue o){
     selectors(c,o,1);
-    method(c,o,"cloneNode",clone_js,0,0);method(c,o,"importNode",clone_js,1,1);
-    method(c,o,"createElement",create_element,1,0);method(c,o,"createTextNode",create_element,1,1);
+    method(c,o,"importNode",clone_js,1,1);
+    method(c,o,"createElement",document_factory,1,0);method(c,o,"createTextNode",document_factory,1,1);
     method(c,o,"createEvent",create_event,1,0);
     method(c,o,"createTreeWalker",walk_create,1,0);method(c,o,"createNodeIterator",walk_create,1,1);
-    method(c,o,"createAttribute",attr_node_create,1,0);method(c,o,"createAttributeNS",attr_node_create,2,1);
-    method(c,o,"createDocumentFragment",make_special,0,11);method(c,o,"createComment",make_special,1,8);
-    method(c,o,"createProcessingInstruction",make_special,2,7);
+    method(c,o,"createAttribute",document_factory,1,2);method(c,o,"createAttributeNS",document_factory,2,3);
+    method(c,o,"createDocumentFragment",document_factory,0,11);method(c,o,"createComment",document_factory,1,8);
+    method(c,o,"createProcessingInstruction",document_factory,2,7);
     const char *keys[]={"documentElement","head","body","doctype"};
     for(int k=0;k<4;k++){
         JSAtom atom=JS_NewAtom(c,keys[k]);
@@ -228,16 +249,28 @@ static int tree_start(JSContext *c,JSValue global,JSValue doc){
     implementation=JS_NewObject(c);method(c,implementation,"createHTMLDocument",make_doc,0,1);
     JSValue ctor=JS_NewCFunctionMagic(c,make_doc,"Document",0,JS_CFUNC_constructor_magic,0);
     if(JS_IsException(ctor)||JS_SetConstructor(c,ctor,doc_proto)<0){JS_FreeValue(c,ctor);return -1;}
+    JSValue base=JS_GetPropertyStr(c,global,"Node");
+    if(JS_SetPrototype(c,ctor,base)<0){JS_FreeValue(c,base);JS_FreeValue(c,ctor);return -1;}
     JS_SetPropertyStr(c,global,"Document",ctor);
+    JSValue symbol=JS_GetPropertyStr(c,global,"Symbol"),tag=JS_GetPropertyStr(c,symbol,"toStringTag");
+    JSAtom key=JS_ValueToAtom(c,tag);JS_FreeValue(c,tag);JS_FreeValue(c,symbol);
+    int bad=ce_interface(c,global,key,"HTMLDocument",&html_doc_proto,doc_proto,0);
+    JS_FreeAtom(c,key);
+    if(bad){JS_FreeValue(c,base);return -1;}
     ctor=JS_NewCFunctionMagic(c,make_special,"DocumentFragment",0,JS_CFUNC_constructor_magic,11);
-    if(JS_IsException(ctor)||JS_SetConstructor(c,ctor,fragment_proto)<0){JS_FreeValue(c,ctor);return -1;}
+    if(JS_IsException(ctor)||JS_SetConstructor(c,ctor,fragment_proto)<0||JS_SetPrototype(c,ctor,base)<0){
+        JS_FreeValue(c,base);JS_FreeValue(c,ctor);return -1;
+    }
+    JS_FreeValue(c,base);
     JS_SetPropertyStr(c,global,"DocumentFragment",ctor);
     if(walks_begin(c,global)||template_interfaces(c,global))return -1;
-    JS_SetPrototype(c,doc,doc_proto);document_hooks(c,doc,1);return 0;
+    document_prototype(c,doc_proto);selectors(c,fragment_proto,1);selectors(c,ce_element,0);
+    if(node_prototypes(c)||JS_SetPrototype(c,doc,html_doc_proto)<0)return -1;
+    document_hooks(c,doc,1);return 0;
 }
 static void tree_finish(JSContext *c){
     walks_end(c);
-    JS_FreeValue(c,doc_proto);JS_FreeValue(c,fragment_proto);JS_FreeValue(c,implementation);
+    JS_FreeValue(c,html_doc_proto);JS_FreeValue(c,doc_proto);JS_FreeValue(c,fragment_proto);JS_FreeValue(c,implementation);
 }
 static int display_node(unsigned i){
     int kind=node_kind(page.nodes[i].name);

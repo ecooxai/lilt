@@ -37,7 +37,9 @@ def main():
     rejected=rejection_tests()
     inline=checks(page,invocation(page),fixed[page.name])
     require(fixed==pin())
-    complete,catalog=bundle.tests(invocation(full),invocation(bundle.SCAN),fixed,binary=full)
+    existing=bundle.pin(full)
+    require(all(fixed[k]==v for k,v in existing.items()))
+    complete,catalog=bundle.tests(invocation(full),invocation(bundle.SCAN),existing,binary=full)
     require(fixed==pin())
     record=dict(stamp_s=round(time.monotonic()-start,3),sha256=fixed,inline=len(inline),
                 bundle=len(complete),catalog=len(catalog),rejected_bad_maps=rejected,public_documents=0)
