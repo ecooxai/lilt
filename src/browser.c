@@ -408,9 +408,15 @@ static void navigate(Tab *t,const char *url,gboolean add){
     j->initially_hidden=t->app->minimized||current(t->app)!=t;
     if(add)save_scroll(t);
     if(t->findbar&&gtk_widget_get_visible(t->findbar))find_toggle(t,FALSE);
-    int width=gtk_widget_get_allocated_width(t->view),height=gtk_widget_get_allocated_height(t->view);
-    j->width=width>1?MAX(1,(int)floor(width/t->zoom)):1106;
-    j->height=height>1?MAX(1,(int)floor(height/t->zoom)):702;
+    /* Start classic scripts with the actual page area, not a hard-coded
+     * desktop guess. Unmapped notebook pages may inherit the visible
+     * stack's geometry until GTK allocates their own content. */
+    GtkWidget *viewport=t->stack;
+    Tab *active=current(t->app);
+    if(gtk_widget_get_allocated_height(viewport)<=1&&active)viewport=active->stack;
+    int width=gtk_widget_get_allocated_width(viewport),height=gtk_widget_get_allocated_height(viewport);
+    j->width=width>1?MAX(1,(int)floor(width/t->zoom)):800;
+    j->height=height>1?MAX(1,(int)floor(height/t->zoom)):600;
     j->scale=viewport_scale(t);
     dismiss_field(t);t->focused=NULL;
     cancel_tab(t);t->opening=t->app->opening;t->redirects=0;
@@ -1147,7 +1153,11 @@ static void new_tab(App *a,const char *url){
     gtk_notebook_set_tab_reorderable(GTK_NOTEBOOK(a->book),p,TRUE);
     gtk_notebook_set_show_tabs(GTK_NOTEBOOK(a->book),index>0);
     gtk_notebook_set_current_page(GTK_NOTEBOOK(a->book),index);
-    navigate(t,url,TRUE);gtk_widget_grab_focus(t->view);
+    if(url){
+        gtk_container_check_resize(GTK_CONTAINER(a->window));
+        navigate(t,url,TRUE);
+    }
+    gtk_widget_grab_focus(t->view);
 }
 static void switched(GtkNotebook *book,GtkWidget *panel,guint pos,gpointer data){
     (void)book;(void)pos;App *a=data;
@@ -1489,11 +1499,19 @@ static int browser_tabs(int argc,char **argv,const char *const *urls,int count,g
     g_signal_connect(a->window,"destroy",G_CALLBACK(quit_app),a);
     g_signal_connect(a->window,"key-press-event",G_CALLBACK(keys),a);
     g_signal_connect(a->window,"window-state-event",G_CALLBACK(window_state),a);
+    /* Complete the initial allocation before snapshotting innerWidth and
+     * innerHeight. Scripts can derive fixed observer margins from them
+     * before the first layout; a later resize cannot repair such values. */
+    for(int i=0;i<count;i++)new_tab(a,NULL);
+    gtk_notebook_set_current_page(GTK_NOTEBOOK(a->book),0);
+    gtk_widget_show_all(a->window);
     for(int i=0;i<count;i++){
-        a->opening=report?i+1:0;new_tab(a,urls[i]);
+        GtkWidget *panel=gtk_notebook_get_nth_page(GTK_NOTEBOOK(a->book),i);
+        if(!panel)break;
+        a->opening=report?i+1:0;
+        navigate(g_object_get_data(G_OBJECT(panel),"tab"),urls[i],TRUE);
     }
-    a->opening=0;gtk_notebook_set_current_page(GTK_NOTEBOOK(a->book),0);
-    gtk_widget_show_all(a->window);gtk_main();
+    a->opening=0;gtk_main();
     g_object_unref(a->theme);
     return 0;
 }
