@@ -64,7 +64,8 @@ def validate(doc,asset):
 
 OMISSIONS=('none','unavailable offset','nonce not authorized','credentials or CORS',
            'source list','metadata policy','not an absolute local path','query','fragment',
-           'path grammar','authority','nomodule','not a classic script')
+           'path grammar','authority','nomodule','not a classic script',
+           'not .js','path length','path segment','character outside allowed path alphabet')
 
 def plan(doc,cmd,digest):
     require(type(doc)==bytes)

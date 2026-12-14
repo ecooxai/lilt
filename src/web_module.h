@@ -109,6 +109,7 @@ static int run_programs(JSContext *c,JSRuntime *rt,JSValue global,JSValue doc){
     JS_SetModuleLoaderFunc2(rt,module_normalize,module_load,module_attributes,NULL);
     for(unsigned i=0;i<page.scripts;i++)
         if(program_info[i].kind==CLASSIC_SYNC&&program_eval(c,rt,i))return 1;
+    stamp(NT_INTERACTIVE);
     if(ready_change(c,rt,doc,"interactive"))return 1;
     /* All authorized resources are already available. Use reproducible
      * document order for the ready async queue, then ordered defer/modules. */
@@ -118,10 +119,17 @@ static int run_programs(JSContext *c,JSRuntime *rt,JSValue global,JSValue doc){
         if((kind==CLASSIC_ASYNC||kind==MODULE_ASYNC)!=async)continue;
         if(program_eval(c,rt,i))return 1;
     }
+    stamp(NT_CONTENT_START);
     if(emit_event(c,rt,global,doc,1))return 1;
+    stamp(NT_CONTENT_END);
 #ifdef LILT_TEST_NETWORK
     if(broker_drain(c,rt,0,0))return 1;
 #endif
-    return ready_change(c,rt,doc,"complete")||emit_event(c,rt,global,doc,2);
+    stamp(NT_COMPLETE);
+    if(ready_change(c,rt,doc,"complete"))return 1;
+    stamp(NT_LOAD_START);
+    if(emit_event(c,rt,global,doc,2))return 1;
+    stamp(NT_LOAD_END);
+    return 0;
 }
 #endif

@@ -25,7 +25,9 @@ static void timer_release(JSContext *c,RealmTimer *t){
     for(int i=0;i<t->argc;i++)JS_FreeValue(c,t->args[i]);
     t->id=0;
 }
+static void timing_end(JSContext *c);
 static void timers_end(JSContext *c){
+    timing_end(c);
     for(int i=0;i<TIMER_CAP;i++)timer_release(c,&pending_timers[i]);
 }
 static JSValue timer_create_js(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int kind){
@@ -122,6 +124,7 @@ static int timers_fire(JSContext *c,JSRuntime *rt){
     }
     return 0;
 }
+#include "dom_timing.h"
 static int timers_begin(JSContext *c,JSValue global){
     clock_origin=now_ticks();
     method(c,global,"setTimeout",timer_create_js,1,TIMEOUT_FN);
@@ -130,9 +133,6 @@ static int timers_begin(JSContext *c,JSValue global){
     method(c,global,"clearTimeout",timer_clear_js,1,TIMEOUT_FN);
     method(c,global,"clearInterval",timer_clear_js,1,INTERVAL_FN);
     method(c,global,"cancelAnimationFrame",timer_clear_js,1,FRAME_FN);
-    JSValue performance=JS_NewObject(c);
-    if(JS_IsException(performance))return -1;
-    method(c,performance,"now",now_js,0,0);
-    return JS_SetPropertyStr(c,global,"performance",performance)<0;
+    return timing_init(c,global);
 }
 #endif

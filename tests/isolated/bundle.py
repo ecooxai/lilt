@@ -55,7 +55,7 @@ def record(url,body,mime=b'text/javascript',hop=0):
 def explain(diagnostic):
     import re
     words=['n/a']+re.findall(r'"([A-Za-z_0-9]+)"',Path(__file__).with_name('apis.inc').read_text())
-    require(len(words)<=161)
+    require(len(words)<=241)
     items=[]
     for field in diagnostic:
         if not field:continue

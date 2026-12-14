@@ -55,7 +55,8 @@ static int external_policy(const char *header,const char *nonce,const char *tupl
     return 1;
 }
 enum { OMIT_METADATA=1, OMIT_NONCE, OMIT_CREDENTIAL, OMIT_LAYER, OMIT_META,
-       OMIT_EXTERNAL, OMIT_QUERY, OMIT_FRAGMENT, OMIT_PATH, OMIT_BASE, OMIT_NOMODULE, OMIT_TYPE };
+       OMIT_EXTERNAL, OMIT_QUERY, OMIT_FRAGMENT, OMIT_PATH, OMIT_BASE, OMIT_NOMODULE, OMIT_TYPE,
+       OMIT_EXT, OMIT_LENGTH, OMIT_SEGMENT, OMIT_CHAR };
 static char *entry_source(Document *d,const Node *n,const char *policy,unsigned *reason){
     const char *src=attr(n,"src"),*nonce=attr(n,"nonce"),*cors=attr(n,"crossorigin");
     *reason=OMIT_METADATA;
@@ -81,7 +82,13 @@ static char *entry_source(Document *d,const Node *n,const char *policy,unsigned 
     if(strchr(path,'?'))return NULL;
     *reason=OMIT_FRAGMENT;
     if(strchr(path,'#'))return NULL;
-    *reason=OMIT_PATH;
+    *reason=OMIT_EXT;
+    if(!g_str_has_suffix(path,".js"))return NULL;
+    *reason=OMIT_LENGTH;
+    if(strlen(path)>420)return NULL;
+    *reason=OMIT_SEGMENT;
+    if(strstr(path,"//")||strstr(path,"/../")||strstr(path,"/./"))return NULL;
+    *reason=OMIT_CHAR;
     if(!static_path(path))return NULL;
     *reason=OMIT_BASE;
     g_autofree char *expected=g_strconcat(d->origin.tuple,path,NULL);

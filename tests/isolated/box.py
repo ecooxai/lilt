@@ -96,7 +96,7 @@ def probe(binary,cmd,digest,payload,timeout=4.5):
                 for field in answer[16:]:
                     if not field:ended=True;continue
                     step,why,api,frame=(field>>s & 255 for s in (0,8,16,24))
-                    require(not ended and last<=step<=started and 1<=why<=63 and api<=160 and frame<=3,'issue vocabulary')
+                    require(not ended and last<=step<=started and 1<=why<=63 and api<=240 and frame<=3,'issue vocabulary')
                     if not last:require((step,why)==(idx,kind))
                     last=step
                 require(bool(answer[16])==bool(kind))

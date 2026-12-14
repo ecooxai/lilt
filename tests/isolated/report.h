@@ -10,7 +10,7 @@ static unsigned trial_current_program;
 static const char *const diagnostic_names[]={
 #include "apis.inc"
 };
-_Static_assert(sizeof diagnostic_names/sizeof diagnostic_names[0]<=160,"API vocabulary");
+_Static_assert(sizeof diagnostic_names/sizeof diagnostic_names[0]<=240,"API vocabulary");
 
 static unsigned near_api(const char *s,size_t n,size_t cursor){
     if(cursor>n)return 0;
@@ -105,6 +105,21 @@ static void entry_report(JSContext *c,JSValueConst exception,const char *message
     if(slot>=G_N_ELEMENTS(trial_metrics->reports))return;
     unsigned frame=0,code=entry_family(message);
     unsigned api=frame_slot(c,exception,doc,info,body,&frame);
+    /* For an absent global or property, prefer an exact quoted, recognized
+     * identifier from the standard day-to-day API vocabulary. Never export
+     * unrecognized identifiers, snippets, exception values or positions. */
+    if((code==25||code==37||code==39)&&strlen(message)<512){
+        const char *quote=strchr(message,'\'');
+        if(quote){
+            const char *end=strchr(quote+1,'\'');
+            if(end&&end>quote+1)for(unsigned j=0;j<G_N_ELEMENTS(diagnostic_names);j++){
+                size_t n=(size_t)(end-quote-1);
+                if(strlen(diagnostic_names[j])==n&&!memcmp(quote+1,diagnostic_names[j],n)){
+                    api=j+1;frame=3;break;
+                }
+            }
+        }
+    }
     if(!slot){
         trial_metrics->issue_index=trial_metrics->attempted;
         trial_metrics->issue_kind=code;
