@@ -244,3 +244,30 @@ external application failed. The cases are not WPT.
   -f tests/isolated/lineage.mk -f tests/isolated/operand.mk operand isolated-lineage
 /usr/bin/python3 tests/monitor.py operand-check /usr/bin/python3 -B -O tests/isolated/operand.py
 ```
+
+### A sealed interactive session
+
+Only the fixed two-resource transcript assembled by `session_fixture.py`
+is accepted in this profile. Its digest covers the complete response records,
+including URL, policy, markup, schedule, SRI and controller code. The first
+render establishes the geometry. An inline model and a deferred script with
+integrity then occupy one disconnected QuickJS realm. The browser checks
+real control hit-testing and toggling at the host point (640, 509), an inert
+neighbor, page visibility transitions, input ordering and Promise settlement.
+The action loop consumes exactly five checked in-memory actions and validates
+the original ABI and document sequence for the initial and subsequent
+DOM records, rejecting capture, stream, or network activity. The outer
+harness still receives only the usual 96-byte fixed result, not an image.
+
+Two clean executions must match **all** 800×600 RGB pixels at each of seven
+states, including the first pre-script surface, and independently rendered
+no-script CLI reference states. The CLI images are expected states only,
+not screenshots of a live session, a working player or media playback.
+Eight narrow malformed fixture variants must stop before dispatch.
+
+```sh
+/usr/bin/python3 tests/monitor.py sealed-build make -s -j1 \
+  -f Makefile -f tests/observer/build.mk -f tests/isolated/build.mk \
+  -f tests/isolated/paint.mk -f tests/isolated/session.mk isolated-session
+/usr/bin/python3 tests/monitor.py sealed-actions /usr/bin/python3 -B -O tests/isolated/session.py
+```

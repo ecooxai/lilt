@@ -12,7 +12,9 @@ ObserverResult *trial_metrics;
 #include "src/scripts.c"
 #include "src/classic_policy.h"
 #include "tests/observer/observe.h"
-#ifdef LILT_PINNED_PAINT
+#if defined(LILT_PINNED_SESSION)
+#include "session.h"
+#elif defined(LILT_PINNED_PAINT)
 #include "paint.h"
 #else
 #include "targets.h"
@@ -118,7 +120,7 @@ static int run_page(Document *d,ObserverResult *out){
     g_autoptr(GArray) programs=g_array_new(FALSE,TRUE,sizeof(ProgramInfo));
     ProgramSet set={.info=programs};
     g_autofree ScriptPage *p=g_new0(ScriptPage,1);
-#ifdef LILT_PINNED_PAINT
+#if defined(LILT_PINNED_PAINT) || defined(LILT_PINNED_SESSION)
     d->viewport_w=PAINT_WIDTH;d->viewport_h=PAINT_HEIGHT;
 #endif
     if(!collect_page(d,p,&set)||p->scripts!=out->accepted||!wire_seal(p,FRAME_DOCUMENT,0))return 0;
@@ -128,6 +130,9 @@ static int run_page(Document *d,ObserverResult *out){
 #endif
     Node *nodes[NODES]={0};
     for(unsigned i=0;i<p->count;i++)nodes[i]=g_ptr_array_index(d->nodes,p->nodes[i].index);
+#ifdef LILT_PINNED_SESSION
+    return run_session(d,p,nodes,&set,out);
+#else
     ScriptPage *r=NULL;
     out->entry_nodes=p->count;
     out->marker|=1;
@@ -171,6 +176,7 @@ static int run_page(Document *d,ObserverResult *out){
            !g_strcmp0(n->first->text,"Ready")&&!strcmp(d->title,"Rendered"))out->marker|=16;
     }
     return 1;
+#endif
 }
 
 #endif
@@ -183,6 +189,9 @@ void observe_transcript(const unsigned char *buf,const ObserverInput *in,Observe
     if(!in->count||in->count>MAX_ASSETS||in->bytes<sizeof meta)return;
 #ifndef LILT_BUNDLE_FRAME
     if(in->count!=1)return;
+#endif
+#ifdef LILT_PINNED_SESSION
+    if(!session_pinned(buf,in)){out->status=OBS_UNPINNED;return;}
 #endif
 #ifdef LILT_PINNED_PAINT
     if(!pinned_input(buf,in->bytes)){out->status=OBS_UNPINNED;return;}
@@ -205,7 +214,7 @@ void observe_transcript(const unsigned char *buf,const ObserverInput *in,Observe
     g_autofree char *policy=g_strndup((const char *)buf,meta[4]);buf+=meta[4];
     gboolean fixture=!strcmp(url,"https://lilt.invalid/lesson");
     out->status=OBS_UNPINNED;
-#ifdef LILT_PINNED_PAINT
+#if defined(LILT_PINNED_PAINT) || defined(LILT_PINNED_SESSION)
     if(!fixture)return;
 #else
     if(!fixture&&strcmp("https://lilt.invalid/manual",url)&&strcmp(pages[0],url)&&strcmp(pages[1],url))return;

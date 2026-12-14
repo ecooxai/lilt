@@ -1,0 +1,292 @@
+{
+  "utc": "2026-12-14T21:28:33.320789+00:00",
+  "packet_sha256": "7348064b8799a1664193125a4655b86fbc09894161689d8877bf7b7101627c16",
+  "binaries": {
+    "build/lilt": "2c8b47a35a2fbbef5d60b86e1fb12710ebf26b32b951bc6eea34784c9569c51a",
+    "build/isolated/clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915",
+    "build/isolated/session/lilt-bundle": "06cf4ebb1dd3bd816e50c27e1482c7995447f71de4c0168304624ac86a314d95"
+  },
+  "surfaces": [
+    [
+      "9657d2ede62880077efe92ea8465b2232b61caf191331d0e2622f20e28f22e59",
+      [
+        "ffffff",
+        "ffffff",
+        "23304f",
+        "3b4a63",
+        "ffd39d",
+        "2f3e5f"
+      ]
+    ],
+    [
+      "d7d7f816b82e858c9158f40a72fbe992bf77e52627679bff8c75014bdfe4817f",
+      [
+        "ffffff",
+        "ffffff",
+        "23304f",
+        "ffb084",
+        "ffd39d",
+        "2f3e5f"
+      ]
+    ],
+    [
+      "741bfaca7f018dec7a02d2df7a625ddf8f89addd5ea1a11bf72199bd72ccae3f",
+      [
+        "11544a",
+        "f0f4f4",
+        "fff4b6",
+        "a3f1df",
+        "a3f1df",
+        "ffeccd"
+      ]
+    ],
+    [
+      "3ba5978cf3895c8336a037043fdce59977939fa84ff7ab9c6ea18bc7679077f4",
+      [
+        "11544a",
+        "f0f4f4",
+        "23304f",
+        "3b4a63",
+        "9bacd3",
+        "2f3e5f"
+      ]
+    ],
+    [
+      "e0f1f6e7b60ed1065e623b67d22d9c67a789e1833badecce4f8c332d6ddc42db",
+      [
+        "ffffff",
+        "ffffff",
+        "23304f",
+        "ba9aff",
+        "ffd39d",
+        "2f3e5f"
+      ]
+    ]
+  ],
+  "states": [
+    "before",
+    "idle",
+    "ready",
+    "dim",
+    "ready",
+    "back",
+    "ready"
+  ],
+  "changes": [
+    512,
+    281188,
+    280720,
+    280720,
+    281188,
+    281188
+  ],
+  "refused": {
+    "origin": "rejected before parsing",
+    "source": "rejected before parsing",
+    "nonce": "rejected before parsing",
+    "schedule": "rejected before parsing",
+    "handler": "rejected before parsing",
+    "style": "rejected before parsing",
+    "consumer": "rejected before parsing",
+    "asset count": "rejected before parsing"
+  },
+  "repeats": [
+    [
+      0,
+      2,
+      2,
+      0,
+      0,
+      0,
+      31,
+      2,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      41,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      2,
+      2,
+      0,
+      0,
+      0,
+      31,
+      2,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      41,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "actions": [
+    "check",
+    "hide",
+    "show",
+    "uncheck",
+    "check"
+  ],
+  "scope": "Offline controls only, fixed two-source transcript, five in-memory actions. CLI stills are independently rendered expectations, not a live application or decoded media.",
+  "regression": [
+    {
+      "name": "sealed82r-build",
+      "wall_seconds": 98.185,
+      "cpu_s": 96.797,
+      "mean_percent": 98.6,
+      "sampled_pss_MiB": 483.36,
+      "peak_single_rss_KiB": 538256,
+      "write_MiB": 212.637,
+      "artifacts_MiB": 1.043,
+      "samples": 99,
+      "min_ram_free_MiB": 118730.9,
+      "min_disk_free_MiB": 998426.38,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "sealed82r-session",
+      "wall_seconds": 1.328,
+      "cpu_s": 0.953,
+      "mean_percent": 71.8,
+      "sampled_pss_MiB": 19.08,
+      "peak_single_rss_KiB": 38028,
+      "write_MiB": 0.086,
+      "artifacts_MiB": 0,
+      "samples": 2,
+      "min_ram_free_MiB": 119366.2,
+      "min_disk_free_MiB": 998426.38,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "sealed82r-observer",
+      "wall_seconds": 3.68,
+      "cpu_s": 0.657,
+      "mean_percent": 17.9,
+      "sampled_pss_MiB": 23.62,
+      "peak_single_rss_KiB": 29160,
+      "write_MiB": 0.008,
+      "artifacts_MiB": 0.001,
+      "samples": 4,
+      "min_ram_free_MiB": 119266.9,
+      "min_disk_free_MiB": 998426.38,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "sealed82r-paint",
+      "wall_seconds": 0.984,
+      "cpu_s": 0.767,
+      "mean_percent": 77.9,
+      "sampled_pss_MiB": 4.47,
+      "peak_single_rss_KiB": 32420,
+      "write_MiB": 0.082,
+      "artifacts_MiB": 0,
+      "samples": 1,
+      "min_ram_free_MiB": 119325.1,
+      "min_disk_free_MiB": 998426.34,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "sealed82r-probe",
+      "wall_seconds": 0.88,
+      "cpu_s": 0.399,
+      "mean_percent": 45.3,
+      "sampled_pss_MiB": 4.46,
+      "peak_single_rss_KiB": 20040,
+      "write_MiB": 0.004,
+      "artifacts_MiB": 0,
+      "samples": 1,
+      "min_ram_free_MiB": 119363.9,
+      "min_disk_free_MiB": 998426.34,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "sealed82r-bundle",
+      "wall_seconds": 1.831,
+      "cpu_s": 0.705,
+      "mean_percent": 38.5,
+      "sampled_pss_MiB": 17.02,
+      "peak_single_rss_KiB": 24588,
+      "write_MiB": 0.004,
+      "artifacts_MiB": 0,
+      "samples": 2,
+      "min_ram_free_MiB": 119402.9,
+      "min_disk_free_MiB": 998426.34,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "sealed82r-lineage",
+      "wall_seconds": 4.328,
+      "cpu_s": 2.091,
+      "mean_percent": 48.3,
+      "sampled_pss_MiB": 16.74,
+      "peak_single_rss_KiB": 24808,
+      "write_MiB": 0.035,
+      "artifacts_MiB": 0.004,
+      "samples": 5,
+      "min_ram_free_MiB": 119448.3,
+      "min_disk_free_MiB": 998426.34,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "sealed82r-operand",
+      "wall_seconds": 6.378,
+      "cpu_s": 4.2,
+      "mean_percent": 65.8,
+      "sampled_pss_MiB": 355.39,
+      "peak_single_rss_KiB": 205340,
+      "write_MiB": 8.738,
+      "artifacts_MiB": 0.003,
+      "samples": 7,
+      "min_ram_free_MiB": 119130.8,
+      "min_disk_free_MiB": 998426.34,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "sealed82r-v8",
+      "wall_seconds": 20.935,
+      "cpu_s": 18.708,
+      "mean_percent": 89.4,
+      "sampled_pss_MiB": 107.01,
+      "peak_single_rss_KiB": 102196,
+      "write_MiB": 0.062,
+      "artifacts_MiB": 0.001,
+      "samples": 21,
+      "min_ram_free_MiB": 118621.4,
+      "min_disk_free_MiB": 998426.3,
+      "flags": [],
+      "exit": 0
+    }
+  ],
+  "v8_scope": "V8 was tested only with the existing synthetic aggregate controls. The new interactive paint session is QuickJS only.",
+  "notes": "CPU usage is process tree where available, 100%=one logical CPU. Approx. 1 s sampling can miss short-lived processes. Build done serially to avoid recurring memory spikes."
+}
