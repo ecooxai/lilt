@@ -368,7 +368,7 @@ static gboolean pump_fixture(guint64 document_id,guint step,GSubprocess *proc,GC
             if(step&&before!=lease->requests)g_print("Event broker: action %u, %u replies\n",step,lease->requests-before);
             lease->next_step++;return TRUE;
         }
-        if(q.kind!=TRIAL_GET||id>TRIAL_OPERATIONS)return FALSE;
+        if(q.kind!=TRIAL_GET||q.cors>1||id>TRIAL_OPERATIONS)return FALSE;
         lease->requests=id;
         TrialResult response={.abi=SCRIPT_ABI,.document_id=document_id,.id=id,.step=step};
         trial_answer(lease,&q,&response,cancel);

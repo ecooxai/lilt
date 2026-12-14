@@ -25,6 +25,12 @@ static gboolean classic_policy(const char *header){
             token=parts[j];
         }
         int mode=!token?0:!g_ascii_strcasecmp(token,"'none'")?-1:!g_ascii_strcasecmp(token,"'self'")?1:0;
+        /* A single canonical connect-src tuple may narrow fetch to an
+         * independently authorized test peer; it never grants script access. */
+        if(!mode&&token&&!g_ascii_strcasecmp(name,"connect-src")){
+            char tuple[320];
+            if(origin_authority(token,tuple,sizeof tuple)&&!strcmp(token,tuple))mode=2;
+        }
         if(!mode)valid=FALSE;
         if(at>=0){if(choice[at])valid=FALSE;choice[at]=mode;}
         g_strfreev(parts);

@@ -56,7 +56,8 @@ static JSValue fetch_get(JSContext *c,JSValueConst self,int argc,JSValueConst *a
     if(!JS_IsException(promise)){
         FetchTask *f=&fetch_tasks[fetch_count++];
         f->resolve=callbacks[0];f->reject=callbacks[1];f->signal=JS_DupValue(c,q->signal);
-        f->query=(TrialQuery){.abi=SCRIPT_ABI,.document_id=page.document_id,.kind=TRIAL_GET,.id=fetch_count};
+        f->query=(TrialQuery){.abi=SCRIPT_ABI,.document_id=page.document_id,.kind=TRIAL_GET,.id=fetch_count,
+            .cors=!strcmp(q->mode,"cors")};
         memcpy(f->query.target,target,n+1);
     }
     JS_FreeCString(c,target);JS_FreeValue(c,request);return promise;
@@ -68,7 +69,7 @@ static JSValue fetch_response(JSContext *c,FetchTask *task){
     JSValue obj=response_object(c,JS_UNDEFINED);
     if(JS_IsException(obj))return obj;
     WebResponse *r=JS_GetOpaque(obj,response_class);
-    r->kind="basic";r->redirected=wire->redirected;r->status=wire->status;
+    r->kind=wire->cors?"cors":"basic";r->redirected=wire->redirected;r->status=wire->status;
     JS_FreeValue(c,r->url);r->url=JS_NewString(c,wire->url);
     if(JS_IsException(r->url))goto fail;
     r->headers=headers_make(c,JS_UNDEFINED,JS_UNDEFINED,HD_RESPONSE);
@@ -103,7 +104,7 @@ static int fetch_drain(JSContext *c,JSRuntime *rt,unsigned step){
         task->query.step=step;task->query.id=++fetch_sent;
         if(transfer(&task->query,sizeof task->query,1)||transfer(r,sizeof *r,0))return -1;
         if(r->abi!=SCRIPT_ABI||r->id!=fetch_sent||r->step!=step||r->document_id!=page.document_id||
-           r->bytes>TRIAL_RESOURCE||r->data[r->bytes]||r->status>599||r->redirected>1||
+           r->bytes>TRIAL_RESOURCE||r->data[r->bytes]||r->status>599||r->redirected>1||r->cors>task->query.cors||
            !memchr(r->mime,0,sizeof r->mime)||!memchr(r->url,0,sizeof r->url))return -1;
         if(clock_gettime(CLOCK_MONOTONIC,&start))return -1;
         JSValue result=r->status?fetch_response(c,task):fetch_error(c,"Fetch denied or unavailable");

@@ -53,6 +53,10 @@ def form(n,other):
         code='<script type=module integrity="'+sri("sha256",b"wrong")+'" src="/main.mjs"></script>'
     if n=="module-async":
         code='<script async src="/first.js"></script><script defer src="/last.js"></script>'
+    if n.startswith("cors-"):
+        header+="; connect-src "+("'self'" if n=="cors-policy" else other)
+        code=f'<script src="/{n}.js"></script>'
+        if n=="cors-meta":code="""<meta http-equiv="Content-Security-Policy" content="script-src 'self'; connect-src 'none'">"""+code
     if n.startswith("read-"):
         header += "; connect-src 'none'" if n=="read-policy" else "; connect-src 'self'"
         code=f'<script src="/{n}.js"></script>'
@@ -77,7 +81,33 @@ class Handler(BaseHTTPRequestHandler):
               "fresh-b.js":b'document.title=typeof globalThis.privateFixture;',
               "same.js":('if(window.origin==="'+host+'")document.title="correct origin";').encode(),
               "denied-media.js":b'navigator.mediaDevices.getUserMedia({video:true}).catch(e=>document.title=e.name);'}
-        if name.startswith("read-dual-") and name.endswith(".js"):
+        allow=[]
+        if name.startswith("cors-") and name.endswith(".js"):
+            kind=name[5:-3]
+            options={'same-only':"{mode:'same-origin'}",'nocors':"{mode:'no-cors'}",
+                      'credentials':"{credentials:'include'}",'omit':"{credentials:'omit'}",
+                      'custom':"{headers:{'X-Probe':'no'}}",'post':"{method:'POST'}"}.get(kind,'{}')
+            url=other+'/peer/'+kind
+            if kind=='self':url=host+'/no-request'
+            if kind=='scheme':
+                url=('http:' if other.startswith('https:') else 'https:')+other.split(':',1)[1]+'/no-request'
+            body="""(async()=>{
+                const r=await fetch('URL',OPTIONS);
+                let label=[r.type,r.status,r.ok,r.headers.get('content-type'),await r.text(),String(r.headers.get('x-unlisted'))].join(':');
+                document.title=label+(r.redirected?':'+String(r.url.endsWith('/peer/final')):'')
+            })().catch(e=>document.title=e.name)""".replace('URL',url).replace('OPTIONS',options).encode()
+        elif name.startswith("peer/"):
+            # Only the exact second host assigned to this test may receive a public GET.
+            assert self.headers.get_all('Origin')==[other]
+            assert all(not self.headers.get(h) for h in ('Cookie','Authorization','X-Probe'))
+            key=name[5:];mime='text/plain';body=b'public'
+            allow={'absent':[],'mismatch':[host],'opaque':['null'],'star':['*'],'duplicate':[other,other],
+                   'list':[other+', '+host],'redirect-deny':[]}.get(key,[other])
+            if key=='not-found':status=404;body=b'missing'
+            if key in ('follow','redirect-deny','redirect-leave'):
+                status=302;where='/peer/final' if key!='redirect-leave' else other+'/no-request'
+            if key=='final':body=b'reached'
+        elif name.startswith("read-dual-") and name.endswith(".js"):
             fmt=name[10:-3]
             source="""const source=new MediaSource(), media=document.getElementById('media');
               media.src=URL.createObjectURL(source);
@@ -202,6 +232,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options","nosniff")
         if header:self.send_header("Content-Security-Policy",header)
         if where:self.send_header("Location",where)
+        for value in allow:self.send_header("Access-Control-Allow-Origin",value)
+        if name.startswith("peer/"):self.send_header("X-Unlisted","not published")
         self.end_headers();self.wfile.write(body)
 
 def test_context(path):
@@ -244,13 +276,13 @@ def exercise(scheme):
             assert a.requests==["/valid"] and not b.requests
         for primary,secondary in ((a,b),(b,a)):
             before=len(secondary.requests)
-            cmd=["./build/trial-loader",str(primary.server_port)]
+            cmd=["./build/trial-loader",str(primary.server_port),str(secondary.server_port)]
             if tls:cmd.append(str(work/"root.pem"))
             out=subprocess.run(cmd,env=env,timeout=18,check=False,stdout=subprocess.PIPE,text=True)
             print(out.stdout,flush=True,end='')
             out.check_returncode()
             counts.append(out.stdout.count('trial '))
-            if counts[-1]==55:
+            if counts[-1]==76:
                 for fmt,tracks in TRACKS.items():
                     expect=' '.join(k+'='+hashlib.sha256(v).hexdigest() for k,v in tracks.items())+' ok'
                     assert out.stdout.count(expect)==1
@@ -259,10 +291,11 @@ def exercise(scheme):
                 for fmt,payload in SAMPLES.items():
                     assert out.stdout.count('sha256='+hashlib.sha256(payload).hexdigest()+' ok')==1
                     for i in range(4):assert primary.requests.count(f'/media-{fmt}-{i}')==1
-            else:assert counts[-1]==51
+            else:assert counts[-1]==72
             assert primary.requests.count("/dep.mjs")==1 and primary.requests.count("/main.mjs")==2
             assert "/denied.mjs" not in primary.requests and "/foreign.mjs" not in primary.requests
-            assert len(secondary.requests)==before,"cross-origin server received a request"
+            allowed="exact star omit not-found follow final absent mismatch opaque duplicate list redirect-deny redirect-leave".split()
+            assert secondary.requests[before:]==['/peer/'+key for key in allowed],secondary.requests[before:]
             assert "/other.js" not in primary.requests
             assert "/no-request" not in primary.requests
             assert primary.requests.count("/unit")==8

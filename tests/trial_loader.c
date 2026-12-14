@@ -1,6 +1,6 @@
-/* Test-only two-origin classic loader. No production user flag. The only
- * command-line value is an ephemeral port of our numeric-loopback fixture.
- * Program and document path set are fixed by the runner, not external URLs. */
+/* Isolated fixture only, never a production flag. Host and peer are numeric
+ * loopback ports on the same scheme; the optional test CA applies to this
+ * one session only. Document and program paths are fixed by the runner. */
 #include "trial_known.h"
 
 typedef struct {const char *path,*title; int scripts;} Expect;
@@ -56,6 +56,27 @@ static const Expect checks[]={
     {"read-cookies","TypeError",1},
     {"read-options","TypeError",1},
     {"read-body","basic:application/octet-stream:4",1},
+    {"cors-exact","cors:200:true:text/plain:public:null",1},
+    {"cors-star","cors:200:true:text/plain:public:null",1},
+    {"cors-omit","cors:200:true:text/plain:public:null",1},
+    {"cors-not-found","cors:404:false:text/plain:missing:null",1},
+    {"cors-follow","cors:200:true:text/plain:reached:null:true",1},
+    {"cors-absent","TypeError",1},
+    {"cors-mismatch","TypeError",1},
+    {"cors-opaque","TypeError",1},
+    {"cors-duplicate","TypeError",1},
+    {"cors-list","TypeError",1},
+    {"cors-redirect-deny","TypeError",1},
+    {"cors-redirect-leave","TypeError",1},
+    {"cors-same-only","TypeError",1},
+    {"cors-credentials","TypeError",1},
+    {"cors-custom","TypeError",1},
+    {"cors-post","TypeError",1},
+    {"cors-nocors","TypeError",1},
+    {"cors-policy","TypeError",1},
+    {"cors-meta","TypeError",1},
+    {"cors-scheme","TypeError",1},
+    {"cors-self","TypeError",1},
 #ifdef LILT_MEDIA_ISOLATED
     {"read-media-mp4","ended:mp4",1},
     {"read-media-webm","ended:webm",1},
@@ -64,19 +85,25 @@ static const Expect checks[]={
 #endif
 };
 int main(int argc,char **argv){
-    if((argc!=2&&argc!=3)||!*argv[1]||strlen(argv[1])>5||strspn(argv[1],"0123456789")!=strlen(argv[1]))return 2;
-    guint port=(guint)atoi(argv[1]);if(port<1024||port>65535)return 2;
-    char *base=g_strdup_printf("%s://127.0.0.1:%u/",argc==3?"https":"http",port);
+    if(argc!=3&&argc!=4)return 2;
+    for(int i=1;i<=2;i++){
+        if(!*argv[i]||strlen(argv[i])>5||strspn(argv[i],"0123456789")!=strlen(argv[i]))return 2;
+        guint port=(guint)atoi(argv[i]);if(port<1024||port>65535)return 2;
+    }
+    if(atoi(argv[1])==atoi(argv[2]))return 2;
+    const char *scheme=argc==4?"https":"http";
+    char *base=g_strdup_printf("%s://127.0.0.1:%d/",scheme,atoi(argv[1]));
+    g_autofree char *peer=g_strdup_printf("%s://127.0.0.1:%d",scheme,atoi(argv[2]));
     ua_begin();
     SoupSession *session=new_session();
     soup_session_set_timeout(session,2);soup_session_set_proxy_resolver(session,NULL);
-    if(argc==3){
+    if(argc==4){
         /* Per-session test CA only. Verify the normal trust store rejects
          * the temporary fixture before adding its private test authority. */
         GError *error=NULL;
         Response *probe=request(base,base,4096,session,NULL,&error);
         g_assert_null(probe);g_assert_error(error,G_TLS_ERROR,G_TLS_ERROR_BAD_CERTIFICATE);g_clear_error(&error);
-        GTlsDatabase *db=g_tls_file_database_new(argv[2],&error);
+        GTlsDatabase *db=g_tls_file_database_new(argv[3],&error);
         g_assert_no_error(error);g_assert_nonnull(db);
         soup_session_set_tls_database(session,db);g_object_unref(db);
     }
@@ -92,7 +119,7 @@ int main(int argc,char **argv){
         g_print("trial %s: ",t->path);fflush(stdout);
         int count=acquire(d,r,session);g_assert_cmpint(count,==,t->scripts);
         d->viewport_w=800;d->viewport_h=600;
-        start_network(d,r,session);
+        start_peer(d,r,session,peer);
         run_fixture_scripts(d,FALSE,NULL);
         stop_network();
         g_assert_cmpint(d->script_status,==,count);

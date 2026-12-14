@@ -73,7 +73,30 @@ static SoupMessage *web_get(const char *url){
     if(uri)g_uri_unref(uri);
     g_uri_unref(base);g_free(path);g_free(query);return msg;
 }
-static Response *request(const char *uri,const char *resource_owner,gsize limit,SoupSession *session,GCancellable *c,GError **err){
+/* Credential-free CORS GETs require an explicit host-selected destination
+ * owner and a serialized initiator. Check each response before reading its
+ * body or following a redirect. Never accept an origin list/duplicates. */
+static gboolean cors_response(SoupMessageHeaders *headers,const char *origin){
+    SoupMessageHeadersIter it;
+    const char *name,*value;gboolean seen=FALSE;
+    soup_message_headers_iter_init(&it,headers);
+    while(soup_message_headers_iter_next(&it,&name,&value)){
+        if(g_ascii_strcasecmp(name,"Access-Control-Allow-Origin"))continue;
+        if(seen||(strcmp(value,"*")&&strcmp(value,origin)))return FALSE;
+        seen=TRUE;
+    }
+    return seen;
+}
+static Response *request_with_origin(const char *uri,const char *resource_owner,gsize limit,
+        SoupSession *session,GCancellable *c,GError **err,const char *origin){
+    if(origin){
+        char tuple[320];
+        if(!resource_owner||!web(resource_owner)||!origin_authority(origin,tuple,sizeof tuple)||
+           strcmp(tuple,origin)||(g_str_has_prefix(origin,"https:")&&!g_str_has_prefix(uri,"https:"))){
+            g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_PERMISSION_DENIED,"Invalid CORS context");
+            return NULL;
+        }
+    }
     if(resource_owner&&!safe_child(resource_owner,uri)){
         g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_PERMISSION_DENIED,"Resource outside its document origin");
         return NULL;
@@ -109,10 +132,16 @@ static Response *request(const char *uri,const char *resource_owner,gsize limit,
         if(!msg){g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_INVALID_ARGUMENT,"Invalid URL");goto fail;}
         soup_message_set_flags(msg,SOUP_MESSAGE_NO_REDIRECT);
         SoupMessageHeaders *req=soup_message_get_request_headers(msg);
+        if(origin)soup_message_headers_replace(req,"Origin",origin);
         soup_message_headers_replace(req,"Accept",resource_owner?"*/*":"text/html, application/xhtml+xml, text/plain;q=0.9");
         GInputStream *is=soup_session_send(session,msg,c,err);
         if(!is){g_object_unref(msg);goto fail;}
         SoupMessageHeaders *headers=soup_message_get_response_headers(msg);
+        if(origin&&!cors_response(headers,origin)){
+            g_object_unref(is);g_object_unref(msg);
+            g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_PERMISSION_DENIED,"Response origin not authorized");
+            goto fail;
+        }
         r->status=(long)soup_message_get_status(msg);
         const char *loc=soup_message_headers_get_one(headers,"Location");
         if(loc && (r->status==301||r->status==302||r->status==303||r->status==307||r->status==308)){
@@ -137,6 +166,9 @@ static Response *request(const char *uri,const char *resource_owner,gsize limit,
     g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_TOO_MANY_LINKS,"Too many redirects");
 fail:
     free_response(r);return NULL;
+}
+static Response *request(const char *uri,const char *resource_owner,gsize limit,SoupSession *session,GCancellable *c,GError **err){
+    return request_with_origin(uri,resource_owner,limit,session,c,err,NULL);
 }
 static SoupSession *new_session(void){
     return soup_session_new_with_options("timeout",12u,"user-agent",ua_current(),NULL);

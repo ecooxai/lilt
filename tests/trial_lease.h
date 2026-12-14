@@ -6,7 +6,7 @@
 #include "src/fetch_wire.h"
 typedef struct {
     LiltOrigin origin;
-    char *url,*agent;
+    char *url,*agent,*peer;
     GTlsDatabase *authority;
     gboolean allow_connect;
     unsigned requests,next_step;
