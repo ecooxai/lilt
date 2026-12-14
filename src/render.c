@@ -20,6 +20,7 @@ typedef struct {
     GArray *spans;
     gboolean space;
     double x,y,w,pending;
+    double line_x,line_h,float_bottom;
 } Flow;
 static Item *emit(Frame *f,Kind kind,Node *n,double x,double y,double w,double h){
     Item it={kind,n,NULL,x,y,w,h};
@@ -91,6 +92,7 @@ static void record_links(Flow *f,PangoLayout *layout,double x,double y){
 }
 static void flush(Flow *f){
     f->space=FALSE;
+    if(f->line_x>0||f->line_h>0){f->y+=f->line_h;f->line_x=f->line_h=0;}
     if(!f->text->len)return;
     f->y+=f->pending;f->pending=0;
     PangoLayout *layout=pango_cairo_create_layout(f->frame->cr);
@@ -126,8 +128,9 @@ static void block(Flow *outer,Node *n,const char *href){
         Node *container=n->parent;
         while(container && container->style.position==STATIC_BOX)container=container->parent;
         if(s->position==FIXED_BOX)container=NULL;
-        x=(container?container->x+container->style.border[L]:0)+s->left+s->margin[L];
-        y=(container?container->y+container->style.border[T]:0)+s->top+s->margin[T];
+        if(s->left_set)x=(container?container->x+container->style.border[L]:0)+s->left+s->margin[L];
+        else if(outer->parent->style.center)x=outer->x+outer->w/2+s->margin[L];
+        if(s->top_set)y=(container?container->y+container->style.border[T]:0)+s->top+s->margin[T];
     }else if(s->position==RELATIVE_BOX){x+=s->left;y+=s->top;}
     n->x=x;n->y=y;
     guint slot=fr->ops->len;
@@ -136,7 +139,7 @@ static void block(Flow *outer,Node *n,const char *href){
     if(s->display==LIST)emit(fr,PAINT_DOT,n,x-11,y+s->font*.6,2,2);
     double top=y+s->border[T]+s->padding[T];
     Flow child={fr,n,g_string_new(NULL),pango_attr_list_new(),g_array_new(FALSE,FALSE,sizeof(Span)),FALSE,
-                x+s->border[L]+s->padding[L],top,w,0};
+                x+s->border[L]+s->padding[L],top,w,0,0,0,0};
     if(tag(n,"body")&&!s->border[T]&&!s->padding[T]) {
         child.pending=MAX(0,s->margin[T]);child.y-=child.pending;
     }
@@ -171,7 +174,13 @@ static void visit(Flow *f,Node *n,const char *href){
     if(f->y>LILT_MAX_HEIGHT||f->frame->paint_count++>LILT_MAX_NODES*2){f->frame->doc->truncated=TRUE;return;}
     Style *s=&n->style;
     if(s->display==HIDDEN)return;
-    if(n->text){inline_text(f,&n->parent->style,n->text,href);return;}
+    if(n->text){
+        if(f->line_x>0){
+            if(!n->text[strspn(n->text," \t\r\n\f")]){f->space=TRUE;return;}
+            flush(f);
+        }
+        inline_text(f,&n->parent->style,n->text,href);return;
+    }
     if(tag(n,"a")&&*attr(n,"href"))href=attr(n,"href");
     if(s->display==BREAK){g_string_append_c(f->text,'\n');f->space=FALSE;return;}
     if(s->display==IMAGE){
@@ -187,8 +196,38 @@ static void visit(Flow *f,Node *n,const char *href){
         if(href&&!s->invisible){Link hit={x,f->y,w,h,href};g_array_append_val(f->frame->doc->links,hit);}
         f->y+=h;return;
     }
+    if(s->clear&&f->float_bottom>f->y){
+        flush(f);
+        f->y=MAX(f->y,f->float_bottom);
+        f->pending=-s->margin[T];
+        if(!n->first&&!s->padding[T]&&!s->padding[B]&&s->height<=0){
+            f->pending=MAX(0,s->margin[B]-s->margin[T]);return;
+        }
+    }
+    if(s->floated){
+        if(!n->first&&s->width<0&&s->height<0)return;
+        double y=f->y,pending=f->pending;block(f,n,href);
+        f->float_bottom=MAX(f->float_bottom,f->y);f->y=y;f->pending=pending;return;
+    }
+    if(s->inline_box&&s->position<ABSOLUTE_BOX){
+        gboolean plain=s->width<0&&!s->clip&&!s->bg.alpha&&!s->padding[L]&&!s->padding[R]&&!s->border[L]&&!s->border[R];
+        for(Node *k=n->first;k&&plain;k=k->next)if(!k->text&&!k->style.floated&&k->style.display!=INLINE)plain=FALSE;
+        if(plain){for(Node *k=n->first;k;k=k->next)visit(f,k,href);return;}
+        if(f->text->len)flush(f);
+        double gap=f->space?f->parent->style.font*.25:0;
+        if(f->line_x>0&&f->line_x+gap+n->intrinsic>f->w){flush(f);gap=0;}
+        f->y+=f->pending;f->pending=0;f->space=FALSE;
+        Flow row=*f;
+        row.x+=f->line_x+gap;row.w=n->intrinsic;row.line_x=row.line_h=0;
+        block(&row,n,href);
+        f->line_x+=gap+n->intrinsic;
+        f->line_h=MAX(f->line_h,n->h+s->margin[T]+s->margin[B]);
+        return;
+    }
     if(s->display==BLOCK||s->display==RULE||s->display==LIST){block(f,n,href);return;}
+    if(s->position==RELATIVE_BOX){f->x+=s->left;f->y+=s->top;}
     for(Node *k=n->first;k;k=k->next)visit(f,k,href);
+    if(s->position==RELATIVE_BOX){f->x-=s->left;f->y-=s->top;}
 }
 
 static void rounded(cairo_t *c,double x,double y,double w,double h,double r){
@@ -205,11 +244,44 @@ static void rect(cairo_t *cr,GdkRGBA c,double x,double y,double w,double h){
     if(w<=0||h<=0||c.alpha<=0)return;
     gdk_cairo_set_source_rgba(cr,&c);cairo_rectangle(cr,x,y,w,h);cairo_fill(cr);
 }
+static void tile(cairo_t *cr,Style *s,double x,double y,double w,double h){
+    if(!s->background_kind||w<=0||h<=0)return;
+    double tw=s->tile_w>0?s->tile_w:w,th=s->tile_h>0?s->tile_h:h;
+    if(tw<.5||th<.5)return;
+    double ox=x+(w-tw)*s->pos_x,oy=y+(h-th)*s->pos_y;
+    double dx=sin(s->angle*G_PI/180),dy=-cos(s->angle*G_PI/180);
+    double span=fabs(dx)*tw+fabs(dy)*th;
+    if(s->background_kind==2)span=s->radius_bg>0?s->radius_bg:hypot(tw,th)/2;
+    if(span<=0)return;
+    double lo=s->stop1_px?s->stop1/span:s->stop1,hi=s->stop2_px?s->stop2/span:s->stop2;
+    lo=CLAMP(lo,0.,1.);hi=CLAMP(hi,lo,1.);
+    int nx=(int)ceil(w/tw)+2,ny=(int)ceil(h/th)+2;
+    if((gint64)nx*ny>4096)return;
+    ox-=ceil((ox-x)/tw)*tw;oy-=ceil((oy-y)/th)*th;
+    cairo_save(cr);cairo_rectangle(cr,x,y,w,h);cairo_clip(cr);
+    for(int j=0;j<ny;j++)for(int i=0;i<nx;i++){
+        double u=ox+i*tw,v=oy+j*th;
+        if(u>=x+w||v>=y+h)continue;
+        double cx=u+tw/2,cy=v+th/2;
+        cairo_pattern_t *pat=s->background_kind==2?cairo_pattern_create_radial(cx,cy,0,cx,cy,span):
+            cairo_pattern_create_linear(cx-dx*span/2,cy-dy*span/2,cx+dx*span/2,cy+dy*span/2);
+        GdkRGBA a=s->start_color,b=s->end_color;
+        cairo_pattern_add_color_stop_rgba(pat,lo,a.red,a.green,a.blue,a.alpha);
+        cairo_pattern_add_color_stop_rgba(pat,hi,b.red,b.green,b.blue,b.alpha);
+        cairo_pattern_set_extend(pat,CAIRO_EXTEND_PAD);cairo_set_source(cr,pat);cairo_pattern_destroy(pat);
+        cairo_rectangle(cr,u,v,tw,th);cairo_fill(cr);
+    }
+    cairo_restore(cr);
+}
 static void paint(Frame *f,Item *op){
     Node *n=op->n;Style *s=&n->style;cairo_t *cr=f->cr;
     double x=op->x,y=op->y,w=op->w,h=op->h;
     if(op->kind==END_CLIP){cairo_restore(cr);return;}
-    if(op->kind==PAINT_CLIP){cairo_save(cr);rounded(cr,x,y,w,h,s->radius);cairo_clip(cr);return;}
+    if(op->kind==PAINT_CLIP){
+        cairo_save(cr);
+        rounded(cr,x+s->border[L],y+s->border[T],MAX(0,w-s->border[L]-s->border[R]),MAX(0,h-s->border[T]-s->border[B]),MAX(0,s->radius-s->border[L]));
+        cairo_clip(cr);return;
+    }
     if(op->kind==PAINT_TEXT){
         cairo_move_to(cr,x,y);cairo_set_source_rgb(cr,0,0,0);pango_cairo_show_layout(cr,op->layout);
         g_object_unref(op->layout);return;
@@ -222,9 +294,16 @@ static void paint(Frame *f,Item *op){
         gdk_cairo_set_source_pixbuf(cr,n->pix,0,0);cairo_paint(cr);cairo_restore(cr);return;
     }
     if(w<=0||h<=0)return;
+    if(s->outline>0){
+        double w2=s->outline*.5;
+        cairo_save(cr);gdk_cairo_set_source_rgba(cr,&s->outline_color);
+        cairo_set_line_width(cr,s->outline);cairo_rectangle(cr,x-w2,y-w2,w+s->outline,h+s->outline);
+        cairo_stroke(cr);cairo_restore(cr);
+    }
     gboolean rootfill=n==f->doc->html || (n==f->doc->body&&(!f->doc->html||!f->doc->html->style.bg.alpha));
     if(s->radius>0){cairo_save(cr);rounded(cr,x,y,w,h,s->radius);cairo_clip(cr);}
     if(!rootfill)rect(cr,s->bg,x,y,w,h);
+    if(!rootfill)tile(cr,s,x,y,w,h);
     rect(cr,s->edge[T],x,y,w,s->border[T]);
     rect(cr,s->edge[B],x,y+h-s->border[B],w,s->border[B]);
     rect(cr,s->edge[L],x,y,s->border[L],h);
@@ -236,12 +315,13 @@ void render(Document *d,cairo_t *cr,int width,int height){
     compute_styles(d,width,height);
     cairo_save(cr);
     cairo_set_source_rgb(cr,1,1,1);cairo_paint(cr);
-    Node *canvas=d->html&&d->html->style.bg.alpha?d->html:d->body;
+    Node *canvas=d->html&&(d->html->style.bg.alpha||d->html->style.background_kind)?d->html:d->body;
     if(canvas&&canvas->style.bg.alpha>0){
         gdk_cairo_set_source_rgba(cr,&canvas->style.bg);cairo_paint(cr);
     }
+    if(canvas)tile(cr,&canvas->style,0,0,width,height);
     Frame frame={d,cr,g_array_new(FALSE,FALSE,sizeof(Item)),0};
-    Flow outer={&frame,d->root,g_string_new(NULL),pango_attr_list_new(),g_array_new(FALSE,FALSE,sizeof(Span)),FALSE,0,0,width,0};
+    Flow outer={&frame,d->root,g_string_new(NULL),pango_attr_list_new(),g_array_new(FALSE,FALSE,sizeof(Span)),FALSE,0,0,width,0,0,0,0};
     block(&outer,d->root,NULL);
     d->height=CLAMP(ceil(outer.y+outer.pending),height,LILT_MAX_HEIGHT);
     for(guint i=0;i<frame.ops->len;i++)paint(&frame,&g_array_index(frame.ops,Item,i));

@@ -227,9 +227,55 @@ static void border(Document *d,Style *s,char *value,int edge){
     }
     for(int i=0;i<4;i++)if(edge<0||edge==i){s->border[i]=on?MAX(0,width):0;s->edge[i]=col;}
 }
+static gboolean stops(Document *doc,Style *s,char *text,GdkRGBA *out,double *value,gboolean *pixels){
+    char *parts[3];int n=split(text,parts,3);if(!n||!color(parts[0],out))return FALSE;
+    if(n>1){*pixels=strchr(parts[1],'%')==NULL;*value=length(parts[1],s->font,1,doc,*value);}
+    return TRUE;
+}
+static gboolean gradient(Document *doc,Style *s,char *v){
+    gboolean radial=g_str_has_prefix(v,"radial-gradient(");
+    if(!radial&&!g_str_has_prefix(v,"linear-gradient("))return FALSE;
+    char *begin=strchr(v,'(')+1,*p=begin,*pieces[4]={begin};int count=1,depth=0;
+    for(;*p;p++){
+        if(!depth&&*p==','){if(count==4)return FALSE;*p=0;pieces[count++]=p+1;}
+        else if(*p=='(')depth++;
+        else if(*p==')'){if(!depth){*p=0;break;}depth--;}
+    }
+    if(count<2||count>3)return FALSE;
+    const char *direction=count==3?skip(pieces[0]):"to bottom";
+    s->angle=180;s->stop1=0;s->stop2=1;s->stop1_px=s->stop2_px=FALSE;
+    if(!radial){
+        if(g_str_has_prefix(direction,"to ")){
+            int xx=word(direction,"right")-word(direction,"left"),yy=word(direction,"bottom")-word(direction,"top");
+            if(xx||yy)s->angle=atan2(xx,-yy)*180/G_PI;
+        }else if(g_str_has_suffix(direction,"deg")){
+            double angle=g_ascii_strtod(direction,NULL);if(isfinite(angle))s->angle=fmod(angle,360);
+        }
+    }else{
+        char *a[12];int k=count==3?split(pieces[0],a,12):0;
+        if(k>0)s->radius_bg=length(a[0],s->font,1,doc,0);
+    }
+    if(!stops(doc,s,pieces[count-2],&s->start_color,&s->stop1,&s->stop1_px)||
+       !stops(doc,s,pieces[count-1],&s->end_color,&s->stop2,&s->stop2_px))return FALSE;
+    s->background_kind=radial?2:1;
+    return TRUE;
+}
 static void apply(Document *d,Node *n,char *key,char *v,double ref){
     Style *s=&n->style;
     if(!strcmp(key,"color")){color(v,&s->color);return;}
+    if(!strcmp(key,"background-size")){
+        char *a[2];int count=split(v,a,2);
+        if(count>=1)s->tile_w=length(a[0],s->font,ref,d,0);
+        if(count>=2)s->tile_h=length(a[1],s->font,d->viewport_h,d,0);
+        return;
+    }
+    if(!strcmp(key,"background-position")){
+        s->pos_x=word(v,"right")?1:word(v,"center")?.5:0;
+        s->pos_y=word(v,"bottom")?1:word(v,"center")?.5:0;return;
+    }
+    if(!strcmp(key,"background-image")||!strcmp(key,"background")){
+        s->background_kind=0;if(gradient(d,s,v))return;
+    }
     if(!strcmp(key,"background-color")||!strcmp(key,"background")){
         if(!strcmp(v,"currentcolor"))s->bg=s->color;
         else if(!color(v,&s->bg)){char *a[12];int count=split(v,a,12);for(int i=0;i<count;i++)if(color(a[i],&s->bg))break;}
@@ -240,7 +286,13 @@ static void apply(Document *d,Node *n,char *key,char *v,double ref){
         else if(!strcmp(v,"inline"))s->display=INLINE;
         else if(!strcmp(v,"list-item"))s->display=LIST;
         else if(word("block flow-root flex grid table inline-block",v))s->display=BLOCK;
-    }else if(!strcmp(key,"visibility"))s->invisible=!strcmp(v,"hidden");
+        s->inline_box=!strcmp(v,"inline-block");
+    }else if(!strcmp(key,"outline")){
+        Style temp={.font=s->font,.color=s->color};
+        border(d,&temp,v,-1);s->outline=temp.border[T];s->outline_color=temp.edge[T];
+    }else if(!strcmp(key,"float"))s->floated=word("left right",v);
+    else if(!strcmp(key,"clear"))s->clear=word("left right both",v);
+    else if(!strcmp(key,"visibility"))s->invisible=!strcmp(v,"hidden");
     else if(!strcmp(key,"overflow"))s->clip=!strcmp(v,"hidden")||!strcmp(v,"clip");
     else if(!strcmp(key,"box-sizing"))s->border_box=!strcmp(v,"border-box");
     else if(!strcmp(key,"width")||!strcmp(key,"height")){
@@ -253,8 +305,8 @@ static void apply(Document *d,Node *n,char *key,char *v,double ref){
         else if(!strcmp(v,"relative"))s->position=RELATIVE_BOX;
         else if(!strcmp(v,"fixed"))s->position=FIXED_BOX;
         else if(!strcmp(v,"static"))s->position=STATIC_BOX;
-    }else if(!strcmp(key,"left"))s->left=length(v,s->font,ref,d,0);
-    else if(!strcmp(key,"top"))s->top=length(v,s->font,d->viewport_h,d,0);
+    }else if(!strcmp(key,"left")){s->left=length(v,s->font,ref,d,0);s->left_set=strcmp(v,"auto")!=0;}
+    else if(!strcmp(key,"top")){s->top=length(v,s->font,d->viewport_h,d,0);s->top_set=strcmp(v,"auto")!=0;}
     else if(!strcmp(key,"border-spacing")){
         char *a[2];int count=split(v,a,2);
         if(count){
@@ -278,11 +330,18 @@ static void apply(Document *d,Node *n,char *key,char *v,double ref){
         char *end;double v0=g_ascii_strtod(v,&end);
         s->line=CLAMP(*end?length(v,s->font,s->font,d,0):isfinite(v0)?v0*s->font:0,0,10000);
     }else if(!strcmp(key,"font-family")){
-        char *p=strchr(v,',');if(p)*p=0;
-        g_strdelimit(v,"\"' ",' ');g_strstrip(v);
-        if(!strcmp(v,"sans-serif"))v="sans";
-        if(!strcmp(v,"serif"))v="Liberation Serif";
-        if(*v)g_strlcpy(s->family,v,sizeof s->family);
+        char **families=g_strsplit(v,",",8);
+        GString *names=g_string_new(NULL);
+        for(int k=0;families[k];k++){
+            char *name=g_strstrip(g_strdelimit(families[k],"\"'",' '));
+            if(!strcmp(name,"sans-serif")||!strcmp(name,"system-ui"))name="sans";
+            if(!strcmp(name,"serif")||!strcmp(name,"initial"))name="Liberation Serif";
+            if(!strcmp(name,"inherit")||!*name)continue;
+            if(names->len)g_string_append_c(names,',');
+            g_string_append(names,name);
+        }
+        if(names->len&&names->len<sizeof s->family)g_strlcpy(s->family,names->str,sizeof s->family);
+        g_string_free(names,TRUE);g_strfreev(families);
     }else if(!strcmp(key,"text-align"))s->center=!strcmp(v,"center");
     else if(!strcmp(key,"text-decoration"))s->underline=word(v,"underline");
     else if(!strcmp(key,"white-space")){
@@ -399,6 +458,7 @@ void compute_styles(Document *d,int width,int height){
             declarations(d,n,attr(n,"style"),ref,TRUE);
         }
         if(d->work>=3000000)d->truncated=TRUE;
+        if((s->position>=ABSOLUTE_BOX||s->floated)&&s->display==INLINE)s->display=BLOCK;
         double edge=s->padding[L]+s->padding[R]+s->border[L]+s->border[R];
         double w=s->width<0?ref-s->margin[L]-s->margin[R]-edge:s->width;
         w=MAX(s->minwidth,MIN(w,s->maxwidth));
@@ -427,7 +487,7 @@ void compute_styles(Document *d,int width,int height){
                 inner+=k->intrinsic;
             }else inner=MAX(inner,k->intrinsic);
         }
-        if(s->width<0&&(table||row||tag(n,"td")||tag(n,"th")||s->position>=ABSOLUTE_BOX))
+        if(s->width<0&&(table||row||tag(n,"td")||tag(n,"th")||s->position>=ABSOLUTE_BOX||s->inline_box||s->floated))
             n->w=CLAMP(inner,s->minwidth,s->maxwidth);
         n->intrinsic=(s->width>=0?n->w:inner)+s->margin[L]+s->margin[R]+s->padding[L]+s->padding[R]+s->border[L]+s->border[R];
     }

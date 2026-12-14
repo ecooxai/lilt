@@ -25,6 +25,13 @@ typedef struct {
     gboolean auto_left, auto_right, border_box, bold, italic, mono, underline, center, pre, nowrap, invisible, clip;
     enum { STATIC_BOX, RELATIVE_BOX, ABSOLUTE_BOX, FIXED_BOX } position;
     double top,left,spacing_x,spacing_y;
+    double outline;
+    GdkRGBA outline_color;
+    gboolean inline_box, left_set, top_set, floated, clear;
+    int background_kind;
+    double tile_w, tile_h, pos_x, pos_y, angle, stop1, stop2, radius_bg;
+    gboolean stop1_px, stop2_px;
+    GdkRGBA start_color,end_color;
     char family[64];
 } Style;
 typedef struct Node {
