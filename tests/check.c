@@ -36,7 +36,25 @@ static void href(void){
     g_assert_null(navigation_url("https://a.example/","javascript:alert(1)"));
     g_assert_null(navigation_url(NULL,"ftp://example.org/"));
     g_assert_null(navigation_url(NULL,"https://example.org@localhost/"));
-    u=navigation_url(NULL,"example.org");g_assert_cmpstr(u,==,"https://example.org");g_free(u);
+    u=navigation_url(NULL,"example.org");g_assert_cmpstr(u,==,"https://example.org/");g_free(u);
+    static const struct {const char *base,*url,*expected;} examples[]={
+        {NULL,"HTTPS://ExAmPle.ORG:443?x","https://example.org/?x"},
+        {NULL,"http://host:80#abc","http://host/#abc"},
+        {NULL,"http://[0:0:0:0:0:0:0:0]:80","http://[::]/"},
+        {NULL,"https://[1:0:0:2:0:0:3:4]:444","https://[1::2:0:0:3:4]:444/"},
+        {NULL,"http://[::ffff:192.0.2.1]","http://[::ffff:c000:201]/"},
+        {NULL,"https://T.example/A%41bc%7a%2Ehtml?q=%2B%252F#%25","https://t.example/A%41bc%7a%2Ehtml?q=%2B%252F#%25"},
+        {"https://example.org/%41/%42?q=%2e","?%43#part","https://example.org/%41/%42?%43#part"},
+        {"https://example.org/a/b/","%2e%2e/c/.%2E/d?%2e%2e","https://example.org/a/d?%2e%2e"},
+        {"http://example.org/A/","//WWW.Example.org:80/%7e","http://www.example.org/%7e"},
+        {"http://example.org/a","a%2Fb","http://example.org/a%2Fb"},
+        {"http://example.org/a","%2e%2e%2e","http://example.org/%2e%2e%2e"},
+        {NULL,"file:///tmp/item.html","file:///tmp/item.html"},
+    };
+    for(guint i=0;i<G_N_ELEMENTS(examples);i++){
+        u=resolve_url(examples[i].base,examples[i].url);
+        g_assert_cmpstr(u,==,examples[i].expected);g_free(u);
+    }
 }
 static void css(void){
     Document *d=from("<style>body {margin:0} body > .note[data-type='a']{color:green!important} #x{color:red} div + p{padding:2px 4px 6px 8px;width:50%;width:-3px;}</style><body><div></div><p id=x class='important note' data-type=a style='color:blue'>A");

@@ -3,6 +3,7 @@
  * Program and document path set are fixed by the runner, not external URLs. */
 #include "src/net.c"
 #include "src/classic_policy.h"
+#include "trial_fetch.h"
 #include <stdio.h>
 
 void run_fixture_scripts(Document *d);
@@ -56,7 +57,19 @@ static const Expect checks[]={
     {"fresh-a","sets global",1},
     {"fresh-b","undefined",1},
     {"same","correct origin",1},
-    {"wrong-document","initial",0}
+    {"wrong-document","initial",0},
+    {"read-json","ok:7:TypeError",1},
+    {"read-chain","good:hello:hello",1},
+    {"read-spelling","wire:/echo/%41%2e%7a?q=%41%2b%25",1},
+    {"read-cross","TypeError",1},
+    {"read-outside","TypeError",1},
+    {"read-policy","TypeError",1},
+    {"read-size","TypeError",1},
+    {"read-post","TypeError",1},
+    {"read-missing","false:404:not here",1},
+    {"read-syntax","SyntaxError",1},
+    {"read-batch","8 reads, 1 refusal",1},
+    {"read-credential","TypeError",1}
 };
 int main(int argc,char **argv){
     if((argc!=2&&argc!=3)||!*argv[1]||strlen(argv[1])>5||strspn(argv[1],"0123456789")!=strlen(argv[1]))return 2;
@@ -84,13 +97,16 @@ int main(int argc,char **argv){
         Document *d=document_from_response(r,NULL);
         g_assert_nonnull(d);g_assert_true(origin_allows(&d->origin,base));
         g_assert_cmpuint(d->origin.document_id,>,last_id);last_id=d->origin.document_id;
+        g_print("trial %s: ",t->path);fflush(stdout);
         int count=acquire(d,r,session);g_assert_cmpint(count,==,t->scripts);
         d->viewport_w=800;d->viewport_h=600;
+        start_network(d,r,session);
         run_fixture_scripts(d);
+        stop_network();
         g_assert_cmpint(d->script_status,==,count);
         g_assert_cmpstr(d->title,==,t->title);g_assert_null(d->session);
         g_assert_cmpuint(d->synthetic_sources,==,0);
-        g_print("trial %s ok\n",t->path);
+        g_print("ok\n");
         free_document(d);free_response(r);g_free(url);
     }
     g_object_unref(session);ua_end();g_free(base);

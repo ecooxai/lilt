@@ -85,7 +85,9 @@ TRIAL_SUPPORT := $(filter-out build/src/net.o build/src/scripts.o,$(APP_SUPPORT)
 build/trial-scripts.o: src/scripts.c src/script_wire.h src/lilt.h
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -DLILT_TEST_NETWORK -MMD -MP -c $< -o $@
-build/trial-loader: tests/trial_loader.c src/net.c src/classic_policy.h build/trial-scripts.o $(TRIAL_SUPPORT)
+build/lilt-js-trial: src/js_worker.c src/fetch_task.h src/fetch_wire.h build/lilt-js
+	$(CC) -O2 -Wall -std=c11 -DLILT_TEST_NETWORK -isystem build/deps src/js_worker.c build/deps/libqjs-core.a -lm -lpthread -o $@
+build/trial-loader: tests/trial_loader.c tests/trial_fetch.h src/net.c src/classic_policy.h build/trial-scripts.o $(TRIAL_SUPPORT) | build/lilt-js-trial
 	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< build/trial-scripts.o $(TRIAL_SUPPORT) $(LDLIBS) -o $@
 -include build/trial-scripts.d build/trial-loader.d
 

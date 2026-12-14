@@ -312,6 +312,9 @@ static int emit_event(JSContext *c,JSRuntime *rt,JSValue global,JSValue doc,int 
     }
     return failed;
 }
+#ifdef LILT_TEST_NETWORK
+#include "fetch_task.h"
+#endif
 #include "dom_timer.h"
 #include "dom_session.h"
 static int execute(JSContext *c,JSRuntime *rt,int interactive){
@@ -328,6 +331,9 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     unsigned original=page.count;
     int status=style_prototype(c)||events_start(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||timers_begin(c,global)||input_init(c,global,navigator);
     JS_FreeValue(c,navigator);
+#ifdef LILT_TEST_NETWORK
+    if(!status)method(c,global,"fetch",fetch_get,1,0);
+#endif
     serial=page.count;
     for(unsigned i=0;i<page.count&&!status;i++){
         if(init_node(c,i)<0){status=1;break;}
@@ -346,6 +352,10 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     }
     if(!status){setstr(c,doc,"readyState","interactive");status=emit_event(c,rt,global,doc,1);}
     if(!status){setstr(c,doc,"readyState","complete");status=emit_event(c,rt,global,doc,2);}
+#ifdef LILT_TEST_NETWORK
+    if(!status)status=fetch_drain(c,rt);
+    fetch_end(c);
+#endif
     if(!status)status=collect(c,doc);
     if(interactive&&!status)status=run_local_events(c,rt,doc,original);
     input_end(c);timers_end(c);tree_finish(c);events_finish(c);
@@ -359,7 +369,13 @@ int main(int argc,char **argv){
     if(argc!=1&&!interactive)return 2;
     const struct rlimit cpu={1,1},mem={96u*1024*1024,96u*1024*1024},core={0,0};
     if(setrlimit(RLIMIT_CPU,&cpu)||setrlimit(RLIMIT_AS,&mem)||setrlimit(RLIMIT_CORE,&core))return 9;
+    int channel=interactive;
+#ifdef LILT_TEST_NETWORK
+    if(interactive)return 2;
+    channel=1;alarm(12);
+#else
     alarm(interactive?900:2);
+#endif
     if(transfer(&page,sizeof page,0)||page.abi!=SCRIPT_ABI||page.timer_ms!=0||page.count>NODES||page.scripts>SCRIPT_LIMIT||page.offsets[0]!=0)return 2;
     for(unsigned i=0;i<page.scripts;i++)if(page.offsets[i+1]<=page.offsets[i]||page.offsets[i+1]>PROGRAM||
         page.code[page.offsets[i+1]-1]!=0)return 2;
@@ -375,7 +391,7 @@ int main(int argc,char **argv){
     JS_SetCanBlock(rt,0);
     JS_SetMemoryLimit(rt,16u*1024*1024);JS_SetMaxStackSize(rt,384u*1024);
     JSContext *c=JS_NewContext(rt);if(!c)return 3;
-    if(clock_gettime(CLOCK_MONOTONIC,&start)||protect(interactive))return 9;
+    if(clock_gettime(CLOCK_MONOTONIC,&start)||protect(channel))return 9;
     JS_SetInterruptHandler(rt,interrupt,NULL);
     int status=execute(c,rt,interactive);
     JS_FreeContext(c);JS_FreeRuntime(rt);

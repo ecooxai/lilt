@@ -288,6 +288,25 @@ static gboolean write_pipe(GSubprocess *proc,const void *src,gsize bytes,GCancel
 #endif
     return ok;
 }
+#ifdef LILT_TEST_NETWORK
+#include "fetch_wire.h"
+extern void trial_answer(Document *d,const TrialQuery *q,TrialResult *out);
+static gboolean pump_fixture(Document *d,GSubprocess *proc,GCancellable *cancel){
+    GInputStream *in=g_subprocess_get_stdout_pipe(proc);
+    for(guint id=1;id<=TRIAL_OPERATIONS+1;id++){
+        gsize got=0;TrialQuery q;
+        if(!g_input_stream_read_all(in,&q,sizeof q,&got,cancel,NULL)||got!=sizeof q||
+            q.abi!=SCRIPT_ABI||q.id!=id||q.document_id!=d->origin.document_id||
+            !memchr(q.target,0,sizeof q.target))return FALSE;
+        if(q.kind==TRIAL_END)return TRUE;
+        if(q.kind!=TRIAL_GET||id>TRIAL_OPERATIONS)return FALSE;
+        TrialResult response={.abi=SCRIPT_ABI,.document_id=d->origin.document_id,.id=id};
+        trial_answer(d,&q,&response);
+        if(!write_pipe(proc,&response,sizeof response,cancel))return FALSE;
+    }
+    return FALSE;
+}
+#endif
 static gboolean receive(GSubprocess *proc,ScriptPage *frame,gboolean interactive,GCancellable *cancel){
     GInputStream *in=g_subprocess_get_stdout_pipe(proc);
     gsize got=0,n=interactive?offsetof(ScriptPage,nodes):sizeof *frame;
@@ -373,7 +392,12 @@ static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
     }
     char *exe=g_file_read_link("/proc/self/exe",NULL);
     if(!exe){g_free(p);return;}
-    char *dir=g_path_get_dirname(exe),*worker=g_build_filename(dir,"lilt-js",NULL);g_free(exe);g_free(dir);
+#ifdef LILT_TEST_NETWORK
+    const char *worker_name="lilt-js-trial";
+#else
+    const char *worker_name="lilt-js";
+#endif
+    char *dir=g_path_get_dirname(exe),*worker=g_build_filename(dir,worker_name,NULL);g_free(exe);g_free(dir);
     GSubprocessLauncher *launcher=g_subprocess_launcher_new(G_SUBPROCESS_FLAGS_STDIN_PIPE|G_SUBPROCESS_FLAGS_STDOUT_PIPE|
                                                            G_SUBPROCESS_FLAGS_STDERR_SILENCE);
     char *environment[]={"LANG=C","TZ=UTC",NULL};
@@ -385,6 +409,9 @@ static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
     ScriptPage *result=g_new0(ScriptPage,1);
     GSource *timer=interactive?deadline(proc,2500):NULL;
     gboolean ok=write_pipe(proc,p,sizeof *p,cancel);
+#ifdef LILT_TEST_NETWORK
+    if(ok)ok=pump_fixture(doc,proc,cancel);
+#endif
     if(!interactive)g_output_stream_close(g_subprocess_get_stdin_pipe(proc),NULL,NULL);
     if(ok)ok=receive(proc,result,interactive,cancel);
     deadline_stop(timer);

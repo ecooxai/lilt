@@ -1,0 +1,1354 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "corpus_sha256": "3a3b289969b327a7801c62cc05001a441bb4b8acd64ef33c4b8b761f04640af3",
+  "chrome": "Google Chrome for Testing 156.0.8078.47",
+  "lilt_sources": {
+    "src/origin.c": "67539f9a8a75cea305f1c045ebaac5184852198faf67228b50e168ee30fed3db",
+    "src/net.c": "766d314a24579cd3ee25789544448932f3999f1066cd83842d6da6543528f822",
+    "src/origin.h": "27cdd2c5702832967fcb6466f5d1296be7f4eb6fd45c943324c188a609c98e76",
+    "src/lilt.h": "1be162c086580bcbd240eeb3ed7347acbe46bd603d31b21d4c71f9394b2a2b0a",
+    "tools/wpt-origin/probe.c": "fa11622f0c6de5fef80fbaf02566c5f8fbae83e805430da2f6cb5fd9316c9f2b"
+  },
+  "binary_sha256": "d933f1085ddf1a3983433011d0740131fbc945177ecab0ae6c7e97921c54c93f",
+  "counts": {
+    "all": {
+      "total": 70,
+      "raw_origin": [
+        50,
+        50
+      ],
+      "resolved_origin": [
+        70,
+        70
+      ],
+      "resolved_href": [
+        70,
+        70
+      ],
+      "chrome_origin": [
+        70,
+        70
+      ],
+      "chrome_href": [
+        70,
+        70
+      ]
+    },
+    "absolute": {
+      "total": 50,
+      "raw_origin": [
+        50,
+        50
+      ],
+      "resolved_origin": [
+        50,
+        50
+      ],
+      "resolved_href": [
+        50,
+        50
+      ],
+      "chrome_origin": [
+        50,
+        50
+      ],
+      "chrome_href": [
+        50,
+        50
+      ]
+    },
+    "relative": {
+      "total": 20,
+      "raw_origin": [
+        0,
+        0
+      ],
+      "resolved_origin": [
+        20,
+        20
+      ],
+      "resolved_href": [
+        20,
+        20
+      ],
+      "chrome_origin": [
+        20,
+        20
+      ],
+      "chrome_href": [
+        20,
+        20
+      ]
+    },
+    "authority-and-query": {
+      "total": 13,
+      "raw_origin": [
+        13,
+        13
+      ],
+      "resolved_origin": [
+        13,
+        13
+      ],
+      "resolved_href": [
+        13,
+        13
+      ],
+      "chrome_origin": [
+        13,
+        13
+      ],
+      "chrome_href": [
+        13,
+        13
+      ]
+    },
+    "default-and-custom-port": {
+      "total": 5,
+      "raw_origin": [
+        5,
+        5
+      ],
+      "resolved_origin": [
+        5,
+        5
+      ],
+      "resolved_href": [
+        5,
+        5
+      ],
+      "chrome_origin": [
+        5,
+        5
+      ],
+      "chrome_href": [
+        5,
+        5
+      ]
+    },
+    "literal-path": {
+      "total": 14,
+      "raw_origin": [
+        14,
+        14
+      ],
+      "resolved_origin": [
+        14,
+        14
+      ],
+      "resolved_href": [
+        14,
+        14
+      ],
+      "chrome_origin": [
+        14,
+        14
+      ],
+      "chrome_href": [
+        14,
+        14
+      ]
+    },
+    "percent-and-unicode-path": {
+      "total": 4,
+      "raw_origin": [
+        4,
+        4
+      ],
+      "resolved_origin": [
+        4,
+        4
+      ],
+      "resolved_href": [
+        4,
+        4
+      ],
+      "chrome_origin": [
+        4,
+        4
+      ],
+      "chrome_href": [
+        4,
+        4
+      ]
+    },
+    "idn": {
+      "total": 2,
+      "raw_origin": [
+        2,
+        2
+      ],
+      "resolved_origin": [
+        2,
+        2
+      ],
+      "resolved_href": [
+        2,
+        2
+      ],
+      "chrome_origin": [
+        2,
+        2
+      ],
+      "chrome_href": [
+        2,
+        2
+      ]
+    },
+    "ipv4": {
+      "total": 2,
+      "raw_origin": [
+        2,
+        2
+      ],
+      "resolved_origin": [
+        2,
+        2
+      ],
+      "resolved_href": [
+        2,
+        2
+      ],
+      "chrome_origin": [
+        2,
+        2
+      ],
+      "chrome_href": [
+        2,
+        2
+      ]
+    },
+    "ipv6": {
+      "total": 10,
+      "raw_origin": [
+        10,
+        10
+      ],
+      "resolved_origin": [
+        10,
+        10
+      ],
+      "resolved_href": [
+        10,
+        10
+      ],
+      "chrome_origin": [
+        10,
+        10
+      ],
+      "chrome_href": [
+        10,
+        10
+      ]
+    },
+    "relative-path": {
+      "total": 13,
+      "raw_origin": [
+        0,
+        0
+      ],
+      "resolved_origin": [
+        13,
+        13
+      ],
+      "resolved_href": [
+        13,
+        13
+      ],
+      "chrome_origin": [
+        13,
+        13
+      ],
+      "chrome_href": [
+        13,
+        13
+      ]
+    },
+    "relative-query-fragment": {
+      "total": 5,
+      "raw_origin": [
+        0,
+        0
+      ],
+      "resolved_origin": [
+        5,
+        5
+      ],
+      "resolved_href": [
+        5,
+        5
+      ],
+      "chrome_origin": [
+        5,
+        5
+      ],
+      "chrome_href": [
+        5,
+        5
+      ]
+    },
+    "relative-network-path": {
+      "total": 2,
+      "raw_origin": [
+        0,
+        0
+      ],
+      "resolved_origin": [
+        2,
+        2
+      ],
+      "resolved_href": [
+        2,
+        2
+      ],
+      "chrome_origin": [
+        2,
+        2
+      ],
+      "chrome_href": [
+        2,
+        2
+      ]
+    }
+  },
+  "resources": {
+    "build": {
+      "wall_seconds": 1.288,
+      "child_cpu_s": 1.265,
+      "max_individual_RSS_native": 71588,
+      "peak_sampled_PSS_MiB": 65.78,
+      "child_block_writes_MiB": 0.152,
+      "artifacts_delta_MiB": 0.025,
+      "flags": [],
+      "disk_MiB": [
+        1008046.31,
+        1008046.31
+      ],
+      "samples": 2
+    },
+    "lilt": {
+      "wall_seconds": 0.017,
+      "child_cpu_s": 0.004,
+      "max_individual_RSS_native": 15360,
+      "peak_sampled_PSS_MiB": 0.0,
+      "child_block_writes_MiB": 0.008,
+      "artifacts_delta_MiB": 0.004,
+      "flags": [],
+      "disk_MiB": [
+        1008046.31,
+        1008046.31
+      ],
+      "samples": 1
+    },
+    "version": {
+      "wall_seconds": 0.049,
+      "child_cpu_s": 0.038,
+      "max_individual_RSS_native": 61184,
+      "peak_sampled_PSS_MiB": 3.46,
+      "child_block_writes_MiB": 0.004,
+      "artifacts_delta_MiB": 0.0,
+      "flags": [],
+      "disk_MiB": [
+        1008046.31,
+        1008046.31
+      ],
+      "samples": 1
+    },
+    "chrome": {
+      "wall_seconds": 0.483,
+      "child_cpu_s": 0.736,
+      "max_individual_RSS_native": 204360,
+      "peak_sampled_PSS_MiB": 5.0,
+      "child_block_writes_MiB": 6.602,
+      "artifacts_delta_MiB": 2.405,
+      "flags": [],
+      "disk_MiB": [
+        1008046.31,
+        1008046.31
+      ],
+      "samples": 1
+    }
+  },
+  "rows": [
+    {
+      "i": 66,
+      "group": "authority-and-query",
+      "absolute": true,
+      "base": "http://example.org/foo/bar",
+      "input": "http://foo/abcd?efgh?ijkl",
+      "origin": "http://foo",
+      "href": "http://foo/abcd?efgh?ijkl",
+      "raw_origin": "http://foo",
+      "resolved_origin": "http://foo",
+      "resolved_href": "http://foo/abcd?efgh?ijkl",
+      "chrome_origin": "http://foo",
+      "chrome_href": "http://foo/abcd?efgh?ijkl"
+    },
+    {
+      "i": 67,
+      "group": "authority-and-query",
+      "absolute": true,
+      "base": "http://example.org/foo/bar",
+      "input": "http://foo/abcd#foo?bar",
+      "origin": "http://foo",
+      "href": "http://foo/abcd#foo?bar",
+      "raw_origin": "http://foo",
+      "resolved_origin": "http://foo",
+      "resolved_href": "http://foo/abcd#foo?bar",
+      "chrome_origin": "http://foo",
+      "chrome_href": "http://foo/abcd#foo?bar"
+    },
+    {
+      "i": 159,
+      "group": "authority-and-query",
+      "absolute": true,
+      "base": null,
+      "input": "http://example.com/foo",
+      "origin": "http://example.com",
+      "href": "http://example.com/foo",
+      "raw_origin": "http://example.com",
+      "resolved_origin": "http://example.com",
+      "resolved_href": "http://example.com/foo",
+      "chrome_origin": "http://example.com",
+      "chrome_href": "http://example.com/foo"
+    },
+    {
+      "i": 179,
+      "group": "authority-and-query",
+      "absolute": true,
+      "base": null,
+      "input": "http://www.google.com/foo?bar=baz#",
+      "origin": "http://www.google.com",
+      "href": "http://www.google.com/foo?bar=baz#",
+      "raw_origin": "http://www.google.com",
+      "resolved_origin": "http://www.google.com",
+      "resolved_href": "http://www.google.com/foo?bar=baz#",
+      "chrome_origin": "http://www.google.com",
+      "chrome_href": "http://www.google.com/foo?bar=baz#"
+    },
+    {
+      "i": 182,
+      "group": "authority-and-query",
+      "absolute": true,
+      "base": null,
+      "input": "http://www.google.com",
+      "origin": "http://www.google.com",
+      "href": "http://www.google.com/",
+      "raw_origin": "http://www.google.com",
+      "resolved_origin": "http://www.google.com",
+      "resolved_href": "http://www.google.com/",
+      "chrome_origin": "http://www.google.com",
+      "chrome_href": "http://www.google.com/"
+    },
+    {
+      "i": 271,
+      "group": "authority-and-query",
+      "absolute": true,
+      "base": "http://www.example.com/test",
+      "input": "http://www.example2.com",
+      "origin": "http://www.example2.com",
+      "href": "http://www.example2.com/",
+      "raw_origin": "http://www.example2.com",
+      "resolved_origin": "http://www.example2.com",
+      "resolved_href": "http://www.example2.com/",
+      "chrome_origin": "http://www.example2.com",
+      "chrome_href": "http://www.example2.com/"
+    },
+    {
+      "i": 278,
+      "group": "authority-and-query",
+      "absolute": true,
+      "base": null,
+      "input": "HTTP://example.com/",
+      "origin": "http://example.com",
+      "href": "http://example.com/",
+      "raw_origin": "http://example.com",
+      "resolved_origin": "http://example.com",
+      "resolved_href": "http://example.com/",
+      "chrome_origin": "http://example.com",
+      "chrome_href": "http://example.com/"
+    },
+    {
+      "i": 286,
+      "group": "authority-and-query",
+      "absolute": true,
+      "base": "http://other.com/",
+      "input": "http://ExAmPlE.CoM",
+      "origin": "http://example.com",
+      "href": "http://example.com/",
+      "raw_origin": "http://example.com",
+      "resolved_origin": "http://example.com",
+      "resolved_href": "http://example.com/",
+      "chrome_origin": "http://example.com",
+      "chrome_href": "http://example.com/"
+    },
+    {
+      "i": 591,
+      "group": "authority-and-query",
+      "absolute": true,
+      "base": null,
+      "input": "http://facebook.com/?foo=%7B%22abc%22",
+      "origin": "http://facebook.com",
+      "href": "http://facebook.com/?foo=%7B%22abc%22",
+      "raw_origin": "http://facebook.com",
+      "resolved_origin": "http://facebook.com",
+      "resolved_href": "http://facebook.com/?foo=%7B%22abc%22",
+      "chrome_origin": "http://facebook.com",
+      "chrome_href": "http://facebook.com/?foo=%7B%22abc%22"
+    },
+    {
+      "i": 627,
+      "group": "authority-and-query",
+      "absolute": true,
+      "base": "http://other.com/",
+      "input": "http://192.168.257.com",
+      "origin": "http://192.168.257.com",
+      "href": "http://192.168.257.com/",
+      "raw_origin": "http://192.168.257.com",
+      "resolved_origin": "http://192.168.257.com",
+      "resolved_href": "http://192.168.257.com/",
+      "chrome_origin": "http://192.168.257.com",
+      "chrome_href": "http://192.168.257.com/"
+    },
+    {
+      "i": 629,
+      "group": "authority-and-query",
+      "absolute": true,
+      "base": "http://other.com/",
+      "input": "http://256.com",
+      "origin": "http://256.com",
+      "href": "http://256.com/",
+      "raw_origin": "http://256.com",
+      "resolved_origin": "http://256.com",
+      "resolved_href": "http://256.com/",
+      "chrome_origin": "http://256.com",
+      "chrome_href": "http://256.com/"
+    },
+    {
+      "i": 632,
+      "group": "authority-and-query",
+      "absolute": true,
+      "base": "http://other.com/",
+      "input": "http://999999999.com",
+      "origin": "http://999999999.com",
+      "href": "http://999999999.com/",
+      "raw_origin": "http://999999999.com",
+      "resolved_origin": "http://999999999.com",
+      "resolved_href": "http://999999999.com/",
+      "chrome_origin": "http://999999999.com",
+      "chrome_href": "http://999999999.com/"
+    },
+    {
+      "i": 634,
+      "group": "authority-and-query",
+      "absolute": true,
+      "base": "http://other.com/",
+      "input": "http://10000000000.com",
+      "origin": "http://10000000000.com",
+      "href": "http://10000000000.com/",
+      "raw_origin": "http://10000000000.com",
+      "resolved_origin": "http://10000000000.com",
+      "resolved_href": "http://10000000000.com/",
+      "chrome_origin": "http://10000000000.com",
+      "chrome_href": "http://10000000000.com/"
+    },
+    {
+      "i": 14,
+      "group": "default-and-custom-port",
+      "absolute": true,
+      "base": "http://example.org/foo/bar",
+      "input": "http://f:0/c",
+      "origin": "http://f:0",
+      "href": "http://f:0/c",
+      "raw_origin": "http://f:0",
+      "resolved_origin": "http://f:0",
+      "resolved_href": "http://f:0/c",
+      "chrome_origin": "http://f:0",
+      "chrome_href": "http://f:0/c"
+    },
+    {
+      "i": 189,
+      "group": "default-and-custom-port",
+      "absolute": true,
+      "base": null,
+      "input": "http://foo:80/",
+      "origin": "http://foo",
+      "href": "http://foo/",
+      "raw_origin": "http://foo",
+      "resolved_origin": "http://foo",
+      "resolved_href": "http://foo/",
+      "chrome_origin": "http://foo",
+      "chrome_href": "http://foo/"
+    },
+    {
+      "i": 190,
+      "group": "default-and-custom-port",
+      "absolute": true,
+      "base": null,
+      "input": "http://foo:81/",
+      "origin": "http://foo:81",
+      "href": "http://foo:81/",
+      "raw_origin": "http://foo:81",
+      "resolved_origin": "http://foo:81",
+      "resolved_href": "http://foo:81/",
+      "chrome_origin": "http://foo:81",
+      "chrome_href": "http://foo:81/"
+    },
+    {
+      "i": 193,
+      "group": "default-and-custom-port",
+      "absolute": true,
+      "base": null,
+      "input": "https://foo:443/",
+      "origin": "https://foo",
+      "href": "https://foo/",
+      "raw_origin": "https://foo",
+      "resolved_origin": "https://foo",
+      "resolved_href": "https://foo/",
+      "chrome_origin": "https://foo",
+      "chrome_href": "https://foo/"
+    },
+    {
+      "i": 194,
+      "group": "default-and-custom-port",
+      "absolute": true,
+      "base": null,
+      "input": "https://foo:80/",
+      "origin": "https://foo:80",
+      "href": "https://foo:80/",
+      "raw_origin": "https://foo:80",
+      "resolved_origin": "https://foo:80",
+      "resolved_href": "https://foo:80/",
+      "chrome_origin": "https://foo:80",
+      "chrome_href": "https://foo:80/"
+    },
+    {
+      "i": 142,
+      "group": "literal-path",
+      "absolute": true,
+      "base": null,
+      "input": "http://example.com/././foo",
+      "origin": "http://example.com",
+      "href": "http://example.com/foo",
+      "raw_origin": "http://example.com",
+      "resolved_origin": "http://example.com",
+      "resolved_href": "http://example.com/foo",
+      "chrome_origin": "http://example.com",
+      "chrome_href": "http://example.com/foo"
+    },
+    {
+      "i": 143,
+      "group": "literal-path",
+      "absolute": true,
+      "base": null,
+      "input": "http://example.com/./.foo",
+      "origin": "http://example.com",
+      "href": "http://example.com/.foo",
+      "raw_origin": "http://example.com",
+      "resolved_origin": "http://example.com",
+      "resolved_href": "http://example.com/.foo",
+      "chrome_origin": "http://example.com",
+      "chrome_href": "http://example.com/.foo"
+    },
+    {
+      "i": 144,
+      "group": "literal-path",
+      "absolute": true,
+      "base": null,
+      "input": "http://example.com/foo/.",
+      "origin": "http://example.com",
+      "href": "http://example.com/foo/",
+      "raw_origin": "http://example.com",
+      "resolved_origin": "http://example.com",
+      "resolved_href": "http://example.com/foo/",
+      "chrome_origin": "http://example.com",
+      "chrome_href": "http://example.com/foo/"
+    },
+    {
+      "i": 145,
+      "group": "literal-path",
+      "absolute": true,
+      "base": null,
+      "input": "http://example.com/foo/./",
+      "origin": "http://example.com",
+      "href": "http://example.com/foo/",
+      "raw_origin": "http://example.com",
+      "resolved_origin": "http://example.com",
+      "resolved_href": "http://example.com/foo/",
+      "chrome_origin": "http://example.com",
+      "chrome_href": "http://example.com/foo/"
+    },
+    {
+      "i": 146,
+      "group": "literal-path",
+      "absolute": true,
+      "base": null,
+      "input": "http://example.com/foo/bar/..",
+      "origin": "http://example.com",
+      "href": "http://example.com/foo/",
+      "raw_origin": "http://example.com",
+      "resolved_origin": "http://example.com",
+      "resolved_href": "http://example.com/foo/",
+      "chrome_origin": "http://example.com",
+      "chrome_href": "http://example.com/foo/"
+    },
+    {
+      "i": 147,
+      "group": "literal-path",
+      "absolute": true,
+      "base": null,
+      "input": "http://example.com/foo/bar/../",
+      "origin": "http://example.com",
+      "href": "http://example.com/foo/",
+      "raw_origin": "http://example.com",
+      "resolved_origin": "http://example.com",
+      "resolved_href": "http://example.com/foo/",
+      "chrome_origin": "http://example.com",
+      "chrome_href": "http://example.com/foo/"
+    },
+    {
+      "i": 148,
+      "group": "literal-path",
+      "absolute": true,
+      "base": null,
+      "input": "http://example.com/foo/..bar",
+      "origin": "http://example.com",
+      "href": "http://example.com/foo/..bar",
+      "raw_origin": "http://example.com",
+      "resolved_origin": "http://example.com",
+      "resolved_href": "http://example.com/foo/..bar",
+      "chrome_origin": "http://example.com",
+      "chrome_href": "http://example.com/foo/..bar"
+    },
+    {
+      "i": 149,
+      "group": "literal-path",
+      "absolute": true,
+      "base": null,
+      "input": "http://example.com/foo/bar/../ton",
+      "origin": "http://example.com",
+      "href": "http://example.com/foo/ton",
+      "raw_origin": "http://example.com",
+      "resolved_origin": "http://example.com",
+      "resolved_href": "http://example.com/foo/ton",
+      "chrome_origin": "http://example.com",
+      "chrome_href": "http://example.com/foo/ton"
+    },
+    {
+      "i": 150,
+      "group": "literal-path",
+      "absolute": true,
+      "base": null,
+      "input": "http://example.com/foo/bar/../ton/../../a",
+      "origin": "http://example.com",
+      "href": "http://example.com/a",
+      "raw_origin": "http://example.com",
+      "resolved_origin": "http://example.com",
+      "resolved_href": "http://example.com/a",
+      "chrome_origin": "http://example.com",
+      "chrome_href": "http://example.com/a"
+    },
+    {
+      "i": 151,
+      "group": "literal-path",
+      "absolute": true,
+      "base": null,
+      "input": "http://example.com/foo/../../..",
+      "origin": "http://example.com",
+      "href": "http://example.com/",
+      "raw_origin": "http://example.com",
+      "resolved_origin": "http://example.com",
+      "resolved_href": "http://example.com/",
+      "chrome_origin": "http://example.com",
+      "chrome_href": "http://example.com/"
+    },
+    {
+      "i": 152,
+      "group": "literal-path",
+      "absolute": true,
+      "base": null,
+      "input": "http://example.com/foo/../../../ton",
+      "origin": "http://example.com",
+      "href": "http://example.com/ton",
+      "raw_origin": "http://example.com",
+      "resolved_origin": "http://example.com",
+      "resolved_href": "http://example.com/ton",
+      "chrome_origin": "http://example.com",
+      "chrome_href": "http://example.com/ton"
+    },
+    {
+      "i": 156,
+      "group": "literal-path",
+      "absolute": true,
+      "base": null,
+      "input": "http://example.com////../..",
+      "origin": "http://example.com",
+      "href": "http://example.com//",
+      "raw_origin": "http://example.com",
+      "resolved_origin": "http://example.com",
+      "resolved_href": "http://example.com//",
+      "chrome_origin": "http://example.com",
+      "chrome_href": "http://example.com//"
+    },
+    {
+      "i": 157,
+      "group": "literal-path",
+      "absolute": true,
+      "base": null,
+      "input": "http://example.com/foo/bar//../..",
+      "origin": "http://example.com",
+      "href": "http://example.com/foo/",
+      "raw_origin": "http://example.com",
+      "resolved_origin": "http://example.com",
+      "resolved_href": "http://example.com/foo/",
+      "chrome_origin": "http://example.com",
+      "chrome_href": "http://example.com/foo/"
+    },
+    {
+      "i": 158,
+      "group": "literal-path",
+      "absolute": true,
+      "base": null,
+      "input": "http://example.com/foo/bar//..",
+      "origin": "http://example.com",
+      "href": "http://example.com/foo/bar/",
+      "raw_origin": "http://example.com",
+      "resolved_origin": "http://example.com",
+      "resolved_href": "http://example.com/foo/bar/",
+      "chrome_origin": "http://example.com",
+      "chrome_href": "http://example.com/foo/bar/"
+    },
+    {
+      "i": 160,
+      "group": "percent-and-unicode-path",
+      "absolute": true,
+      "base": null,
+      "input": "http://example.com/%20foo",
+      "origin": "http://example.com",
+      "href": "http://example.com/%20foo",
+      "raw_origin": "http://example.com",
+      "resolved_origin": "http://example.com",
+      "resolved_href": "http://example.com/%20foo",
+      "chrome_origin": "http://example.com",
+      "chrome_href": "http://example.com/%20foo"
+    },
+    {
+      "i": 165,
+      "group": "percent-and-unicode-path",
+      "absolute": true,
+      "base": null,
+      "input": "http://example.com/foo%41%7a",
+      "origin": "http://example.com",
+      "href": "http://example.com/foo%41%7a",
+      "raw_origin": "http://example.com",
+      "resolved_origin": "http://example.com",
+      "resolved_href": "http://example.com/foo%41%7a",
+      "chrome_origin": "http://example.com",
+      "chrome_href": "http://example.com/foo%41%7a"
+    },
+    {
+      "i": 174,
+      "group": "percent-and-unicode-path",
+      "absolute": true,
+      "base": null,
+      "input": "http://example.com/你好你好",
+      "origin": "http://example.com",
+      "href": "http://example.com/%E4%BD%A0%E5%A5%BD%E4%BD%A0%E5%A5%BD",
+      "raw_origin": "http://example.com",
+      "resolved_origin": "http://example.com",
+      "resolved_href": "http://example.com/%E4%BD%A0%E5%A5%BD%E4%BD%A0%E5%A5%BD",
+      "chrome_origin": "http://example.com",
+      "chrome_href": "http://example.com/%E4%BD%A0%E5%A5%BD%E4%BD%A0%E5%A5%BD"
+    },
+    {
+      "i": 184,
+      "group": "percent-and-unicode-path",
+      "absolute": true,
+      "base": null,
+      "input": "http://www/foo%2Ehtml",
+      "origin": "http://www",
+      "href": "http://www/foo%2Ehtml",
+      "raw_origin": "http://www",
+      "resolved_origin": "http://www",
+      "resolved_href": "http://www/foo%2Ehtml",
+      "chrome_origin": "http://www",
+      "chrome_href": "http://www/foo%2Ehtml"
+    },
+    {
+      "i": 339,
+      "group": "idn",
+      "absolute": true,
+      "base": "http://other.com/",
+      "input": "http://你好你好",
+      "origin": "http://xn--6qqa088eba",
+      "href": "http://xn--6qqa088eba/",
+      "raw_origin": "http://xn--6qqa088eba",
+      "resolved_origin": "http://xn--6qqa088eba",
+      "resolved_href": "http://xn--6qqa088eba/",
+      "chrome_origin": "http://xn--6qqa088eba",
+      "chrome_href": "http://xn--6qqa088eba/"
+    },
+    {
+      "i": 340,
+      "group": "idn",
+      "absolute": true,
+      "base": null,
+      "input": "https://faß.ExAmPlE/",
+      "origin": "https://xn--fa-hia.example",
+      "href": "https://xn--fa-hia.example/",
+      "raw_origin": "https://xn--fa-hia.example",
+      "resolved_origin": "https://xn--fa-hia.example",
+      "resolved_href": "https://xn--fa-hia.example/",
+      "chrome_origin": "https://xn--fa-hia.example",
+      "chrome_href": "https://xn--fa-hia.example/"
+    },
+    {
+      "i": 590,
+      "group": "ipv4",
+      "absolute": true,
+      "base": null,
+      "input": "http://127.0.0.1:10100/relative_import.html",
+      "origin": "http://127.0.0.1:10100",
+      "href": "http://127.0.0.1:10100/relative_import.html",
+      "raw_origin": "http://127.0.0.1:10100",
+      "resolved_origin": "http://127.0.0.1:10100",
+      "resolved_href": "http://127.0.0.1:10100/relative_import.html",
+      "chrome_origin": "http://127.0.0.1:10100",
+      "chrome_href": "http://127.0.0.1:10100/relative_import.html"
+    },
+    {
+      "i": 623,
+      "group": "ipv4",
+      "absolute": true,
+      "base": "http://other.com/",
+      "input": "http://1.2.3.4/",
+      "origin": "http://1.2.3.4",
+      "href": "http://1.2.3.4/",
+      "raw_origin": "http://1.2.3.4",
+      "resolved_origin": "http://1.2.3.4",
+      "resolved_href": "http://1.2.3.4/",
+      "chrome_origin": "http://1.2.3.4",
+      "chrome_href": "http://1.2.3.4/"
+    },
+    {
+      "i": 74,
+      "group": "ipv6",
+      "absolute": true,
+      "base": "http://example.org/foo/bar",
+      "input": "http://[2001::1]",
+      "origin": "http://[2001::1]",
+      "href": "http://[2001::1]/",
+      "raw_origin": "http://[2001::1]",
+      "resolved_origin": "http://[2001::1]",
+      "resolved_href": "http://[2001::1]/",
+      "chrome_origin": "http://[2001::1]",
+      "chrome_href": "http://[2001::1]/"
+    },
+    {
+      "i": 78,
+      "group": "ipv6",
+      "absolute": true,
+      "base": "http://example.org/foo/bar",
+      "input": "http://[2001::1]:80",
+      "origin": "http://[2001::1]",
+      "href": "http://[2001::1]/",
+      "raw_origin": "http://[2001::1]",
+      "resolved_origin": "http://[2001::1]",
+      "resolved_href": "http://[2001::1]/",
+      "chrome_origin": "http://[2001::1]",
+      "chrome_href": "http://[2001::1]/"
+    },
+    {
+      "i": 788,
+      "group": "ipv6",
+      "absolute": true,
+      "base": "http://example.net/",
+      "input": "http://[1:0::]",
+      "origin": "http://[1::]",
+      "href": "http://[1::]/",
+      "raw_origin": "http://[1::]",
+      "resolved_origin": "http://[1::]",
+      "resolved_href": "http://[1::]/",
+      "chrome_origin": "http://[1::]",
+      "chrome_href": "http://[1::]/"
+    },
+    {
+      "i": 800,
+      "group": "ipv6",
+      "absolute": true,
+      "base": null,
+      "input": "http://[::]",
+      "origin": "http://[::]",
+      "href": "http://[::]/",
+      "raw_origin": "http://[::]",
+      "resolved_origin": "http://[::]",
+      "resolved_href": "http://[::]/",
+      "chrome_origin": "http://[::]",
+      "chrome_href": "http://[::]/"
+    },
+    {
+      "i": 801,
+      "group": "ipv6",
+      "absolute": true,
+      "base": null,
+      "input": "http://[000:01:02:003:004:5:6:007]",
+      "origin": "http://[0:1:2:3:4:5:6:7]",
+      "href": "http://[0:1:2:3:4:5:6:7]/",
+      "raw_origin": "http://[0:1:2:3:4:5:6:7]",
+      "resolved_origin": "http://[0:1:2:3:4:5:6:7]",
+      "resolved_href": "http://[0:1:2:3:4:5:6:7]/",
+      "chrome_origin": "http://[0:1:2:3:4:5:6:7]",
+      "chrome_href": "http://[0:1:2:3:4:5:6:7]/"
+    },
+    {
+      "i": 802,
+      "group": "ipv6",
+      "absolute": true,
+      "base": null,
+      "input": "http://[A:b:c:DE:fF:0:1:aC]",
+      "origin": "http://[a:b:c:de:ff:0:1:ac]",
+      "href": "http://[a:b:c:de:ff:0:1:ac]/",
+      "raw_origin": "http://[a:b:c:de:ff:0:1:ac]",
+      "resolved_origin": "http://[a:b:c:de:ff:0:1:ac]",
+      "resolved_href": "http://[a:b:c:de:ff:0:1:ac]/",
+      "chrome_origin": "http://[a:b:c:de:ff:0:1:ac]",
+      "chrome_href": "http://[a:b:c:de:ff:0:1:ac]/"
+    },
+    {
+      "i": 803,
+      "group": "ipv6",
+      "absolute": true,
+      "base": null,
+      "input": "http://[1:0:0:2::3:0]",
+      "origin": "http://[1::2:0:0:3:0]",
+      "href": "http://[1::2:0:0:3:0]/",
+      "raw_origin": "http://[1::2:0:0:3:0]",
+      "resolved_origin": "http://[1::2:0:0:3:0]",
+      "resolved_href": "http://[1::2:0:0:3:0]/",
+      "chrome_origin": "http://[1::2:0:0:3:0]",
+      "chrome_href": "http://[1::2:0:0:3:0]/"
+    },
+    {
+      "i": 804,
+      "group": "ipv6",
+      "absolute": true,
+      "base": null,
+      "input": "http://[1:2:3:4:5:6::8]",
+      "origin": "http://[1:2:3:4:5:6:0:8]",
+      "href": "http://[1:2:3:4:5:6:0:8]/",
+      "raw_origin": "http://[1:2:3:4:5:6:0:8]",
+      "resolved_origin": "http://[1:2:3:4:5:6:0:8]",
+      "resolved_href": "http://[1:2:3:4:5:6:0:8]/",
+      "chrome_origin": "http://[1:2:3:4:5:6:0:8]",
+      "chrome_href": "http://[1:2:3:4:5:6:0:8]/"
+    },
+    {
+      "i": 805,
+      "group": "ipv6",
+      "absolute": true,
+      "base": null,
+      "input": "http://[0:0::0:0:8]",
+      "origin": "http://[::8]",
+      "href": "http://[::8]/",
+      "raw_origin": "http://[::8]",
+      "resolved_origin": "http://[::8]",
+      "resolved_href": "http://[::8]/",
+      "chrome_origin": "http://[::8]",
+      "chrome_href": "http://[::8]/"
+    },
+    {
+      "i": 807,
+      "group": "ipv6",
+      "absolute": true,
+      "base": null,
+      "input": "http://[2001::192.168.0.1]",
+      "origin": "http://[2001::c0a8:1]",
+      "href": "http://[2001::c0a8:1]/",
+      "raw_origin": "http://[2001::c0a8:1]",
+      "resolved_origin": "http://[2001::c0a8:1]",
+      "resolved_href": "http://[2001::c0a8:1]/",
+      "chrome_origin": "http://[2001::c0a8:1]",
+      "chrome_href": "http://[2001::c0a8:1]/"
+    },
+    {
+      "i": 24,
+      "group": "relative-path",
+      "absolute": false,
+      "base": "http://example.org/foo/bar",
+      "input": "",
+      "origin": "http://example.org",
+      "href": "http://example.org/foo/bar",
+      "raw_origin": null,
+      "resolved_origin": "http://example.org",
+      "resolved_href": "http://example.org/foo/bar",
+      "chrome_origin": "http://example.org",
+      "chrome_href": "http://example.org/foo/bar"
+    },
+    {
+      "i": 38,
+      "group": "relative-path",
+      "absolute": false,
+      "base": "http://example.org/foo/bar",
+      "input": "/",
+      "origin": "http://example.org",
+      "href": "http://example.org/",
+      "raw_origin": null,
+      "resolved_origin": "http://example.org",
+      "resolved_href": "http://example.org/",
+      "chrome_origin": "http://example.org",
+      "chrome_href": "http://example.org/"
+    },
+    {
+      "i": 107,
+      "group": "relative-path",
+      "absolute": false,
+      "base": "http://example.org/foo/bar",
+      "input": "/a/b/c",
+      "origin": "http://example.org",
+      "href": "http://example.org/a/b/c",
+      "raw_origin": null,
+      "resolved_origin": "http://example.org",
+      "resolved_href": "http://example.org/a/b/c",
+      "chrome_origin": "http://example.org",
+      "chrome_href": "http://example.org/a/b/c"
+    },
+    {
+      "i": 261,
+      "group": "relative-path",
+      "absolute": false,
+      "base": "http://www.example.com/test",
+      "input": "/",
+      "origin": "http://www.example.com",
+      "href": "http://www.example.com/",
+      "raw_origin": null,
+      "resolved_origin": "http://www.example.com",
+      "resolved_href": "http://www.example.com/",
+      "chrome_origin": "http://www.example.com",
+      "chrome_href": "http://www.example.com/"
+    },
+    {
+      "i": 262,
+      "group": "relative-path",
+      "absolute": false,
+      "base": "http://www.example.com/test",
+      "input": "/test.txt",
+      "origin": "http://www.example.com",
+      "href": "http://www.example.com/test.txt",
+      "raw_origin": null,
+      "resolved_origin": "http://www.example.com",
+      "resolved_href": "http://www.example.com/test.txt",
+      "chrome_origin": "http://www.example.com",
+      "chrome_href": "http://www.example.com/test.txt"
+    },
+    {
+      "i": 263,
+      "group": "relative-path",
+      "absolute": false,
+      "base": "http://www.example.com/test",
+      "input": ".",
+      "origin": "http://www.example.com",
+      "href": "http://www.example.com/",
+      "raw_origin": null,
+      "resolved_origin": "http://www.example.com",
+      "resolved_href": "http://www.example.com/",
+      "chrome_origin": "http://www.example.com",
+      "chrome_href": "http://www.example.com/"
+    },
+    {
+      "i": 264,
+      "group": "relative-path",
+      "absolute": false,
+      "base": "http://www.example.com/test",
+      "input": "..",
+      "origin": "http://www.example.com",
+      "href": "http://www.example.com/",
+      "raw_origin": null,
+      "resolved_origin": "http://www.example.com",
+      "resolved_href": "http://www.example.com/",
+      "chrome_origin": "http://www.example.com",
+      "chrome_href": "http://www.example.com/"
+    },
+    {
+      "i": 265,
+      "group": "relative-path",
+      "absolute": false,
+      "base": "http://www.example.com/test",
+      "input": "test.txt",
+      "origin": "http://www.example.com",
+      "href": "http://www.example.com/test.txt",
+      "raw_origin": null,
+      "resolved_origin": "http://www.example.com",
+      "resolved_href": "http://www.example.com/test.txt",
+      "chrome_origin": "http://www.example.com",
+      "chrome_href": "http://www.example.com/test.txt"
+    },
+    {
+      "i": 266,
+      "group": "relative-path",
+      "absolute": false,
+      "base": "http://www.example.com/test",
+      "input": "./test.txt",
+      "origin": "http://www.example.com",
+      "href": "http://www.example.com/test.txt",
+      "raw_origin": null,
+      "resolved_origin": "http://www.example.com",
+      "resolved_href": "http://www.example.com/test.txt",
+      "chrome_origin": "http://www.example.com",
+      "chrome_href": "http://www.example.com/test.txt"
+    },
+    {
+      "i": 267,
+      "group": "relative-path",
+      "absolute": false,
+      "base": "http://www.example.com/test",
+      "input": "../test.txt",
+      "origin": "http://www.example.com",
+      "href": "http://www.example.com/test.txt",
+      "raw_origin": null,
+      "resolved_origin": "http://www.example.com",
+      "resolved_href": "http://www.example.com/test.txt",
+      "chrome_origin": "http://www.example.com",
+      "chrome_href": "http://www.example.com/test.txt"
+    },
+    {
+      "i": 268,
+      "group": "relative-path",
+      "absolute": false,
+      "base": "http://www.example.com/test",
+      "input": "../aaa/test.txt",
+      "origin": "http://www.example.com",
+      "href": "http://www.example.com/aaa/test.txt",
+      "raw_origin": null,
+      "resolved_origin": "http://www.example.com",
+      "resolved_href": "http://www.example.com/aaa/test.txt",
+      "chrome_origin": "http://www.example.com",
+      "chrome_href": "http://www.example.com/aaa/test.txt"
+    },
+    {
+      "i": 269,
+      "group": "relative-path",
+      "absolute": false,
+      "base": "http://www.example.com/test",
+      "input": "../../test.txt",
+      "origin": "http://www.example.com",
+      "href": "http://www.example.com/test.txt",
+      "raw_origin": null,
+      "resolved_origin": "http://www.example.com",
+      "resolved_href": "http://www.example.com/test.txt",
+      "chrome_origin": "http://www.example.com",
+      "chrome_href": "http://www.example.com/test.txt"
+    },
+    {
+      "i": 270,
+      "group": "relative-path",
+      "absolute": false,
+      "base": "http://www.example.com/test",
+      "input": "中/test.txt",
+      "origin": "http://www.example.com",
+      "href": "http://www.example.com/%E4%B8%AD/test.txt",
+      "raw_origin": null,
+      "resolved_origin": "http://www.example.com",
+      "resolved_href": "http://www.example.com/%E4%B8%AD/test.txt",
+      "chrome_origin": "http://www.example.com",
+      "chrome_href": "http://www.example.com/%E4%B8%AD/test.txt"
+    },
+    {
+      "i": 33,
+      "group": "relative-query-fragment",
+      "absolute": false,
+      "base": "http://example.org/foo/bar",
+      "input": "#",
+      "origin": "http://example.org",
+      "href": "http://example.org/foo/bar#",
+      "raw_origin": null,
+      "resolved_origin": "http://example.org",
+      "resolved_href": "http://example.org/foo/bar#",
+      "chrome_origin": "http://example.org",
+      "chrome_href": "http://example.org/foo/bar#"
+    },
+    {
+      "i": 34,
+      "group": "relative-query-fragment",
+      "absolute": false,
+      "base": "http://example.org/foo/bar",
+      "input": "#/",
+      "origin": "http://example.org",
+      "href": "http://example.org/foo/bar#/",
+      "raw_origin": null,
+      "resolved_origin": "http://example.org",
+      "resolved_href": "http://example.org/foo/bar#/",
+      "chrome_origin": "http://example.org",
+      "chrome_href": "http://example.org/foo/bar#/"
+    },
+    {
+      "i": 37,
+      "group": "relative-query-fragment",
+      "absolute": false,
+      "base": "http://example.org/foo/bar",
+      "input": "?",
+      "origin": "http://example.org",
+      "href": "http://example.org/foo/bar?",
+      "raw_origin": null,
+      "resolved_origin": "http://example.org",
+      "resolved_href": "http://example.org/foo/bar?",
+      "chrome_origin": "http://example.org",
+      "chrome_href": "http://example.org/foo/bar?"
+    },
+    {
+      "i": 596,
+      "group": "relative-query-fragment",
+      "absolute": false,
+      "base": "http://example.org/foo/bar",
+      "input": "?a=b&c=d",
+      "origin": "http://example.org",
+      "href": "http://example.org/foo/bar?a=b&c=d",
+      "raw_origin": null,
+      "resolved_origin": "http://example.org",
+      "resolved_href": "http://example.org/foo/bar?a=b&c=d",
+      "chrome_origin": "http://example.org",
+      "chrome_href": "http://example.org/foo/bar?a=b&c=d"
+    },
+    {
+      "i": 597,
+      "group": "relative-query-fragment",
+      "absolute": false,
+      "base": "http://example.org/foo/bar",
+      "input": "??a=b&c=d",
+      "origin": "http://example.org",
+      "href": "http://example.org/foo/bar??a=b&c=d",
+      "raw_origin": null,
+      "resolved_origin": "http://example.org",
+      "resolved_href": "http://example.org/foo/bar??a=b&c=d",
+      "chrome_origin": "http://example.org",
+      "chrome_href": "http://example.org/foo/bar??a=b&c=d"
+    },
+    {
+      "i": 64,
+      "group": "relative-network-path",
+      "absolute": false,
+      "base": "http://example.org/foo/bar",
+      "input": "//foo/bar",
+      "origin": "http://foo",
+      "href": "http://foo/bar",
+      "raw_origin": null,
+      "resolved_origin": "http://foo",
+      "resolved_href": "http://foo/bar",
+      "chrome_origin": "http://foo",
+      "chrome_href": "http://foo/bar"
+    },
+    {
+      "i": 272,
+      "group": "relative-network-path",
+      "absolute": false,
+      "base": "http://www.example.com/test",
+      "input": "//www.example2.com",
+      "origin": "http://www.example2.com",
+      "href": "http://www.example2.com/",
+      "raw_origin": null,
+      "resolved_origin": "http://www.example2.com",
+      "resolved_href": "http://www.example2.com/",
+      "chrome_origin": "http://www.example2.com",
+      "chrome_href": "http://www.example2.com/"
+    }
+  ]
+}

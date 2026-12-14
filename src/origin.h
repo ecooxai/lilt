@@ -10,6 +10,7 @@ typedef struct {
     guint64 document_id;
     char tuple[320];
 } LiltOrigin;
+gboolean origin_authority(const char *url,char *out,gsize limit);
 void origin_init(LiltOrigin *out,const char *url);
 gboolean origin_same(const LiltOrigin *a,const LiltOrigin *b);
 gboolean origin_allows(const LiltOrigin *site,const char *url);

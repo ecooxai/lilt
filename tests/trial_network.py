@@ -40,6 +40,9 @@ def form(n,other):
     if n=="nonclassic":code='<script type="module" src="/other.js"></script><script async src="/other.js"></script>'
     if n in ("denied-media","fresh-a","fresh-b","same"):code=f'<script src="/{n}.js"></script>'
     if n=="wrong-document":mime="application/xhtml+xml"
+    if n.startswith("read-"):
+        header += "; connect-src 'none'" if n=="read-policy" else "; connect-src 'self'"
+        code=f'<script src="/{n}.js"></script>'
     return BASE+code.encode()+b"</body>",mime,header
 
 class Handler(BaseHTTPRequestHandler):
@@ -57,7 +60,39 @@ class Handler(BaseHTTPRequestHandler):
               "fresh-b.js":b'document.title=typeof globalThis.privateFixture;',
               "same.js":('if(window.origin==="'+host+'")document.title="correct origin";').encode(),
               "denied-media.js":b'navigator.mediaDevices.getUserMedia({video:true}).catch(e=>document.title=e.name);'}
-        if name in code:body=code[name]
+        if name.startswith("read-") and name.endswith(".js"):
+            js={
+                "read-json.js":"""const r=await fetch('/data?check=A%20B&k=%2B#drop');
+                    if(r.status!==200||!r.ok||r.redirected||r.bodyUsed||r.headers.get("Content-Type")!=="application/json")throw Error("metadata");
+                    const value=await r.json(); if(!r.bodyUsed)throw Error("unconsumed");
+                    try{await r.text()}catch(e){document.title="ok:"+value.test+":"+e.name}""",
+                "read-spelling.js":"""const suffix='/echo/%41%2e%7a?q=%41%2b%25',r=await fetch(suffix+'#ignore');
+                    if(r.url!==window.origin+suffix)throw Error('url');document.title='wire:'+await r.text();""",
+                "read-chain.js":"""const x=await fetch('./message'),y=await fetch('/redirect-message');
+                    if(!x.redirected&&y.redirected&&y.url===window.origin+'/message')
+                    document.title='good:'+await x.text()+':'+await y.text();""",
+                "read-cross.js":"await fetch('"+other+"/other-data');",
+                "read-outside.js":"await fetch('/outside-data');",
+                "read-policy.js":"await fetch('/no-request');",
+                "read-size.js":"await fetch('/large');",
+                "read-post.js":"await fetch('/no-request',{method:'POST'});",
+                "read-missing.js":"const x=await fetch('/gone');document.title=x.ok+':'+x.status+':'+await x.text();",
+                "read-syntax.js":"await (await fetch('/malformed')).json();",
+                "read-batch.js":"""const all=await Promise.allSettled(Array.from({length:9},()=>fetch('/unit')));
+                  if(all.slice(0,8).every(x=>x.status==='fulfilled')&&all[8].status==='rejected')document.title='8 reads, 1 refusal';""",
+                "read-credential.js":"""await fetch(window.origin.replace('://','://fixture@')+'/no-request');"""
+            }
+            body=("(async()=>{"+js[name]+"})().catch(e=>{document.title=e.name})").encode()
+        elif name=="data?check=A%20B&k=%2B":mime="application/json";body=b'{"test":7}'
+        elif name.startswith("echo/"):mime="text/plain";body=self.path.encode()
+        elif name=="message":mime="text/plain";body=b"hello"
+        elif name=="unit":mime="text/plain";body=b"unit"
+        elif name=="redirect-message":status=302;where="/message";body=b""
+        elif name=="outside-data":status=302;where=other+"/other-data";body=b""
+        elif name=="large":mime="text/plain";body=b"a"*16385
+        elif name=="gone":mime="text/plain";status=404;body=b"not here"
+        elif name=="malformed":mime="application/json";body=b"nothing"
+        elif name in code:body=code[name]
         elif name in ("redirect.js","outside.js"):
             status=302;body=b"";where="/code.js" if name=="redirect.js" else other+"/redirected.js"
         elif name=="missing.js":status=404;body=START
@@ -117,10 +152,12 @@ def exercise(scheme):
             subprocess.run(cmd,env=env,timeout=18,check=True)
             assert len(secondary.requests)==before,"cross-origin server received a request"
             assert "/other.js" not in primary.requests
+            assert "/no-request" not in primary.requests
+            assert primary.requests.count("/unit")==8
             assert primary.requests.count("/code.js")==6,primary.requests
             assert primary.requests.count("/redirect.js")==1 and primary.requests.count("/outside.js")==1
 
 start=time.monotonic()
 exercise("http")
 exercise("https")
-print(f"96 isolated trial documents + production HTTP and TLS negative controls passed in {time.monotonic()-start:.3f}s")
+print(f"144 isolated trial documents + production HTTP and TLS negative controls passed in {time.monotonic()-start:.3f}s")
