@@ -70,7 +70,12 @@ static gboolean drive(gpointer unused){
     case 8:shortcut(a,GDK_KEY_plus,GDK_CONTROL_MASK);break;
     case 9:choose(t,0);g_assert_true(GTK_IS_ENTRY(t->editor));
         gtk_entry_set_text(GTK_ENTRY(t->editor),"second");g_signal_emit_by_name(t->editor,"activate");break;
-    case 10:g_assert_cmpstr(t->doc->title,==,"Submission received");passed=TRUE;
+    case 10:g_assert_cmpstr(t->doc->title,==,"Submission received");choose(t,0);
+        g_assert_true(GTK_IS_TEXT_VIEW(t->editor));
+        gtk_text_buffer_set_text(gtk_text_view_get_buffer(GTK_TEXT_VIEW(t->editor)),"C programming",-1);
+        shortcut(a,GDK_KEY_Return,GDK_CONTROL_MASK);break;
+    case 11:g_assert_cmpstr(t->doc->title,==,"Multiline received");
+        g_assert_true(g_str_has_suffix(t->doc->url,"/search?q=C+programming"));passed=TRUE;
         gtk_widget_destroy(a->window);return G_SOURCE_REMOVE;
     }
     return G_SOURCE_CONTINUE;

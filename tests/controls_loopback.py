@@ -16,7 +16,10 @@ class Handler(BaseHTTPRequestHandler):
             body=(root/"fixture.mp4").read_bytes()
             mime="video/mp4; codecs=avc1.42E01E"
         elif self.path.startswith("/results?"):
-            body=b"<title>Submission received</title><p>Response</p>"
+            body=b"<title>Submission received</title><form action='/search'><textarea name='q'></textarea></form>"
+            mime="text/html"
+        elif self.path=="/search?q=C+programming":
+            body=b"<title>Multiline received</title><p>OK</p>"
             mime="text/html"
         else:self.send_error(404);return
         self.send_response(200);self.send_header("Content-Type",mime)
@@ -34,5 +37,5 @@ with ThreadingHTTPServer(("127.0.0.1",0),Handler) as server:
     server.shutdown()
 assert not p.returncode,(p.returncode,seen)
 assert seen==["/","/results?q=C%2B%2B+%2F+%CE%B1&format=film&cc=yes&mode=search&source=lilt","/",
-"/fixture.mp4","/results?q=second&format=all&source=lilt"],seen
-print(f"11 GUI states, 5 verified requests (no video preload), {time.monotonic()-start:.3f}s")
+"/fixture.mp4","/results?q=second&format=all&source=lilt","/search?q=C+programming"],seen
+print(f"12 GUI states, 6 verified requests (no video preload), {time.monotonic()-start:.3f}s")

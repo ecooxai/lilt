@@ -355,7 +355,7 @@ static void start_edit(Tab *t,Node *n){
     }
     t->editing=n;t->editor=widget;
     gtk_overlay_add_overlay(GTK_OVERLAY(t->overlay),widget);gtk_widget_show(widget);gtk_widget_grab_focus(widget);
-    status(t,field_readonly(n)?"Read-only":"Editing · Esc returns to the page");
+    status(t,field_readonly(n)?"Read-only":kind==FIELD_AREA?"Editing · Ctrl+Enter submits · Esc returns":"Editing · Esc returns to the page");
 }
 #ifdef LILT_MEDIA
 typedef struct {char *owner,*url;} Clip;
@@ -717,7 +717,15 @@ static gboolean keys(GtkWidget *widget,GdkEventKey *e,gpointer data){
     }
     if(gtk_widget_has_focus(a->address))return FALSE;
     if(k==GDK_KEY_Tab||k==GDK_KEY_ISO_Left_Tab)return focus_next(t,(e->state&GDK_SHIFT_MASK)?-1:1);
-    if(t->editor)return FALSE;
+    if(t->editor){
+        if(t->editing&&field_kind(t->editing)==FIELD_AREA&&(k==GDK_KEY_Return||k==GDK_KEY_KP_Enter)&&
+            !(e->state&GDK_SHIFT_MASK)&&((e->state&(GDK_CONTROL_MASK|GDK_META_MASK))||
+               !g_ascii_strcasecmp(attr(t->editing,"role"),"searchbox")||
+               !g_ascii_strcasecmp(attr(t->editing,"role"),"combobox"))){
+            Node *n=t->editing;dismiss_field(t);gtk_widget_grab_focus(t->view);submit_field(t,n);return TRUE;
+        }
+        return FALSE;
+    }
     if(t->focused&&(k==GDK_KEY_space||k==GDK_KEY_Return||k==GDK_KEY_KP_Enter)){
         activate_field(t,t->focused);return TRUE;
     }
