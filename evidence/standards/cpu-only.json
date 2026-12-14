@@ -1,0 +1,32 @@
+{
+  "scope": "CPU-only ordinary desktop display, not native or page-facing WebGPU",
+  "browser_revision": "9eb89c2",
+  "recorded_utc": "2026-12-14T18:05:25.572472+00:00",
+  "sha256": {
+    "build/lilt": "c03b762081d0f02f9f52074230af73e20aeadda20ea5ff76bc47dda79971e9b9",
+    "build/gui-test": "8991aa0de844eb8a32e19ae423f36235cb486ca9122f4f70e7180bbc0363db2b",
+    "tests/cpu_only.sh": "d621ee81e01be04b25830592d633c7123f587b53891a166a1087605378a41f7a",
+    "tests/cpu_only.py": "0b108751c6e61790b9028cc425e80df1bcc48c1a3647df651fdecd39906263a3",
+    "tests/gui.c": "6ae0b5e4a09839300f2f668d5b6610795d00685f577d759555be8ee515cea781"
+  },
+  "method": "Private mount, PID, network and user namespaces. Synthetic page with two CSS bands on private Xvfb; mapped application-owned pixel strip only. No real desktop or devices.",
+  "commands": [
+    "make -s -j3 build/lilt build/gui-test",
+    "sh tests/cpu_only.sh"
+  ],
+  "results": [
+    "/usr/bin/xvfb-run: 24: awk: not found",
+    "No /dev/dri or NVIDIA devices; private Xvfb without GLX/DRI3; no Vulkan ICD",
+    "PASS ['default'] mapped 1120 780 two consecutive exact 96+80 color rows",
+    "PASS ['--gpu'] mapped 1120 780 two consecutive exact 96+80 color rows",
+    "PASS ['--cpu'] mapped 1120 780 two consecutive exact 96+80 color rows",
+    "PASS 15-step Cairo UI, GL initialization failed as expected, tabs/reload/history/find remained live"
+  ],
+  "monitor": {
+    "wall_seconds": 2.739,
+    "peak_sampled_PSS_MiB": 45.24,
+    "artifacts_delta_MiB": 0.0,
+    "flags": []
+  },
+  "limits": "Nested process CPU and I/O accounting incomplete; short run. Do not use these data as a performance benchmark."
+}
