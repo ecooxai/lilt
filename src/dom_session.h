@@ -37,6 +37,7 @@ static int playback_action(JSContext *c,unsigned i,const ScriptPlayback *state){
        !!(state->flags&PLAY_FRAME)!=!!(state->width&&state->height))return -1;
     if(video_attached[i])return 0;
     ScriptPlayback old=playback[i];
+    played_update(i,&old,state);
     playback[i]=*state;
     JSValueConst target=elements[i];
     int first=!(old.flags&PLAY_FRAME),has=!!(state->flags&PLAY_FRAME);

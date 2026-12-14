@@ -140,10 +140,39 @@ build/.media-mode: FORCE_MEDIA
 	@printf '%s\n' '$(MEDIA_ISOLATION)' | cmp -s - $@ || printf '%s\n' '$(MEDIA_ISOLATION)' > $@
 build/media/inline_video.o build/media/player.o build/src/stream.o build/src/scripts.o build/trial-scripts.o: build/.media-mode
 
-.PHONY: test-build smoke
+# The default smoke gate stays serial. The parallel variant reuses every
+# recipe, with distinct temporary X servers per lane and grouped output.
+SMOKE_LANES := core bridge ui media
+ifneq ($(MEDIA_ISOLATION),)
+SMOKE_LANES += decoder timing stages trial-seek trial-start local-seek local-start
+endif
+LILT_TEST_JOBS ?= 6
+.PHONY: test-build smoke parallel-smoke $(addprefix smoke-,$(SMOKE_LANES))
 test-build: all scripts $(TEST_BINS)
 smoke: test-build
 	@mkdir -p tmp
+	+@$(MAKE) --no-print-directory -s -j1 $(addprefix smoke-,$(SMOKE_LANES))
+parallel-smoke: test-build
+	@mkdir -p tmp
+	+@$(MAKE) --no-print-directory -s -j$(LILT_TEST_JOBS) --output-sync=target $(addprefix private-,$(SMOKE_LANES))
+
+private-core: BASE_X=120
+private-bridge: BASE_X=130
+private-ui: BASE_X=140
+private-media: BASE_X=150
+private-decoder: BASE_X=160
+private-timing: BASE_X=170
+private-stages: BASE_X=180
+private-trial-start: BASE_X=190
+private-trial-seek: BASE_X=200
+private-local-start: BASE_X=210
+private-local-seek: BASE_X=220
+private-%:
+	+@env NO_AT_BRIDGE=1 SDL_AUDIODRIVER=dummy LP_NUM_THREADS=2 \
+	  xvfb-run -a -n $(BASE_X) -s "-screen 0 1280x900x24 +extension GLX" \
+	  $(MAKE) --no-print-directory -s smoke-$*
+
+smoke-core:
 	./build/check
 	./build/wire-check
 	./build/gui-test
@@ -151,41 +180,52 @@ smoke: test-build
 	./build/gl-test
 	/usr/bin/python3 tests/check_ua.py
 	sh tests/script.sh
+	/usr/bin/python3 tests/controls_loopback.py
+smoke-bridge:
 	/usr/bin/python3 tests/dom_script.py
 	/usr/bin/python3 tests/trial_network.py
+smoke-ui:
 	./build/live-test
 	./build/controls
 	/usr/bin/python3 tests/record_page.py
+smoke-media:
 	sh media/tests/run.sh
 	sh media/tests/grant.sh
 	sh media/tests/clips.sh
 	sh media/tests/player.sh $(MEDIA_ISOLATION)
 	sh media/tests/player-audio.sh $(MEDIA_ISOLATION)
-ifneq ($(MEDIA_ISOLATION),)
+ifeq ($(MEDIA_ISOLATION),)
+	sh media/tests/inline-video.sh
+	sh media/tests/stream-audio.sh
+else
+smoke-decoder:
+	sh media/codec_probe/check.sh
 	sh media/tests/isolated.sh
 	sh media/mse/check.sh
 	sh media/timeline/check.sh
 	sh media/dual/check.sh
 	sh media/dual/timing.sh
+smoke-timing:
 	sh media/incremental/check.sh
 	sh media/incremental/presenter.sh
 	sh media/splitprogress/check.sh
 	sh media/replay/check.sh
+smoke-stages:
 	/usr/bin/python3 tests/mse.py --gui
 	/usr/bin/python3 tests/trial_gtk.py
+smoke-trial-start:
 	/usr/bin/python3 tests/trial_prefix.py
 	/usr/bin/python3 tests/trial_prefix.py --split
+smoke-trial-seek:
 	/usr/bin/python3 tests/trial_prefix.py --seek
 	/usr/bin/python3 tests/trial_prefix.py --seek --split
+smoke-local-start:
 	LILT_ISOLATED_SMOKE=1 /usr/bin/python3 tests/local_prefix.py
 	LILT_ISOLATED_SMOKE=1 /usr/bin/python3 tests/local_prefix.py --split
+smoke-local-seek:
 	LILT_ISOLATED_SMOKE=1 /usr/bin/python3 tests/local_prefix.py --seek
 	LILT_ISOLATED_SMOKE=1 /usr/bin/python3 tests/local_prefix.py --split --seek
-else
-	sh media/tests/inline-video.sh
-	sh media/tests/stream-audio.sh
 endif
-	/usr/bin/python3 tests/controls_loopback.py
 # Explicit opt-in diagnostic only. Never part of the local smoke gate.
 build/youtube-controls: tests/youtube_controls.c src/browser.c $(APP_SUPPORT) src/lilt.h
 	@mkdir -p build

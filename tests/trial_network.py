@@ -137,7 +137,8 @@ class Handler(BaseHTTPRequestHandler):
               media.src=URL.createObjectURL(source);
               let pending=2;
               function load(kind) {
-                const stream=source.addSourceBuffer(kind+'/FORMAT');
+                const codec=kind==='audio' ? 'ACODEC' : 'VCODEC';
+                const stream=source.addSourceBuffer(kind+'/FORMAT; codecs="'+codec+'"');
                 let part=0;
                 const advance=async()=>{
                   if(part===4){if(--pending===0)source.endOfStream();return;}
@@ -151,7 +152,8 @@ class Handler(BaseHTTPRequestHandler):
               }
               source.onsourceopen=()=>{load('video');load('audio');};
               source.onsourceended=()=>{document.title='paired:FORMAT';};"""
-            body=source.replace('FORMAT',fmt).encode()
+            video,audio=('avc1.42E01E','mp4a.40.2') if fmt=='mp4' else ('vp9','opus')
+            body=source.replace('FORMAT',fmt).replace('VCODEC',video).replace('ACODEC',audio).encode()
         elif name.startswith('track-'):
             _,fmt,kind,part=name.split('-')
             data=TRACKS[fmt][kind];i=int(part);mime=kind+'/'+fmt
@@ -162,7 +164,7 @@ class Handler(BaseHTTPRequestHandler):
               const tag=document.getElementById('media');
               tag.src=URL.createObjectURL(source);
               source.onsourceopen=()=>{
-                const queue=source.addSourceBuffer('video/FORMAT');
+                const queue=source.addSourceBuffer('video/FORMAT; codecs="VCODEC,ACODEC"');
                 let part=0;
                 const pump=async()=>{
                   if(part===4){source.endOfStream();return;}
@@ -176,7 +178,8 @@ class Handler(BaseHTTPRequestHandler):
                 pump().catch(e=>document.title=e.name);
               };
               source.onsourceended=()=>{document.title=source.readyState+':FORMAT';};"""
-            body=source.replace('FORMAT',fmt).encode()
+            video,audio=('avc1.42E01E','mp4a.40.2') if fmt=='mp4' else ('vp9','opus')
+            body=source.replace('FORMAT',fmt).replace('VCODEC',video).replace('ACODEC',audio).encode()
         elif name.startswith("media-"):
             _,fmt,number=name.split("-")
             data=SAMPLES[fmt];i=int(number);mime='video/'+fmt

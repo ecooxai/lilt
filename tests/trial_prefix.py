@@ -102,6 +102,10 @@ def site(folder,fmt,paired=False,seek=False):
           landings++;
           if(display.seeking||display.seekable.length!==1||display.seekable.start(0)!==0||
              display.seekable.end(0)<1.25||earlier.end(0)>0.7)throw Error('seek bounds');
+          if(landings===1){
+            const seen=display.played;
+            if(seen.length!==1||seen.end(0)>.7||seen.end(0)<=seen.start(0))throw Error('seek counted as played');
+          }
           if(landings===2){
             if(!display.paused||Math.abs(display.currentTime-.25)>.001)throw Error('seek pause');
             show('Rewound')

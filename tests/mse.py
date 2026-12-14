@@ -20,6 +20,10 @@ def make_page(dir, name, action=False, dual=False, network=False):
     arr='' if network else ','.join(str(x) for x in b)
     mime='  Video/MP4 ; Codecs="avc1.42E01E,mp4a.40.2"  ' if name=='mp4' else 'video/webm; codecs="vp9,opus"'
     audio_type='audio/mp4; codecs="mp4a.40.2"' if name=='mp4' else 'audio/webm; codecs="opus"'
+    if dual and network:
+        # ISO and WebM video containers can declare sole audio tracks.
+        # Existing local coverage continues to use audio/mp4 and audio/webm.
+        audio_type=audio_type.replace('audio/', 'video/')+'; variant="demux;2"'
     if dual:
         mime='video/mp4; codecs="avc1.42E01E"' if name=='mp4' else 'video/webm; codecs="vp9"'
     s="""<!doctype html><html lang=en><meta charset=utf-8><title>Segment lab</title>
@@ -32,12 +36,15 @@ def make_page(dir, name, action=False, dual=False, network=False):
       const type='MIME',audioType='SOUND',dual=DUAL,tracks=dual?2:1;
       const src=new MediaSource(),element=document.getElementById('screen');
       if(!MediaSource.isTypeSupported(type)||MediaSource.isTypeSupported('image/png'))throw Error('type');
+      if(MediaSource.isTypeSupported('video/webm')||element.canPlayType('video/webm')!=='maybe')throw Error('codec required');
       if(element.canPlayType(type)!=='probably'||src.readyState!=='closed')throw Error('initial');
       if(!element.paused || !Number.isNaN(element.duration) || element.currentTime || element.ended ||
          element.readyState || element.seeking || element.videoWidth || element.videoHeight)throw Error('preload');
       let pieces=0,notifications=0,entered=0,abortCount=0;
       let loaded=0,starts=0,playing=0,stops=0,progress=0,seeks=0,seekDone=0,sound=0;
       let denied=0,settled=0;
+      const initialPlayed=element.played;
+      if(initialPlayed.length||!Number.isNaN(src.duration))throw Error('initial media state');
       const status=document.getElementById('status');
       function checkEvent(e){
         if(e.target!==element||e.bubbles||e.cancelable)throw Error('event target');
@@ -68,7 +75,11 @@ def make_page(dir, name, action=False, dual=False, network=False):
         show(element.paused?'paused':'playing');
       };
       element.onended=e=>{
-        checkEvent(e);if(element.ended&&element.paused&&progress>=4)show('ended');
+        checkEvent(e);
+        const played=element.played;
+        if(initialPlayed.length||played.length!==1||played.start(0)>.25||played.end(0)<1.6||
+           played.end(0)>2.2)throw Error('played snapshot');
+        if(element.ended&&element.paused&&progress>=4)show('ended');
       };
       const bytes=new Uint8Array([ARRAY]);
       const url=URL.createObjectURL(src);
@@ -90,6 +101,7 @@ def make_page(dir, name, action=False, dual=False, network=False):
       }
       src.addEventListener('sourceended',()=>{
         const last=ranges();
+        if(!Number.isFinite(src.duration)||Math.abs(src.duration-2)>.055)throw Error('duration');
         if(!firstEmpty||firstEmpty.length!==0||!firstPiece||firstPiece.end(0)!==pieceEnd||
            pieceEnd<=0||pieceEnd>=1.95||last.length!==1||preEnd!==last.end(0)||
            last.start(0)<0||last.start(0)>.050||Math.abs(last.end(0)-2)>.055)

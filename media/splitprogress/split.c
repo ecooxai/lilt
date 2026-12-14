@@ -24,13 +24,13 @@ LiltSplit *lilt_split_new(const char *video_type,const char *audio_type,
                           gint64 audio_offset_us,GError **err) {
     int muxed=0;
     int vf=lilt_mse_track_kind(video_type,&muxed);
-    int af=lilt_mse_track_kind(audio_type,NULL);
+    int vorbis=0;
+    int af=lilt_mse_track_info(audio_type,NULL,&vorbis);
     if (vf<=0 || muxed || af!=-vf) {
         reject(err,G_IO_ERROR_NOT_SUPPORTED,"Expected separate same-family video and audio.");
         return NULL;
     }
-    g_autofree char *lower=g_ascii_strdown(audio_type,-1);
-    if (strstr(lower,"vorbis")) {
+    if (vorbis) {
         reject(err,G_IO_ERROR_NOT_SUPPORTED,"The incremental WebM track requires Opus.");
         return NULL;
     }

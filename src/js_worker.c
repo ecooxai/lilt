@@ -212,9 +212,11 @@ static JSValue bounding_rect(JSContext *c,JSValueConst self,int argc,JSValueCons
 static void mse_element(JSContext *c,JSValue obj);
 static int init_node(JSContext *c,unsigned i){
     JNode *n=&page.nodes[i];int kind=node_kind(n->name);
-    JSValue o=elements[i]=JS_NewObjectProto(c,kind==9?doc_proto:kind==11?fragment_proto:proto_target);
+    int video=!strcmp(n->name,"video"),audio=!strcmp(n->name,"audio");
+    JSValue o=elements[i]=JS_NewObjectProto(c,kind==9?doc_proto:kind==11?fragment_proto:
+                                           video?video_proto:audio?audio_proto:proto_target);
     if(JS_IsException(o))return -1;
-    if(!strcmp(n->name,"video")){media_video(c,o);mse_element(c,o);}
+    if(video)mse_element(c,o);
     setstr(c,o,"textContent",n->text);
     if(n->field){
         setstr(c,o,"value",n->initial);

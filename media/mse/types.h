@@ -45,10 +45,59 @@ static inline int lilt_mse_vp(const char *s) {
     return n==3 || (fields[3]<=3 && fields[7]<=1);
 }
 
+/* MIME parameters are separated only outside quoted strings. Preserve the
+ * bounded codecs value while tolerating unrelated, well-formed metadata. */
+static inline int lilt_mse_token(char c) {
+    return (c>='0'&&c<='9') || (c>='a'&&c<='z') ||
+        (c && strchr("!#$%&'*+-.^_|~",c)!=NULL);
+}
+static inline char *lilt_mse_codecs(char *p) {
+    char *result=NULL;
+    for (;;) {
+        while (*p==' ' || *p=='\t') ++p;
+        char *key=p;
+        while (lilt_mse_token(*p)) ++p;
+        if (p==key) return NULL;
+        int wanted=p-key==6 && !memcmp(key,"codecs",6);
+        while (*p==' ' || *p=='\t') ++p;
+        if (*p!='=') return NULL;
+        ++p;
+        while (*p==' ' || *p=='\t') ++p;
+        char *start=p,*out=p;
+        if (*p=='"') {
+            ++p;
+            while (*p && *p!='"') {
+                if (*p=='\\') {
+                    ++p;
+                    if (!*p) return NULL;
+                }
+                *out++=*p++;
+            }
+            if (*p!='"') return NULL;
+            ++p;
+        } else {
+            while (lilt_mse_token(*p) || (wanted && *p==',')) ++p;
+            if (p==start) return NULL;
+            out=p;
+        }
+        while (*p==' ' || *p=='\t') ++p;
+        if (*p && *p!=';') return NULL;
+        int done=!*p;
+        if (!done) ++p;
+        if (wanted) {
+            if (result || out==start) return NULL;
+            *out=0;
+            result=start;
+        }
+        if (done) return result;
+    }
+}
+
 /* A positive family describes a video or muxed buffer, a negative family
  * an audio-only buffer. One means ISO BMFF, two means WebM. Framing alone
  * cannot distinguish tracks. The isolated demux worker verifies them. */
-static inline int lilt_mse_track_kind(const char *type, int *muxed) {
+static inline int lilt_mse_track_info(const char *type, int *muxed, int *vorbis) {
+    if (vorbis) *vorbis=0;
     if (muxed) *muxed=0;
     if (!type) return 0;
     char buf[LILT_MSE_MAX_TYPE+1];
@@ -66,17 +115,8 @@ static inline int lilt_mse_track_kind(const char *type, int *muxed) {
     int kind=!strcmp(mime,"video/mp4") || !strcmp(mime,"audio/mp4") ? 1 :
              !strcmp(mime,"video/webm") || !strcmp(mime,"audio/webm") ? 2 : 0;
     if (!kind || !params) return sound ? -kind : kind;
-    char *values=strchr(params,'=');
+    char *values=lilt_mse_codecs(params);
     if (!values) return 0;
-    *values++=0;
-    if (strcmp(lilt_mse_trim(params),"codecs")) return 0;
-    values=lilt_mse_trim(values);
-    if (*values=='"') {
-        size_t len=strlen(values);
-        if (len<2 || values[len-1]!='"') return 0;
-        values[len-1]=0;
-        ++values;
-    }
     int video=0, audio=0;
     while (values) {
         char *next=strchr(values,',');
@@ -84,14 +124,23 @@ static inline int lilt_mse_track_kind(const char *type, int *muxed) {
         const char *s=lilt_mse_trim(values);
         if (kind==1 ? lilt_mse_avc(s) : lilt_mse_vp(s)) ++video;
         else if (kind==1 ? !strcmp(s,"mp4a.40.2") :
-                 (!strcmp(s,"opus") || !strcmp(s,"vorbis"))) ++audio;
+                 (!strcmp(s,"opus") || !strcmp(s,"vorbis"))) {
+            if (vorbis && !strcmp(s,"vorbis")) *vorbis=1;
+            ++audio;
+        }
         else return 0;
         if (video>1 || audio>1) return 0;
         values=next;
     }
-    if (sound) return !video && audio==1 ? -kind : 0;
+    /* A video container may carry a single encoded audio track. This is
+     * still audio-only; never treat that declaration as a video stream. */
+    if (!video && audio==1) return -kind;
+    if (sound) return 0;
     if (muxed) *muxed=video && audio;
     return video==1 ? kind : 0;
+}
+static inline int lilt_mse_track_kind(const char *type,int *muxed) {
+    return lilt_mse_track_info(type,muxed,NULL);
 }
 static inline int lilt_mse_type_kind(const char *type) {
     int family=lilt_mse_track_kind(type,NULL);

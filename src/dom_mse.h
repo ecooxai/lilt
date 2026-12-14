@@ -141,12 +141,23 @@ static JSValue mse_type(JSContext *c,JSValueConst obj,int argc,JSValueConst *arg
     size_t n=0;const char *type=JS_ToCStringLen(c,&n,argv[0]);if(!type)return JS_EXCEPTION;
     int ok=n>0&&n<=LILT_MSE_MAX_TYPE&&!memchr(type,0,n)&&lilt_mse_track_kind(type,NULL)!=0;
     int precise=ok&&strchr(type,';');
+    /* canPlayType may say maybe for an undecorated container. SourceBuffer
+     * creation must have a supported, explicit codec configuration. */
+    if(!key&&!precise)ok=0;
     JS_FreeCString(c,type);
     return key?JS_NewString(c,ok?(precise?"probably":"maybe"):""):JS_NewBool(c,ok);
 }
 static JSValue mse_method(JSContext *c,JSValueConst obj,int argc,JSValueConst *argv,int key){
     if(!identical(obj,mse.object))return JS_ThrowTypeError(c,"Expected MediaSource");
     if(key==0)return JS_NewString(c,mse.state==2?"ended":mse.state==1?"open":"closed");
+    if(key==4){
+        gint64 end=-1;
+        for(unsigned i=0;i<mse.count;i++){
+            const LiltRanges *r=track_ranges(&mse.tracks[mse.order[i]]);
+            if(r&&r->count)end=MAX(end,r->ranges[r->count-1].end_us);
+        }
+        return JS_NewFloat64(c,end<0?NAN:(double)end/1000000.);
+    }
     if(key==1){
         JSValue list=JS_NewArray(c);
         if(!JS_IsException(list))for(unsigned i=0;i<mse.count;i++){
@@ -172,7 +183,8 @@ static JSValue mse_method(JSContext *c,JSValueConst obj,int argc,JSValueConst *a
     }
     if(!argc)return JS_ThrowTypeError(c,"A type is required");
     size_t n=0;const char *type=JS_ToCStringLen(c,&n,argv[0]);if(!type)return JS_EXCEPTION;
-    int muxed=0,family=(n>0&&n<=LILT_MSE_MAX_TYPE&&!memchr(type,0,n))?lilt_mse_track_kind(type,&muxed):0;
+    int muxed=0,family=(n>0&&n<=LILT_MSE_MAX_TYPE&&!memchr(type,0,n)&&strchr(type,';'))?
+        lilt_mse_track_kind(type,&muxed):0;
     if(mse.state!=1||mse.failed||!family){
         JS_FreeCString(c,type);return throw_dom(c,"NotSupportedError","Unsupported media type");
     }
@@ -239,9 +251,52 @@ static JSValue mse_new(JSContext *c,JSValueConst obj,int argc,JSValueConst *argv
     mse.object=JS_NewObjectProto(c,ms_proto);
     return JS_DupValue(c,mse.object);
 }
+static JSValue new_media_element(JSContext *c,JSValueConst target,int argc,JSValueConst *argv,int key){
+    (void)target;
+    if(key!=3)return JS_ThrowTypeError(c,"Use document.createElement");
+    JSValue tag=JS_NewString(c,"audio");
+    if(JS_IsException(tag))return JS_EXCEPTION;
+    JSValue audio=create_element(c,ev_doc,1,&tag,0);
+    JS_FreeValue(c,tag);
+    if(JS_IsException(audio))return JS_EXCEPTION;
+    JSValue src=argc?JS_ToString(c,argv[0]):JS_NewString(c,"");
+    if(JS_IsException(src)||JS_SetPropertyStr(c,audio,"src",src)<0){
+        JS_FreeValue(c,audio);return JS_EXCEPTION;
+    }
+    return audio;
+}
+static int media_interfaces(JSContext *c,JSValueConst global){
+    const char *names[]={"HTMLMediaElement","HTMLVideoElement","HTMLAudioElement","Audio"};
+    const char *constants[]={"NETWORK_EMPTY","NETWORK_IDLE","NETWORK_LOADING","NETWORK_NO_SOURCE",
+        "HAVE_NOTHING","HAVE_METADATA","HAVE_CURRENT_DATA","HAVE_FUTURE_DATA","HAVE_ENOUGH_DATA"};
+    media_proto=JS_NewObjectProto(c,proto_target);
+    if(JS_IsException(media_proto))return -1;
+    video_proto=JS_NewObjectProto(c,media_proto);audio_proto=JS_NewObjectProto(c,media_proto);
+    if(JS_IsException(video_proto)||JS_IsException(audio_proto))return -1;
+    media_properties(c,media_proto);
+    media_getset(c,video_proto,"videoWidth",video_method,4,0);
+    media_getset(c,video_proto,"videoHeight",video_method,5,0);
+    for(int k=0;k<4;k++){
+        JSValue proto=k==0?media_proto:k==1?video_proto:audio_proto;
+        JSValue ctor=JS_NewCFunctionMagic(c,new_media_element,names[k],0,JS_CFUNC_constructor_magic,k);
+        if(JS_IsException(ctor))return -1;
+        if(k<3){
+            if(JS_SetConstructor(c,ctor,proto)<0){JS_FreeValue(c,ctor);return -1;}
+            web_label(c,global,proto,names[k]);
+        }else if(JS_DefinePropertyValueStr(c,ctor,"prototype",JS_DupValue(c,proto),0)<0){
+            JS_FreeValue(c,ctor);return -1;
+        }
+        if(k==0)for(int i=0;i<9;i++){
+            media_number(c,proto,constants[i],i<4?i:i-4);
+            media_number(c,ctor,constants[i],i<4?i:i-4);
+        }
+        if(JS_SetPropertyStr(c,global,names[k],ctor)<0)return -1;
+    }
+    return 0;
+}
 static int mse_begin(JSContext *c,JSValueConst global){
     mse.attached=-1;
-    if(ranges_begin(c,global))return -1;
+    if(ranges_begin(c,global)||media_interfaces(c,global))return -1;
     if(!page.mse_allowed)return 0;
     ms_proto=JS_NewObjectProto(c,proto_target);sb_proto=JS_NewObjectProto(c,proto_target);
     JSValue ctor=JS_NewCFunctionMagic(c,mse_new,"MediaSource",0,JS_CFUNC_constructor_magic,0);
@@ -250,6 +305,7 @@ static int mse_begin(JSContext *c,JSValueConst global){
        JS_SetConstructor(c,buffer,sb_proto)<0){JS_FreeValue(c,ctor);JS_FreeValue(c,buffer);return -1;}
     method(c,ctor,"isTypeSupported",mse_type,1,0);
     media_getset(c,ms_proto,"readyState",mse_method,0,0);
+    media_getset(c,ms_proto,"duration",mse_method,4,0);
     media_getset(c,ms_proto,"sourceBuffers",mse_method,1,0);
     media_getset(c,ms_proto,"activeSourceBuffers",mse_method,1,0);
     method(c,ms_proto,"endOfStream",mse_method,0,2);
@@ -263,6 +319,7 @@ static int mse_begin(JSContext *c,JSValueConst global){
     return 0;
 }
 static void mse_stop(JSContext *c){
+    JS_FreeValue(c,media_proto);JS_FreeValue(c,video_proto);JS_FreeValue(c,audio_proto);
     JS_FreeValue(c,mse.play_promise);
     for(int i=0;i<2;i++)JS_FreeValue(c,mse.play_handlers[i]);
     for(int i=0;i<2;i++){

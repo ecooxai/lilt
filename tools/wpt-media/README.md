@@ -71,3 +71,13 @@ checks, eight valid MP4 checks and both video initial states. The closed
 duration and two audio initial states were inconclusive. Codec matches
 must not be counted as decoder coverage; keep support declarations tied
 to actual supported formats.
+
+### Stateful media candidate 65dc82c1
+
+Against the same manifest, 57/64 strict offline media checks passed (Chrome
+64/64). The three former vacuous matches now assert actual numeric initial
+states. All 48 **separate custom** empty TimeRanges checks passed, including
+video.played and audio.buffered/played/seekable. Empty audio state is not
+evidence of standalone HTML audio playback. Seven remaining MIME mismatches
+are not advertised simply because another browser supports them. Decoder
+evidence for actual fixture codecs is under media/codec_probe/.

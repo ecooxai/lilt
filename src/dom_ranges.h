@@ -80,4 +80,28 @@ static JSValue mse_buffered(JSContext *c,int id,int64_t fallback){
     if(!second||!lilt_ranges_intersect(first,second,&joint))return video_ranges(c,fallback);
     return ranges_snapshot(c,&joint);
 }
+/* Record only confirmed playback movement. A seek, stall or other
+ * discontinuity is not a played interval. Ranges are kept sorted, merging
+ * adjacent and overlapping playback, and bounded per element. */
+static LiltRanges played_intervals[NODES];
+static JSValue played_snapshot(JSContext *c,int id){
+    return ranges_snapshot(c,&played_intervals[id]);
+}
+static void played_update(unsigned id,const ScriptPlayback *old,const ScriptPlayback *now){
+    LiltRanges *r=&played_intervals[id];
+    if(!(now->flags&PLAY_FRAME)){r->count=0;return;}
+    if(!(old->flags&PLAY_FRAME)||(old->flags&(PLAY_PAUSED|PLAY_SEEKING|PLAY_WAITING|PLAY_ENDED|PLAY_ERROR))||
+       (now->flags&(PLAY_SEEKING|PLAY_ERROR))||now->pts_us<=old->pts_us)return;
+    gint64 lo=old->pts_us,hi=now->pts_us;
+    guint a=0;
+    while(a<r->count&&r->ranges[a].end_us<lo)a++;
+    guint b=a;
+    while(b<r->count&&r->ranges[b].start_us<=hi){
+        lo=MIN(lo,r->ranges[b].start_us);hi=MAX(hi,r->ranges[b].end_us);b++;
+    }
+    if(b==a&&r->count==LILT_TIMELINE_MAX_RANGES)return;
+    memmove(r->ranges+a+1,r->ranges+b,(r->count-b)*sizeof(r->ranges[0]));
+    r->ranges[a]=(LiltTimeRange){lo,hi};
+    r->count=r->count-(b-a)+1;
+}
 #endif

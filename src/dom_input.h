@@ -152,9 +152,12 @@ static int video_source(int id){
  * changes even when later appends, decoder updates or seeks occur. */
 static JSValue video_ranges(JSContext *c,int64_t until);
 static JSValue mse_buffered(JSContext *c,int id,int64_t fallback);
+static JSValue played_snapshot(JSContext *c,int id);
+static JSValue media_proto,video_proto,audio_proto;
 static JSValue video_method(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int key){
     int id=node_id(self);
-    if(id<0||strcmp(page.nodes[id].name,"video"))return JS_ThrowTypeError(c,"Expected a video");
+    int audio=id>=0&&!strcmp(page.nodes[id].name,"audio");
+    if(id<0||(!audio&&strcmp(page.nodes[id].name,"video")))return JS_ThrowTypeError(c,"Expected a media element");
     int k=video_attached[id]-1;
     ScriptPlayback *p=&playback[id];
     int active=(p->flags&PLAY_FRAME)&&k<0;
@@ -176,6 +179,7 @@ static JSValue video_method(JSContext *c,JSValueConst self,int argc,JSValueConst
         case 100:{
             if(!argc||JS_IsNull(argv[0])||JS_IsUndefined(argv[0]))video_attached[id]=0;
             else {
+                if(audio)return throw_dom(c,"NotSupportedError","Audio stream attachment is not available");
                 if(playback_owns_src(id)||active)
                     return throw_dom(c,"InvalidStateError","The video already has a media source");
                 int at=stream_idx(argv[0]);
@@ -211,21 +215,20 @@ static JSValue video_method(JSContext *c,JSValueConst self,int argc,JSValueConst
             if(active&&(p->flags&PLAY_PROGRESSIVE)&&!(p->flags&PLAY_ENDED))
                 return JS_NewInt32(c,(p->flags&(PLAY_SEEKING|PLAY_WAITING))?2:3);
             return JS_NewInt32(c,(active||video_source(id))?4:0);
-        case 10:return JS_NewBool(c,(p->flags&PLAY_MUTED)||!active);
+        case 10:return JS_NewBool(c,(p->flags&PLAY_MUTED)||(!active&&!audio));
         case 11:return JS_NewBool(c,p->flags&PLAY_SEEKING);
         case 12:return JS_NewInt32(c,(p->flags&PLAY_ERROR)?3:(active||video_source(id))?1:0);
         case 13:return mse_buffered(c,id,active?p->buffered_us:0);
         case 14:return video_ranges(c,active?p->buffered_us:0);
+        case 15:return played_snapshot(c,id);
     }
     return JS_UNDEFINED;
 }
-static void media_video(JSContext *c,JSValue obj){
+static void media_properties(JSContext *c,JSValue obj){
     media_getset(c,obj,"srcObject",video_method,0,1);
     media_getset(c,obj,"paused",video_method,1,0);
-    media_getset(c,obj,"videoWidth",video_method,4,0);
-    media_getset(c,obj,"videoHeight",video_method,5,0);
-    const char *props[]={"currentTime","duration","ended","readyState","muted","seeking","networkState","buffered","seekable"};
-    for(int i=0;i<9;i++)media_getset(c,obj,props[i],video_method,i+6,i==0);
+    const char *props[]={"currentTime","duration","ended","readyState","muted","seeking","networkState","buffered","seekable","played"};
+    for(int i=0;i<10;i++)media_getset(c,obj,props[i],video_method,i+6,i==0);
     method(c,obj,"play",video_method,0,2);
     method(c,obj,"pause",video_method,0,3);
 }
