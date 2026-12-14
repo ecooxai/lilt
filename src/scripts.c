@@ -15,20 +15,22 @@ static void set_attr(Node *n,const char *k,const char *v){
     if(!n->attr)n->attr=g_hash_table_new_full(g_str_hash,g_str_equal,g_free,g_free);
     g_hash_table_replace(n->attr,g_strdup(k),g_strdup(v));
 }
-static gboolean allowed_data(const char *key){
-    if(!g_str_has_prefix(key,"data-")&&!g_str_has_prefix(key,"aria-")&&strcmp(key,"title")&&strcmp(key,"role"))return FALSE;
-    for(const char *c=key;*c;c++)if(!g_ascii_isalnum(*c)&&*c!='-'&&*c!='_'&&*c!='.')return FALSE;
-    return TRUE;
-}
+static const char *script_names[]={"id","class","style","media"};
 static void save_attributes(Node *n,JNode *o){
     if(!n->attr)return;
+    for(int k=0;k<4;k++)if(g_hash_table_contains(n->attr,script_names[k]))o->present|=1u<<k;
+    /* Prefer the small writable presentation subset. Other initial attributes
+     * are read-only to the host even if changed in the JS realm. */
     GHashTableIter iter;gpointer k,v;unsigned i=0;
-    g_hash_table_iter_init(&iter,n->attr);
-    while(i<EXTRA_ATTRS&&g_hash_table_iter_next(&iter,&k,&v)){
-        JAttr *a=&o->attrs[i];
-        if(!allowed_data(k)||strlen(k)>=sizeof a->name||strlen(v)>=sizeof a->value)continue;
-        store_string(a->name,sizeof a->name,k);store_string(a->value,sizeof a->value,v);
-        a->present=1;i++;
+    for(int writable=1;writable>=0;writable--){
+        g_hash_table_iter_init(&iter,n->attr);
+        while(i<EXTRA_ATTRS&&g_hash_table_iter_next(&iter,&k,&v)){
+            JAttr *a=&o->attrs[i];
+            if(script_data_name(k)!=writable||strlen(k)>=sizeof a->name||strlen(v)>=sizeof a->value)continue;
+            if(!strcmp(k,"id")||!strcmp(k,"class")||!strcmp(k,"style")||!strcmp(k,"media"))continue;
+            store_string(a->name,sizeof a->name,k);store_string(a->value,sizeof a->value,v);
+            a->present=1;i++;
+        }
     }
 }
 static void save_geometry(Document *doc,ScriptPage *p){
@@ -120,7 +122,8 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
         for(guint k=0;k<EXTRA_ATTRS;k++){
             const JAttr *a=&n->attrs[k];
             if(!valid(a->name,sizeof a->name)||!valid(a->value,sizeof a->value)||
-               ((*a->name||a->present)&&!allowed_data(a->name)))return FALSE;
+               ((*a->name||a->present)&&!script_data_name(a->name)&&
+                (i>=page->count||memcmp(a,&before->attrs[k],sizeof *a))))return FALSE;
         }
         if(i<page->count){
             if(n->index!=before->index||strcmp(before->name,n->name))return FALSE;
@@ -157,14 +160,18 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
         }
         for(guint k=0;k<EXTRA_ATTRS;k++){
             const JAttr *a=&changed->attrs[k];
-            if(!*a->name)continue;
+            if(!*a->name||!script_data_name(a->name))continue;
             if(a->present)set_attr(target,a->name,a->value);
             else if(target->attr)g_hash_table_remove(target->attr,a->name);
         }
-        if(tag(target,"style")&&strcmp(before->media,changed->media))set_attr(target,"media",changed->media);
-        if(strcmp(before->id,changed->id))set_attr(target,"id",changed->id);
-        if(strcmp(before->style,changed->style))set_attr(target,"style",changed->style);
-        if(strcmp(before->classes,changed->classes))set_attr(target,"class",changed->classes);
+        const char *was[]={before->id,before->classes,before->style,before->media};
+        const char *now[]={changed->id,changed->classes,changed->style,changed->media};
+        for(int k=0;k<4;k++){
+            if(k==3&&!tag(target,"style"))continue;
+            if(changed->present&(1u<<k)){
+                if(!(before->present&(1u<<k))||strcmp(was[k],now[k]))set_attr(target,script_names[k],now[k]);
+            }else if((before->present&(1u<<k))&&target->attr)g_hash_table_remove(target->attr,script_names[k]);
+        }
     }
     for(guint k=0;k<pending;k++)unlink_node(nodes[order[k]]);
     for(guint k=0;k<pending;k++){

@@ -2,14 +2,20 @@
 #define LILT_SCRIPT_WIRE_H
 /* Host and isolated interpreter share a fixed, bounded native-endian ABI. */
 #include <stdint.h>
-#define SCRIPT_ABI 0x4c4c0004U
+#include <string.h>
+static inline int script_data_name(const char *key){
+    if(strncmp(key,"data-",5)&&strncmp(key,"aria-",5)&&strcmp(key,"title")&&strcmp(key,"role"))return 0;
+    for(const char *c=key;*c;c++)if(!((*c>='a'&&*c<='z')||(*c>='0'&&*c<='9')||*c=='-'||*c=='_'||*c=='.'))return 0;
+    return 1;
+}
+#define SCRIPT_ABI 0x4c4c0005U
 #define ORIGINAL_ROOT UINT32_MAX
 #define DETACHED (UINT32_MAX-1)
 enum { NODES=256, PROGRAM=131072, SCRIPT_LIMIT=24, TITLE=1024, TEXT=2048, INLINE_CSS=1024 };
 enum { EXTRA_ATTRS=6 };
 typedef struct {char name[48],value[192];uint8_t present;} JAttr;
 typedef struct {
-    uint32_t index,parent,order;
+    uint32_t index,parent,order,present;
     JAttr attrs[EXTRA_ATTRS];
     double x,y,w,h,cw,ch;
     char name[64], id[128], classes[256], media[128];

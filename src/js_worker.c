@@ -91,26 +91,6 @@ static int descendant(unsigned idx,unsigned root){
 }
 static void setstr(JSContext *c,JSValue obj,const char *key,const char *text);
 static int property(JSContext *c,JSValue v,const char *key,char *out,size_t cap);
-static JSValue find_node(JSContext *ctx,JSValueConst self,int argc,JSValueConst *argv,int mode){
-    if(argc<1)return JS_ThrowTypeError(ctx,"Expected a selector");
-    const char *s=JS_ToCString(ctx,argv[0]);if(!s)return JS_EXCEPTION;
-    int all=mode>=2,root=node_id(self);JSValue result=all?JS_NewArray(ctx):JS_NULL;unsigned idx=0;
-    for(unsigned i=0;i<page.count;i++){
-        JNode *n=&page.nodes[i];
-        if(n->name[0]=='#'||(root>=0?!descendant(i,(unsigned)root):!connected(i)))continue;
-        char id[128]={0},cls[256]={0};
-        if(property(ctx,elements[i],"id",id,sizeof id)<0||property(ctx,elements[i],"className",cls,sizeof cls)<0){
-            JS_FreeValue(ctx,result);JS_FreeCString(ctx,s);return JS_EXCEPTION;
-        }
-        int yes=mode==0?*s&&!strcmp(s,id):mode==3?!strcasecmp(s,n->name)||!strcmp(s,"*"):mode==4?has_class(cls,s):
-            (*s=='#'?s[1]&&!strcmp(s+1,id):*s=='.'?has_class(cls,s+1):!strcasecmp(s,n->name)||!strcmp(s,"*"));
-        if(yes){
-            if(all)JS_SetPropertyUint32(ctx,result,idx++,JS_DupValue(ctx,elements[i]));
-            else{result=JS_DupValue(ctx,elements[i]);break;}
-        }
-    }
-    JS_FreeCString(ctx,s);return result;
-}
 static void setstr(JSContext *c,JSValue obj,const char *key,const char *text){
     JS_SetPropertyStr(c,obj,key,JS_NewString(c,text));
 }
@@ -131,29 +111,33 @@ static void method(JSContext *c,JSValue o,const char *key,JSCFunctionMagic *fn,i
     JS_SetPropertyStr(c,o,key,JS_NewCFunctionMagic(c,fn,key,nargs,JS_CFUNC_generic_magic,mode));
 }
 #include "dom_events.h"
-static void selectors(JSContext *c,JSValue o,int document){
-    static const char *keys[]={"getElementById","querySelector","querySelectorAll","getElementsByTagName","getElementsByClassName"};
-    for(int i=document?0:1;i<5;i++)method(c,o,keys[i],find_node,1,i);
-}
+#include "dom_attrs.h"
+#include "dom_selector.h"
 static JSValue child_access(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
     (void)argc;(void)argv;
     int id=node_id(self);if(id<0)return JS_NULL;
     JNode *n=&page.nodes[id];
-    if(mode==0)return n->parent<page.count?JS_DupValue(c,elements[n->parent]):JS_NULL;
+    if(mode==0||mode==8)return n->parent<page.count?JS_DupValue(c,elements[n->parent]):JS_NULL;
     if(mode==1)return JS_NewBool(c,connected((unsigned)id));
     if(mode==2){
         JSValue text=JS_GetPropertyStr(c,self,"textContent");
         const char *s=JS_ToCString(c,text);int nonempty=s&&*s;JS_FreeCString(c,s);JS_FreeValue(c,text);
         if(nonempty)return JS_GetPropertyStr(c,self,"__text");
     }
-    JSValue found=mode==3?JS_NewArray(c):JS_NULL;unsigned idx=0,best=UINT32_MAX;
-    for(unsigned i=0;i<page.count;i++){
-        JNode *k=&page.nodes[i];
-        if(k->parent!=(unsigned)id||(k->name[0]=='#'&&mode!=2))continue;
-        if(mode==3)JS_SetPropertyUint32(c,found,idx++,JS_DupValue(c,elements[i]));
-        else if(k->order<best){JS_FreeValue(c,found);found=JS_DupValue(c,elements[i]);best=k->order;}
+    Selector *tree=calloc(1,sizeof *tree);
+    if(!tree||!sel_tree(tree,id)){free(tree);return JS_ThrowRangeError(c,"Child traversal budget exceeded");}
+    JSValue found=JS_NULL;
+    if(mode==3){
+        found=JS_NewArray(c);unsigned k=0;
+        for(int j=tree->first[id];j>=0;j=tree->next[j])
+            if(JS_SetPropertyUint32(c,found,k++,JS_DupValue(c,elements[j]))<0){JS_FreeValue(c,found);found=JS_EXCEPTION;break;}
+    }else{
+        int index=mode==5?tree->last[id]:mode==6?tree->prev[id]:mode==7?tree->next[id]:tree->first[id];
+        if(mode==2)for(unsigned j=0;j<page.count;j++)if(page.nodes[j].parent==(unsigned)id&&
+            (index<0||page.nodes[j].order<page.nodes[index].order))index=(int)j;
+        if(index>=0)found=JS_DupValue(c,elements[index]);
     }
-    return found;
+    free(tree);return found;
 }
 static JSValue proxy_text(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode,JSValue *bound){
     (void)self;
@@ -187,30 +171,6 @@ static JSValue append_or_remove(JSContext *c,JSValueConst self,int argc,JSValueC
     }
     return JS_UNDEFINED;
 }
-static JSValue data_attr(JSContext *c,JSValueConst self,const char *key,JSValueConst *argv,int mode){
-    int id=node_id(self);if(id<0)return JS_ThrowTypeError(c,"Not an element");
-    JNode *n=&page.nodes[id];
-    unsigned at=EXTRA_ATTRS,spare=EXTRA_ATTRS;
-    for(unsigned i=0;i<EXTRA_ATTRS;i++){
-        if(!strcasecmp(n->attrs[i].name,key)){at=i;break;}
-        if(!*n->attrs[i].name&&spare==EXTRA_ATTRS)spare=i;
-    }
-    int present=at!=EXTRA_ATTRS&&n->attrs[at].present;
-    if(mode==3)return JS_NewBool(c,present);
-    if(mode==0)return present?JS_NewString(c,n->attrs[at].value):JS_NULL;
-    if(mode==2){if(present)n->attrs[at].present=0;return JS_UNDEFINED;}
-    if(at==EXTRA_ATTRS)at=spare;
-    if(at==EXTRA_ATTRS||strlen(key)>=sizeof n->attrs[at].name)
-        return JS_ThrowRangeError(c,"Too many attributes");
-    size_t len=0;const char *value=JS_ToCStringLen(c,&len,argv[1]);
-    if(!value)return JS_EXCEPTION;
-    if(len>=sizeof n->attrs[at].value||memchr(value,0,len)){
-        JS_FreeCString(c,value);return JS_ThrowRangeError(c,"Invalid attribute");
-    }
-    for(size_t k=0;k<=strlen(key);k++)n->attrs[at].name[k]=(char)tolower((unsigned char)key[k]);
-    memcpy(n->attrs[at].value,value,len+1);n->attrs[at].present=1;JS_FreeCString(c,value);
-    return JS_UNDEFINED;
-}
 static JSValue bounding_rect(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
     (void)argc;(void)argv;(void)mode;
     int id=node_id(self);if(id<0)return JS_ThrowTypeError(c,"Not an element");
@@ -224,39 +184,17 @@ static JSValue bounding_rect(JSContext *c,JSValueConst self,int argc,JSValueCons
     for(unsigned i=0;i<8;i++)JS_SetPropertyStr(c,o,keys[i],JS_NewFloat64(c,vals[i]));
     return o;
 }
-static JSValue attr_op(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
-    if(argc<(mode==1?2:1))return JS_ThrowTypeError(c,"Missing attribute");
-    const char *k=JS_ToCString(c,argv[0]);if(!k)return JS_EXCEPTION;
-    if(!strncasecmp(k,"data-",5)||!strncasecmp(k,"aria-",5)||!strcasecmp(k,"title")||!strcasecmp(k,"role")){
-        JSValue v=data_attr(c,self,k,argv,mode);JS_FreeCString(c,k);return v;
-    }
-    const char *key=!strcasecmp(k,"class")?"className":!strcasecmp(k,"id")?"id":!strcasecmp(k,"style")?"cssText":!strcasecmp(k,"media")?"media":NULL;
-    JS_FreeCString(c,k);
-    if(!key)return mode==0?JS_NULL:mode==3?JS_FALSE:JS_UNDEFINED;
-    JSValue target=!strcmp(key,"cssText")?JS_GetPropertyStr(c,self,"style"):JS_DupValue(c,self);
-    if(JS_IsException(target))return JS_EXCEPTION;
-    JSValue result=JS_UNDEFINED;
-    if(mode==0)result=JS_GetPropertyStr(c,target,key);
-    else if(mode==3){
-        JSValue v=JS_GetPropertyStr(c,target,key);
-        result=JS_NewBool(c,JS_ToBool(c,v));JS_FreeValue(c,v);
-    }else{
-        JSValue v=mode==1?JS_ToString(c,argv[1]):JS_NewString(c,"");
-        if(JS_IsException(v)||JS_SetPropertyStr(c,target,key,v)<0)result=JS_EXCEPTION;
-    }
-    JS_FreeValue(c,target);return result;
-}
 #include "cssom.h"
 #include "dom_tokens.h"
 static int init_node(JSContext *c,unsigned i){
     JNode *n=&page.nodes[i];JSValue o=elements[i]=JS_NewObjectProto(c,proto_target);
     if(JS_IsException(o))return -1;
-    if(!strcmp(n->name,"style"))setstr(c,o,"media",n->media);
-    setstr(c,o,"id",n->id);setstr(c,o,"className",n->classes);setstr(c,o,"textContent",n->text);
+    setstr(c,o,"textContent",n->text);
     char upper[64]={0};for(size_t j=0;j<sizeof upper;j++)upper[j]=n->name[j]>='a'&&n->name[j]<='z'?n->name[j]-32:n->name[j];
     setstr(c,o,"tagName",upper);setstr(c,o,"nodeName",n->name[0]=='#'?"#text":upper);
     JS_SetPropertyStr(c,o,"nodeType",JS_NewInt32(c,n->name[0]=='#'?3:1));
-    JSValue style=JS_NewObjectProto(c,style_proto);setstr(c,style,"cssText",n->style);
+    JSValue style=JS_NewObjectProto(c,style_proto);
+    if(JS_IsException(style)||attr_init(c,i,o,style)){JS_FreeValue(c,style);return -1;}
     JS_SetPropertyStr(c,o,"style",style);
     token_lists[i]=JS_NewObjectProto(c,token_proto);
     JS_DefinePropertyValueStr(c,o,"classList",JS_DupValue(c,token_lists[i]),JS_PROP_ENUMERABLE|JS_PROP_CONFIGURABLE);
@@ -265,8 +203,9 @@ static int init_node(JSContext *c,unsigned i){
     JS_DefinePropertyGetSet(c,leaf,key,JS_NewCFunctionData(c,proxy_text,0,0,1,&o),
        JS_NewCFunctionData(c,proxy_text,1,1,1,&o),JS_PROP_ENUMERABLE);JS_FreeAtom(c,key);
     JS_SetPropertyStr(c,o,"__text",leaf);
-    static const char *props[]={"parentNode","isConnected","firstChild","children","firstElementChild"};
-    for(int k=0;k<5;k++){
+    static const char *props[]={"parentNode","isConnected","firstChild","children","firstElementChild","lastElementChild",
+                                "previousElementSibling","nextElementSibling","parentElement"};
+    for(int k=0;k<9;k++){
         JSAtom attr=JS_NewAtom(c,props[k]);
         JS_DefinePropertyGetSet(c,o,attr,JS_NewCFunctionMagic(c,child_access,props[k],0,JS_CFUNC_generic_magic,k),JS_UNDEFINED,JS_PROP_ENUMERABLE);
         JS_FreeAtom(c,attr);
@@ -279,8 +218,6 @@ static int init_node(JSContext *c,unsigned i){
     const char *metrics[]={"offsetLeft","offsetTop","offsetWidth","offsetHeight","clientWidth","clientHeight"};
     const double sizes[]={n->x,n->y,n->w,n->h,n->cw,n->ch};
     for(unsigned i=0;i<6;i++)JS_DefinePropertyValueStr(c,o,metrics[i],JS_NewFloat64(c,round(sizes[i])),JS_PROP_ENUMERABLE);
-    method(c,o,"hasAttribute",attr_op,1,3);
-    method(c,o,"getAttribute",attr_op,1,0);method(c,o,"setAttribute",attr_op,2,1);method(c,o,"removeAttribute",attr_op,1,2);
     return 0;
 }
 static JSValue create_element(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
@@ -304,6 +241,7 @@ static int collect(JSContext *c,JSValue doc){
     if(property(c,doc,"title",page.title,TITLE)<0)return -1;
     for(unsigned i=0;i<page.count;i++){
         JNode *n=&page.nodes[i];JSValue o=elements[i];
+        if(attr_flush(i))return -1;
         if(!strcmp(n->name,"style")&&property(c,o,"media",n->media,sizeof n->media)<0)return -1;
         if(property(c,o,"id",n->id,sizeof n->id)<0)return -1;
         if(property(c,o,"textContent",n->text,TEXT)<0)return -1;
@@ -388,7 +326,7 @@ int main(void){
     for(unsigned i=0;i<page.count;i++){
         JNode *n=&page.nodes[i];
         for(unsigned k=0;k<EXTRA_ATTRS;k++)if(n->attrs[k].name[47]||n->attrs[k].value[191])return 2;
-        if(n->name[63]||n->id[127]||n->media[127]||n->classes[255]||n->style[INLINE_CSS-1]||n->text[TEXT-1])return 2;
+        if(n->present>15||n->name[63]||n->id[127]||n->media[127]||n->classes[255]||n->style[INLINE_CSS-1]||n->text[TEXT-1])return 2;
     }
     JSRuntime *rt=JS_NewRuntime();if(!rt)return 3;
     JS_SetCanBlock(rt,0);
