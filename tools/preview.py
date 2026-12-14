@@ -48,9 +48,11 @@ if mode=="status":sys.exit(0 if show(s) else 1)
 if not run("xdpyinfo").strip():raise SystemExit("Display :100 unavailable")
 if "--preview-sites" not in run(str(exe),"--help"):raise SystemExit("Build lacks the verified preview entry point.")
 sha=hashlib.sha256(exe.read_bytes()).hexdigest()
+helper=exe.with_name("lilt-js")
+helper_sha=hashlib.sha256(helper.read_bytes()).hexdigest() if helper.exists() else None
 revision=run("git","rev-parse","--short","HEAD").strip()
 if s and owned(s):
-    if mode=="start" or sha==s["sha"]:sys.exit(0 if show(s) else 1)
+    if mode=="start" or (sha==s["sha"] and helper_sha==s.get("helper_sha")):sys.exit(0 if show(s) else 1)
     matched=window(s["pid"])
     if not matched or not owned(s):raise SystemExit("No matching mapped preview to close")
     # Ask the exact owned X11 client to shut down through WM_DELETE_WINDOW.
@@ -82,7 +84,7 @@ with (out/"lilt.log").open("w") as log:
     child=subprocess.Popen([str(exe),"--preview-sites"],env=env,stdin=subprocess.DEVNULL,stdout=log,stderr=log,start_new_session=True)
 s=process(child.pid)
 if not s or s["token"]!=env["LILT_PREVIEW_ID"]:raise SystemExit("Could not verify new process")
-s.update(revision=revision,sha=sha)
+s.update(revision=revision,sha=sha,helper_sha=helper_sha)
 temp=out/"state.new";temp.write_text(json.dumps(s));temp.replace(state)
 for _ in range(60):
     if child.poll() is not None:raise SystemExit("Lilt exited before mapping")
