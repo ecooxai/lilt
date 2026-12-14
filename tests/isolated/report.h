@@ -12,7 +12,35 @@ static const char *const diagnostic_names[]={
 };
 _Static_assert(sizeof diagnostic_names/sizeof diagnostic_names[0]<=240,"API vocabulary");
 
-static unsigned near_api(const char *s,size_t n,size_t cursor){
+/* Prefer a direct lexical receiver of .prototype at this call site. Never
+ * expose strings, page-defined names, JS values or source positions. */
+static int api_identifier(char c){return g_ascii_isalnum(c)||c=='_'||c=='$';}
+static unsigned receiver_api(const char *s,size_t n,size_t cursor){
+    if(cursor>n||n<11)return 0;
+    size_t lo=cursor>30?cursor-30:0,hi=cursor+18<n?cursor+18:n,dist=12;
+    unsigned found=0;
+    for(size_t i=lo;i+10<=n&&i<hi;i++){
+        if(i==0||s[i]!='.'||memcmp(s+i,".prototype",10)||(i+10<n&&api_identifier(s[i+10])))continue;
+        size_t start=i;
+        while(start>0&&i-start<32&&api_identifier(s[start-1]))start--;
+        if(start==i||!g_ascii_isupper(s[start])||(start&&api_identifier(s[start-1])))continue;
+        size_t d=cursor<start?start-cursor:cursor>i+10?cursor-i-10:0;
+        if(d>=dist)continue;
+        for(unsigned k=0;k<G_N_ELEMENTS(diagnostic_names);k++){
+            const char *entry=diagnostic_names[k];
+            if(i-start==strlen(entry)&&!memcmp(s+start,entry,i-start)){
+                dist=d;found=k+1;break;
+            }
+        }
+    }
+    return found;
+}
+static unsigned near_api(const char *s,size_t n,size_t cursor,int prototype){
+    if(prototype){
+        unsigned key=receiver_api(s,n,cursor);
+        if(key)return key;
+        return 0;
+    }
     if(cursor>n)return 0;
     const size_t lo=cursor>32?cursor-32:0,hi=cursor+18<n?cursor+18:n;
     unsigned best=0;size_t distance=26;
@@ -41,7 +69,7 @@ static unsigned coordinate(const char **p){
     return n;
 }
 static unsigned frame_api(const char *trace,const ScriptPage *document,const ProgramInfo *info,
-                          const char *body,unsigned *frame){
+                          const char *body,unsigned *frame,int prototype){
     const char *p=strchr(trace,'(');
     if(!p||trial_current_program>=document->scripts)return 0;
     ++p;
@@ -74,10 +102,10 @@ static unsigned frame_api(const char *trace,const ScriptPage *document,const Pro
         if((unsigned char)*cur>=0xf0&&column>2)column--;
         cur=g_utf8_next_char(cur);column--;
     }
-    return column==1&&cur<=end?near_api(s,(size_t)(end-s),(size_t)(cur-s)):0;
+    return column==1&&cur<=end?near_api(s,(size_t)(end-s),(size_t)(cur-s),prototype):0;
 }
 static unsigned frame_slot(JSContext *c,JSValueConst exception,const ScriptPage *doc,
-                           const ProgramInfo *info,const char *body,unsigned *kind){
+                           const ProgramInfo *info,const char *body,unsigned *kind,int prototype){
     if(!JS_IsError(c,exception))return 0;
     JSAtom key=JS_NewAtom(c,"stack");
     if(key==JS_ATOM_NULL){JS_FreeValue(c,JS_GetException(c));return 0;}
@@ -91,7 +119,7 @@ static unsigned frame_slot(JSContext *c,JSValueConst exception,const ScriptPage 
         size_t n=0;
         const char *trace=JS_ToCStringLen(c,&n,d.value);
         if(trace){
-            if(n<=32768)slot=frame_api(trace,doc,info,body,kind);
+            if(n<=32768)slot=frame_api(trace,doc,info,body,kind,prototype);
             JS_FreeCString(c,trace);
         }else JS_FreeValue(c,JS_GetException(c));
     }
@@ -104,11 +132,13 @@ static void entry_report(JSContext *c,JSValueConst exception,const char *message
     while(slot<G_N_ELEMENTS(trial_metrics->reports)&&trial_metrics->reports[slot])slot++;
     if(slot>=G_N_ELEMENTS(trial_metrics->reports))return;
     unsigned frame=0,code=entry_family(message);
-    unsigned api=frame_slot(c,exception,doc,info,body,&frame);
+    int prototype=(code==25||code==37||code==39)&&strlen(message)<512&&
+                  strstr(message,"'prototype'")!=NULL;
+    unsigned api=frame_slot(c,exception,doc,info,body,&frame,prototype);
     /* For an absent global or property, prefer an exact quoted, recognized
      * identifier from the standard day-to-day API vocabulary. Never export
      * unrecognized identifiers, snippets, exception values or positions. */
-    if((code==25||code==37||code==39)&&strlen(message)<512){
+    if(!(prototype&&api)&&(code==25||code==37||code==39)&&strlen(message)<512){
         const char *quote=strchr(message,'\'');
         if(quote){
             const char *end=strchr(quote+1,'\'');

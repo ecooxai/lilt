@@ -104,6 +104,13 @@ def tests(cmd,scmd,fixed):
     require(out[:6]==(0,2,2,0,0,2) and hints==[[1,24,'getBoundingClientRect','inline'],
             [2,24,'querySelector','external']],('synthetic diagnosis',out[:7],hints))
     cases['numeric-only labels']=list(out)
+    sample=example(b'<script nonce="Qmx1ZQ==">({}).NotAStandardType.prototype;</script>'+SCRIPT,
+                   policy="script-src 'strict-dynamic' 'nonce-Qmx1ZQ=='")
+    out=probe(BINARY,cmd,fixed[BINARY.name],final(sample,[record(expected,b"({}).HTMLIFrameElement.prototype;")]))
+    hints=explain(out[15:])
+    require(out[:6]==(0,2,2,0,0,2) and hints==[[1,25,'prototype','label only'],
+            [2,25,'HTMLIFrameElement','external']],('receiver diagnosis',out[:7],hints))
+    cases['standard receiver labels']=list(out)
     print('PASS',len(cases),'isolated delivery cases; checked delivery and bounded numeric diagnosis',flush=True)
     require(fixed==pin())
     return raw,cases
