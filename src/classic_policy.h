@@ -35,7 +35,7 @@ static gboolean classic_policy(const char *header){
         else if(!g_ascii_strcasecmp(name,"script-src-elem"))at=2;
         else if(g_ascii_strcasecmp(name,"base-uri")&&g_ascii_strcasecmp(name,"object-src")&&
                 g_ascii_strcasecmp(name,"connect-src")&&g_ascii_strcasecmp(name,"media-src")&&
-                g_ascii_strcasecmp(name,"style-src"))valid=FALSE;
+                g_ascii_strcasecmp(name,"img-src")&&g_ascii_strcasecmp(name,"style-src"))valid=FALSE;
         int protected=0;
         for(int j=1;parts[j];j++)if(*parts[j]){
             if(at>0&&classic_digest(parts[j])){protected++;continue;}

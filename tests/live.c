@@ -271,7 +271,40 @@ static gboolean drive(gpointer unused){
     case 38:
         g_assert_cmpstr(d->title,==,"Permission ended");assert_frame(t,0);
         g_assert_cmpuint(checked_sources(t),==,0);g_assert_false(gtk_widget_get_visible(a->virtual_badge));
-        studio_select(a,1);permit(t,5);phase=48;break;
+        studio_select(a,1);permit(t,5);phase=52;break;
+    case 52:
+        choose(t,1);break;
+    case 53:
+        assert_frame(t,1);
+        new_tab(a,"about:blank");
+        g_assert_cmpuint(d->synthetic_sources,==,0);
+        g_assert_cmpuint(lilt_grant_flags(&t->grant,d->url,t->doc_id),==,0);
+        g_assert_false(gtk_widget_get_visible(a->virtual_badge));
+        break;
+    case 54:{
+        Tab *old=first_page(a);g_assert_true(old!=t);
+        if(old->script_io){phase--;break;}
+        g_assert_cmpstr(old->doc->title,==,"Permission ended");
+        g_assert_true(old->doc->script_hidden);close_tab(NULL,t);break;}
+    case 55:
+        assert_frame(t,0);g_assert_cmpuint(checked_sources(t),==,0);
+        expect(d,"permissions","Camera denied · Microphone denied · Screen denied");
+        permit(t,5);break;
+    case 56:
+        choose(t,1);break;
+    case 57:
+        assert_frame(t,1);set_iconified(a,TRUE);
+        g_assert_cmpuint(d->synthetic_sources,==,0);
+        g_assert_cmpuint(lilt_grant_flags(&t->grant,d->url,t->doc_id),==,0);
+        g_assert_false(gtk_widget_get_visible(a->virtual_badge));break;
+    case 58:
+        g_assert_cmpstr(d->title,==,"Permission ended");
+        g_assert_true(d->script_hidden);set_iconified(a,FALSE);break;
+    case 59:
+        assert_frame(t,0);g_assert_cmpuint(checked_sources(t),==,0);
+        expect(d,"permissions","Camera denied · Microphone denied · Screen denied");
+        g_print("Foreground: input revoked on tab switch and minimize; no automatic restart\n");
+        permit(t,5);phase=48;break;
     case 48:
         choose(t,1);break;
     case 49:

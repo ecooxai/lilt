@@ -3,6 +3,7 @@
 #include "identity.h"
 #include "controls.h"
 #include "resource_budget.h"
+#include "page_source.h"
 #include "worker_io.h"
 #include "raster_wire.h"
 #include "capture_policy.h"
@@ -245,10 +246,41 @@ static Response *request(const char *uri,const char *resource_owner,gsize limit,
 static SoupSession *new_session(void){
     return soup_session_new_with_options("timeout",12u,"user-agent",ua_current(),NULL);
 }
-Response *fetch(const char *url,GCancellable *c,GError **err){
+/* This is an aggregate deadline covering redirects, connection and body
+ * reads. Soup's inactivity timeout alone cannot bound a slow response.
+ * Cancel the child, never its caller or a sibling navigation. */
+static Response *top_request(SoupSession *session,const char *url,const char *owner,
+                             gsize bytes,gint64 timeout,GCancellable *parent,GError **err){
     if(!url){g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_INVALID_ARGUMENT,"Unsupported address");return NULL;}
-    SoupSession *session=new_session();
-    Response *r=request(url,NULL,LILT_MAX_BODY,session,c,err);g_object_unref(session);return r;
+    if(g_cancellable_set_error_if_cancelled(parent,err))return NULL;
+    if(!web(url))return request(url,owner,bytes,session,parent,err);
+    ResourceBudget budget;
+    budget_start(&budget,parent,timeout,bytes,6);
+    Response *r=request_with_origin(url,owner,bytes,session,parent,err,NULL,&budget);
+    if(!budget_finish(&budget)){
+        free_response(r);
+        if(err)g_clear_error(err);
+        if(!g_cancellable_set_error_if_cancelled(parent,err))
+            g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_TIMED_OUT,"Page load deadline reached");
+        return NULL;
+    }
+    if(!r&&err&&!*err)g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_NO_SPACE,"Page load budget exhausted");
+    return r;
+}
+Response *page_open(PageSource *p,const char *url,GCancellable *cancel,GError **err){
+    p->session=new_session();
+    p->response=top_request(p->session,url,NULL,LILT_MAX_BODY,20*G_TIME_SPAN_SECOND,cancel,err);
+    return p->response;
+}
+void page_close(PageSource *p){
+    g_clear_pointer(&p->response,free_response);
+    g_clear_object(&p->session);
+}
+Response *fetch(const char *url,GCancellable *c,GError **err){
+    PageSource p={0};
+    page_open(&p,url,c,err);
+    Response *r=g_steal_pointer(&p.response);
+    page_close(&p);return r;
 }
 Response *fetch_clip(const char *owner,const char *url,GCancellable *cancel,GError **err){
     if(!owner||!url||!safe_child(owner,url)||!clip_source_allowed(owner)){
@@ -321,6 +353,10 @@ static void resources_with_session(Document *doc,GCancellable *c,SoupSession *se
         free_response(r);
     }
     if(budget.cancel)budget_finish(&budget);
+}
+void page_resources(PageSource *p,Document *doc,GCancellable *c){
+    if(!p->session||!p->response||!doc||g_cancellable_is_cancelled(c))return;
+    resources_with_session(doc,c,p->session);
 }
 void load_resources(Document *doc,GCancellable *c){
     SoupSession *session=new_session();soup_session_set_timeout(session,4);

@@ -48,6 +48,7 @@ static void capture(App *a,const char *file){
 #include "trial_actions.h"
 #include "trial_prefix.h"
 #include "trial_hd.h"
+#include "trial_navigation.h"
 #endif
 static gboolean drive(gpointer unused){
     (void)unused;
@@ -70,6 +71,7 @@ static gboolean drive(gpointer unused){
     if(!a)return G_SOURCE_CONTINUE;
     Tab *t=current(a);
 #ifdef LILT_TRIAL_GTK
+    if(loading_css)return drive_navigation(a,t);
     if(receiving)return drive_actions(a,t);
     if(progressive)return drive_prefix(a,t);
     if(high_definition)return drive_hd(a,t);

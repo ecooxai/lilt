@@ -195,9 +195,8 @@ def main():
     if args.seek:
         for marker in ['Pending jump held','Paused red after rewind','Visible replay after EOF']:
             assert p.stdout.count(marker)==2
-    if paired:
-        assert p.stdout.count('Timed PCM before EOF:')==4
-        assert p.stdout.count('Timed PCM ended:')==2
+    assert p.stdout.count('Timed PCM before EOF:')==4
+    assert p.stdout.count('Timed PCM ended:')==2
     if args.vorbis:assert p.stdout.count('Timed PCM ended: 48480 samples')==1
     label='Vorbis GTK: 20 requests, 16 pieces' if args.vorbis else 'split GTK: 20 requests, 16 pieces' if paired else 'progressive GTK: 12 requests, 8 pieces'
     print(f'Private {label}, 4 pre-EOF frames, 2 holds, 2 endings, {time.monotonic()-start:.3f}s')

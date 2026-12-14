@@ -228,6 +228,7 @@ smoke-stages:
 	/usr/bin/python3 tests/mse.py --gui
 	sh media/vorbis/check.sh
 	/usr/bin/python3 tests/trial_gtk.py
+	/usr/bin/python3 tests/trial_navigation.py
 smoke-trial-start:
 	/usr/bin/python3 tests/trial_prefix.py
 	/usr/bin/python3 tests/trial_prefix.py --split

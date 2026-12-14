@@ -1,5 +1,6 @@
 #include "lilt.h"
 #include "document_loader.h"
+#include "page_source.h"
 #include <stdio.h>
 #include "identity.h"
 #include "controls.h"
@@ -298,23 +299,34 @@ static gboolean follow_refresh(gpointer ptr){
     return G_SOURCE_REMOVE;
 }
 static void release_job(gpointer p){Job *j=p;free_document(j->doc);g_free(j->url);g_free(j->automatic_target);g_free(j);}
+#ifndef LILT_TRIAL_GTK
+static Response *open_navigation(PageSource *p,const char *url,GCancellable *cancel,GError **err){
+    return page_open(p,url,cancel,err);
+}
+static void page_scripts(PageSource *p,Document *d,GCancellable *cancel){
+    (void)p;
+    run_gui_scripts(d,cancel);
+}
+#endif
 static void run_job(GTask *task,gpointer origin,gpointer data,GCancellable *cancel){
     (void)origin;Job *j=data;
     /* Synchronous libsoup HTTP/2 still dispatches through the thread-default
      * context. Never let GTK dispatch a worker's transport sources. */
     GMainContext *io=g_main_context_new();
     g_main_context_push_thread_default(io);
-    ua_begin();GError *err=NULL;Response *r=fetch(j->url,cancel,&err);
-    if(r){
+    ua_begin();GError *err=NULL;PageSource page={0};
+    Response *r=open_navigation(&page,j->url,cancel,&err);
+    if(r&&!g_cancellable_is_cancelled(cancel)){
         j->status=(int)r->status;j->doc=document_load(r,cancel,&err);
-        if(j->doc){
+        if(j->doc&&!g_cancellable_is_cancelled(cancel)){
             if(r->status==200)j->automatic_target=document_refresh(j->doc,r->refresh,&j->delay);
-            if(!j->automatic_target||j->delay>0)load_resources(j->doc,cancel);
+            if(!j->automatic_target||j->delay>0)page_resources(&page,j->doc,cancel);
             j->doc->viewport_w=j->width;j->doc->viewport_h=j->height;
-            j->doc->script_hidden=j->initially_hidden;run_gui_scripts(j->doc,cancel);
+            j->doc->script_hidden=j->initially_hidden;
+            if(!g_cancellable_is_cancelled(cancel))page_scripts(&page,j->doc,cancel);
         }
-        free_response(r);
     }
+    page_close(&page);
     ua_end();
     g_main_context_pop_thread_default(io);g_main_context_unref(io);
     if(err)g_task_return_error(task,err);
@@ -1110,6 +1122,9 @@ static void switched(GtkNotebook *book,GtkWidget *panel,guint pos,gpointer data)
         Tab *other=g_object_get_data(G_OBJECT(gtk_notebook_get_nth_page(book,i)),"tab");
         if(!other||other==t)continue;
 #ifdef LILT_MEDIA
+        /* A hidden tab cannot keep a source supplying frames after its
+         * visible stop button disappears. Returning requires a new grant. */
+        if(other->doc&&other->doc->synthetic_sources)unset_input(other);
         if(other->stream)stream_pause(other->stream);
 #endif
         schedule_script(other);
@@ -1121,6 +1136,9 @@ static gboolean window_state(GtkWidget *window,GdkEventWindowState *event,gpoint
     if(!a->alive||!(event->changed_mask&GDK_WINDOW_STATE_ICONIFIED))return FALSE;
     a->minimized=!!(event->new_window_state&GDK_WINDOW_STATE_ICONIFIED);
     Tab *t=current(a);
+#ifdef LILT_MEDIA
+    if(a->minimized&&t&&t->doc&&t->doc->synthetic_sources)unset_input(t);
+#endif
     if(t)schedule_script(t);
     return FALSE;
 }

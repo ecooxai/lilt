@@ -3,7 +3,8 @@
 /* These callbacks run only in the parent GTK process. The worker can neither
  * open a permission dialog nor supply a permission, path, or document ID. */
 static gboolean eligible_tab(Tab *t){
-    return t&&!t->closed&&t->app->alive&&t->doc&&t->doc->session&&
+    return t&&!t->closed&&t->app->alive&&!t->app->minimized&&current(t->app)==t&&
+           t->doc&&t->doc->session&&
            !t->cancel&&enable_local_scripts&&g_str_has_prefix(t->doc->url,"file:///");
 }
 static guint checked_sources(Tab *t){
