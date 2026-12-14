@@ -21,16 +21,18 @@ def pieces(data,fmt):
     assert all(16<len(x)<=16384 for x in out)
     return out
 
-def site(folder,fmt,paired=False,seek=False):
+def site(folder,fmt,paired=False,seek=False,vorbis=False):
     path=folder/(('video.' if paired else 'segments.')+fmt)
     data=path.read_bytes()
     parts=pieces(data,fmt)
     mime='video/mp4; codecs="avc1.42E01E,mp4a.40.2"' if fmt=='mp4' else 'video/webm; codecs="vp9,opus"'
     audio=[]
     if paired:
-        audio=pieces((folder/('audio.'+fmt)).read_bytes(),fmt)
+        voice=folder/('vorbis.webm' if vorbis else 'audio.'+fmt)
+        audio=pieces(voice.read_bytes(),fmt)
         mime='video/mp4; codecs=avc1.42c00a' if fmt=='mp4' else 'video/webm; codecs=vp9'
         sound='audio/mp4; codecs=mp4a.40.2' if fmt=='mp4' else 'audio/webm; codecs=opus'
+        if vorbis:sound='audio/webm; codecs=vorbis'
     script="""
     const display=document.getElementById('screen'),button=document.getElementById('play');
     const source=new MediaSource();
@@ -94,6 +96,18 @@ def site(folder,fmt,paired=False,seek=False):
             ['ffprobe','-v','error','-select_streams','v:0','-read_intervals','%+#1',
              '-show_entries','packet=pts_time','-of','csv=p=0',str(path)],
             timeout=4,text=True).strip().split(',')[0])
+        if vorbis:
+            # Keep the oracle independent of the script parser: a Vorbis
+            # priming block outputs no samples. Use the first decoded PCM PTS.
+            import json
+            probe=json.loads(subprocess.check_output(
+                ['ffprobe','-v','error','-select_streams','a:0','-read_intervals','%+#4',
+                 '-show_entries','frame=best_effort_timestamp_time,nb_samples','-of','json',str(voice)],
+                timeout=4,text=True))
+            timed=[x for x in probe['frames'] if x['nb_samples']>0]
+            first_pts=max(first_pts,float(timed[0]['best_effort_timestamp_time']))
+            assert 0<first_pts<.05
+            print('First independent audio/video overlap:',first_pts,flush=True)
         assert 0<=first_pts<=0.05
         script=script.replace("button.onclick=()=>{","""
         let jumps=0,landings=0,earlier;
@@ -150,22 +164,25 @@ def main():
     opts=argparse.ArgumentParser()
     opts.add_argument('--split',action='store_true')
     opts.add_argument('--seek',action='store_true')
-    args=opts.parse_args();paired=args.split
+    opts.add_argument('--vorbis',action='store_true',help='replace split Opus with a synthetic Vorbis track')
+    args=opts.parse_args();paired=args.split or args.vorbis
     start=time.monotonic()
     with ExitStack() as stack:
-        folder=Path(stack.enter_context(tempfile.TemporaryDirectory(prefix='dual-prefix-' if paired else 'mse-prefix-',dir='tmp')))
-        subprocess.run(['sh','media/dual/fixtures.sh' if paired else 'media/mse/fixtures.sh',str(folder)],check=True,timeout=18)
+        tag='dual-codec-prefix-' if args.vorbis else 'dual-prefix-' if paired else 'mse-prefix-'
+        source='codec_probe' if args.vorbis else 'dual' if paired else 'mse'
+        folder=Path(stack.enter_context(tempfile.TemporaryDirectory(prefix=tag,dir='tmp')))
+        subprocess.run(['sh','media/'+source+'/fixtures.sh',str(folder)],check=True,timeout=18)
         tls=test_context(folder.resolve());ports=[];servers=[]
         for fmt in ('mp4','webm'):
             server=stack.enter_context(ThreadingHTTPServer(('127.0.0.1',0),Sender))
-            server.files=site(folder,fmt,paired,args.seek);server.paths=[]
+            server.files=site(folder,fmt,paired,args.seek,args.vorbis and fmt=='webm');server.paths=[]
             server.socket=tls.wrap_socket(server.socket,server_side=True)
             Thread(target=server.serve_forever,args=(.05,),daemon=True).start()
             stack.callback(server.shutdown)
             servers.append(server);ports.append(str(server.server_port))
         env={**os.environ,'no_proxy':'127.0.0.1','NO_PROXY':'127.0.0.1',
              'NO_AT_BRIDGE':'1','SDL_AUDIODRIVER':'dummy','XDG_CONFIG_HOME':str(folder.resolve()),'LILT_PAIR_CHECK':str(int(paired)),
-             'LILT_SEEK_CHECK':str(int(args.seek))}
+             'LILT_SEEK_CHECK':str(int(args.seek)),'LILT_VORBIS_CHECK':str(int(args.vorbis))}
         p=subprocess.run(['./build/trial-gtk',*ports,str((folder/'root.pem').resolve()),'progressive'],
                          timeout=23,env=env,stdout=subprocess.PIPE,text=True)
         print(p.stdout,flush=True)
@@ -181,7 +198,8 @@ def main():
     if paired:
         assert p.stdout.count('Timed PCM before EOF:')==4
         assert p.stdout.count('Timed PCM ended:')==2
-    label='split GTK: 20 requests, 16 pieces' if paired else 'progressive GTK: 12 requests, 8 pieces'
+    if args.vorbis:assert p.stdout.count('Timed PCM ended: 48480 samples')==1
+    label='Vorbis GTK: 20 requests, 16 pieces' if args.vorbis else 'split GTK: 20 requests, 16 pieces' if paired else 'progressive GTK: 12 requests, 8 pieces'
     print(f'Private {label}, 4 pre-EOF frames, 2 holds, 2 endings, {time.monotonic()-start:.3f}s')
 
 if __name__=='__main__':main()

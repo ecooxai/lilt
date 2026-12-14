@@ -20,7 +20,7 @@ typedef struct {
 static const Case cases[]={
     MP4("audio.mp4","mp4a.40.2",TRUE),
     WEBM("audio.webm","opus",TRUE),
-    WEBM("vorbis.webm","vorbis",FALSE),
+    WEBM("vorbis.webm","vorbis",TRUE),
     MP4("libopus.mp4","Opus",FALSE),
     MP4("flac.mp4","fLaC",FALSE)
 };

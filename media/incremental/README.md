@@ -63,7 +63,7 @@ One worker-thread owner per session (not the GTK thread):
   as the local decoder before reading its first byte. This includes a
   768 MiB virtual address ceiling, 90 CPU seconds and a 900 s watchdog.
   There is no decoder access to paths, network services or capture devices.
-- At most two tracks: H.264/AAC fragmented MP4 or VP8/VP9 with Opus in WebM;
+- At most two tracks: H.264/AAC fragmented MP4 or VP8/VP9 with Opus or Vorbis in WebM;
   60 seconds, 3,600 video frames, 1,440,000 PCM samples, fewer than 16,384
   packets, no packet over 1 MiB. Each append is at most 128 KiB; the
   structural validator allows up to 65,536 appends. Audio uses a continuous

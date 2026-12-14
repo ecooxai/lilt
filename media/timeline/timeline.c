@@ -11,6 +11,8 @@ typedef struct {
     guint32 scale, duration, size, flags;
     guint64 delay_ns, duration_ns;
     gboolean defaults;
+    /* Nonzero only for the restricted two-mode Vorbis profile. */
+    guint rate, block[2], previous;
 } Track;
 typedef struct {
     LiltTimeline *out;
@@ -306,10 +308,49 @@ static gboolean number(Span v,guint64 *x) {
     *x=uint_be(v.p,v.n);
     return TRUE;
 }
+/* Vorbis I, restricted to one common libvorbis setup. The three Xiph
+ * headers are laced into CodecPrivate. Do not parse codebooks in the script
+ * process: check the exact two-mode setup suffix instead. All actual packet
+ * and setup decoding is still confined to the isolated media worker. */
+static gboolean vorbis_private(Track *t,Span a) {
+    if (a.n<3 || a.n>65536 || a.p[0]!=2 || a.p[1]!=30) return FALSE;
+    advance(&a,2);
+    guint comment=0,part;
+    do {
+        if (!a.n) return FALSE;
+        part=a.p[0];
+        advance(&a,1);
+        comment+=part;
+    } while (part==255);
+    if (comment<7 || a.n<30+comment+19 || memcmp(a.p,"\001vorbis",7) ||
+        uint_be(a.p+7,4) || !a.p[11] || a.p[11]>8 || a.p[29]!=1 ||
+        memcmp(a.p+30,"\003vorbis",7)) return FALSE;
+    t->rate=(guint)a.p[12]|((guint)a.p[13]<<8)|((guint)a.p[14]<<16)|((guint)a.p[15]<<24);
+    guint small=a.p[28]&15, large=a.p[28]>>4;
+    if (t->rate<8000 || t->rate>48000 || small<6 || small>=large || large>13) return FALSE;
+    t->block[0]=1u<<small;
+    t->block[1]=1u<<large;
+    advance(&a,30+comment);
+    if (memcmp(a.p,"\005vorbis",7) || !a.p[a.n-1]) return FALSE;
+    /* Least-significant-bit first: 6-bit count-minus-one, two 41-bit
+     * modes (blockflag, window, transform, mapping), framing bit, padding.
+     * Require short/mapping 0 then long/mapping 1; both transforms zero. */
+    const guint8 *p=a.p+a.n-12;
+    guint shift=7;
+    while (!(p[11]&(1u<<shift))) --shift;
+    for (guint i=0;i<=88;i++) {
+        guint pos=i+shift;
+        guint bit=(p[pos/8]>>(pos%8))&1u;
+        if (bit!=(guint)(i==0 || i==47 || i==80 || i==88)) return FALSE;
+    }
+    return TRUE;
+}
 static gboolean webm_track(Scan *s,Span a) {
     Track t={0};
     guint64 id=0, kind=0;
     guint codec=0;
+    Span private={0};
+    gboolean vorbis=FALSE;
     while (a.n) {
         Span v;
         guint32 tag;
@@ -321,7 +362,12 @@ static gboolean webm_track(Scan *s,Span a) {
             if (codec) return FALSE;
             if (v.n==5 && (!memcmp(v.p,"V_VP9",5) || !memcmp(v.p,"V_VP8",5))) codec=1;
             else if (v.n==6 && !memcmp(v.p,"A_OPUS",6)) codec=2;
+            else if (v.n==8 && !memcmp(v.p,"A_VORBIS",8)) { codec=2; vorbis=TRUE; }
             else return FALSE;
+            break;
+        case 0x63a2:
+            if (private.p) return FALSE;
+            private=v;
             break;
         case 0x23e383:
             if (!number(v,&t.duration_ns) || !t.duration_ns || t.duration_ns>1000000000)
@@ -335,6 +381,7 @@ static gboolean webm_track(Scan *s,Span a) {
         }
     }
     if (kind!=codec || (kind==1 && (!t.duration_ns || t.delay_ns))) return FALSE;
+    if (vorbis && (t.delay_ns || !vorbis_private(&t,private))) return FALSE;
     t.id=id;
     t.kind=kind;
     return declare(s,t);
@@ -370,10 +417,23 @@ static gboolean webm_block(Scan *s,Span a,gint64 base,guint64 trim,gboolean simp
     if (relative>=32768) relative-=65536;
     gboolean key=t->kind==2 || (a.p[2]&0x80);
     advance(&a,3);
-    guint64 ns=t->kind==2 ? opus_ns(a) : t->duration_ns;
+    guint64 ns=t->duration_ns;
+    if (t->rate) {
+        if (a.p[0]&1) return FALSE; /* headers do not carry samples */
+        guint mode=(a.p[0]>>1)&1, prev=t->previous;
+        t->previous=t->block[mode];
+        /* The first block primes the overlapping windows, producing no
+         * PCM. Each later block contributes (previous+current)/4 samples. */
+        if (!prev) return !trim && ++s->samples<=MAX_SAMPLES;
+        if (mode && ((a.p[0]>>2)&1)!=(prev==t->block[1])) return FALSE;
+        ns=((guint64)(prev+t->previous)*250000000+t->rate/2)/t->rate;
+    } else if (t->kind==2) ns=opus_ns(a);
     if (!ns || trim>=ns) return FALSE;
     gint64 start=(base+relative)*1000000-(gint64)t->delay_ns;
     gint64 end=start+(gint64)(ns-trim);
+    if (t->rate && s->out->audio.count &&
+        ABS(start/1000-s->out->audio.ranges[s->out->audio.count-1].end_us)>1000)
+        return FALSE; /* no Vorbis gap repair, reset on discontinuity */
     /* Block timecodes are quantized to ms; coded durations are finer. */
     return sample(s,t,start/1000,(end+500)/1000,1000,key);
 }

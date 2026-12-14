@@ -17,6 +17,7 @@ static gboolean drive_prefix(App *app,Tab *t){
         g_error("Prefix %u/%u: title %s, status %d, feed %d, session %d",page,step,d->title,
                 d->script_status,feed!=NULL,d->session!=NULL);
     gboolean paired=g_strcmp0(g_getenv("LILT_PAIR_CHECK"),"1")==0;
+    gboolean vorbis=page&&paired&&g_strcmp0(g_getenv("LILT_VORBIS_CHECK"),"1")==0;
     gboolean seek=g_strcmp0(g_getenv("LILT_SEEK_CHECK"),"1")==0;
     g_assert_cmpint(!!feed->audio,==,paired);
     if(paired){
@@ -110,7 +111,7 @@ static gboolean drive_prefix(App *app,Tab *t){
         g_assert_true(g_str_has_prefix(d->title,"Ended:4:1:"));
         g_assert_cmpint(pos,>,1700000);
         if(paired){
-            g_assert_cmpuint(samples,==,page?48000:48640);
+            g_assert_cmpuint(samples,==,vorbis?48480:page?48000:48640);
             g_print("Timed PCM ended: %u samples\n",samples);
         }
         g_print("Prefix ended: %s with %zu bytes, +%"G_GINT64_FORMAT"us\n",d->title,feed->size,now-click_at);

@@ -92,7 +92,8 @@ static int open_pipeline(Pipeline *p,int mp4,int sound,int single_track) {
         p->stream[audio]=s;
         enum AVCodecID id=par->codec_id;
         if (audio) {
-            if (mp4 ? id!=AV_CODEC_ID_AAC : id!=AV_CODEC_ID_OPUS) return -1;
+            if (mp4 ? id!=AV_CODEC_ID_AAC : id!=AV_CODEC_ID_OPUS && id!=AV_CODEC_ID_VORBIS)
+                return -1;
             if (!sound) continue;
         } else {
             if (mp4 ? id!=AV_CODEC_ID_H264 : id!=AV_CODEC_ID_VP9 && id!=AV_CODEC_ID_VP8)

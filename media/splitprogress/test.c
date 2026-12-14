@@ -202,7 +202,7 @@ static void policy(void) {
     g_assert_null(lilt_split_new(mp4.video,webm.audio,0,NULL));
     g_assert_null(lilt_split_new(mp4.audio,mp4.video,0,NULL));
     g_assert_null(lilt_split_new("video/webm; codecs=\"vp9,opus\"",webm.audio,0,NULL));
-    g_assert_null(lilt_split_new(webm.video,"audio/webm; codecs=vorbis",0,NULL));
+    g_assert_null(lilt_split_new(webm.video,"audio/webm; codecs=flac",0,NULL));
     g_assert_null(lilt_split_new(mp4.video,mp4.audio,5000001,NULL));
     g_assert_null(lilt_split_new(mp4.video,mp4.audio,-5000001,NULL));
     g_assert_null(lilt_split_new(NULL,NULL,0,NULL));

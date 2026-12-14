@@ -55,6 +55,10 @@ timeline is unavailable. The worker's own document/CPU limits still apply.
   dependency/duration support. Opus timestamps use the exact 6.5 ms delay in
   the fixture, not FFprobe's rounded 7 ms. Thus a track may not end at the
   nominal two-second mark.
+* Vorbis overlap durations are supported only for a common two-mode
+  Xiph-laced short/long setup suffix (mapping 0 then 1), 8–48 kHz, no
+  timestamp discontinuities. The initial priming packet has no coded
+  PCM range. Setup suffix recognition is not codebook validation.
 * Upstream structural MSE validation is required. This is neither a general
   media validator nor a codec/DRM support check. It cannot handle arbitrary
   adaptive media, discontinuous presentation periods or replacement edits.

@@ -214,11 +214,13 @@ smoke-timing:
 	sh media/replay/check.sh
 smoke-stages:
 	/usr/bin/python3 tests/mse.py --gui
+	sh media/vorbis/check.sh
 	/usr/bin/python3 tests/trial_gtk.py
 smoke-trial-start:
 	/usr/bin/python3 tests/trial_prefix.py
 	/usr/bin/python3 tests/trial_prefix.py --split
 smoke-trial-seek:
+	/usr/bin/python3 tests/trial_prefix.py --seek --vorbis
 	/usr/bin/python3 tests/trial_prefix.py --seek
 	/usr/bin/python3 tests/trial_prefix.py --seek --split
 smoke-local-start:

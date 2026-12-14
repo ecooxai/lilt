@@ -24,7 +24,7 @@ gesture. Never enable this test path for unknown remote media.
 
 1. Create a session with `lilt_split_new("video/mp4", "audio/mp4", 0, &err)`
    for fragmented H.264/AAC, or use `video/webm` and `audio/webm` for VP8/VP9
-   and Opus. Only same-family pairs are supported. Positive offset delays
+   and Opus or Vorbis. Only same-family pairs are supported. Positive offset delays
    audio; negative delays video, with a ±5 second bound. Delayed video has
    no pixels until its own clock begins. The caller can render a placeholder.
 2. An `audio` parameter of FALSE addresses the video stream; TRUE addresses
