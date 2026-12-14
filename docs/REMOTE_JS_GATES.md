@@ -159,6 +159,12 @@ for these checks. Keep the ordinary :100 preview script-free during development.
   dynamic policy insertion, reports, frames, non-HTTP origins and the full
   CSP vocabulary remain incomplete. The separate private script gate still
   requires a supported response policy and its own credentials-free origins.
+* **412d485:** No-execution aggregate diagnostic on ordinary public HTML:
+  watch had 40 classic inline programs totaling 1,421,920 bytes and seven
+  same-origin external references. Search had 32 inline totaling 1,211,786
+  bytes and seven same-origin references. This exceeds that build's 24-program
+  and 131,072-byte envelope before any external sources are fetched. Static
+  source-list checks are not script permissions. No playback or search success.
 * **Next:** advance streaming, task execution and policy-enforced resource
   loaders using controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any

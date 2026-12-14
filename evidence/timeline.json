@@ -748,6 +748,17 @@
       "pacific": "2026-12-14 06:50:37 PST",
       "elapsed_seconds": 20910,
       "elapsed": "05:48:30"
+    },
+    {
+      "commit": "412d485bcfb4ddd1d32b75a6cde1b270c5aafe1d",
+      "score": 55,
+      "title": "Aggregate-only watch and search readiness audit",
+      "proof": "Initial public watch HTML had 47 script tags in recognized runnable types (40 inline, 1,421,920 bytes; 7 same-origin sources). Search had 39 (32 inline, 1,211,786 bytes; 7 same-origin sources). Neither response contained a static video tag. No script loads, no public runtime milestone. 45.535 s smoke, CPU 96.27 s, peak sampled PSS 486.67 MiB, writes 53.051 MiB, growth +4.669 MiB; no alerts. See evidence/diagnostics/20261214-youtube/readiness-a08a109b.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 14:55:02 UTC",
+      "pacific": "2026-12-14 06:55:02 PST",
+      "elapsed_seconds": 21175,
+      "elapsed": "05:52:55"
     }
   ],
   "visuals": [

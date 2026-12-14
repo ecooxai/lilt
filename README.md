@@ -143,6 +143,11 @@ A bounded CSP subset narrows style, image, media, base and form permissions;
 it cannot add new origins or device access. See docs/REMOTE_JS_GATES.md for
 limitations. This is not a complete containment or CSP implementation.
 
+Use ./build/lilt --readiness https://example.org/ to inspect aggregate counts
+of script declarations, inline bytes, forms and DOM fields in the initial
+HTTP(S) document. No document resources, scripts, title, URLs, source text or
+nonces are returned or persisted. A declaration is not runtime support.
+
 HTTP(S) navigation uses default TLS verification. The current loader reads up
 to 4 MiB per body, limits redirects and only loads bounded same-origin PNG/JPEG
 and CSS resources. Local HTML subresources must stay beneath the document's

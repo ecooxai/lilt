@@ -366,6 +366,14 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   full smoke 45.048 s wall, CPU 95.597 s, peak PSS 503.8 MiB, 51.574 MiB
   writes and +4.627 MiB artifacts. No alerts. Production remains static-only
   for public JS.
+- 412d485 55/100: Aggregate-only watch and search readiness audit.
+  Initial public watch HTML had 47 script tags in recognized runnable types
+  (40 inline, 1,421,920 bytes; 7 same-origin sources). Search had 39 (32
+  inline, 1,211,786 bytes; 7 same-origin sources). Neither response contained
+  a static video tag. No script loads, no public runtime milestone. 45.535 s
+  smoke, CPU 96.27 s, peak sampled PSS 486.67 MiB, writes 53.051 MiB, growth
+  +4.669 MiB; no alerts. See
+  evidence/diagnostics/20261214-youtube/readiness-a08a109b.json.
 
 ## Next priorities
 
