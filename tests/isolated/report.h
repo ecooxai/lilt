@@ -11,6 +11,16 @@
  * from page content. Stack, bytes, positions and exception text never leave
  * the disconnected process. Inspect native data, not JS accessors. */
 static unsigned trial_current_program;
+#ifdef LILT_OPERAND_TEST
+#if !defined(LILT_ISOLATED_ENTRY) || defined(LILT_V8_OBSERVER) || defined(LILT_TEST_NETWORK) || defined(LILT_LOOKUP) || defined(LILT_RECEIVER_TEST) || defined(LILT_LINEAGE_TEST)
+#error operand observations are for the dedicated disconnected VM only
+#endif
+static unsigned op_dispatch,op_category;
+void lilt_op_record(unsigned category){
+    op_dispatch=trial_metrics?trial_metrics->attempted:0;
+    op_category=category<=9?category:0;
+}
+#endif
 #ifdef LILT_LOOKUP
 #include "lookup.h"
 #endif
@@ -210,7 +220,14 @@ static void entry_report(JSContext *c,JSValueConst exception,const char *message
 #endif
     int prototype=(code==25||code==37||code==39)&&strlen(message)<512&&
                   strstr(message,"'prototype'")!=NULL;
+#ifdef LILT_OPERAND_TEST
+    unsigned operand=op_dispatch==trial_metrics->attempted?op_category:0;
+    op_category=0;
+#endif
     unsigned api=frame_slot(c,exception,doc,info,body,&frame,prototype);
+#ifdef LILT_OPERAND_TEST
+    if(!slot&&code==25&&prototype&&operand){frame=44;api=operand;}
+#endif
 #ifdef LILT_LINEAGE_TEST
     if(frame>=8&&code!=25){api=0;frame=0;}
 #endif

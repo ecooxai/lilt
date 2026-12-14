@@ -1,0 +1,629 @@
+{
+  "kind": "Independent fixture controls only; not WPT, no real site, no sender/constructor identity claim.",
+  "time": "2026-12-14T21:21:07.578526+00:00",
+  "chrome": "Chrome/156.0.8078.47",
+  "sha256": {
+    "lilt-bundle": "7d194eaa89797951ca60a4a8fa4d7ef9d8ae80e6051ee9434257e87b3d17c66c",
+    "lilt-scan": "02198048db1d9f662d68f265c21bb5aa39d4f19bbec468ae71be35f341a1d39d",
+    "loader": "46a11112d9eb6edf26dbf74b337ecc1d92c98cec29faa4aa8026e4842d858d01",
+    "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915",
+    "lilt-operand": "7d3eee0804fd930372145e39992eb568287c742c51781e25df41e90b1631943a",
+    "lilt-lineage": "576b782d3b2e8d1fd934c7aa4822c678f63ea10602f6ffa56b2add0aece8f5e9"
+  },
+  "cases": {
+    "local": {
+      "bytes": 64,
+      "sha256": "2b93b84c98bbbfe2fb0958b25a7e1a77e5d5237775020fb5b20c77807e4b3111",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "local read",
+      "lexical": [
+        "alias",
+        "other global spelling",
+        "not observed"
+      ]
+    },
+    "formal": {
+      "bytes": 48,
+      "sha256": "fdb3ded00faf03a1087dded00b9aed8441f70921419cbb3e7d22bcc0eda7a2a1",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "argument read",
+      "lexical": [
+        "formal",
+        "other global spelling",
+        "not observed"
+      ]
+    },
+    "captured": {
+      "bytes": 65,
+      "sha256": "30b3b9530077b54736ef4e02b51e0b7d00039a1b9cce1f126a7a21e74aaded9d",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "captured binding",
+      "lexical": [
+        "unresolved global",
+        "other global spelling",
+        "not observed"
+      ]
+    },
+    "global": {
+      "bytes": 52,
+      "sha256": "c2bfac6786e1677be1c2729079570ec2253c0c5872347cf5442ab511159c762f",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "global binding",
+      "lexical": [
+        "unresolved global",
+        "other global spelling",
+        "prior"
+      ]
+    },
+    "named": {
+      "bytes": 38,
+      "sha256": "d102b67751724e19466ef810d1988ced5aa296fd13f1a9f313084bf6b468f2ec",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "named member",
+      "lexical": [
+        "opaque",
+        "unknown",
+        "not observed"
+      ]
+    },
+    "computed": {
+      "bytes": 45,
+      "sha256": "9a6135095734c2480317ff9eabb29306f2a6b595ad87d142a74f293b839608d4",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "indexed member",
+      "lexical": [
+        "opaque",
+        "unknown",
+        "not observed"
+      ]
+    },
+    "return": {
+      "bytes": 45,
+      "sha256": "aad5124e5c1e595994a68462089b79964fa400b79f1977728035a5330e9e1395",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "call result",
+      "lexical": [
+        "opaque",
+        "unknown",
+        "not observed"
+      ]
+    },
+    "literal": {
+      "bytes": 30,
+      "sha256": "8d29cc3bb03bdb19322a8c82b370f0515543f8dde3cc329f3b92714e8fb9013a",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "literal undefined",
+      "lexical": [
+        "opaque",
+        "unknown",
+        "not observed"
+      ]
+    },
+    "method receiver": {
+      "bytes": 40,
+      "sha256": "89c71dcb008d900c74cf942db6edefb64100cac82e7d3d5a5e1e69224517daea",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "named member",
+      "lexical": [
+        "opaque",
+        "unknown",
+        "not observed"
+      ]
+    },
+    "member getter": {
+      "bytes": 146,
+      "sha256": "5babe759da088665db9dd6e812e55a69db6d5963a4621c96987a03dc4cffd303",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "named member",
+      "lexical": [
+        "opaque",
+        "unknown",
+        "not observed"
+      ]
+    },
+    "nested getter": {
+      "bytes": 77,
+      "sha256": "4d5940ed56e7c7ae76c24dbe224477ce8bd715dae25d63e2edc288541699eb36",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "named member",
+      "lexical": [
+        "opaque",
+        "unknown",
+        "not observed"
+      ]
+    },
+    "many arguments": {
+      "bytes": 72,
+      "sha256": "3968216d3ad13624113576e7ea308040595f089597ed97f02081c7dbf6cc4116",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "argument read",
+      "lexical": [
+        "formal",
+        "other global spelling",
+        "not observed"
+      ]
+    },
+    "unicode before": {
+      "bytes": 82,
+      "sha256": "b01fb6da4d6e536078e487b21d3636e3fb02726ddd9c7efaa7885b0d6eefc1d1",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "local read",
+      "lexical": [
+        "alias",
+        "other global spelling",
+        "not observed"
+      ]
+    },
+    "regex before": {
+      "bytes": 83,
+      "sha256": "30dfff8cdf45d088f937a86c43b6b92362e2dc5e87638352b2a3027decd039b7",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "local read",
+      "lexical": [
+        "opaque",
+        "unknown",
+        "not observed"
+      ]
+    },
+    "template expression": {
+      "bytes": 68,
+      "sha256": "0d025cbbfa3ebaad98c91e93e7884dbc509c6b6526742bf262ff6e9c66716e5f",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "local read",
+      "lexical": [
+        "opaque",
+        "unknown",
+        "not observed"
+      ]
+    },
+    "minified catalog": {
+      "bytes": 76880,
+      "sha256": "d98850d22d0e4029a27de821b7e34666aba74ca579c309e1e6b4e39e9e04aada",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "local read",
+      "lexical": [
+        "alias",
+        "other global spelling",
+        "not observed"
+      ]
+    },
+    "minified catalog with regex": {
+      "bytes": 76899,
+      "sha256": "dbf5842965f3a08baa08b4b99acab4dd92b6ef7bd47be0ea09111d51af559163",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "local read",
+      "lexical": [
+        "opaque",
+        "unknown",
+        "not observed"
+      ]
+    },
+    "minified argument": {
+      "bytes": 76896,
+      "sha256": "52b4b04931e180334a874da6e02315423aeaaee40b6480d215bb824fe20e06fa",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "argument read",
+      "lexical": [
+        "opaque",
+        "unknown",
+        "not observed"
+      ]
+    },
+    "same-line second read": {
+      "bytes": 70,
+      "sha256": "5f044a5e49bd464433c1448e2ea3113b791c8d8fdfaff68f230af80fa0e3ad5f",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "local read",
+      "lexical": [
+        "alias",
+        "other global spelling",
+        "not observed"
+      ]
+    },
+    "setter called before use": {
+      "bytes": 86,
+      "sha256": "07fadd8ec4d7692a3677825054b8c3f5e6d7ec36204a8e695e7ea8c85399d71f",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "named member",
+      "lexical": [
+        "opaque",
+        "unknown",
+        "not observed"
+      ]
+    },
+    "caught then different read": {
+      "bytes": 106,
+      "sha256": "9bc0e86a672415f369c64fd6ccf0b2bef6075fa0ab285d57f2310ff7eb2e08ca",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "local read",
+      "lexical": [
+        "alias",
+        "other global spelling",
+        "not observed"
+      ]
+    },
+    "caught only": {
+      "bytes": 133,
+      "sha256": "3154cd9a86c4618b95416f811b274f22824769fe7deee17944e7601898fc05a2",
+      "chrome": "Rendered",
+      "lilt": "Rendered",
+      "same_outcome_class": true,
+      "operand": "unclassified",
+      "lexical": null
+    },
+    "caught then unrelated": {
+      "bytes": 80,
+      "sha256": "d9749763da304e9adfd4bb91fca0a4a0020ea6118407cb088ae32a8ec459dc32",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "unclassified",
+      "lexical": null
+    },
+    "propagated string": {
+      "bytes": 118,
+      "sha256": "660602e8f43c7b03ae98a6faff3f87c0d7f2c1fb23f7ff80a02a856f90102241",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "unclassified",
+      "lexical": [
+        "opaque",
+        "unknown",
+        "not observed"
+      ]
+    },
+    "valid prototype": {
+      "bytes": 118,
+      "sha256": "7094bfd83d9ca648aff661355269c8115d0173c2d743e1f25903cc7af1573b2a",
+      "chrome": "Rendered",
+      "lilt": "Rendered",
+      "same_outcome_class": true,
+      "operand": "unclassified",
+      "lexical": null
+    },
+    "browser interface": {
+      "bytes": 149,
+      "sha256": "4a0fd4fd72b92ae27e6b1d47ba979a568759b55648e9b25816999006467762dd",
+      "chrome": "Rendered",
+      "lilt": "undefined family",
+      "same_outcome_class": false,
+      "operand": "local read",
+      "lexical": [
+        "alias",
+        "standard spelling",
+        "not observed"
+      ]
+    },
+    "provider deferred": {
+      "bytes": 137,
+      "sha256": "9ce910d7b6684f04b8cb273c9fcdc6f380dbbbf68f7abd54ba927a56232f5190",
+      "chrome": "TypeError",
+      "lilt": "undefined family",
+      "same_outcome_class": true,
+      "operand": "local read",
+      "lexical": [
+        "alias",
+        "other global spelling",
+        "later"
+      ]
+    },
+    "provider synchronous": {
+      "bytes": 137,
+      "sha256": "519abfea59612184ffdeafc36dc07599348311670085060a33c6422aac637f70",
+      "chrome": "Rendered",
+      "lilt": "Rendered",
+      "same_outcome_class": true,
+      "operand": "unclassified",
+      "lexical": null
+    }
+  },
+  "monitor": [
+    {
+      "name": "ops81a-build",
+      "wall_seconds": 51.736,
+      "child_cpu_s": 51.676,
+      "child_mean_percent": 99.9,
+      "peak_sampled_PSS_MiB": 326.01,
+      "max_individual_RSS_native": 331400,
+      "child_block_writes_MiB": 23.949,
+      "artifacts_delta_MiB": 6.322,
+      "distribution": {
+        "cpu_percent": {
+          "median": 100,
+          "peak": 101,
+          "low": 5
+        },
+        "rss_MiB": {
+          "median": 204,
+          "peak": 335.72,
+          "low": 2.54
+        },
+        "pss_MiB": {
+          "median": 197.59,
+          "peak": 326.01,
+          "low": 0.53
+        },
+        "write_delta_MiB": {
+          "median": 0.231,
+          "peak": 8.9648,
+          "low": 0
+        },
+        "disk_free_MiB": {
+          "median": 998430.64,
+          "peak": 998431,
+          "low": 998430.28
+        },
+        "host_idle_percent": {
+          "median": 94.6,
+          "peak": 95,
+          "low": 90.2
+        }
+      },
+      "flags": [],
+      "min_disk_MiB": 998430.28,
+      "min_available_MiB": 118977.2,
+      "samples": 52
+    },
+    {
+      "name": "ops81r-build",
+      "wall_seconds": 0.229,
+      "child_cpu_s": 0.231,
+      "child_mean_percent": 101.1,
+      "peak_sampled_PSS_MiB": 0.53,
+      "max_individual_RSS_native": 14848,
+      "child_block_writes_MiB": 0,
+      "artifacts_delta_MiB": 0,
+      "distribution": {
+        "cpu_percent": null,
+        "rss_MiB": {
+          "median": 2.54,
+          "peak": 2.54,
+          "low": 2.54
+        },
+        "pss_MiB": {
+          "median": 0.53,
+          "peak": 0.53,
+          "low": 0.53
+        },
+        "write_delta_MiB": {
+          "median": 0,
+          "peak": 0,
+          "low": 0
+        },
+        "disk_free_MiB": {
+          "median": 998428.68,
+          "peak": 998428.68,
+          "low": 998428.68
+        },
+        "host_idle_percent": null
+      },
+      "flags": [],
+      "min_disk_MiB": 998428.68,
+      "min_available_MiB": 119278,
+      "samples": 1
+    },
+    {
+      "name": "ops81r-cases",
+      "wall_seconds": 6.429,
+      "child_cpu_s": 4.181,
+      "child_mean_percent": 65,
+      "peak_sampled_PSS_MiB": 357.91,
+      "max_individual_RSS_native": 205232,
+      "child_block_writes_MiB": 8.379,
+      "artifacts_delta_MiB": 0.003,
+      "distribution": {
+        "cpu_percent": {
+          "median": 41.45,
+          "peak": 260.2,
+          "low": 32
+        },
+        "rss_MiB": {
+          "median": 24.73,
+          "peak": 1379.33,
+          "low": 8.79
+        },
+        "pss_MiB": {
+          "median": 17.32,
+          "peak": 357.91,
+          "low": 4.44
+        },
+        "write_delta_MiB": {
+          "median": 0,
+          "peak": 7.8672,
+          "low": 0
+        },
+        "disk_free_MiB": {
+          "median": 998428.68,
+          "peak": 998428.68,
+          "low": 998428.65
+        },
+        "host_idle_percent": {
+          "median": 91.1,
+          "peak": 91.7,
+          "low": 86.8
+        }
+      },
+      "flags": [],
+      "min_disk_MiB": 998428.65,
+      "min_available_MiB": 119083,
+      "samples": 7
+    },
+    {
+      "name": "ops81r-core",
+      "wall_seconds": 0.931,
+      "child_cpu_s": 0.407,
+      "child_mean_percent": 43.7,
+      "peak_sampled_PSS_MiB": 4.44,
+      "max_individual_RSS_native": 20036,
+      "child_block_writes_MiB": 0.004,
+      "artifacts_delta_MiB": 0,
+      "distribution": {
+        "cpu_percent": null,
+        "rss_MiB": {
+          "median": 8.77,
+          "peak": 8.77,
+          "low": 8.77
+        },
+        "pss_MiB": {
+          "median": 4.44,
+          "peak": 4.44,
+          "low": 4.44
+        },
+        "write_delta_MiB": {
+          "median": 0,
+          "peak": 0,
+          "low": 0
+        },
+        "disk_free_MiB": {
+          "median": 998428.65,
+          "peak": 998428.65,
+          "low": 998428.65
+        },
+        "host_idle_percent": null
+      },
+      "flags": [],
+      "min_disk_MiB": 998428.65,
+      "min_available_MiB": 119222.2,
+      "samples": 1
+    },
+    {
+      "name": "ops81r-bundle",
+      "wall_seconds": 1.881,
+      "child_cpu_s": 0.718,
+      "child_mean_percent": 38.2,
+      "peak_sampled_PSS_MiB": 19.34,
+      "max_individual_RSS_native": 24332,
+      "child_block_writes_MiB": 0.004,
+      "artifacts_delta_MiB": 0,
+      "distribution": {
+        "cpu_percent": {
+          "median": 36,
+          "peak": 36,
+          "low": 36
+        },
+        "rss_MiB": {
+          "median": 22.495,
+          "peak": 36.22,
+          "low": 8.77
+        },
+        "pss_MiB": {
+          "median": 11.915,
+          "peak": 19.34,
+          "low": 4.49
+        },
+        "write_delta_MiB": {
+          "median": 0.002,
+          "peak": 0.0039,
+          "low": 0
+        },
+        "disk_free_MiB": {
+          "median": 998428.65,
+          "peak": 998428.65,
+          "low": 998428.65
+        },
+        "host_idle_percent": {
+          "median": 94.7,
+          "peak": 94.7,
+          "low": 94.7
+        }
+      },
+      "flags": [],
+      "min_disk_MiB": 998428.65,
+      "min_available_MiB": 119354.7,
+      "samples": 2
+    },
+    {
+      "name": "ops81r-lineage",
+      "wall_seconds": 4.483,
+      "child_cpu_s": 2.186,
+      "child_mean_percent": 48.8,
+      "peak_sampled_PSS_MiB": 17.09,
+      "max_individual_RSS_native": 24808,
+      "child_block_writes_MiB": 0.035,
+      "artifacts_delta_MiB": 0.004,
+      "distribution": {
+        "cpu_percent": {
+          "median": 40.6,
+          "peak": 51.8,
+          "low": 39.8
+        },
+        "rss_MiB": {
+          "median": 23.95,
+          "peak": 27.8,
+          "low": 8.86
+        },
+        "pss_MiB": {
+          "median": 16.77,
+          "peak": 17.09,
+          "low": 4.45
+        },
+        "write_delta_MiB": {
+          "median": 0,
+          "peak": 0.0039,
+          "low": 0
+        },
+        "disk_free_MiB": {
+          "median": 998428.65,
+          "peak": 998428.65,
+          "low": 998428.65
+        },
+        "host_idle_percent": {
+          "median": 91.2,
+          "peak": 91.4,
+          "low": 91.1
+        }
+      },
+      "flags": [],
+      "min_disk_MiB": 998428.65,
+      "min_available_MiB": 119392.3,
+      "samples": 5
+    }
+  ],
+  "sampling": "Resource samples about once per second. Short children may be missed; diagnostic only, no benchmark. Native max RSS in KiB.",
+  "measurement": "Control checks use identical throwing inline programs in both engines. Chrome native ErrorEvent TypeError is compared only to Lilt's coarse undefined category. External file script errors in the initial Chrome setup were opaque, so this comparison does not use those for error equality.",
+  "receiver_boundary": "A predecessor instruction is not a proven variable writer or missing API. No site execution with this observer.",
+  "scope": "28 controls, 27 joint outcome classes. HTMLAreaElement missing in Lilt, without evidence this affects any particular site."
+}

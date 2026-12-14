@@ -210,3 +210,37 @@ argument, byte offset or source text crosses the boundary.
   -f tests/isolated/lineage.mk isolated-lineage
 /usr/bin/python3 tests/monitor.py lineage-check /usr/bin/python3 -B -O tests/isolated/lineage.py
 ```
+
+### Independent prototype-read controls (synthetic only)
+
+The lexical categories above are not enough to distinguish member access
+from a captured, computed or argument receiver. Build the separate test copy
+of the pinned QuickJS policy source with the command below. It does not
+replace either installed engine. The test copy checks the input digest and
+required insertion points at build time; any dependency change requires a
+new review. A new throw clears its numeric marker. At an undefined
+`.prototype` access it remembers the **immediately preceding instruction
+family** within the call frame, not a variable name, value, object, stack,
+caller or arbitrary identifier. Only the first applicable error may carry
+the extra fixed hint in the existing 96-byte frame. This is not general
+value-flow tracing. Optimizations, continuations and non-adjacent producers
+can leave the family indeterminate or uninformative.
+
+The script has no external input or live flag. Each generated case is
+compared with both the ordinary isolated worker and the lexical one;
+the only permitted difference is the extra category. Chrome independently
+loads the same inline program and local script ordering in a disposable
+profile. Throwing cases are inline on **both** sides; Chrome mutes errors
+from other file URLs. Chrome reports only whether the error is a TypeError;
+Lilt reports its undefined-family code. These are coarse outcome classes,
+not equivalent exception introspection. An intentionally missing interface
+tests that the comparison can identify a real difference. The delayed vs
+synchronous provider pair is a timing control, not evidence of how any
+external application failed. The cases are not WPT.
+
+```sh
+/usr/bin/python3 tests/monitor.py operand-build make -s -j1 \
+  -f Makefile -f tests/observer/build.mk -f tests/isolated/build.mk \
+  -f tests/isolated/lineage.mk -f tests/isolated/operand.mk operand isolated-lineage
+/usr/bin/python3 tests/monitor.py operand-check /usr/bin/python3 -B -O tests/isolated/operand.py
+```
