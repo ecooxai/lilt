@@ -14,6 +14,11 @@ static int send_frame(unsigned sequence){
     memcpy(&frame,&page,offsetof(ScriptPage,nodes));frame.count=sent_count;frame.timer_ms=timers_delay();
     for(unsigned j=0;j<sent_count;j++){
         JNode *out=&frame.nodes[j];*out=page.nodes[source_ids[j]];
+        unsigned id=source_ids[j];
+        if(shadow_count){
+            out->parent=display_node(id)?shadow_paint_parent(id):DETACHED;out->order=shadow_paint_order(id);
+            if(slot_first[id])out->text[0]=0;
+        }
         if(out->parent<page.count)out->parent=wire_ids[out->parent];
     }
     mse_prepare(&frame);
@@ -23,7 +28,7 @@ static int send_frame(unsigned sequence){
     return transfer(&frame,frame.frame_bytes,1)||mse_send(&frame);
 }
 static int notify_control(JSContext *c,JSValueConst target,const char *name){
-    JSValue event=new_event(c,name,0,1,0,!strcmp(name,"input"));
+    JSValue event=new_event(c,name,0,1,0,!strcmp(name,"input")||!strcmp(name,"click"));
     if(JS_IsException(event))return -1;
     JSValue result=dispatch(c,target,event);
     JS_FreeValue(c,event);int fail=JS_IsException(result);JS_FreeValue(c,result);

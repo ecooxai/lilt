@@ -66,6 +66,8 @@ def resources(folder,fmt):
     assert len(script)<9000
     disclosure=' nonce="SW50ZXJuYWw="' if fmt=='mp4' else ''
     if fmt=='webm':
+        assert b"document.getElementById('screen')" in script
+        script=script.replace(b"document.getElementById('screen')",b"mount.shadowRoot.getElementById('screen')")
         script=b"if(document.currentScript!==controller)throw Error('unbound script');"+script
         before=before.replace('<div id=slot></div>',
            '<template id=blueprint><video id=screen width=448 height=252 controls playsinline></video>'
@@ -81,7 +83,9 @@ def resources(folder,fmt):
         let enters=0,leaves=0,built=0,signals=0;
         const guard=new MutationObserver((records,m)=>{
           if(records.length!==1||records[0].target!==mount||enters!==2||leaves!==1||built!==1||
-             signals!==1||!mount.isConnected||mount.querySelectorAll('video').length!==1||
+             signals!==1||!mount.isConnected||mount.querySelectorAll('video').length||
+             document.getElementById('screen')||!mount.shadowRoot.getElementById('screen')||
+             mount.shadowRoot.querySelector('slot').assignedElements()[0]!==mount.firstChild||
              document.querySelectorAll('#start').length!==1||!mount.hasAttribute('data-ready'))throw Error('player lifecycle');
           m.disconnect();globalThis.bootstrapReady=true;
           controller.src='/screen.js';
@@ -108,7 +112,17 @@ def resources(folder,fmt):
             if(part.ownerDocument!==document||video.ownerDocument!==document||video.isConnected||
                video===blueprint.content.firstElementChild||!video.controls||!video.playsInline||
                video.width!==448||video.height!==252||launch.type!=='button')throw Error('invalid imported player');
-            this.appendChild(part);
+            const root=this.attachShadow({mode:'open'}),slot=document.createElement('slot');
+            slot.name='commands';launch.slot='commands';slot.id='command-slot';
+            root.appendChild(video);root.appendChild(slot);this.appendChild(part);
+            if(launch.assignedSlot!==slot||video.getRootNode()!==root||launch.getRootNode()!==document||
+               video.getRootNode({composed:true})!==document||root.contains(launch)||this.contains(video))
+                throw Error('invalid tree scopes');
+            let phases='';
+            root.addEventListener('player-ready',e=>{if(e.target===video)phases+='r'});
+            this.addEventListener('player-ready',e=>{if(e.target===this&&e.eventPhase===2)phases+='h'});
+            video.dispatchEvent(new CustomEvent('player-ready',{composed:true,bubbles:true}));
+            if(phases!=='rh')throw Error('invalid composed route');
             if(part.hasChildNodes()||!video.isConnected||!launch.isConnected||!blueprint.content.hasChildNodes()||
                blueprint.content.firstElementChild.isConnected)throw Error('player commit');
             this.setAttribute('data-player','mounted');
@@ -122,7 +136,7 @@ def resources(folder,fmt):
         tag='<script'+disclosure+'>'+BOOT.decode()+'</script>'
         tag+='<script src="/screen.js" integrity="'+sri('sha256',script)+'"></script>'
     page=(before+tag+after).encode()
-    assert len(page)<4096
+    assert len(page)<8192
     files={'/'+fmt:('text/html',page),'/screen.js':('text/javascript',script)}
     for kind in ('video','audio'):
         b=(folder/(kind+'.'+fmt)).read_bytes()
@@ -206,6 +220,7 @@ def check():
     print("Bootstrap: nonce and hash, SRI, generated buttons, click and playhead OK")
     print("Dynamic video: two generated players, detached decoy omitted, dimensions and controls reflected")
     print("Template player: inert source, imported video and button, zero unused script/style/image requests")
+    print("Shadow player: scoped screen, assigned light control, composed readiness and frame projection")
     print("Custom player: one upgrade and mount, observed state, two connections, one detach, one controller")
     print("Runtime controller: hash-authorized bootstrap inserted a same-origin SRI script before a WebM click")
     print(f'Private HTTPS GTK: 20 requests, 16 media parts, 13 states, 5 frames, 2 origins in {time.monotonic()-start:.3f}s')

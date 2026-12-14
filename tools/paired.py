@@ -148,7 +148,7 @@ def main():
     script("dom",123,[dict(row,file=file["path"]) for file in dom["files"]
                       for row in file["tests"]],dom["revision"])
     for suite,n in (("query",98),("utf8",72),("body",69),("stream",66),
-                    ("request",183),("abort",40),("media",64),("mutation",65),("custom",45),("template",21)):
+                    ("request",183),("abort",40),("media",64),("mutation",65),("custom",45),("template",21),("shadow",42)):
         r = newest("wpt-"+suite)
         # Keep each cohort's project-authored guards outside the WPT total.
         records = [row for row in r["tests"] if row.get("group") != "project"]

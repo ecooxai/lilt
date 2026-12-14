@@ -58,6 +58,8 @@ static JSValue mo_take(JSContext *c,MoObserver *o){
 static JSValue mo_deliver(JSContext *c,int argc,JSValueConst *args){
     (void)argc;(void)args;
     int snapshot[MO_MAX];unsigned n=mo_waiting;
+    unsigned char slots[NODES];
+    memcpy(slots,slot_dirty,sizeof slots);memset(slot_dirty,0,sizeof slot_dirty);
     memcpy(snapshot,mo_pending,n*sizeof *snapshot);
     mo_waiting=0;mo_scheduled=0;
     for(unsigned i=0;i<n;i++)mo_list[snapshot[i]].pending=0;
@@ -75,13 +77,17 @@ static JSValue mo_deliver(JSContext *c,int argc,JSValueConst *args){
             if(report_pending(c,page.address)<0)return JS_ThrowRangeError(c,"Observer callback failed");
         }else JS_FreeValue(c,ret);
     }
-    return JS_UNDEFINED;
+    return deliver_slots(c,slots);
 }
-static int mo_schedule(JSContext *c,int k){
+static int mo_schedule_turn(JSContext *c){
     if(!mo_scheduled){
         if(JS_EnqueueJob(c,mo_deliver,0,NULL)<0)return -1;
         mo_scheduled=1;
     }
+    return 0;
+}
+static int mo_schedule(JSContext *c,int k){
+    if(mo_schedule_turn(c)<0)return -1;
     if(!mo_list[k].pending){
         mo_list[k].pending=1;mo_pending[mo_waiting++]=k;
     }
@@ -215,6 +221,11 @@ static int mo_matches(const MoWatch *r,int target){
 }
 static int mo_queue(JSContext *c,int target,int type,const char *name,const char *ns,const char *old,
                     const int *plus,unsigned adds,const int *minus,unsigned removes,int prev,int next){
+    if(type==MO_CHILD&&slot_node(target)&&!slot_first[target]&&shadow_is_root(shadow_tree_root(target))){
+        for(unsigned j=0;j<adds;j++)if(slottable(plus[j]))slot_dirty[target]=1;
+        for(unsigned j=0;j<removes;j++)if(slottable(minus[j]))slot_dirty[target]=1;
+        if(slot_dirty[target]&&mo_schedule_turn(c)<0)return -1;
+    }
     if(!mo_active)return 0;
     int notify[MO_MAX]={0},order[MO_MAX],count=0,rank[MO_MAX]={0};
     unsigned stamp[MO_MAX]={0};

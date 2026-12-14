@@ -13,7 +13,7 @@ static int is_host_ancestor(int node,int possible){
         if(node==possible)return 1;
         if(template_host[node])node=(int)template_host[node]-1;
         else{
-            unsigned up=page.nodes[node].parent;
+            unsigned up=shadow_parent(node);
             if(up>=page.count)return 0;
             node=(int)up;
         }
@@ -44,7 +44,7 @@ static int owner_of(int i){
     if(i<0)return -1;
     for(unsigned k=0;k<page.count;k++){
         if(node_kind(page.nodes[i].name)==9)return i;
-        uint32_t p=page.nodes[i].parent;
+        uint32_t p=shadow_parent(i);
         if(p==ORIGINAL_ROOT)return -1;
         if(p>=page.count)return owner[i];
         i=(int)p;
@@ -79,6 +79,19 @@ static int clone_branch(JSContext *c,int src,int deep,int doc,unsigned end,unsig
         JSValue target=JS_GetPropertyStr(c,elements[src],"target");
         if(JS_IsException(target)||JS_SetPropertyStr(c,elements[copy],"target",target)<0)return -1;
     }
+    int shadow=shadow_root_id(src);
+    if(shadow>=0&&shadow_states[shadow].clonable){
+        int duplicate=shadow_make(c,copy,shadow_states[shadow]);
+        if(duplicate<0)return -1;
+        {
+            int child;unsigned passed=0;
+            while((child=child_after(shadow,passed,end,0))>=0){
+                passed=page.nodes[child].order;
+                int item=clone_branch(c,child,1,doc,end,depth+1);
+                if(item<0||attach_one(c,duplicate,item))return -1;
+            }
+        }
+    }
     if(deep){
         if(template_fragment[src]){
             int from=(int)template_fragment[src]-1,to=template_get(c,copy);
@@ -107,6 +120,7 @@ static JSValue clone_js(JSContext *c,JSValueConst self,int argc,JSValueConst *ar
         return JS_ThrowTypeError(c,"Expected document and node");
     JSValueConst source=mode?argv[0]:self;
     int id=node_id(source);
+    if(id>=0&&shadow_is_root(id))return throw_dom(c,"NotSupportedError","Cannot copy ShadowRoot directly");
     int deep=argc>mode?JS_ToBool(c,argv[mode]):0;
     unsigned end=page.count;
     if(mode){
@@ -125,7 +139,7 @@ static JSValue clone_js(JSContext *c,JSValueConst self,int argc,JSValueConst *ar
             }
         }
     }else copy=clone_branch(c,id,deep,mode?doc:owner_of(id),end,0);
-    if(copy<0)return JS_EXCEPTION;
+    if(copy<0||shadow_sync(c)<0)return JS_EXCEPTION;
     if(ce_size&&owner_of(copy)<0){
         int begin=ce_queued;
         if(ce_scan(c,copy,CE_ACTIVATE,-1)<0||ce_flush(c,begin)<0)return JS_EXCEPTION;
@@ -228,21 +242,27 @@ static int display_node(unsigned i){
     if(packed_leaf[i]||(kind!=1&&kind!=3)||!connected(i))return 0;
     /* Runtime script nodes are private to the worker. Their text and source
      * metadata are neither rendered nor interpreted by the parent. */
-    for(unsigned n=i;n<page.count;n=page.nodes[n].parent)
+    if(shadow_count&&!strcmp(page.nodes[i].name,"style")&&shadow_is_root(shadow_tree_root((int)i)))return 0;
+    unsigned n=i;
+    for(unsigned depth=0;n<page.count&&depth<page.count;depth++,n=shadow_paint_parent(n))
         if(!strcmp(page.nodes[n].name,"script"))return 0;
-    return 1;
+    return n==ORIGINAL_ROOT;
 }
 static void compact_output(unsigned original){
     /* Mutable worker-only indices must never alias a host node. Original
      * identities stay fixed; new visible descendants are packed in order. */
-    unsigned indices[NODES],used=0;
+    unsigned indices[NODES],parents[NODES],orders[NODES],used=0;
     for(unsigned i=0;i<page.count;i++){
-        indices[i]=(i<original||display_node(i))?used++:DETACHED;
+        int visible=display_node(i);
+        indices[i]=(i<original||visible)?used++:DETACHED;
+        parents[i]=shadow_count&&!visible?DETACHED:shadow_paint_parent(i);orders[i]=shadow_paint_order(i);
     }
     if(page.clip.bytes)page.clip.node=indices[page.clip.node];
     if(page.audio.bytes)page.audio.node=indices[page.audio.node];
     for(unsigned i=0;i<page.count;i++)if(indices[i]!=DETACHED){
         JNode *n=page.nodes+i;
+        n->parent=parents[i];n->order=orders[i];
+        if(slot_first[i])n->text[0]=0;
         if(n->parent<page.count)n->parent=indices[n->parent];
         if(indices[i]!=i)page.nodes[indices[i]]=*n;
     }

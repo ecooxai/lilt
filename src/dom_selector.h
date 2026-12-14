@@ -261,6 +261,7 @@ static int sel_tree(Selector *s,int root){
 static int sel_any(Selector *s,int idx,int i);
 static int sel_atom_matches(Selector *s,const SelAtom *a,int i){
     const char *v,*tag=page.nodes[i].name;
+    if(*tag=='#'&&a->code!=S_SCOPE&&a->code!=S_ANCHOR)return 0;
     switch(a->code){
         case S_ANY:return 1;
         case S_ANCHOR:return i==s->anchor;
@@ -350,7 +351,7 @@ static JSValue find_node(JSContext *c,JSValueConst self,int argc,JSValueConst *a
     }
     if(mode==5)out=JS_NewBool(c,sel_any(s,list,root));
     else if(mode==6){
-        for(int i=root;i>=0;i=s->parent[i])if(sel_any(s,list,i)){out=JS_DupValue(c,elements[i]);break;}
+        for(int i=root;i>=0&&*page.nodes[i].name!='#';i=s->parent[i])if(sel_any(s,list,i)){out=JS_DupValue(c,elements[i]);break;}
     }else{
         if(all)out=JS_NewArray(c);
         unsigned matched=0;

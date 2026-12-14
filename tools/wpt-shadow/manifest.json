@@ -1,0 +1,95 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "scripts": [
+    {
+      "file": "shadow-dom/Element-interface-attachShadow.html",
+      "sha256": "ca2232d7361fdabe29f0359c407879da46879ddf7832e73a9e6d4210368efc87",
+      "name": "attach",
+      "n": 4,
+      "lines": [
+        [
+          1,
+          9
+        ],
+        [
+          11,
+          53
+        ],
+        [
+          93,
+          95
+        ]
+      ]
+    },
+    {
+      "file": "shadow-dom/Element-interface-shadowRoot-attribute.html",
+      "sha256": "d4e740808bfd51ae76593b05159943595baa127f7fa205054736c2e8aeef151a",
+      "name": "access",
+      "n": 3,
+      "lines": []
+    },
+    {
+      "file": "shadow-dom/ShadowRoot-interface.html",
+      "sha256": "2332d49d844c3ac679ba3c4748bfee5d2a508d04763b9813e15666b05a323cf4",
+      "name": "root",
+      "n": 8,
+      "lines": [
+        [
+          1,
+          26
+        ],
+        [
+          44,
+          90
+        ],
+        [
+          118,
+          120
+        ]
+      ]
+    },
+    {
+      "file": "shadow-dom/HTMLSlotElement-interface.html",
+      "sha256": "5e15195914e8800dcc6fa6de88aaa184316c42d85fa31eea0190a3eeabb00d60",
+      "name": "slot",
+      "n": 18,
+      "lines": []
+    },
+    {
+      "file": "shadow-dom/Slottable-mixin.html",
+      "sha256": "21462789fdd0da5dde3435b507b3d0209fdacf1057b212e8a168802baf7ea568",
+      "name": "slottable",
+      "n": 4,
+      "lines": []
+    },
+    {
+      "file": "shadow-dom/slots-outside-shadow-dom.html",
+      "sha256": "d19696e31fc697e849186386fc128f9d78bb598df526df3985c8b0dde0c5ce25",
+      "name": "flatten",
+      "n": 1,
+      "lines": []
+    },
+    {
+      "file": "shadow-dom/shadow-root-clonable.html",
+      "sha256": "0fb8294bda8da8b309f571fe11a697078e9a595bfadf34e449610a68b46434b2",
+      "name": "clonable",
+      "n": 4,
+      "lines": [
+        [
+          1,
+          44
+        ],
+        [
+          70,
+          87
+        ]
+      ]
+    },
+    {
+      "file": "local.html",
+      "name": "project",
+      "n": 12,
+      "lines": []
+    }
+  ]
+}

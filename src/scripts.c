@@ -4,6 +4,7 @@
 #include "identity.h"
 #include "controls.h"
 #include "script_wire.h"
+#include "custom_name.h"
 #include "resource_budget.h"
 #include "media/mse/mse.h"
 #include "media_feed.h"
@@ -74,6 +75,11 @@ static unsigned native_control(const Node *n){
 /* Borrow the DOM-owned UTF-8 program bytes only until the initial write.
  * Descriptors grow with actual program count, not the document limit. */
 typedef struct { const char *text[SCRIPT_LIMIT]; GArray *info; } ProgramSet;
+/* Preserve the individual order of mixed light text for potential slot
+ * assignment. A sole text leaf can still use the compact representation. */
+static gboolean mixed_light(const Node *n){
+    return n&&n->first&&n->first->next&&shadow_host_tag(n->name);
+}
 static gboolean collect_page(Document *doc,ScriptPage *p,ProgramSet *set){
     p->abi=SCRIPT_ABI;p->hidden=!!doc->script_hidden;
     p->local_inputs=!!g_str_has_prefix(doc->url,"file:///");
@@ -123,7 +129,7 @@ static gboolean collect_page(Document *doc,ScriptPage *p,ProgramSet *set){
     for(guint i=0;i<doc->nodes->len;i++){
         Node *n=g_ptr_array_index(doc->nodes,i);
         gboolean inert=template_content(n);
-        if((n->text&&!inert)||!n->parent||tag(n,"script")||tag(n,"meta"))continue;
+        if((n->text&&!inert&&!mixed_light(n->parent))||!n->parent||tag(n,"script")||tag(n,"meta"))continue;
         if(p->count>=NODES)return FALSE;
         JNode *o=&p->nodes[p->count++];o->index=i;save_attributes(n,o);
         o->parent=ORIGINAL_ROOT;o->order=p->count;
@@ -147,7 +153,7 @@ static gboolean collect_page(Document *doc,ScriptPage *p,ProgramSet *set){
         /* A blueprint is copied into a new subtree later. Preserve all its
          * text sibling positions rather than coalescing across child tags. */
         if(n->text){if(!store_string(o->text,TEXT,n->text))return FALSE;continue;}
-        if(inert||tag(n,"template"))continue;
+        if(inert||tag(n,"template")||mixed_light(n))continue;
         size_t len=0;
         for(Node *k=n->first;k;k=k->next)if(tag(k,"#text")){
             if(!store_string(o->text+len,TEXT-len,k->text))return FALSE;
@@ -167,7 +173,6 @@ static void append_node(Node *parent,Node *n){
     if(n->prev)n->prev->next=n;else parent->first=n;
     parent->last=n;
 }
-#include "custom_name.h"
 /* A prepared node may stay alive in its template, in a detached subtree
  * or inside a separate document. An app click is allowed only on the
  * currently published tree; recompute this after every committed frame. */
@@ -181,7 +186,7 @@ static gboolean allowed_name(const char *s){
     if(!strcmp(s,"#text")||custom_name(s))return TRUE;
     static const char *names[]={"a","article","aside","b","blockquote","br","button","code","dd","div","dl","dt","em",
         "footer","h1","h2","h3","h4","h5","h6","header","hr","i","li","main","nav","ol","p","pre","section",
-        "style","small","span","strong","template","sub","sup","table","tbody","td","th","tr","u","ul","video",NULL};
+        "style","small","span","strong","template","slot","sub","sup","table","tbody","td","th","tr","u","ul","video",NULL};
     for(int i=0;names[i];i++)if(!strcmp(s,names[i]))return TRUE;
     return FALSE;
 }
@@ -211,6 +216,7 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
     }
     Node *nodes[NODES]={NULL};
     guint order[NODES]={0},pending=0;
+    gboolean moved[NODES]={FALSE},reorder[NODES]={FALSE};
     size_t bytes=doc->text_bytes;
     /* Treat even successful worker output as untrusted. Validate the complete
      * graph, lengths and immutable identities before applying any mutation. */
@@ -255,6 +261,16 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
         }
         if(n->parent<result->count&&!strcmp(result->nodes[n->parent].name,"#text"))return FALSE;
         if(i>=page->count||n->parent!=before->parent||n->order!=before->order){
+            moved[i]=TRUE;
+            if(n->parent<result->count)reorder[n->parent]=TRUE;
+        }
+    }
+    /* A formerly missing earlier sibling may become assigned in front of
+     * an existing one. Reinsert all published children of a touched parent,
+     * not just those with changed parent IDs or order values. */
+    for(guint i=0;i<result->count;i++){
+        const JNode *n=&result->nodes[i];
+        if(moved[i]||(n->parent<result->count&&reorder[n->parent])){
             guint at=pending;
             while(at>0&&result->nodes[order[at-1]].order>n->order){order[at]=order[at-1];at--;}
             order[at]=i;pending++;

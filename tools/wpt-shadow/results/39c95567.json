@@ -1,0 +1,677 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "sha256": {
+    "lilt": "cd54f20361341efb3f647d1ef6d14b276fc6c5f7829fbb2cf59f4bf01cebb2b3",
+    "lilt-js": "39c95567899ea55da3ff8bba9448b446f97609415a3254d22729853d95d5f0cc"
+  },
+  "jobs": 4,
+  "chrome": "Chrome/156.0.8078.47",
+  "controls": "DOM-28c251b1-P1.F1.F1.R0.P0.P1.F1",
+  "guard": "DOM-fae09323-T0.T0.T0.T0.T0",
+  "overall": {
+    "total": 42,
+    "chrome_original": 42,
+    "chrome_positive_assertions": 42,
+    "lilt_returned": 1,
+    "strict": {
+      "fail": 9,
+      "unsupported": 32,
+      "inconclusive": 1
+    }
+  },
+  "local_sha256": "5d29eeeac4716128f6d0a43606cb123af822abbb1defcc06049bf7c13ea940c4",
+  "by_api": {
+    "access": {
+      "total": 3,
+      "chrome_original": 3,
+      "chrome_positive_assertions": 3,
+      "lilt_returned": 0,
+      "strict": {
+        "fail": 2,
+        "unsupported": 1
+      }
+    },
+    "attach": {
+      "total": 4,
+      "chrome_original": 4,
+      "chrome_positive_assertions": 4,
+      "lilt_returned": 1,
+      "strict": {
+        "fail": 1,
+        "unsupported": 2,
+        "inconclusive": 1
+      }
+    },
+    "clonable": {
+      "total": 4,
+      "chrome_original": 4,
+      "chrome_positive_assertions": 4,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 3,
+        "fail": 1
+      }
+    },
+    "flatten": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 1
+      }
+    },
+    "project": {
+      "total": 12,
+      "chrome_original": 12,
+      "chrome_positive_assertions": 12,
+      "lilt_returned": 0,
+      "strict": {
+        "unsupported": 11,
+        "fail": 1
+      }
+    },
+    "root": {
+      "total": 8,
+      "chrome_original": 8,
+      "chrome_positive_assertions": 8,
+      "lilt_returned": 0,
+      "strict": {
+        "fail": 2,
+        "unsupported": 6
+      }
+    },
+    "slot": {
+      "total": 18,
+      "chrome_original": 18,
+      "chrome_positive_assertions": 18,
+      "lilt_returned": 0,
+      "strict": {
+        "fail": 1,
+        "unsupported": 17
+      }
+    },
+    "slottable": {
+      "total": 4,
+      "chrome_original": 4,
+      "chrome_positive_assertions": 4,
+      "lilt_returned": 0,
+      "strict": {
+        "fail": 2,
+        "unsupported": 2
+      }
+    }
+  },
+  "resources": {
+    "chrome": {
+      "wall_seconds": 1.06,
+      "child_cpu_s": 1.471,
+      "max_individual_RSS_native": 204672,
+      "peak_sampled_PSS_MiB": 159.99,
+      "child_block_writes_MiB": 7.93,
+      "artifacts_delta_MiB": 3.324,
+      "flags": [],
+      "disk_MiB": [
+        1002800.98,
+        1002800.98
+      ],
+      "samples": 2
+    },
+    "lilt": {
+      "wall_seconds": 0.178,
+      "child_cpu_s": 0.326,
+      "max_individual_RSS_native": 18176,
+      "peak_sampled_PSS_MiB": 3.25,
+      "child_block_writes_MiB": 0.047,
+      "artifacts_delta_MiB": 0.105,
+      "flags": [],
+      "disk_MiB": [
+        1002800.98,
+        1002800.98
+      ],
+      "samples": 1
+    }
+  },
+  "tests": [
+    {
+      "file": "attach",
+      "index": 1,
+      "name": "Check the existence of Element.attachShadow",
+      "group": "attach",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "attach",
+      "index": 2,
+      "name": "Nodes other than Element should not have attachShadow",
+      "group": "attach",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "R7",
+      "strict": "unsupported"
+    },
+    {
+      "file": "attach",
+      "index": 3,
+      "name": "Element.attachShadow must throw a TypeError if mode is not \"open\" or \"closed\"",
+      "group": "attach",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "attach",
+      "index": 4,
+      "name": "Element.attachShadow must create an instance of ShadowRoot",
+      "group": "attach",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "access",
+      "index": 1,
+      "name": "shadowRoot must be defined on Element prototype",
+      "group": "access",
+      "chrome_original": 0,
+      "chrome_adapter": "P11",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "access",
+      "index": 2,
+      "name": "shadowRoot attribute must return the open shadow root associated with the element",
+      "group": "access",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "access",
+      "index": 3,
+      "name": "shadowRoot attribute must return null if the shadow root attached to the element is closed",
+      "group": "access",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "root",
+      "index": 1,
+      "name": "Check the existence of ShadowRoot interface",
+      "group": "root",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "root",
+      "index": 2,
+      "name": "ShadowRoot must inherit from DocumentFragment",
+      "group": "root",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "root",
+      "index": 3,
+      "name": "ShadowRoot must not be a constructor",
+      "group": "root",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "root",
+      "index": 4,
+      "name": "ShadowRoot.host must return the shadow host of the context object.",
+      "group": "root",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "root",
+      "index": 5,
+      "name": "ShadowRoot.innerHTML must return the result of the HTML fragment serialization algorithm when shadow root is open.",
+      "group": "root",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "root",
+      "index": 6,
+      "name": "ShadowRoot.innerHTML must return the result of the HTML fragment serialization algorithm when shadow root is closed.",
+      "group": "root",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "root",
+      "index": 7,
+      "name": "ShadowRoot.innerHTML must replace all with the result of invoking the fragment parsing algorithm when shadow root is open.",
+      "group": "root",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "root",
+      "index": 8,
+      "name": "ShadowRoot.innerHTML must replace all with the result of invoking the fragment parsing algorithm when shadow root is closed.",
+      "group": "root",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "slot",
+      "index": 1,
+      "name": "HTMLSlotElement must be defined on window",
+      "group": "slot",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "slot",
+      "index": 2,
+      "name": "\"name\" attribute on HTMLSlotElement must reflect \"name\" attribute",
+      "group": "slot",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "slot",
+      "index": 3,
+      "name": "assignedNodes() on a HTMLSlotElement must return an empty array when the slot element is not in a tree or in a document tree",
+      "group": "slot",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "slot",
+      "index": 4,
+      "name": "assignedNodes({\"flattened\":false}) on a HTMLSlotElement must return an empty array when the slot element is not in a tree or in a document tree",
+      "group": "slot",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "slot",
+      "index": 5,
+      "name": "assignedNodes({\"flattened\":true}) on a HTMLSlotElement must return an empty array when the slot element is not in a tree or in a document tree",
+      "group": "slot",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "slot",
+      "index": 6,
+      "name": "assignedNodes() must return the list of assigned nodes when none of the assigned nodes themselves are slots",
+      "group": "slot",
+      "chrome_original": 0,
+      "chrome_adapter": "P7",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "slot",
+      "index": 7,
+      "name": "assignedNodes({\"flattened\":false}) must return the list of assigned nodes when none of the assigned nodes themselves are slots",
+      "group": "slot",
+      "chrome_original": 0,
+      "chrome_adapter": "P7",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "slot",
+      "index": 8,
+      "name": "assignedNodes({\"flattened\":true}) must return the list of assigned nodes when none of the assigned nodes themselves are slots",
+      "group": "slot",
+      "chrome_original": 0,
+      "chrome_adapter": "P7",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "slot",
+      "index": 9,
+      "name": "assignedNodes() must update when slot and name attributes are modified",
+      "group": "slot",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "slot",
+      "index": 10,
+      "name": "assignedNodes({\"flattened\":false}) must update when slot and name attributes are modified",
+      "group": "slot",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "slot",
+      "index": 11,
+      "name": "assignedNodes({\"flattened\":true}) must update when slot and name attributes are modified",
+      "group": "slot",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "slot",
+      "index": 12,
+      "name": "assignedNodes() must update when a default slot is introduced dynamically by a slot rename",
+      "group": "slot",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "slot",
+      "index": 13,
+      "name": "assignedNodes({\"flattened\":false}) must update when a default slot is introduced dynamically by a slot rename",
+      "group": "slot",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "slot",
+      "index": 14,
+      "name": "assignedNodes({\"flattened\":true}) must update when a default slot is introduced dynamically by a slot rename",
+      "group": "slot",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "slot",
+      "index": 15,
+      "name": "assignedNodes() must update when slot elements are inserted or removed",
+      "group": "slot",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "slot",
+      "index": 16,
+      "name": "assignedNodes({\"flattened\":false}) must update when slot elements are inserted or removed",
+      "group": "slot",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "slot",
+      "index": 17,
+      "name": "assignedNodes({\"flattened\":true}) must update when slot elements are inserted or removed",
+      "group": "slot",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "slot",
+      "index": 18,
+      "name": "assignedNodes({flatten: true}) must return the distributed nodes, and assignedNodes() and assignedNodes({flatten: false}) must returned the assigned nodes",
+      "group": "slot",
+      "chrome_original": 0,
+      "chrome_adapter": "P30",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "slottable",
+      "index": 1,
+      "name": "assignedSlot attribute must be defined on Element and Text interfaces",
+      "group": "slottable",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "slottable",
+      "index": 2,
+      "name": "assignedSlot must return null when the node does not have an assigned node",
+      "group": "slottable",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "slottable",
+      "index": 3,
+      "name": "assignedSlot must return the assigned slot",
+      "group": "slottable",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "slottable",
+      "index": 4,
+      "name": "assignedSlot must return null when the assigned slot element is inside a closed shadow tree",
+      "group": "slottable",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "flatten",
+      "index": 1,
+      "name": "Light DOM slot element should be in flattened assignedNodes",
+      "group": "flatten",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "clonable",
+      "index": 1,
+      "name": "attachShadow with clonable: true",
+      "group": "clonable",
+      "chrome_original": 0,
+      "chrome_adapter": "P9",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "clonable",
+      "index": 2,
+      "name": "attachShadow with clonable: false",
+      "group": "clonable",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "clonable",
+      "index": 3,
+      "name": "attachShadow with clonable: undefined",
+      "group": "clonable",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "clonable",
+      "index": 4,
+      "name": "declarative shadow roots inside templates do *not* get cloned automatically",
+      "group": "clonable",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "project",
+      "index": 1,
+      "name": "parser opens host with real shadow children",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "R0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 2,
+      "name": "light and shadow lookup scopes",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "T3",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 3,
+      "name": "composed root differs from light root",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 4,
+      "name": "named declarative assignment",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 5,
+      "name": "default assignment includes text, assignedElements does not",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 6,
+      "name": "parser closed root stays closed when reused",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P9",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "project",
+      "index": 7,
+      "name": "fallback suppressed by assigned text",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 8,
+      "name": "nested fallback slot resolves named content",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 9,
+      "name": "closed root still distributes internally",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 10,
+      "name": "reassignment after removing first named slot",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 11,
+      "name": "connect and disconnect shadow descendants",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "project",
+      "index": 12,
+      "name": "only direct host children are slottable here",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    }
+  ]
+}

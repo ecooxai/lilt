@@ -51,7 +51,7 @@ static int unparent(JSContext *c,int i){
     return active?ce_trigger(c,i,CE_DISCONNECTED):0;
 }
 static int invalid_child(JSContext *c,int p,int kid){
-    if(!editable_parent(p)||node_kind(page.nodes[kid].name)==9||
+    if(!editable_parent(p)||node_kind(page.nodes[kid].name)==9||shadow_is_root(kid)||
        (node_kind(page.nodes[kid].name)==10&&node_kind(page.nodes[p].name)!=9)||
        is_host_ancestor(p,kid)){
         throw_dom(c,"HierarchyRequestError","Invalid document hierarchy");return 1;
@@ -146,12 +146,12 @@ static int text_change(JSContext *c,int id,const char *s){
         return 0;
     }
     if(node_kind(node->name)==9)return 0;
-    if(!mo_active&&!packed_id[id]&&child_after(id,0,page.count,0)<0){
+    if(!mo_active&&!packed_id[id]&&!shadow_is_root(id)&&strcmp(node->name,"slot")&&child_after(id,0,page.count,0)<0){
         memcpy(node->text,s,strlen(s)+1);return 0;
     }
     int leaf=-1;
     if(*s){leaf=make_node(c,"#text",s,owner_of(id));if(leaf<0)return -1;}
-    return swap_children(c,id,&leaf,leaf>=0,1);
+    return swap_children(c,id,&leaf,leaf>=0,!shadow_is_root(id));
 }
 /* Iterative traversal, no recursion into a script-sized tree. */
 static JSValue tree_text(JSContext *c,int id){
@@ -227,7 +227,7 @@ static JSValue tree_normalize(JSContext *c,JSValueConst self,int argc,JSValueCon
             for(int k=begin;k<j;k++)if(unparent(c,children[k])<0)return JS_EXCEPTION;
         }
     }
-    return JS_UNDEFINED;
+    return shadow_sync(c)<0?JS_EXCEPTION:JS_UNDEFINED;
 }
 /* CharacterData counts UTF-16 units, not UTF-8 bytes. Use QuickJS's CESU-8
  * export for slicing and return through its normal UTF-8 encoder. */

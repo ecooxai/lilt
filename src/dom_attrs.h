@@ -57,6 +57,7 @@ static int write_attr_from(JSContext *c,unsigned i,DomAttr *a,const char *ns,con
         if(a&&mo_queue(c,(int)i,MO_ATTR,attr_local(a),a->ns,a->value,NULL,0,NULL,0,-1,-1))return -1;
         if(bound){bound->doc=owner_of((int)i);bound->element=-1;}
         if(a){unsigned pos=(unsigned)(a-m->a);m->count--;memmove(a,a+1,(m->count-pos)*sizeof *a);}
+        if(a&&shadow_count&&shadow_sync(c)<0)return -1;
         if(custom&&a)return ce_attribute(c,(int)i,attr_local(&prior),prior.ns,prior.value,NULL);
         return 0;
     }
@@ -80,6 +81,7 @@ static int write_attr_from(JSContext *c,unsigned i,DomAttr *a,const char *ns,con
 #ifdef LILT_TEST_NETWORK
     if(!*ns&&!strcmp(name,"src"))dynamic_prepare(i);
 #endif
+    if(shadow_count&&!*ns&&(!strcmp(name,"name")||!strcmp(name,"slot"))&&shadow_sync(c)<0)return -1;
     if(custom)return ce_attribute(c,(int)i,attr_local(a),a->ns,exists?prior.value:NULL,value);
     return 0;
 }
@@ -156,7 +158,7 @@ static JSValue attr_op(JSContext *c,JSValueConst self,int argc,JSValueConst *arg
 /* The DOM attribute stores exactly what the script assigns. Enumerated IDL
  * getters fall back independently; registration cannot change native input
  * privileges, submit actions, or install a new URL in the host. */
-static const char *reflected_attrs[]={"title","lang","name","placeholder","for","type","alt"};
+static const char *reflected_attrs[]={"title","lang","name","placeholder","for","type","alt","slot"};
 static JSValue attr_idl(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int op){
     int i=node_id(self);if(i<0)return JS_ThrowTypeError(c,"Expected an element");
     const char *key=reflected_attrs[op/2];
@@ -183,9 +185,9 @@ static int attr_idl_init(JSContext *c,unsigned i,JSValue o){
     const char *tag=page.nodes[i].name;
     if(*tag=='#')return 0;
     int input=!strcmp(tag,"input"),button=!strcmp(tag,"button"),area=!strcmp(tag,"textarea");
-    const int want[]={1,1,input||button||area||!strcmp(tag,"select")||!strcmp(tag,"form")||!strcmp(tag,"img"),
-                      input||area,!strcmp(tag,"label"),input||button,input||!strcmp(tag,"img")};
-    for(int j=0;j<7;j++){
+    const int want[]={1,1,input||button||area||!strcmp(tag,"select")||!strcmp(tag,"form")||!strcmp(tag,"img")||!strcmp(tag,"slot"),
+                      input||area,!strcmp(tag,"label"),input||button,input||!strcmp(tag,"img"),1};
+    for(int j=0;j<8;j++){
         if(!want[j])continue;
         const char *name=j==4?"htmlFor":reflected_attrs[j];
         JSAtom key=JS_NewAtom(c,name);

@@ -1,0 +1,130 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Lilt shadow fixture · project-only checks</title>
+<script src="/resources/testharness.js"></script>
+<script src="/resources/testharnessreport.js"></script>
+<body>
+<div id="openHost"><template shadowrootmode="open"><strong id="inside">A</strong><slot name="named"></slot><slot></slot></template><span id="one" slot="named">N</span>x<i id="two">B</i></div>
+<div id="closedHost"><template shadowrootmode="closed"><strong id="privateNode">B</strong><slot></slot></template><div>child</div></div>
+<script>
+const o=document.getElementById('openHost'), c=document.getElementById('closedHost');
+const r=o.shadowRoot, one=document.getElementById('one'), two=document.getElementById('two');
+test(()=>{
+    assert_true(r instanceof ShadowRoot);
+    assert_equals(r.mode,'open');
+    assert_equals(r.host,o);
+    assert_equals(o.childNodes.length,3);
+    assert_equals(r.firstChild.textContent,'A');
+},'parser opens host with real shadow children');
+test(()=>{
+    assert_equals(o.querySelector('#inside'),null);
+    assert_equals(document.querySelector('#inside'),null);
+    assert_equals(document.getElementById('inside'),null);
+    assert_equals(r.getElementById('inside'),r.firstChild);
+    assert_equals(r.querySelector('#one'),null);
+    assert_equals(r.querySelector('#inside'),r.firstChild);
+},'light and shadow lookup scopes');
+test(()=>{
+    const child=r.firstChild;
+    assert_equals(child.getRootNode(),r);
+    assert_equals(child.getRootNode({composed:true}),document);
+    assert_true(child.isConnected);
+    assert_false(o.contains(child));
+    assert_true(r.contains(child));
+},'composed root differs from light root');
+test(()=>{
+    const named=r.querySelector('slot');
+    assert_equals(one.assignedSlot,named);
+    assert_array_equals(named.assignedNodes(),[one]);
+    assert_array_equals(named.assignedElements(),[one]);
+},'named declarative assignment');
+test(()=>{
+    const unnamed=r.lastChild;
+    assert_equals(unnamed.name,'');
+    assert_array_equals(unnamed.assignedNodes(),[o.childNodes[1],two]);
+    assert_array_equals(unnamed.assignedElements(),[two]);
+    assert_equals(o.childNodes[1].assignedSlot,unnamed);
+},'default assignment includes text, assignedElements does not');
+test(()=>{
+    assert_equals(c.shadowRoot,null);
+    assert_equals(c.childNodes.length,1);
+    assert_equals(c.firstChild.localName,'div');
+    assert_equals(document.getElementById('privateNode'),null);
+    let error;
+    try { c.attachShadow({mode:'open'}); } catch (e) { error=e.name; }
+    assert_equals(error,'NotSupportedError');
+    const root=c.attachShadow({mode:'closed'});
+    assert_equals(root.mode,'closed');
+    assert_equals(root.host,c);
+    assert_equals(root.childNodes.length,0);
+    assert_equals(c.shadowRoot,null);
+},'parser closed root stays closed when reused');
+test(()=>{
+    const h=document.createElement('div');
+    const root=h.attachShadow({mode:'open'});
+    root.innerHTML='<slot><b>fallback</b></slot>';
+    const s=root.firstChild;
+    assert_array_equals(s.assignedNodes(),[]);
+    assert_array_equals(s.assignedNodes({flatten:true}),[s.firstChild]);
+    const text=h.appendChild(document.createTextNode('x'));
+    assert_array_equals(s.assignedNodes({flatten:true}),[text]);
+    assert_array_equals(s.assignedElements({flatten:true}),[]);
+},'fallback suppressed by assigned text');
+test(()=>{
+    const h=document.createElement('div');
+    const root=h.attachShadow({mode:'open'});
+    root.innerHTML='<slot><slot name="inner"><b>fallback</b></slot></slot>';
+    const s=root.firstChild;
+    assert_array_equals(s.assignedElements({flatten:true}),[s.firstChild.firstChild]);
+    const kid=h.appendChild(document.createElement('em'));
+    kid.slot='inner';
+    assert_array_equals(s.assignedElements({flatten:true}),[kid]);
+    assert_equals(kid.assignedSlot,s.firstChild);
+},'nested fallback slot resolves named content');
+test(()=>{
+    const h=document.createElement('div');
+    const root=h.attachShadow({mode:'closed'});
+    const kid=h.appendChild(document.createElement('span'));
+    const s=root.appendChild(document.createElement('slot'));
+    assert_array_equals(s.assignedElements(),[kid]);
+    assert_equals(kid.assignedSlot,null);
+    assert_equals(h.shadowRoot,null);
+},'closed root still distributes internally');
+test(()=>{
+    const h=document.createElement('div');
+    const root=h.attachShadow({mode:'open'});
+    root.innerHTML='<slot name="same"></slot><slot name="same"></slot>';
+    const kid=h.appendChild(document.createElement('span'));
+    kid.slot='same';
+    assert_equals(kid.assignedSlot,root.firstChild);
+    assert_array_equals(root.lastChild.assignedNodes(),[]);
+    const first=root.firstChild;
+    first.remove();
+    assert_equals(kid.assignedSlot,root.lastChild);
+    assert_array_equals(root.lastChild.assignedElements(),[kid]);
+},'reassignment after removing first named slot');
+test(()=>{
+    const h=document.createElement('div');
+    const root=h.attachShadow({mode:'open'});
+    const text=root.appendChild(document.createTextNode('x'));
+    assert_false(text.isConnected);
+    document.body.appendChild(h);
+    assert_true(text.isConnected);
+    assert_equals(text.getRootNode({composed:true}),document);
+    h.remove();
+    assert_false(text.isConnected);
+    assert_equals(text.getRootNode({composed:true}),h);
+},'connect and disconnect shadow descendants');
+test(()=>{
+    const h=document.createElement('div');
+    const root=h.attachShadow({mode:'open'});
+    root.innerHTML='<slot name="foo"></slot>';
+    const outer=h.appendChild(document.createElement('p'));
+    const nested=outer.appendChild(document.createElement('i'));
+    nested.slot='foo';
+    assert_array_equals(root.firstChild.assignedNodes(),[]);
+    assert_equals(nested.assignedSlot,null);
+    outer.slot='foo';
+    assert_array_equals(root.firstChild.assignedNodes(),[outer]);
+},'only direct host children are slottable here');
+</script>

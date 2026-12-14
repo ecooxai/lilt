@@ -73,9 +73,11 @@ static int exceptions_start(JSContext *c,JSValue global){
     }
     return JS_SetPropertyStr(c,global,"DOMException",ctor);
 }
+typedef struct {int retarget,closed;} EventPathStep;
 typedef struct {
     JSValue object,target,current,detail;int initialized,trusted,error_event;
     JSValue *path;
+    EventPathStep *steps;int step;
     int count,phase,halt,immediate,active,passive,prevented,bubbles,cancelable,composed;
     double timestamp;
     char name[EVENT_NAME];
@@ -110,7 +112,7 @@ static JSValue ev_get(JSContext *c,JSValueConst self,int argc,JSValueConst *args
     if(!e)return JS_ThrowTypeError(c,"Not an Event");
     switch(key){
     case 0:return JS_NewString(c,e->name);
-    case 1:return JS_DupValue(c,e->target);
+    case 1:return JS_DupValue(c,e->steps?e->path[e->steps[e->step].retarget]:e->target);
     case 2:return JS_DupValue(c,e->current);
     case 3:return JS_NewInt32(c,e->phase);
     case 4:return JS_NewBool(c,e->bubbles);
@@ -120,7 +122,7 @@ static JSValue ev_get(JSContext *c,JSValueConst self,int argc,JSValueConst *args
     case 8:return JS_NewBool(c,e->halt);
     case 9:return JS_NewBool(c,!e->prevented);
     case 10:return JS_NewFloat64(c,e->timestamp);
-    case 11:return JS_DupValue(c,e->target);
+    case 11:return JS_DupValue(c,e->steps?e->path[e->steps[e->step].retarget]:e->target);
     case 12:return JS_DupValue(c,e->detail);
     case 13:return JS_NewBool(c,e->trusted);
     default:return JS_UNDEFINED;
@@ -150,7 +152,15 @@ static JSValue ev_op(JSContext *c,JSValueConst self,int argc,JSValueConst *args,
     if(key==2)e->immediate=1;
     if(key==3){
         JSValue path=JS_NewArray(c);
-        for(int i=0;i<e->count;i++)JS_SetPropertyUint32(c,path,i,JS_DupValue(c,e->path[i]));
+        unsigned n=0;
+        for(int i=0;i<e->count;i++){
+            if(e->steps&&e->steps[i].closed>=0){
+                int at=e->steps[e->step].closed;
+                while(at>=0&&at!=e->steps[i].closed)at=e->steps[at+1].closed;
+                if(at<0)continue;
+            }
+            JS_SetPropertyUint32(c,path,n++,JS_DupValue(c,e->path[i]));
+        }
         return path;
     }
     if((key==4||key==5)&&!e->active){
@@ -312,21 +322,56 @@ static JSValue dispatch(JSContext *c,JSValueConst target,JSValue event){
     if(dispatch_depth>=12)return JS_ThrowRangeError(c,"Nested event limit");
     dispatch_depth++;e->active=1;
     JSValue path[PATH_LIMIT];
+    EventPathStep steps[PATH_LIMIT];
+    e->steps=steps;steps[0]=(EventPathStep){0,-1};e->step=0;
     JS_FreeValue(c,e->target);e->target=JS_DupValue(c,target);
     path[0]=e->target;e->path=path;e->count=1;
     int id=node_id(target);
     if(id>=0){
-        unsigned p=page.nodes[id].parent;
-        while(p<page.count&&e->count<NODES){path[e->count++]=elements[p];p=page.nodes[p].parent;}
-        if(p==ORIGINAL_ROOT){path[e->count++]=ev_doc;if(strcmp(e->name,"load"))path[e->count++]=ev_global;}
-    }else if(identical(target,ev_doc))path[e->count++]=ev_global;
+        int origin=shadow_tree_root(id),retarget=0;
+        unsigned p=(unsigned)id;
+        /* Freeze both path and retargeting before callbacks can move nodes. */
+        while(p<page.count&&e->count<NODES){
+            if(shadow_is_root((int)p)){
+                if(shadow_states[p].closed){
+                    for(int j=0;j<e->count;j++)if(steps[j].closed<0&&shadow_contains((int)p,node_id(path[j])))
+                        steps[j].closed=e->count-1;
+                }
+                if(!e->composed&&(int)p==origin)break;
+                if(shadow_tree_root(node_id(path[retarget]))==(int)p)retarget=e->count;
+                p=shadow_parent(p);
+            }else p=slot_for[p]?slot_for[p]-1:page.nodes[p].parent;
+            if(p>=page.count)break;
+            steps[e->count]=(EventPathStep){retarget,-1};path[e->count++]=elements[p];
+        }
+        if(p==ORIGINAL_ROOT){
+            steps[e->count]=(EventPathStep){retarget,-1};path[e->count++]=ev_doc;
+            if(strcmp(e->name,"load")){steps[e->count]=(EventPathStep){retarget,-1};path[e->count++]=ev_global;}
+        }
+    }else if(identical(target,ev_doc)){
+        steps[e->count]=(EventPathStep){0,-1};path[e->count++]=ev_global;
+    }
+    /* A non-composed event can end at a closed root. Its missing host step
+     * is an internal sentinel, never a target exposed to script. */
+    if(e->count<PATH_LIMIT)steps[e->count]=(EventPathStep){0,-1};
+    int last=steps[e->count-1].retarget;
+    int clear=shadow_is_root(shadow_tree_root(node_id(path[last])));
     int status=0;
-    for(int i=e->count-1;i>0&&!status&&!e->halt;i--)status=call_event(c,e,path[i],1,1);
+    for(int i=e->count-1;i>0&&!status&&!e->halt;i--){
+        e->step=i;status=call_event(c,e,path[i],1,steps[i].retarget==i?2:1);
+    }
     if(!e->halt&&!status){
-        status=call_event(c,e,path[0],1,2);
+        e->step=0;status=call_event(c,e,path[0],1,2);
         if(!e->immediate&&!status)status=call_event(c,e,path[0],0,2);
     }
-    if(e->bubbles)for(int i=1;i<e->count&&!status&&!e->halt;i++)status=call_event(c,e,path[i],0,3);
+    for(int i=1;i<e->count&&!status&&!e->halt;i++)if(e->bubbles||steps[i].retarget==i){
+        e->step=i;status=call_event(c,e,path[i],0,steps[i].retarget==i?2:3);
+    }
+    if(last||clear){
+        JSValue final=clear?JS_NULL:JS_DupValue(c,path[last]);
+        JS_FreeValue(c,e->target);e->target=final;
+    }
+    e->steps=NULL;
     e->path=NULL;e->current=JS_NULL;e->count=e->active=e->phase=e->halt=e->immediate=e->passive=0;
     dispatch_depth--;
     return status<0?JS_EXCEPTION:JS_NewBool(c,!e->prevented);

@@ -24,4 +24,11 @@ static inline int custom_name(const char *name){
     }
     return 1;
 }
+/* Shared by initial text packing and the isolated tree implementation. */
+static inline int shadow_host_tag(const char *tag){
+    static const char *const hosts[]={"article","aside","blockquote","body","div","footer",
+        "h1","h2","h3","h4","h5","h6","header","main","nav","p","section","span"};
+    for(size_t i=0;i<sizeof hosts/sizeof *hosts;i++)if(!strcmp(tag,hosts[i]))return 1;
+    return custom_name(tag);
+}
 #endif

@@ -74,15 +74,17 @@ static JSValue node_lineage(JSContext *c,JSValueConst self,int argc,JSValueConst
         if(identical(self,args[0]))return JS_TRUE;
         if(identical(ev_doc,args[0])||attr_receiver(args[0]))return JS_FALSE;
         if(item<0)return JS_ThrowTypeError(c,"Expected Node");
-        return JS_NewBool(c,doc?connected((unsigned)item):descendant((unsigned)item,(unsigned)id));
+        return JS_NewBool(c,doc?shadow_tree_root(item)==-1:descendant((unsigned)item,(unsigned)id));
     }
     if(op==2){
         if(doc)return JS_NewBool(c,child_after(ORIGINAL_ROOT,0,page.count,0)>=0);
         return JS_NewBool(c,(*page.nodes[id].text&&!is_data_node(id))||child_after(id,0,page.count,0)>=0);
     }
+    int composed=argc&&JS_IsObject(args[0])?bool_property(c,args[0],"composed"):0;
+    if(composed<0)return JS_EXCEPTION;
     if(doc)return JS_DupValue(c,ev_doc);
     for(unsigned depth=0;depth<=page.count;depth++){
-        unsigned p=page.nodes[id].parent;
+        unsigned p=composed?shadow_parent(id):page.nodes[id].parent;
         if(p==ORIGINAL_ROOT)return JS_DupValue(c,ev_doc);
         if(p>=page.count)return JS_DupValue(c,elements[id]);
         id=(int)p;
@@ -237,7 +239,7 @@ static int fragment_serialize(FragmentWriter *w,int id,int raw,int include,unsig
 }
 static JSValue fragment_html(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int op){
     int id=node_id(self);
-    if(id<0||node_kind(page.nodes[id].name)!=1)return JS_ThrowTypeError(c,"Expected element");
+    if(id<0||(node_kind(page.nodes[id].name)!=1&&!shadow_is_root(id)))return JS_ThrowTypeError(c,"Expected element or shadow root");
     if(!op){
         FragmentWriter *w=js_mallocz(c,sizeof *w);if(!w)return JS_EXCEPTION;
         int rc=fragment_serialize(w,id,0,0,0);

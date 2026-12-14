@@ -113,6 +113,11 @@ static gboolean drive(gpointer unused){
         g_assert_true(tag(generated,"button")&&generated->scriptable);
         g_assert_cmpstr(attr(generated,"type"),==,"button");
         g_assert_cmpstr(attr(generated,"id"),==,"start");
+        if(phase==6){
+            Node *slot=generated->parent;
+            g_assert_true(tag(slot,"slot")&&slot->parent==player->parent);
+            g_assert_cmpstr(attr(slot,"id"),==,"command-slot");
+        }
         g_assert_cmpuint(d->synthetic_sources,==,0);
         g_assert_true(g_str_has_prefix(d->url,"https://127.0.0.1:"));
         g_assert_nonnull(d->session);

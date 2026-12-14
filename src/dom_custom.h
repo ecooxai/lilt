@@ -25,9 +25,11 @@ static int ce_scan(JSContext *c,int root,int kind,int filter){
             int type=ce_find(page.nodes[i].name);
             if(type>=0&&(filter<0||filter==type)&&ce_queue(c,i,CE_ACTIVATE))return -1;
         }
-        int next=child_after((unsigned)i,0,page.count,0);
+        int next=shadow_root_id(i);
+        if(next<0)next=child_after((unsigned)i,0,page.count,0);
         while(next<0&&i!=root){
-            next=near_node(i,1);unsigned p=page.nodes[i].parent;
+            unsigned p=shadow_parent(i);
+            next=shadow_is_root(i)?child_after(p,0,page.count,0):near_node(i,1);
             if(p>=page.count)break;
             i=(int)p;
         }
@@ -293,10 +295,13 @@ static JSValue ce_registry_method(JSContext *c,JSValueConst self,int argc,JSValu
     if(ce_scan(c,-1,CE_ACTIVATE,type)<0||ce_resolve(c,type)<0)return ce_result(c,begin,JS_EXCEPTION);
     return ce_result(c,begin,JS_UNDEFINED);
 }
+static JSValue new_character(JSContext *,JSValueConst,int,JSValueConst *,int);
 static int ce_interface(JSContext *c,JSValue global,JSAtom tag,const char *name,JSValue *proto,
                         JSValueConst parent,int constructible){
     *proto=JS_NewObjectProto(c,parent);if(JS_IsException(*proto))return -1;
-    JSValue ctor=JS_NewCFunctionMagic(c,ce_html_ctor,name,0,JS_CFUNC_constructor_magic,constructible);
+    int character=!strcmp(name,"Text")?3:!strcmp(name,"Comment")?8:0;
+    JSValue ctor=JS_NewCFunctionMagic(c,character?new_character:ce_html_ctor,name,0,
+        JS_CFUNC_constructor_magic,character?character:constructible);
     if(JS_IsException(ctor))return -1;
     if(JS_DefinePropertyValue(c,*proto,tag,JS_NewString(c,name),JS_PROP_CONFIGURABLE)<0||
        JS_SetConstructor(c,ctor,*proto)<0){JS_FreeValue(c,ctor);return -1;}
@@ -321,6 +326,7 @@ static int ce_begin(JSContext *c,JSValue global){
         ce_interface(c,global,key,"HTMLElement",&ce_html,ce_element,1)||
         ce_interface(c,global,key,"HTMLUnknownElement",&ce_unknown,ce_html,0)||
         ce_interface(c,global,key,"HTMLTemplateElement",&ce_template,ce_html,0)||
+        ce_interface(c,global,key,"HTMLSlotElement",&ce_slot,ce_html,0)||
         ce_interface(c,global,key,"DocumentType",&ce_doctype,ce_node,0)||
         ce_interface(c,global,key,"CharacterData",&ce_data,ce_node,0)||
         ce_interface(c,global,key,"Text",&ce_text,ce_data,0)||
@@ -356,7 +362,7 @@ static void ce_end(JSContext *c){
         JS_FreeValue(c,ce_wait[i].promise);JS_FreeValue(c,ce_wait[i].resolve);
     }
     JSValue values[]={ce_registry,ce_registry_proto,ce_node,ce_element,ce_html,ce_unknown,
-        ce_data,ce_text,ce_comment,ce_attr,ce_intrinsic,ce_template,ce_doctype,ce_div,ce_p,ce_span,ce_input,ce_form,ce_button};
+        ce_data,ce_text,ce_comment,ce_attr,ce_intrinsic,ce_template,ce_doctype,ce_slot,ce_div,ce_p,ce_span,ce_input,ce_form,ce_button};
     for(unsigned i=0;i<sizeof values/sizeof values[0];i++)JS_FreeValue(c,values[i]);
 }
 #endif

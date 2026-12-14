@@ -41,11 +41,12 @@ static int node_id(JSValueConst obj){
         if(JS_IsObject(elements[i])&&JS_VALUE_GET_PTR(obj)==JS_VALUE_GET_PTR(elements[i]))return (int)i;
     return -1;
 }
+#include "shadow.h"
 static int connected(unsigned idx){
     for(unsigned hops=0;hops<=page.count;hops++){
         if(idx==ORIGINAL_ROOT)return 1;
         if(idx>=page.count)return 0;
-        idx=page.nodes[idx].parent;
+        idx=shadow_parent(idx);
     }
     return 0;
 }
@@ -91,6 +92,7 @@ static void dynamic_inert(unsigned id);
 #include "dom_selector.h"
 #include "dom_tree.h"
 #include "dom_custom.h"
+#include "dom_shadow.h"
 static JSValue child_access(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
     (void)argc;(void)argv;
     int id=node_id(self);if(id<0)return JS_NULL;
@@ -105,7 +107,7 @@ static JSValue child_access(JSContext *c,JSValueConst self,int argc,JSValueConst
         int doc=owner_of(id);return JS_DupValue(c,doc<0?ev_doc:elements[doc]);
     }
     if(mode==1){
-        int p=id;while(page.nodes[p].parent<page.count)p=(int)page.nodes[p].parent;
+        int p=id;while(shadow_parent(p)<page.count)p=(int)shadow_parent(p);
         return JS_NewBool(c,page.nodes[p].parent==ORIGINAL_ROOT||node_kind(page.nodes[p].name)==9);
     }
     Selector *tree=calloc(1,sizeof *tree);
@@ -237,6 +239,22 @@ static int visibility_listeners(JSContext *c){
     if(!found)found=JS_HasProperty(c,ev_global,attr);
     JS_FreeAtom(c,attr);return found;
 }
+/* A plain button outside a form has no submission to initiate. It may
+ * forward clicks just like an explicit type=button, never native URL/form
+ * changes. Preserve explicit submit/reset and form association restrictions.
+ * Check both logical and composed ancestors before granting that role. */
+static int default_click_only(unsigned index){
+    if(attr_value(index,"form"))return 0;
+    for(unsigned composed=0;composed<2;composed++){
+        unsigned i=index;
+        for(unsigned n=0;n<page.count&&i<page.count;n++){
+            if(!strcmp(page.nodes[i].name,"form"))return 0;
+            i=composed?shadow_paint_parent(i):page.nodes[i].parent;
+        }
+        if(i<page.count)return 0;
+    }
+    return 1;
+}
 static int collect(JSContext *c,JSValue doc){
     int visible=visibility_listeners(c);if(visible<0)return -1;
     page.visibility_listener=(uint32_t)visible;
@@ -244,11 +262,11 @@ static int collect(JSContext *c,JSValue doc){
     for(unsigned i=0;i<page.count;i++){
         JNode *n=&page.nodes[i];JSValue o=elements[i];
         if(attr_flush(i))return -1;
-        /* Only explicitly non-submitting buttons can become new interactive
-         * controls. A different type never becomes a native form action. */
+        /* The host receives click controls only, never a form action. */
         if(n->index==ORIGINAL_ROOT&&!strcmp(n->name,"button")){
             const char *type=attr_value(i,"type");
-            if(type&&!strcmp(type,"button"))n->field=SCRIPT_CLICK;
+            int click=(type&&!strcasecmp(type,"button"))||(!type&&default_click_only(i));
+            n->field=click?SCRIPT_CLICK:0;
         }
         if(!strcmp(n->name,"video"))n->virtual_frame=video_source(i);
         if(!strcmp(n->name,"style")&&property(c,o,"media",n->media,sizeof n->media)<0)return -1;
@@ -315,7 +333,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     JS_SetPropertyStr(c,global,"navigator",JS_DupValue(c,navigator));
     setstr(c,doc,"title",page.title);setstr(c,doc,"readyState","loading");
     unsigned original=page.count;
-    int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||mo_begin(c,global)||ce_begin(c,global)||visibility_begin(c,doc)||aborts_begin(c,global)||requests_begin(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||timers_begin(c,global)||input_init(c,global,navigator)||permissions_init(c,global,doc,navigator)||mse_begin(c,global);
+    int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||mo_begin(c,global)||ce_begin(c,global)||visibility_begin(c,doc)||aborts_begin(c,global)||requests_begin(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||shadow_begin(c,global)||timers_begin(c,global)||input_init(c,global,navigator)||permissions_init(c,global,doc,navigator)||mse_begin(c,global);
     JS_FreeValue(c,navigator);
 #ifdef LILT_TEST_NETWORK
     if(!status)status=dynamic_begin(c,doc);
@@ -323,10 +341,10 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
 #endif
     serial=page.count;
     for(unsigned i=0;i<original&&!status;i++)if(init_node(c,i)<0)status=1;
-    if(!status&&template_parse_hosts(c,original)<0)status=1;
+    if(!status&&(template_parse_hosts(c,original)<0||shadow_parse(c,original)<0))status=1;
     for(unsigned i=0;i<original&&!status;i++){
         JNode *n=&page.nodes[i];JSValue o=elements[i];
-        if(*n->id&&connected(i)){
+        if(*n->id&&shadow_tree_root((int)i)==-1){
             JSAtom id=JS_NewAtom(c,n->id);
             if(JS_HasProperty(c,global,id)==0)
                 JS_DefinePropertyValue(c,global,id,JS_DupValue(c,o),JS_PROP_CONFIGURABLE|JS_PROP_WRITABLE);
@@ -343,7 +361,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
 #ifdef LILT_TEST_NETWORK
     fetch_end(c);
 #endif
-    mse_stop(c);ce_end(c);mo_end(c);byte_streams_end(c);blob_end(c);codecs_end(c);urls_end(c);params_end(c);permissions_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
+    mse_stop(c);shadow_end(c);ce_end(c);mo_end(c);byte_streams_end(c);blob_end(c);codecs_end(c);urls_end(c);params_end(c);permissions_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
     for(unsigned i=0;i<page.count;i++){JS_FreeValue(c,token_lists[i]);JS_FreeValue(c,elements[i]);}
     if(!interactive&&!status)compact_output(original);
     JS_FreeValue(c,token_proto);
