@@ -245,7 +245,12 @@ only the initial bytes of a combined clip or both tracks. The host validates
 each append and queues it to a restricted decoder. [Split playback](media/splitprogress/README.md)
 uses independent queues and clocks real decoded PCM to memory, not speakers.
 When either active track runs out, the presentation clock holds until more
-data arrives. At endOfStream the final seal must match every prior prefix.
+data arrives. The [replay controller](media/replay/README.md) retains the
+bounded prefix: setting `currentTime` ahead of the decoded extent keeps the
+old frame visible until data arrives, and rewinding during pause preserves
+the pause. `buffered` and `seekable` expose snapshots of one continuous
+range. Rewinding re-decodes the retained prefix, not a random network range.
+At endOfStream the final seal must match every prior prefix.
 For already complete clips the [packet worker](media/dual/README.md) can
 also join separate tracks without transcoding. Play promises resolve on decoded playback, not on
 enqueue. Synthetic UI checks observe metadata, the media clock, pause,
@@ -254,7 +259,7 @@ resume, end, replay, seek, volume changes and navigation cleanup.
 Initial audio/video offsets of up to five seconds have been tested in the
 isolated decoder, including seeks, synthetic silence and delayed first frames.
 This is bounded, in-memory playback. No autoplay, adaptive
-bitrate switching, DRM or pre-seal seeking/audio output. The clocks
+bitrate switching, DRM, discontinuous ranges or pre-seal speaker output. The clocks
 are partial HTMLMediaElement semantics. See [parser scope](media/mse/README.md).
 
 To try the normal binary with the two **local**, generated MP4/WebM
@@ -290,7 +295,9 @@ after a button click. These two buffer fully before playback. Separate
 `tests/trial_prefix.py` fixtures exercise pre-EOF playback, starvation and
 recovery. `tests/local_prefix.py` repeats the color and time checks using
 real clicks on the ordinary desktop binary. Both support `--split` for
-independent SourceBuffers, including `--write-demo --split`. Two additional
+independent SourceBuffers, including `--write-demo --split`. Add `--seek`
+to check an unbuffered jump to 1250 ms, a paused rewind to 250 ms, and the
+first decoded frame after replay. Two additional
 pages verify that switching tabs preserves the correct identity and that a
 late reply cannot update a replacement document. This does not show public
 streaming. The worker never controls network sockets, and these fixtures

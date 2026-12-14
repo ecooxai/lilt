@@ -173,5 +173,33 @@
     "file": "visuals/split-lab-3.png",
     "checkpoint": "edeaeb4",
     "captured": "2026-12-14T13:39:55.224463+00:00"
+  },
+  {
+    "title": "Seeking · Waiting at 500 ms",
+    "description": "Re-created with pre-commit cf520af5 / worker 8ede087e; normal GTK window on a private X server. Synthetic independent MP4 sources, muted, with real pointer input. No public site.",
+    "file": "visuals/replay-lab-1.png",
+    "checkpoint": "2a3dcf8",
+    "captured": "2026-12-14T13:53:37.997688+00:00"
+  },
+  {
+    "title": "Seeking · Landed at 1250 ms",
+    "description": "Re-created with pre-commit cf520af5 / worker 8ede087e; normal GTK window on a private X server. Synthetic independent MP4 sources, muted, with real pointer input. No public site.",
+    "file": "visuals/replay-lab-2.png",
+    "checkpoint": "2a3dcf8",
+    "captured": "2026-12-14T13:53:38.298689+00:00"
+  },
+  {
+    "title": "Seeking · Paused at 250 ms",
+    "description": "Re-created with pre-commit cf520af5 / worker 8ede087e; normal GTK window on a private X server. Synthetic independent MP4 sources, muted, with real pointer input. No public site.",
+    "file": "visuals/replay-lab-3.png",
+    "checkpoint": "2a3dcf8",
+    "captured": "2026-12-14T13:53:38.663691+00:00"
+  },
+  {
+    "title": "Seeking · Restart after end",
+    "description": "Re-created with pre-commit cf520af5 / worker 8ede087e; normal GTK window on a private X server. Synthetic independent MP4 sources, muted, with real pointer input. No public site.",
+    "file": "visuals/replay-lab-4.png",
+    "checkpoint": "2a3dcf8",
+    "captured": "2026-12-14T13:53:41.227704+00:00"
   }
 ]

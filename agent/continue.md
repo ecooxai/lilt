@@ -315,6 +315,12 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   missing, duplicate or malformed grants and disallowed CSP. Selected
   pre-existing WPT gates unchanged. Custom module sample: 27/27 trace matches
   vs Chrome. Public scripts remain off.
+- 2a3dcf8 51/100: Pre-EOF seeking and replay.
+  Real pointer tests in the ordinary desktop app and private GTK broker
+  passed on synthetic MP4 and WebM with both split and muxed inputs. Held
+  frame during unbuffered seek, 1250 ms landing, paused rewind to 250 ms, end
+  and replay, 199 script bridge cases. App-window evidence recorded, no live
+  site claim.
 
 ## Next priorities
 

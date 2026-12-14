@@ -364,5 +364,11 @@
     50,
     "Cross-origin GET checks on paired fixtures",
     "84 new private CORS cases brought isolated script documents to 304. Credential-free GET follows only approved redirect origins and rejects missing, duplicate or malformed grants and disallowed CSP. Selected pre-existing WPT gates unchanged. Custom module sample: 27/27 trace matches vs Chrome. Public scripts remain off."
+  ],
+  [
+    "2a3dcf8",
+    51,
+    "Pre-EOF seeking and replay",
+    "Real pointer tests in the ordinary desktop app and private GTK broker passed on synthetic MP4 and WebM with both split and muxed inputs. Held frame during unbuffered seek, 1250 ms landing, paused rewind to 250 ms, end and replay, 199 script bridge cases. App-window evidence recorded, no live site claim."
   ]
 ]

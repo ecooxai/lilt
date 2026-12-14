@@ -129,6 +129,10 @@ for these checks. Keep the ordinary :100 preview script-free during development.
   and requests requiring credentials or preflight remain denied. The paired
   fixtures exercise 84 additional documents (304 total); this does not
   enable public script execution or open arbitrary network access.
+* **2a3dcf8:** the standalone app and isolated GTK broker both check
+  seeking into a not-yet-decoded prefix, paused rewind, and replay from
+  retained buffers in synthetic MP4 and WebM with muxed and split inputs.
+  This is one continuous range, no public player or general streaming claim.
 * **Next:** advance streaming, task execution and policy-enforced resource
   loaders using controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any

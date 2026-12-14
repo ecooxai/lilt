@@ -671,6 +671,17 @@
       "pacific": "2026-12-14 05:51:26 PST",
       "elapsed_seconds": 17359,
       "elapsed": "04:49:19"
+    },
+    {
+      "commit": "2a3dcf82a76b535cdbeb69bd70522b635d9231fa",
+      "score": 51,
+      "title": "Pre-EOF seeking and replay",
+      "proof": "Real pointer tests in the ordinary desktop app and private GTK broker passed on synthetic MP4 and WebM with both split and muxed inputs. Held frame during unbuffered seek, 1250 ms landing, paused rewind to 250 ms, end and replay, 199 script bridge cases. App-window evidence recorded, no live site claim.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 13:58:09 UTC",
+      "pacific": "2026-12-14 05:58:09 PST",
+      "elapsed_seconds": 17762,
+      "elapsed": "04:56:02"
     }
   ],
   "visuals": [
@@ -973,6 +984,54 @@
       "elapsed_seconds": 16668,
       "elapsed": "04:37:48",
       "sha256": "548581d667b98a56f677052133d384149033b3a952b676835fdbf00bbf5bc72f"
+    },
+    {
+      "title": "Seeking · Waiting at 500 ms",
+      "description": "Re-created with pre-commit cf520af5 / worker 8ede087e; normal GTK window on a private X server. Synthetic independent MP4 sources, muted, with real pointer input. No public site.",
+      "file": "visuals/replay-lab-1.png",
+      "checkpoint": "2a3dcf8",
+      "captured": "2026-12-14T13:53:37.997688+00:00",
+      "utc": "2026-12-14 13:53:37 UTC",
+      "pacific": "2026-12-14 05:53:37 PST",
+      "elapsed_seconds": 17490,
+      "elapsed": "04:51:30",
+      "sha256": "49cee3596dbed2f83bf955d3ef2feff7b23f19b5866b43d7d1e2edbc22e63b22"
+    },
+    {
+      "title": "Seeking · Landed at 1250 ms",
+      "description": "Re-created with pre-commit cf520af5 / worker 8ede087e; normal GTK window on a private X server. Synthetic independent MP4 sources, muted, with real pointer input. No public site.",
+      "file": "visuals/replay-lab-2.png",
+      "checkpoint": "2a3dcf8",
+      "captured": "2026-12-14T13:53:38.298689+00:00",
+      "utc": "2026-12-14 13:53:38 UTC",
+      "pacific": "2026-12-14 05:53:38 PST",
+      "elapsed_seconds": 17491,
+      "elapsed": "04:51:31",
+      "sha256": "df559ac2a73e997041a09da1b7be1fbd6e6faf7eae7f9923a039438d12962968"
+    },
+    {
+      "title": "Seeking · Paused at 250 ms",
+      "description": "Re-created with pre-commit cf520af5 / worker 8ede087e; normal GTK window on a private X server. Synthetic independent MP4 sources, muted, with real pointer input. No public site.",
+      "file": "visuals/replay-lab-3.png",
+      "checkpoint": "2a3dcf8",
+      "captured": "2026-12-14T13:53:38.663691+00:00",
+      "utc": "2026-12-14 13:53:38 UTC",
+      "pacific": "2026-12-14 05:53:38 PST",
+      "elapsed_seconds": 17491,
+      "elapsed": "04:51:31",
+      "sha256": "259dc144babd6b5a309665b2b1a22f74400dfa87f80fd5aabceba58ab6b464d1"
+    },
+    {
+      "title": "Seeking · Restart after end",
+      "description": "Re-created with pre-commit cf520af5 / worker 8ede087e; normal GTK window on a private X server. Synthetic independent MP4 sources, muted, with real pointer input. No public site.",
+      "file": "visuals/replay-lab-4.png",
+      "checkpoint": "2a3dcf8",
+      "captured": "2026-12-14T13:53:41.227704+00:00",
+      "utc": "2026-12-14 13:53:41 UTC",
+      "pacific": "2026-12-14 05:53:41 PST",
+      "elapsed_seconds": 17494,
+      "elapsed": "04:51:34",
+      "sha256": "f977b5b19340b810aa180edfaa306216b5ed6743c9d474d16acae2b7451ceb36"
     }
   ],
   "firsts": {
