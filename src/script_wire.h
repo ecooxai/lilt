@@ -23,9 +23,9 @@ static inline int script_presentation(const char *tag,const char *key){
 #include "capture_constants.h"
 #ifdef LILT_LOCAL_WEBGPU
 #include "../gpu/web_wire.h"
-#define SCRIPT_ABI 0x4c475004U
+#define SCRIPT_ABI 0x4c475006U
 #else
-#define SCRIPT_ABI 0x4c4c0020U
+#define SCRIPT_ABI 0x4c4c0022U
 #endif
 /* No data-driven policy relaxation: this feature is absent in the
  * network fixtures, remote observers, and GPU lab, independent of input. */
@@ -45,7 +45,28 @@ typedef struct {
     uint32_t bytes,count,node,pieces[SCRIPT_CLIP_PARTS];
     char mime[256];
 } ScriptClip;
-typedef struct {uint64_t document_id;uint32_t abi,sequence,target,event,sources;MediaViewport viewport;ScriptPlayback playback;char value[SCRIPT_VALUE];} ScriptAction;
+/* Layout is unidirectional. The host supplies a fresh set of boxes only for
+ * a coalesced layout action. Any echoed coordinates are ignored by GTK. */
+enum { BOX_METRICS=1, BOX_RESIZE=2, BOX_INTERSECTION=4, BOX_SCROLL=8, BOX_INITIAL=16,
+       BOX_OBSERVED=14, BOX_FLAGS=31 };
+typedef struct {
+    double x,y,w,h,cw,ch,iw,ih,dx,dy,bx,by;
+    uint32_t present,clip;
+} ScriptBox;
+static inline int layout_valid(ScriptBox b){
+    const double dim[]={b.x,b.y,b.w,b.h,b.cw,b.ch,b.iw,b.ih,b.dx,b.dy,b.bx,b.by};
+    for(int i=0;i<12;i++)if(!isfinite(dim[i])||fabs(dim[i])>8388608||(i>1&&dim[i]<0))return 0;
+    return b.present<=1&&b.clip<=2&&b.cw+b.bx<=b.w+.001&&b.ch+b.by<=b.h+.001&&
+           b.iw<=b.cw+.001&&b.ih<=b.ch+.001;
+}
+typedef struct {
+    uint64_t document_id;
+    uint32_t abi,sequence,target,event,sources,boxes;
+    MediaViewport viewport;
+    double scroll;
+    ScriptPlayback playback;
+    char value[SCRIPT_VALUE];
+} ScriptAction;
 #define ORIGINAL_ROOT UINT32_MAX
 #define DETACHED (UINT32_MAX-1)
 /* Limits, not reservations. Source bytes and descriptors never appear
@@ -90,7 +111,7 @@ typedef struct {char name[48],value[192];uint8_t present;} JAttr;
 typedef struct {
     uint32_t index,parent,order,present;
     JAttr attrs[EXTRA_ATTRS];
-    double x,y,w,h,cw,ch;
+    ScriptBox box;
     char name[64], id[128], classes[256], media[128];
     char text[TEXT], style[INLINE_CSS];
     uint8_t field,checked,virtual_frame;
@@ -101,7 +122,7 @@ typedef struct {
     char origin[320],address[8193];
     uint32_t abi,frame_kind,frame_sequence,frame_bytes;
     uint32_t count,scripts,timer_ms,mse_allowed;
-    uint32_t hidden,visibility_listener,resize_listener,faults;
+    uint32_t hidden,visibility_listener,resize_listener,layout_watch,faults;
     MediaViewport viewport;
     uint32_t capture_allowed,capture_all,local_inputs,local_inline;
     uint32_t media_action,progressive,prefix_offset,prefix_bytes,audio_offset,audio_bytes;

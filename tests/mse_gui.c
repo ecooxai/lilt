@@ -56,6 +56,48 @@ static void component_capture(App *a,Tab *t,const char *path){
 #include "trial_prefix.h"
 #include "trial_hd.h"
 #include "trial_navigation.h"
+/* Require host visibility as well as the JS observer proof before
+ * accepting a media request. The server records any early attempts. */
+static gboolean viewport_pending(Tab *t){
+    static unsigned stage;
+    Document *d=t->doc;
+    if(t->resize_timer||scripts_need_resize(d))return TRUE;
+    g_assert_cmpuint(d->script_errors,==,0);
+    g_assert_cmpint(d->script_status,==,2);
+    g_assert_nonnull(d->session);
+    g_assert_cmpuint(d->controls->len,==,2);
+    Node *movie=g_ptr_array_index(d->controls,0);
+    g_assert_true(tag(movie,"video")&&movie->laid_out);
+    g_assert_cmpfloat(movie->w,==,448);g_assert_cmpfloat(movie->h,==,252);
+    double y=movie->y-d->scroll_y;
+    double visible=MAX(0.,MIN(y+movie->h,d->viewport_h)-MAX(y,0.))/movie->h;
+    g_print("Lazy GTK %u: %.3f visible, %s\n",stage,visible,d->title);
+    if(stage<2){
+        g_assert_null(t->stream);g_assert_null(t->clip);
+        g_assert_null(d->buffered_clip);g_assert_null(d->buffered_audio);
+        g_assert_false(g_file_test(viewport_gate,G_FILE_TEST_EXISTS));
+    }
+    if(!stage){
+        g_assert_true(y>d->viewport_h);
+        g_assert_cmpstr(d->title,==,"waiting:outside");
+        stage++;
+        gtk_adjustment_set_value(t->scroll,movie->y-d->viewport_h+63);
+        return TRUE;
+    }
+    if(stage==1){
+        g_assert_cmpfloat_with_epsilon(visible,.25,.005);
+        g_assert_cmpstr(d->title,==,"waiting:quarter");
+        g_assert_true(g_file_set_contents(viewport_gate,"scrolling",-1,NULL));
+        stage++;
+        gtk_adjustment_set_value(t->scroll,movie->y-60);
+        return TRUE;
+    }
+    g_assert_cmpuint(stage,==,2);
+    g_assert_cmpfloat_with_epsilon(visible,1,.001);
+    g_assert_true(g_str_has_prefix(d->title,"ready:mp4:"));
+    g_assert_true(g_file_test(viewport_gate,G_FILE_TEST_IS_REGULAR));
+    return FALSE;
+}
 #endif
 static gboolean drive(gpointer unused){
     (void)unused;
@@ -86,6 +128,7 @@ static gboolean drive(gpointer unused){
     if(!t||t->cancel||!t->cache||!t->doc||t->script_io)return G_SOURCE_CONTINUE;
     Document *d=t->doc;
 #ifdef LILT_TRIAL_GTK
+    if(!phase&&viewport_gate&&viewport_pending(t))return G_SOURCE_CONTINUE;
     if(phase==0||phase==6){
         g_assert_cmpint(d->script_status,==,(phase==0?2:scaled?47:1));
         g_assert_cmpint(d->script_errors,==,0);

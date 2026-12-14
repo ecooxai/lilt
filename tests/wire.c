@@ -19,6 +19,11 @@ int main(void){
     assert(!viewport_valid((MediaViewport){1,65537,1000,1}));
     assert(!viewport_valid((MediaViewport){1,1,0,1}));
     assert(!viewport_valid((MediaViewport){1,1,32001,1}));
+    ScriptBox b={.x=-15,.y=19,.w=120,.h=90,.cw=115,.ch=85,.iw=110,.ih=80,.present=1};
+    assert(layout_valid(b));b.ih=86;assert(!layout_valid(b));b.ih=80;
+    b.y=INFINITY;assert(!layout_valid(b));b.y=19;b.x=NAN;assert(!layout_valid(b));
+    b.x=-22;b.present=2;assert(!layout_valid(b));b.present=1;b.clip=2;assert(layout_valid(b));b.clip=3;assert(!layout_valid(b));
+    b.clip=1;b.bx=6;assert(!layout_valid(b));b.bx=5;assert(layout_valid(b));b.by=-1;assert(!layout_valid(b));
     p.abi=SCRIPT_ABI;
     p.count=5;
     p.scripts=1;

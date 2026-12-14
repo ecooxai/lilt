@@ -41,6 +41,21 @@ static void save_attributes(Node *n,JNode *o){
         }
     }
 }
+static ScriptBox layout_of(const Node *n){
+    if(!n||!n->laid_out||n->style.contents||n->style.display==HIDDEN)return (ScriptBox){0};
+    const Style *s=&n->style;
+    /* Block widths are content widths, heights include padding and borders.
+     * Replaced surfaces are already sized to the emitted paint rectangle. */
+    ScriptBox b={.present=1,.clip=s->clip?(s->clip_only?2:1):0,.x=n->x,.y=n->y,.w=MAX(0.,n->w),.h=MAX(0.,n->h)};
+    b.cw=b.iw=b.w;b.ch=b.ih=b.h;
+    if(!n->pix&&!tag(n,"video")&&!tag(n,"input")&&!tag(n,"button")&&!tag(n,"select")&&!tag(n,"textarea")){
+        b.dx=s->padding[3];b.dy=s->padding[0];
+        b.cw=b.iw+s->padding[1]+b.dx;b.w=b.cw+s->border[1]+s->border[3];
+        b.ch=MAX(0.,b.h-s->border[0]-s->border[2]);b.ih=MAX(0.,b.ch-b.dy-s->padding[2]);
+        b.bx=MIN(b.w-b.cw,s->border[3]);b.by=MIN(b.h-b.ch,s->border[0]);
+    }
+    return layout_valid(b)?b:(ScriptBox){0};
+}
 static void save_geometry(Document *doc,ScriptPage *p){
     /* This is the initial layout snapshot, not a synchronous reflow of JS
      * mutations. A second independent render computes the final document. */
@@ -51,10 +66,7 @@ static void save_geometry(Document *doc,ScriptPage *p){
     cairo_destroy(cr);cairo_surface_destroy(surface);
     for(unsigned k=0;k<p->count;k++){
         JNode *o=&p->nodes[k];Node *n=g_ptr_array_index(doc->nodes,o->index);
-        const Style *s=&n->style;
-        if(s->display!=BLOCK&&s->display!=LIST&&s->display!=RULE)continue;
-        o->x=n->x;o->y=n->y;o->cw=n->w+s->padding[1]+s->padding[3];
-        o->w=o->cw+s->border[1]+s->border[3];o->h=n->h;o->ch=MAX(0,n->h-s->border[0]-s->border[2]);
+        o->box=layout_of(n);
     }
 }
 static unsigned native_control(const Node *n){
@@ -241,7 +253,9 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
        strcmp(result->address,g_str_has_prefix(doc->url,"file:///")?"file:///index.html":doc->url)||
        !valid(result->origin,sizeof result->origin)||strcmp(result->origin,origin_string(&doc->origin)))return FALSE;
     if(result->hidden>1||result->visibility_listener>1||result->resize_listener>1||
-       !viewport_valid(result->viewport)||result->faults>SCRIPT_ERRORS||
+       !viewport_valid(result->viewport)||result->layout_watch>BOX_FLAGS||
+       ((result->layout_watch&BOX_INITIAL)&&!(result->layout_watch&(BOX_RESIZE|BOX_INTERSECTION)))||
+       result->faults>SCRIPT_ERRORS||
        result->faults<page->faults)return FALSE;
     if(result->abi!=SCRIPT_ABI||result->timer_ms>SCRIPT_MAX_WAIT||result->count<page->count||result->count>WIRE_NODES||!valid(result->title,TITLE))return FALSE;
 #ifdef LILT_ENTRY_FRAME
@@ -450,11 +464,15 @@ struct ScriptSession {
     GSubprocess *proc;
     ScriptPage *before;
     Node *published[NODES];
+    ScriptBox *boxes;
+    guint box_count;
+    double scroll;
     guint sequence;
     gboolean has_controls;
 };
 typedef struct {
     ScriptAction action;
+    ScriptBox *boxes;
     ScriptPage *frame;
     GBytes *video,*audio;
 } ClickState;
@@ -602,12 +620,13 @@ static gboolean receive(GSubprocess *proc,ScriptPage *frame,guint64 doc,guint se
 }
 static void click_free(gpointer data){
     ClickState *s=data;g_clear_pointer(&s->video,g_bytes_unref);g_clear_pointer(&s->audio,g_bytes_unref);
-    g_free(s->frame);g_free(s);
+    g_free(s->boxes);g_free(s->frame);g_free(s);
 }
 static void send_click(GTask *task,gpointer source,gpointer data,GCancellable *cancel){
     ClickState *s=data;GSubprocess *proc=G_SUBPROCESS(source);
     ScriptTurn turn;cancel=turn_begin(&turn,proc,cancel,1500);
     gboolean ok=write_pipe(proc,&s->action,sizeof s->action,cancel);
+    if(ok&&s->action.boxes)ok=write_pipe(proc,s->boxes,s->action.boxes*sizeof(ScriptBox),cancel);
 #ifdef LILT_TEST_NETWORK
     if(ok)ok=pump_fixture(s->action.document_id,s->action.sequence,proc,cancel);
 #endif
@@ -627,12 +646,24 @@ void scripts_close(Document *d){
     }
     d->synthetic_sources=0;
     g_subprocess_force_exit(s->proc);g_object_unref(s->proc);
-    g_free(s->before);g_free(s);
+    g_free(s->before);g_free(s->boxes);g_free(s);
 }
 gboolean scripts_need_resize(const Document *d){
     if(!d||!d->session||d->script_hidden)return FALSE;
     MediaViewport current=document_viewport(d);
-    return viewport_valid(current)&&!viewport_same(current,d->session->before->viewport);
+    const ScriptSession *s=d->session;
+    if(!viewport_valid(current))return FALSE;
+    if(!viewport_same(current,s->before->viewport))return TRUE;
+    guint flags=s->before->layout_watch;
+    if(!flags)return FALSE;
+    if(flags&BOX_INITIAL)return TRUE;
+    if((flags&(BOX_INTERSECTION|BOX_SCROLL|BOX_METRICS))&&s->scroll!=d->scroll_y)return TRUE;
+    if(!(flags&(BOX_INTERSECTION|BOX_RESIZE|BOX_METRICS)))return FALSE;
+    if(s->box_count!=s->before->count)return TRUE;
+    for(guint i=0;i<s->box_count;i++){
+        ScriptBox b=layout_of(s->published[i]);if(memcmp(&s->boxes[i],&b,sizeof b))return TRUE;
+    }
+    return FALSE;
 }
 guint scripts_wait_ms(const Document *d){
     return d&&d->session?d->session->before->timer_ms:0;
@@ -662,6 +693,12 @@ static gboolean scripts_send(Document *d,Node *which,unsigned event,const char *
     ClickState *click=g_new0(ClickState,1);
     click->action=(ScriptAction){.document_id=d->origin.document_id,.abi=SCRIPT_ABI,.sequence=++s->sequence,.target=at,.event=event,
         .sources=d->synthetic_sources,.viewport=event==SCRIPT_RESIZE?document_viewport(d):s->before->viewport};
+    if(event==SCRIPT_RESIZE){
+        click->action.boxes=s->before->count;
+        click->action.scroll=d->scroll_y;
+        click->boxes=g_new(ScriptBox,click->action.boxes);
+        for(guint i=0;i<click->action.boxes;i++)click->boxes[i]=layout_of(s->published[i]);
+    }
     if(playback)click->action.playback=*playback;
     if(value&&native!=SCRIPT_CLICK)store_string(click->action.value,SCRIPT_VALUE,value);
     click->frame=g_new0(ScriptPage,1);
@@ -691,6 +728,10 @@ gboolean scripts_finish(Document *d,GAsyncResult *res){
        click->frame->hidden!=hidden||!apply_page(d,s->before,click->frame,s->published,click->video,click->audio)){
         scripts_close(d);return FALSE;
     }
+    if(click->action.event==SCRIPT_RESIZE){
+        g_free(s->boxes);s->boxes=g_steal_pointer(&click->boxes);
+        s->box_count=click->action.boxes;s->scroll=click->action.scroll;
+    }
     s->has_controls=FALSE;
     for(guint i=0;i<click->frame->count;i++){
         Node *node=s->published[i];
@@ -700,7 +741,8 @@ gboolean scripts_finish(Document *d,GAsyncResult *res){
     d->script_hidden=(gboolean)hidden;d->media_action=request;d->media_seek_us=seek;
     g_free(s->before);s->before=g_steal_pointer(&click->frame);
     d->action_limit=s->sequence>=SCRIPT_ACTIONS;
-    if(d->action_limit||(!s->has_controls&&!s->before->timer_ms&&!s->before->visibility_listener&&!s->before->resize_listener))scripts_close(d);
+    if(d->action_limit||(!s->has_controls&&!s->before->timer_ms&&!s->before->visibility_listener&&!s->before->resize_listener&&
+                        !(s->before->layout_watch&BOX_OBSERVED)))scripts_close(d);
     return TRUE;
 }
 static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
@@ -744,7 +786,8 @@ static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
         has_controls=FALSE;
         if(gui)for(guint i=0;i<result->count;i++)
             if(live_control(doc,published[i]))has_controls=TRUE;
-        if(interactive&&(has_controls||result->timer_ms||result->visibility_listener||result->resize_listener)){
+        if(interactive&&(has_controls||result->timer_ms||result->visibility_listener||result->resize_listener||
+                         (result->layout_watch&BOX_OBSERVED))){
             ScriptSession *s=doc->session=g_new0(ScriptSession,1);
             s->has_controls=has_controls;
             s->proc=g_object_ref(proc);s->before=g_steal_pointer(&result);

@@ -164,6 +164,7 @@ def main():
     ap.add_argument("gate",help="Prefix of an already completed series of monitor outputs in tmp/")
     ap.add_argument("out",type=P)
     ap.add_argument("--walk",action="store_true",help="Require the local 61-case traversal comparison from this gate")
+    ap.add_argument("--geometry",action="store_true",help="Require paired synchronous DOMRect and observer controls")
     ap.add_argument("--view",action="store_true",help="Require matched CSSOM View and script-element data for both workers")
     args = ap.parse_args()
     check(re.fullmatch(r"[a-zA-Z0-9_-]+",args.gate), "invalid gate name")
@@ -203,6 +204,8 @@ def main():
         check(SUMMARY["walk"]["strict_shared"] == r["overall"]["strict"]["pass"],
               "walk: assertion accounting mismatch")
         SUMMARY["walk"]["chrome"] = r["chrome"]
+    if args.geometry:
+        paired_script_cohort("geometry",79,worker)
     if args.view:
         paired_script_cohort("script",35,worker)
         paired_script_cohort("view",50,worker)

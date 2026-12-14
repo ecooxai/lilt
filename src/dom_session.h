@@ -113,9 +113,20 @@ static int run_local_events(JSContext *c,JSRuntime *rt,JSValue doc,unsigned orig
         page.media_action=MEDIA_NONE;page.media_seek_us=0;
         if(act.sources>SOURCE_ALL||media_set_flags(c,(int)act.sources))return -1;
         if(act.viewport.scripting!=page.viewport.scripting)return -1;
-        if(act.event!=SCRIPT_RESIZE&&!viewport_same(act.viewport,page.viewport))return -1;
+        if(act.event!=SCRIPT_RESIZE&&(act.boxes||act.scroll!=0||!viewport_same(act.viewport,page.viewport)))return -1;
         if(act.event==SCRIPT_RESIZE){
-            if(act.target!=UINT32_MAX||*act.value||page.hidden||viewport_update(c,act.viewport))return -1;
+            if(act.target!=UINT32_MAX||*act.value||page.hidden||!viewport_valid(act.viewport)||
+               act.boxes!=sent_count||!isfinite(act.scroll)||act.scroll<0||act.scroll>8388608)return -1;
+            ScriptBox boxes[WIRE_NODES];
+            if(act.boxes&&transfer(boxes,act.boxes*sizeof *boxes,0))return -1;
+            for(unsigned j=0;j<act.boxes;j++){
+                if(!layout_valid(boxes[j]))return -1;
+                page.nodes[source_ids[j]].box=boxes[j];
+            }
+            int scroll_changed=act.scroll!=geometry_scroll;
+            geometry_scroll=act.scroll;
+            if(!viewport_same(page.viewport,act.viewport)&&viewport_update(c,act.viewport))return -1;
+            if(layout_deliver(c,scroll_changed))return -1;
         }else if(act.event==SCRIPT_SOURCES){
             if(act.target!=UINT32_MAX||*act.value)return -1;
         }else if(act.event==SCRIPT_HIDE||act.event==SCRIPT_SHOW){

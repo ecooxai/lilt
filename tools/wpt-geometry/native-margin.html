@@ -1,0 +1,15 @@
+<!doctype html>
+<script>
+globalThis.__reference = {};
+for(let option of ['1.8px -1.8px 1.8% -1.8%', '1cm -1cm 1pt -1pt', '10Q', '10.5%', '0','10cm','10mm','10pt','1.25% -0.2px','']) {
+ const field = __reference[option] = [];
+ for(let prop of ['rootMargin','scrollMargin']){
+  try{let o = new IntersectionObserver(()=>{},{[prop]:option}); field.push(o[prop]); o.disconnect()}
+  catch(e){field.push(e.name)}
+ }
+}
+for(let opt of [{},{delay:45},{delay:12.8},{delay:-5},{trackVisibility:true},{trackVisibility:true,delay:100}]){
+ try{let o=new IntersectionObserver(()=>{},opt); __reference[JSON.stringify(opt)]=[o.delay,o.trackVisibility];o.disconnect()}catch(e){__reference[JSON.stringify(opt)]=e.name}
+}
+const o=new IntersectionObserver(()=>{},{threshold:[0.6,0.1,0.2]});__reference.thresholds=o.thresholds;o.disconnect()
+</script>

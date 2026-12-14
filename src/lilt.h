@@ -61,7 +61,7 @@ typedef struct Node {
     gboolean own_color, own_font, own_family, first_used, line_used;
     unsigned index,reverse_index,type_index,reverse_type_index;
     int toggle;
-    gboolean scriptable;
+    gboolean scriptable,laid_out;
     guint8 virtual_frame;
     guint32 raw_offset,raw_length; /* offsets only, for script policy diagnostics */
     GHashTable *attr;
@@ -111,6 +111,7 @@ struct Document {
     char *title,*url,*base;
     int viewport_w,viewport_h,height;
     unsigned viewport_scale;
+    double scroll_y;
     gboolean truncated,policy_incomplete;
     size_t text_bytes,work,pseudo_count,generated_bytes;
     int image_count, script_status;

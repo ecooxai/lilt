@@ -167,19 +167,7 @@ static JSValue child_access(JSContext *c,JSValueConst self,int argc,JSValueConst
     }
     free(tree);return found;
 }
-static JSValue bounding_rect(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
-    (void)argc;(void)argv;(void)mode;
-    int id=node_id(self);if(id<0)return JS_ThrowTypeError(c,"Not an element");
-    JNode *n=&page.nodes[id];
-    JSValue o=JS_NewObject(c);
-    if(JS_IsException(o))return o;
-    double x=n->x,y=n->y,w=n->w,h=n->h;
-    if(!connected((unsigned)id))x=y=w=h=0;
-    const char *keys[]={"x","y","width","height","left","top","right","bottom"};
-    double vals[]={x,y,w,h,x,y,x+w,y+h};
-    for(unsigned i=0;i<8;i++)JS_SetPropertyStr(c,o,keys[i],JS_NewFloat64(c,vals[i]));
-    return o;
-}
+#include "dom_rect.h"
 #include "cssom.h"
 #include "dom_tokens.h"
 static void mse_element(JSContext *c,JSValue obj);
@@ -203,6 +191,7 @@ static int node_prototypes(JSContext *c){
     }
     method(c,ce_html,"click",dispatch_js,0,1);
     method(c,ce_element,"getBoundingClientRect",bounding_rect,0,0);
+    method(c,ce_element,"getClientRects",bounding_rect,0,1);
     return 0;
 }
 static int init_node(JSContext *c,unsigned i){
@@ -235,13 +224,6 @@ static int init_node(JSContext *c,unsigned i){
     token_lists[i]=JS_NewObjectProto(c,token_proto);
     JS_DefinePropertyValueStr(c,o,"classList",JS_DupValue(c,token_lists[i]),JS_PROP_ENUMERABLE|JS_PROP_CONFIGURABLE);
     if(kind==9)document_hooks(c,o,0);
-    const char *metrics[]={"offsetLeft","offsetTop","offsetWidth","offsetHeight","clientWidth","clientHeight"};
-    const double sizes[]={n->x,n->y,n->w,n->h,n->cw,n->ch};
-    for(unsigned k=0;k<6;k++){
-        if(k>=4&&n->parent==ORIGINAL_ROOT&&!strcmp(n->name,"html")){
-            if(shadow_property(c,o,metrics[k],viewport_read,(int)k-4,-1))return -1;
-        }else JS_DefinePropertyValueStr(c,o,metrics[k],JS_NewFloat64(c,round(sizes[k])),JS_PROP_ENUMERABLE);
-    }
     return 0;
 }
 static JSValue create_element(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
@@ -320,11 +302,14 @@ static int default_click_only(unsigned index){
     }
     return 1;
 }
+static int layout_watch(JSContext *c);
 static int collect(JSContext *c,JSValue doc){
     int visible=visibility_listeners(c);if(visible<0)return -1;
     page.visibility_listener=(uint32_t)visible;
     int resizing=viewport_listening(c);if(resizing<0)return -1;
     page.resize_listener=(uint32_t)resizing;
+    int watching=layout_watch(c);if(watching<0)return -1;
+    page.layout_watch=(uint32_t)watching;
     if(property(c,doc,"title",page.title,TITLE)<0)return -1;
     for(unsigned i=0;i<page.count;i++){
         JNode *n=&page.nodes[i];JSValue o=elements[i];
@@ -388,6 +373,7 @@ static int emit_event(JSContext *c,JSRuntime *rt,JSValue global,JSValue doc,int 
 #endif
 #include "dom_mse.h"
 #include "dom_timer.h"
+#include "dom_observe.h"
 #include "dom_session.h"
 #include "web_module.h"
 #ifdef LILT_LOCAL_WEBGPU
@@ -411,7 +397,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     JS_SetPropertyStr(c,global,"navigator",JS_DupValue(c,navigator));
     setstr(c,doc,"title",page.title);setstr(c,doc,"readyState","loading");
     unsigned original=page.count;
-    int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||mo_begin(c,global)||ce_begin(c,global)||visibility_begin(c,doc)||viewport_begin(c,global)||aborts_begin(c,global)||requests_begin(c,global,doc)||xhr_begin(c,global)||tokens_start(c,global)||tree_start(c,global,doc)||shadow_begin(c,global)||timers_begin(c,global)||input_init(c,global,navigator)||permissions_init(c,global,doc,navigator)||mse_begin(c,global);
+    int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||mo_begin(c,global)||ce_begin(c,global)||visibility_begin(c,doc)||viewport_begin(c,global)||rect_begin(c,global)||metric_begin(c,global)||layout_begin(c,global)||aborts_begin(c,global)||requests_begin(c,global,doc)||xhr_begin(c,global)||tokens_start(c,global)||tree_start(c,global,doc)||shadow_begin(c,global)||timers_begin(c,global)||input_init(c,global,navigator)||permissions_init(c,global,doc,navigator)||mse_begin(c,global);
 #ifdef LILT_LOCAL_WEBGPU
     if(!status)status=lg_web_begin(c,global,navigator);
 #endif
@@ -453,7 +439,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     lg_web_end(c);
 #endif
     JS_FreeValue(c,script_list);
-    viewport_end(c);xhr_end(c);mse_stop(c);shadow_end(c);ce_end(c);mo_end(c);byte_streams_end(c);blob_end(c);codecs_end(c);urls_end(c);params_end(c);permissions_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
+    layout_end(c);rect_end(c);viewport_end(c);xhr_end(c);mse_stop(c);shadow_end(c);ce_end(c);mo_end(c);byte_streams_end(c);blob_end(c);codecs_end(c);urls_end(c);params_end(c);permissions_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
     for(unsigned i=0;i<page.count;i++){JS_FreeValue(c,token_lists[i]);JS_FreeValue(c,elements[i]);}
     attr_finish(c); /* Release detached styles before the wire count shrinks. */
     if(!interactive&&!status)compact_output(original);
@@ -496,7 +482,7 @@ int main(int argc,char **argv){
                            strcmp(page.address,"file:///index.html")))return 2;
     if(page.local_inputs>1||page.capture_allowed>DEVICE_ALL||(page.capture_all&~page.capture_allowed)||
        page.local_inputs!=(!strcmp(page.address,"file:///index.html"))||
-       page.log.count||page.faults||page.hidden>1||page.visibility_listener||page.resize_listener||!viewport_valid(page.viewport)||
+       page.log.count||page.faults||page.hidden>1||page.visibility_listener||page.resize_listener||page.layout_watch||!viewport_valid(page.viewport)||
        page.progressive>1||(page.progressive&&(!interactive||!page.mse_allowed))||page.prefix_offset||page.prefix_bytes||page.audio_offset||page.audio_bytes||
        page.mse_allowed>1||page.clip.bytes||page.clip.count||page.audio.bytes||page.audio.count||page.media_action||page.media_seek_us)return 2;
 #ifdef LILT_LOCAL_WEBGPU
@@ -508,7 +494,7 @@ int main(int argc,char **argv){
     for(unsigned i=0;i<page.count;i++){
         JNode *n=&page.nodes[i];
         for(unsigned k=0;k<EXTRA_ATTRS;k++)if(n->attrs[k].name[47]||n->attrs[k].value[191])return 2;
-        if(n->virtual_frame||n->field>SCRIPT_CHECK||n->checked>1||n->initial[sizeof n->initial-1])return 2;
+        if(!layout_valid(n->box)||n->virtual_frame||n->field>SCRIPT_CHECK||n->checked>1||n->initial[sizeof n->initial-1])return 2;
         if(n->present>15||n->name[63]||n->id[127]||n->media[127]||n->classes[255]||n->style[INLINE_CSS-1]||n->text[TEXT-1])return 2;
     }
     JSRuntime *rt=JS_NewRuntime();if(!rt)return 3;

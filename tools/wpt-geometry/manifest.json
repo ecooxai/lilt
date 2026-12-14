@@ -1,0 +1,107 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "groups": {
+    "DOMRect and DOMRectReadOnly": [
+      "DOMRect-002",
+      "DOMRect-nan"
+    ],
+    "DOMRectList": [
+      "DOMRectList"
+    ],
+    "IntersectionObserver": [
+      "observer-attributes",
+      "observer-exceptions",
+      "thresholds-frozen-array",
+      "root-margin-scroll-margin-units"
+    ],
+    "ResizeObserver": [
+      "observe-003"
+    ]
+  },
+  "scripts": [
+    {
+      "name": "DOMRect-002",
+      "n": 32,
+      "file": "css/geometry/DOMRect-002.html",
+      "guards": [
+        0
+      ],
+      "sha256": "a673319911b9b9c0a8845a31d8a6c7f758a2b67b8b964b16c34c4336fb6302bd",
+      "lines": []
+    },
+    {
+      "name": "DOMRect-nan",
+      "n": 8,
+      "file": "css/geometry/DOMRect-nan.html",
+      "guards": [
+        0
+      ],
+      "sha256": "188d529c552f49786df30c4b7ea2f03171583a964c13cf9a4c8b5595e40c57fb",
+      "lines": []
+    },
+    {
+      "name": "DOMRectList",
+      "n": 5,
+      "file": "css/geometry/DOMRectList.html",
+      "guards": [],
+      "sha256": "83e3c7efc1ee21029789d3bc05f646dbbf04783186d85bacc8a0ce99da0bb219",
+      "lines": []
+    },
+    {
+      "name": "observer-attributes",
+      "n": 9,
+      "file": "intersection-observer/observer-attributes.html",
+      "guards": [
+        2
+      ],
+      "sha256": "a9cc00b377feaa8ab0797c420c6e54614b7038fa50ec5d9c21d1e82c789c0126",
+      "lines": []
+    },
+    {
+      "name": "observer-exceptions",
+      "n": 9,
+      "file": "intersection-observer/observer-exceptions.html",
+      "guards": [
+        2
+      ],
+      "sha256": "c7387deddbd9e2a4c9b057ea799e252ef4b2e1a39e07fa8c5922361495bd1523",
+      "lines": []
+    },
+    {
+      "name": "thresholds-frozen-array",
+      "n": 1,
+      "file": "intersection-observer/thresholds-frozen-array.html",
+      "guards": [
+        2
+      ],
+      "sha256": "a29934b5086601eb4a3bd6054dd565f0303968f73e68b8b6c38a39d531ba5482",
+      "lines": []
+    },
+    {
+      "name": "root-margin-scroll-margin-units",
+      "n": 14,
+      "file": "intersection-observer/root-margin-scroll-margin-units.html",
+      "guards": [
+        2
+      ],
+      "sha256": "66e080194841f329a505e70a9fe640b027b519391ac78c7d9f6453c4edb76df6",
+      "lines": []
+    },
+    {
+      "name": "observe-003",
+      "n": 1,
+      "file": "resize-observer/observe-003.html",
+      "guards": [
+        3
+      ],
+      "sha256": "601a4c6ee7bcefdb43111c17a6e3e16429cbdc2a373b72456f28b86b47d16140",
+      "lines": []
+    },
+    {
+      "name": "project",
+      "file": "local.html",
+      "n": 8,
+      "lines": []
+    }
+  ]
+}

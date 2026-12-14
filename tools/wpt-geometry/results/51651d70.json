@@ -1,0 +1,1065 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "sha256": {
+    "lilt": "8dede1d0cb8350c1ece35ef47f9df5beec1fe7f581fd5b7a8eaf65ac91d60d27",
+    "lilt-js": "f6afd9a6bab67ed383302cb44fbf679e4bb51033d7e8cb6f2894107c424f841b",
+    "lilt-js-v8": "51651d70fddb29b0742c56ef9cb6424b4881f7500fe506f90c8ce3e93be50797",
+    "lilt-js-v8.required": "8260e407ae8e0e29db823a3603eeab154fbae1ae8bfb138f869c1bb031eb6aac",
+    "lilt-markup": "d904786b5bc8c330a5a1950d308563fd8443742ebbf02cf918cfb332eae1e981",
+    "lilt-raster": "d69717587d99534e824b148d79db25f2730a1860533c59d3a93fe042161900b4"
+  },
+  "js_worker": {
+    "lilt-js-v8": "51651d70fddb29b0742c56ef9cb6424b4881f7500fe506f90c8ce3e93be50797"
+  },
+  "jobs": 4,
+  "chrome": "Chrome/156.0.8078.47",
+  "controls": "DOM-28c251b1-P1.F1.F1.R0.P0.P1.F1",
+  "guard": "DOM-d4ffbea9-P1.P1.P1.P1.P1",
+  "overall": {
+    "total": 79,
+    "chrome_original": 79,
+    "chrome_positive_assertions": 78,
+    "lilt_returned": 79,
+    "strict": {
+      "pass": 78,
+      "inconclusive": 1
+    }
+  },
+  "local_sha256": "ef3d4d93a7b7d51755345753acf79e3704fa61c4be1c39b9725329f29711d807",
+  "by_api": {
+    "DOMRect-002": {
+      "total": 32,
+      "chrome_original": 32,
+      "chrome_positive_assertions": 32,
+      "lilt_returned": 32,
+      "strict": {
+        "pass": 32
+      }
+    },
+    "DOMRect-nan": {
+      "total": 8,
+      "chrome_original": 8,
+      "chrome_positive_assertions": 8,
+      "lilt_returned": 8,
+      "strict": {
+        "pass": 8
+      }
+    },
+    "DOMRectList": {
+      "total": 5,
+      "chrome_original": 5,
+      "chrome_positive_assertions": 5,
+      "lilt_returned": 5,
+      "strict": {
+        "pass": 5
+      }
+    },
+    "observe-003": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    },
+    "observer-attributes": {
+      "total": 9,
+      "chrome_original": 9,
+      "chrome_positive_assertions": 8,
+      "lilt_returned": 9,
+      "strict": {
+        "inconclusive": 1,
+        "pass": 8
+      }
+    },
+    "observer-exceptions": {
+      "total": 9,
+      "chrome_original": 9,
+      "chrome_positive_assertions": 9,
+      "lilt_returned": 9,
+      "strict": {
+        "pass": 9
+      }
+    },
+    "project": {
+      "total": 8,
+      "chrome_original": 7,
+      "chrome_positive_assertions": 7,
+      "lilt_returned": 8,
+      "strict": {
+        "pass": 7,
+        "inconclusive": 1
+      }
+    },
+    "root-margin-scroll-margin-units": {
+      "total": 14,
+      "chrome_original": 14,
+      "chrome_positive_assertions": 14,
+      "lilt_returned": 14,
+      "strict": {
+        "pass": 14
+      }
+    },
+    "thresholds-frozen-array": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    }
+  },
+  "resources": {
+    "chrome": {
+      "wall_seconds": 1.023,
+      "child_cpu_s": 1.404,
+      "max_individual_RSS_native": 206984,
+      "peak_sampled_PSS_MiB": 25.42,
+      "child_block_writes_MiB": 7.742,
+      "artifacts_delta_MiB": 3.308,
+      "flags": [],
+      "disk_MiB": [
+        998902.39,
+        998902.39
+      ],
+      "samples": 2
+    },
+    "lilt": {
+      "wall_seconds": 0.587,
+      "child_cpu_s": 0.754,
+      "max_individual_RSS_native": 99328,
+      "peak_sampled_PSS_MiB": 3.9,
+      "child_block_writes_MiB": 0.055,
+      "artifacts_delta_MiB": 0.002,
+      "flags": [],
+      "disk_MiB": [
+        998902.39,
+        998902.39
+      ],
+      "samples": 1
+    }
+  },
+  "tests": [
+    {
+      "file": "DOMRect-002",
+      "index": 1,
+      "name": "DOMRect constructor without parameter",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 2,
+      "name": "DOMRect constructor with one parameter",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 3,
+      "name": "DOMRect constructor with two parameters",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 4,
+      "name": "DOMRect constructor with three parameters",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 5,
+      "name": "DOMRect constructor with four parameters",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 6,
+      "name": "DOMRect constructor with five parameters",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 7,
+      "name": "DOMRect constructor with negative width",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 8,
+      "name": "DOMRect constructor with negative height",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 9,
+      "name": "DOMRect constructor with negative width and height",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 10,
+      "name": "DOMRect constructor with undefined",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 11,
+      "name": "DOMRect constructor with NaN and infinity and null",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 12,
+      "name": "DOMRect constructor with number string",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 13,
+      "name": "DOMRect constructor with character string",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 14,
+      "name": "DOMRectReadOnly constructor without parameter",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 15,
+      "name": "DOMRectReadOnly constructor with one parameter",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 16,
+      "name": "DOMRectReadOnly constructor with two parameters",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 17,
+      "name": "DOMRectReadOnly constructor with three parameters",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 18,
+      "name": "DOMRectReadOnly constructor with four parameters",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 19,
+      "name": "DOMRectReadOnly constructor with five parameters",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 20,
+      "name": "DOMRectReadOnly constructor with negative width",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 21,
+      "name": "DOMRectReadOnly constructor with negative height",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 22,
+      "name": "DOMRectReadOnly constructor with negative width and height",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 23,
+      "name": "DOMRectReadOnly constructor with undefined",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 24,
+      "name": "DOMRectReadOnly constructor with NaN and infinity and null",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 25,
+      "name": "DOMRectReadOnly constructor with number string",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 26,
+      "name": "DOMRectReadOnly constructor with character string",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 27,
+      "name": "DOMRect: set top/right/bottom/left",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 28,
+      "name": "DOMRect: set x/y/width/height",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P12",
+      "lilt_adapter": "P12",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 29,
+      "name": "DOMRectReadOnly: set top/right/bottom/left",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P12",
+      "lilt_adapter": "P12",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 30,
+      "name": "DOMRectReadOnly: set x/y/width/height",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P12",
+      "lilt_adapter": "P12",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 31,
+      "name": "DOMRect.fromRect",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-002",
+      "index": 32,
+      "name": "DOMRectReadOnly.fromRect",
+      "group": "DOMRect-002",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-nan",
+      "index": 1,
+      "name": "DOMRect's x coordinate is NaN",
+      "group": "DOMRect-nan",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-nan",
+      "index": 2,
+      "name": "DOMRect's y coordinate is NaN",
+      "group": "DOMRect-nan",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-nan",
+      "index": 3,
+      "name": "DOMRect's width is NaN",
+      "group": "DOMRect-nan",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-nan",
+      "index": 4,
+      "name": "DOMRect's height is NaN",
+      "group": "DOMRect-nan",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-nan",
+      "index": 5,
+      "name": "DOMRectReadOnly's x coordinate is NaN",
+      "group": "DOMRect-nan",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-nan",
+      "index": 6,
+      "name": "DOMRectReadOnly's y coordinate is NaN",
+      "group": "DOMRect-nan",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-nan",
+      "index": 7,
+      "name": "DOMRectReadOnly's width is NaN",
+      "group": "DOMRect-nan",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRect-nan",
+      "index": 8,
+      "name": "DOMRectReadOnly's height is NaN",
+      "group": "DOMRect-nan",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRectList",
+      "index": 1,
+      "name": "DOMRectList is exposed",
+      "group": "DOMRectList",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRectList",
+      "index": 2,
+      "name": "DOMRectList is not [LegacyArrayClass]",
+      "group": "DOMRectList",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRectList",
+      "index": 3,
+      "name": "DOMRectList length",
+      "group": "DOMRectList",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRectList",
+      "index": 4,
+      "name": "DOMRectList indexed getter",
+      "group": "DOMRectList",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "DOMRectList",
+      "index": 5,
+      "name": "DOMRectList item()",
+      "group": "DOMRectList",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "observer-attributes",
+      "index": 1,
+      "name": "Observer attribute getters.",
+      "group": "observer-attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "observer-attributes",
+      "index": 2,
+      "name": "observer.root",
+      "group": "observer-attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "observer-attributes",
+      "index": 3,
+      "name": "observer.thresholds",
+      "group": "observer-attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "observer-attributes",
+      "index": 4,
+      "name": "observer.rootMargin",
+      "group": "observer-attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "observer-attributes",
+      "index": 5,
+      "name": "empty observer.thresholds",
+      "group": "observer-attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "observer-attributes",
+      "index": 6,
+      "name": "whitespace observer.rootMargin",
+      "group": "observer-attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "observer-attributes",
+      "index": 7,
+      "name": "set observer.root",
+      "group": "observer-attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "observer-attributes",
+      "index": 8,
+      "name": "set observer.thresholds",
+      "group": "observer-attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "observer-attributes",
+      "index": 9,
+      "name": "set observer.rootMargin",
+      "group": "observer-attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "observer-exceptions",
+      "index": 1,
+      "name": "IntersectionObserver constructor with { threshold: [1.1] }",
+      "group": "observer-exceptions",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "observer-exceptions",
+      "index": 2,
+      "name": "IntersectionObserver constructor with { threshold: [\"foo\"] }",
+      "group": "observer-exceptions",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "observer-exceptions",
+      "index": 3,
+      "name": "IntersectionObserver constructor with { rootMargin: \"1\" }",
+      "group": "observer-exceptions",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "observer-exceptions",
+      "index": 4,
+      "name": "IntersectionObserver constructor with { rootMargin: \"2em\" }",
+      "group": "observer-exceptions",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "observer-exceptions",
+      "index": 5,
+      "name": "IntersectionObserver constructor with { rootMargin: \"auto\" }",
+      "group": "observer-exceptions",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "observer-exceptions",
+      "index": 6,
+      "name": "IntersectionObserver constructor with { rootMargin: \"calc(1px + 2px)\" }",
+      "group": "observer-exceptions",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "observer-exceptions",
+      "index": 7,
+      "name": "IntersectionObserver constructor with { rootMargin: \"1px !important\" }",
+      "group": "observer-exceptions",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "observer-exceptions",
+      "index": 8,
+      "name": "IntersectionObserver constructor with { rootMargin: \"1px 1px 1px 1px 1px\" }",
+      "group": "observer-exceptions",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "observer-exceptions",
+      "index": 9,
+      "name": "IntersectionObserver.observe(\"foo\")",
+      "group": "observer-exceptions",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "thresholds-frozen-array",
+      "index": 1,
+      "name": "Check thresholds is FrozenArray.",
+      "group": "thresholds-frozen-array",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "root-margin-scroll-margin-units",
+      "index": 1,
+      "name": "observer.rootMargin using 'px'",
+      "group": "root-margin-scroll-margin-units",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "root-margin-scroll-margin-units",
+      "index": 2,
+      "name": "observer.scrollMargin using 'px'",
+      "group": "root-margin-scroll-margin-units",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "root-margin-scroll-margin-units",
+      "index": 3,
+      "name": "observer.rootMargin using 'cm'",
+      "group": "root-margin-scroll-margin-units",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "root-margin-scroll-margin-units",
+      "index": 4,
+      "name": "observer.scrollMargin using 'cm'",
+      "group": "root-margin-scroll-margin-units",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "root-margin-scroll-margin-units",
+      "index": 5,
+      "name": "observer.rootMargin using 'mm'",
+      "group": "root-margin-scroll-margin-units",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "root-margin-scroll-margin-units",
+      "index": 6,
+      "name": "observer.scrollMargin using 'mm'",
+      "group": "root-margin-scroll-margin-units",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "root-margin-scroll-margin-units",
+      "index": 7,
+      "name": "observer.rootMargin using 'q'",
+      "group": "root-margin-scroll-margin-units",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "root-margin-scroll-margin-units",
+      "index": 8,
+      "name": "observer.scrollMargin using 'q'",
+      "group": "root-margin-scroll-margin-units",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "root-margin-scroll-margin-units",
+      "index": 9,
+      "name": "observer.rootMargin using 'in'",
+      "group": "root-margin-scroll-margin-units",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "root-margin-scroll-margin-units",
+      "index": 10,
+      "name": "observer.scrollMargin using 'in'",
+      "group": "root-margin-scroll-margin-units",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "root-margin-scroll-margin-units",
+      "index": 11,
+      "name": "observer.rootMargin using 'pt'",
+      "group": "root-margin-scroll-margin-units",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "root-margin-scroll-margin-units",
+      "index": 12,
+      "name": "observer.scrollMargin using 'pt'",
+      "group": "root-margin-scroll-margin-units",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "root-margin-scroll-margin-units",
+      "index": 13,
+      "name": "observer.rootMargin using 'pc'",
+      "group": "root-margin-scroll-margin-units",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "root-margin-scroll-margin-units",
+      "index": 14,
+      "name": "observer.scrollMargin using 'pc'",
+      "group": "root-margin-scroll-margin-units",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "observe-003",
+      "index": 1,
+      "name": "throw exception when observing non-element",
+      "group": "observe-003",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 1,
+      "name": "signed edges",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 2,
+      "name": "mutable edges",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 3,
+      "name": "readonly and omitted values",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 4,
+      "name": "detached serialization",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 5,
+      "name": "intersection defaults",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 6,
+      "name": "intersection options",
+      "group": "project",
+      "chrome_original": 1,
+      "chrome_adapter": "F2",
+      "lilt_adapter": "P3",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "project",
+      "index": 7,
+      "name": "resize methods",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 8,
+      "name": "resize invalid box",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    }
+  ],
+  "cohorts": {
+    "DOMRect and DOMRectReadOnly": {
+      "total": 40,
+      "chrome_original": 40,
+      "chrome_positive_assertions": 40,
+      "lilt_returned": 40,
+      "strict": {
+        "pass": 40
+      }
+    },
+    "DOMRectList": {
+      "total": 5,
+      "chrome_original": 5,
+      "chrome_positive_assertions": 5,
+      "lilt_returned": 5,
+      "strict": {
+        "pass": 5
+      }
+    },
+    "IntersectionObserver": {
+      "total": 33,
+      "chrome_original": 33,
+      "chrome_positive_assertions": 32,
+      "lilt_returned": 33,
+      "strict": {
+        "inconclusive": 1,
+        "pass": 32
+      }
+    },
+    "ResizeObserver": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    },
+    "Project controls": {
+      "total": 8,
+      "chrome_original": 7,
+      "chrome_positive_assertions": 7,
+      "lilt_returned": 8,
+      "strict": {
+        "pass": 7,
+        "inconclusive": 1
+      }
+    }
+  }
+}

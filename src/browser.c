@@ -451,6 +451,7 @@ static void page_draw(Tab *t,cairo_t *cr,int width,int height){
         double initial=t->restore_scroll?t->initial_scroll:gtk_adjustment_get_value(t->scroll);
         t->restore_scroll=FALSE;
         gtk_adjustment_configure(t->scroll,initial,0,MAX(h,t->doc->height),36,h*.9,h);
+        t->doc->scroll_y=gtk_adjustment_get_value(t->scroll);
         find_rendered(t);
         if(scripts_need_resize(t->doc))schedule_script(t);
     }
@@ -784,7 +785,7 @@ static gboolean script_tick(gpointer data){
 static gboolean resize_tick(gpointer data){
     Tab *t=data;t->resize_timer=0;
     if(!t->closed&&t->app->alive&&!t->app->minimized&&current(t->app)==t&&
-       !t->cancel&&!t->script_io&&scripts_need_resize(t->doc))
+       !t->cancel&&!t->script_io&&t->cache&&scripts_need_resize(t->doc))
         send_action(t,NULL,SCRIPT_RESIZE,NULL);
     return G_SOURCE_REMOVE;
 }
@@ -800,7 +801,7 @@ static void schedule_script(Tab *t){
         send_action(t,NULL,hidden?SCRIPT_HIDE:SCRIPT_SHOW,NULL);return;
     }
     if(hidden)return;
-    if(!t->resize_timer&&scripts_need_resize(t->doc)){
+    if(!t->resize_timer&&t->cache&&scripts_need_resize(t->doc)){
         t->refs++;
         t->resize_timer=g_timeout_add_full(G_PRIORITY_DEFAULT,75,resize_tick,t,timer_unref);
     }
@@ -1070,7 +1071,11 @@ static gboolean render_layer(GtkGLArea *area,GdkGLContext *context,gpointer data
     return TRUE;
 }
 static void scroll_update(GtkAdjustment *adj,gpointer data){
-    (void)adj;Tab *t=data;t->redraw=TRUE;gtk_widget_queue_draw(t->view);
+    Tab *t=data;t->redraw=TRUE;gtk_widget_queue_draw(t->view);
+    if(t->doc){
+        t->doc->scroll_y=gtk_adjustment_get_value(adj);
+        if(t->cache&&scripts_need_resize(t->doc))schedule_script(t);
+    }
     if(t->editor)gtk_widget_queue_resize(t->overlay);
 }
 static void configure_input(Tab *t,GtkWidget *widget){

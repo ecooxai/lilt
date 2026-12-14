@@ -10,7 +10,7 @@ import tempfile
 
 root = Path.cwd()
 ap = argparse.ArgumentParser()
-ap.add_argument("case", choices=("network", "gtk", "scale"))
+ap.add_argument("case", choices=("network", "gtk", "scale", "viewport"))
 args = ap.parse_args()
 with tempfile.TemporaryDirectory(dir="tmp", prefix="fixture-v8-") as d:
     base = Path(d).resolve()
@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory(dir="tmp", prefix="fixture-v8-") as d:
     print("Private trial: lilt-js-v8-trial. Production controls: lilt-js-v8.", flush=True)
     script = "trial_network.py" if args.case=="network" else "trial_gtk.py"
     cmd = ["/usr/bin/python3", "-B", str(root / "tests" / script)]
-    if args.case=="scale":cmd += ["--scale"]
+    if args.case in ("scale", "viewport"):cmd.append("--"+args.case)
     if args.case!="network":
         cmd = ["xvfb-run", "-a", "-n", "255", "-s", "-screen 0 1280x900x24 +extension GLX"] + cmd
     subprocess.run(cmd, env=env, cwd=base, timeout=90, check=True)

@@ -3,7 +3,7 @@
  * argument. Not compiled into the application. */
 #include "trial_known.h"
 static const char *pages[2];
-static char *receiving,*loading_css;
+static char *receiving,*loading_css,*viewport_gate;
 static gboolean progressive=FALSE,high_definition=FALSE,scaled=FALSE;
 static GTlsDatabase *authority;
 static Response *open_navigation(PageSource *p,const char *url,GCancellable *cancel,GError **err){
@@ -61,6 +61,9 @@ int main(int argc,char **argv){
     if(argc==5&&!strcmp(argv[4],"progressive"))progressive=TRUE;
     else if(argc==5&&!strcmp(argv[4],"scale"))scaled=TRUE;
     else if(argc==5&&!strcmp(argv[4],"hd"))high_definition=TRUE;
+    else if(argc==5&&!strcmp(argv[4],"viewport")){
+        char *folder=g_path_get_dirname(argv[3]);viewport_gate=g_build_filename(folder,"allow-media",NULL);g_free(folder);
+    }
     else if(argc==5&&!strcmp(argv[4],"navigation")){
         char *folder=g_path_get_dirname(argv[3]);loading_css=g_build_filename(folder,"loading-css",NULL);g_free(folder);
     }
@@ -86,7 +89,7 @@ int main(int argc,char **argv){
     second=g_strdup(pages[1]);
     g_timeout_add(80,drive,NULL);browser(1,argv,pages[0]);
     g_assert_null(g_private_get(&active_grant));
-    g_object_unref(authority);g_free(second);g_free(receiving);g_free(loading_css);
+    g_object_unref(authority);g_free(second);g_free(receiving);g_free(loading_css);g_free(viewport_gate);
     for(int i=0;i<2;i++)g_free((void*)pages[i]);
     return passed?0:1;
 }

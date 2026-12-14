@@ -1,0 +1,88 @@
+<!doctype html>
+<html><head><title>Measured layout</title>
+<style>
+  body { margin: 0; padding: 0 }
+  #lead { height: 980px; background: #e9f1fa }
+  #stage { width:240px; height:100px; padding:8px; border:2px solid #113355; background:blue }
+  #stage.ready { background:lime }
+  #tail { height:1050px }
+</style>
+</head><body>
+<div id="lead"></div><div id="stage"></div><button type="button" id="size">Resize</button>
+<div id="tail"></div>
+<script>
+const target = document.getElementById('stage');
+const action = document.getElementById('size');
+let clicks = 0, scrolls = 0, visible = -1, hit = -1, widths = -1, heights = -1;
+let proof = 0, stageReady = 0, resizes = 0, notifications = 0, last = -1;
+function verify(b){ if (!b) throw Error('unexpected layout snapshot'); }
+function update(){
+    const current = target.getBoundingClientRect();
+    verify(current instanceof DOMRect && current instanceof DOMRectReadOnly);
+    verify(current.width === target.offsetWidth && current.height === target.offsetHeight);
+    verify(window.scrollY === window.pageYOffset && pageXOffset === 0 && scrollX === 0);
+    document.title = ['L',clicks,resizes,notifications,scrolls,visible,hit,
+                      widths,heights,Math.round(scrollY),current.y,stageReady].join(' ');
+}
+const sizeObserver = new ResizeObserver(function(entries, observer){
+    verify(observer === this && observer === sizeObserver && entries.length === 1);
+    const e = entries[0];
+    verify(e instanceof ResizeObserverEntry && e.target === target);
+    verify(e.borderBoxSize.length === 1 && e.contentBoxSize.length === 1);
+    verify(e.contentBoxSize[0] instanceof ResizeObserverSize && Object.isFrozen(e.borderBoxSize));
+    verify(e.contentRect instanceof DOMRectReadOnly && !(e.contentRect instanceof DOMRect));
+    widths = e.contentRect.width; heights = e.contentRect.height;
+    verify(e.contentBoxSize[0].inlineSize === widths && e.contentBoxSize[0].blockSize === heights);
+    verify(e.devicePixelContentBoxSize[0].blockSize === Math.round(devicePixelRatio * heights));
+    verify(e.borderBoxSize[0].inlineSize === target.offsetWidth);
+    verify(e.borderBoxSize[0].blockSize === target.offsetHeight);
+    verify(!widths || (e.contentRect.x === 8 && e.contentRect.y === 8));
+    resizes++;update();
+});
+const lazy = new IntersectionObserver(function(entries, observer){
+    verify(this === observer && observer === lazy && entries.length === 1);
+    const e = entries[0];
+    verify(e instanceof IntersectionObserverEntry && e.target === target);
+    verify(e.time >= last && e.time >= 0); last = e.time;
+    verify(e.rootBounds.width === innerWidth && e.rootBounds.height === innerHeight);
+    verify(e.boundingClientRect instanceof DOMRectReadOnly && !(e.boundingClientRect instanceof DOMRect));
+    verify(e.boundingClientRect.y === target.getBoundingClientRect().y);
+    visible = +e.isIntersecting; hit = Math.round(1000 * e.intersectionRatio);
+    if (e.isIntersecting && e.intersectionRatio >= .5 && !stageReady){
+        target.className = 'ready';
+        stageReady++;
+    }
+    if (e.isIntersecting)verify(e.intersectionRect.width === target.offsetWidth);
+    notifications++;update();
+}, {threshold:[1,.5,0]});
+// Both viewport margins apply without scrolling. The extra observations
+// disconnect after the first delivery and must not change active thresholds.
+const gap = 980 - innerHeight;
+for(const [idx,options] of [
+    [1,{scrollMargin:'0px 0px '+(gap+12)+'px'}],
+    [2,{rootMargin:'0px 0px '+(gap+4)+'px',scrollMargin:'0px 0px 20px'}]
+]){
+    const forward = new IntersectionObserver(([entry],observer)=>{
+        verify(entry.target===target && entry.isIntersecting && entry.boundingClientRect.y===980);
+        verify(entry.intersectionRect.height===idx*12 && entry.rootBounds.height===980+idx*12);
+        proof+=idx;
+        observer.disconnect();
+    },options);
+    forward.observe(target);
+}
+sizeObserver.observe(target);sizeObserver.observe(target);
+lazy.observe(target);lazy.observe(target);
+window.addEventListener('scroll',e=>{
+    verify(proof === 3);
+    verify(e.target === document && e.isTrusted && e.bubbles);scrolls++;update();
+});
+action.onclick=()=>{
+    clicks++;
+    if (clicks === 1)target.style.width = '300px';
+    if (clicks === 2)target.style.display = 'none';
+    if (clicks === 3)target.style.display = 'block';
+    if (clicks === 4){ sizeObserver.disconnect();lazy.unobserve(target);target.style.width = '340px'; }
+    update();
+};
+</script>
+</body></html>

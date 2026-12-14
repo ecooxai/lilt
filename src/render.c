@@ -216,7 +216,7 @@ static void block(Flow *outer,Node *n,const char *href){
         if(s->top_set)y=(container?container->y+container->style.border[T]:0)+s->top+s->margin[T];
     }else if(s->position==RELATIVE_BOX){x+=s->left;y+=s->top;}
     x+=s->translate_x;y+=s->translate_y;
-    n->x=x;n->y=y;
+    n->laid_out=TRUE;n->x=x;n->y=y;
     gboolean isolate=s->opacity<1&&fr->layers<fr->max_layers&&fr->group_count<128;
     if(isolate){emit(fr,ISOLATE,n,0,0,0,0);fr->layers++;fr->group_count++;}
     else if(s->opacity<1)fr->doc->truncated=TRUE;
@@ -329,7 +329,7 @@ static void field_box(Flow *f,Node *n,Field kind){
     f->y+=f->pending;f->pending=0;f->space=FALSE;
     n->x=f->x+f->line_x+space+s->margin[L];n->y=f->y+s->margin[T];
     if((movie||s->display==BLOCK)&&f->parent->style.center)n->x+=MAX(0.,f->w-w)/2;
-    n->w=w;n->h=h;
+    n->laid_out=TRUE;n->w=w;n->h=h;
     if(!s->invisible){
         emit(f->frame,PAINT_CONTROL,n,n->x,n->y,w,h);
         g_ptr_array_add(f->frame->doc->controls,n);
@@ -380,7 +380,7 @@ static void visit(Flow *f,Node *n,const char *href){
         n->x=f->x+f->line_x+space+s->margin[L];n->y=f->y+s->margin[T];
         if(s->auto_left&&block_image)n->x+=MAX(0,f->w-extent)/(s->auto_right?2:1);
         else if(f->parent->style.center&&!f->line_x)n->x+=MAX(0,f->w-extent)/2;
-        n->w=w;n->h=h;
+        n->laid_out=TRUE;n->w=w;n->h=h;
         if(!s->invisible){
             emit(f->frame,PAINT_IMAGE,n,n->x,n->y,w,h);
             if(href){Link hit={n->x,n->y,w,h,href};g_array_append_val(f->frame->doc->links,hit);}
@@ -598,6 +598,9 @@ static void paint(Frame *f,Item *op){
 void render(Document *d,cairo_t *cr,int width,int height){
     if(d->find_y)g_array_set_size(d->find_y,0);
     g_array_set_size(d->links,0);g_ptr_array_set_size(d->controls,0);
+    if(d->script_capable)for(guint i=0;i<d->nodes->len;i++){
+        Node *node=g_ptr_array_index(d->nodes,i);node->laid_out=FALSE;
+    }
     compute_styles(d,width,height);
     cairo_save(cr);
     cairo_set_source_rgb(cr,1,1,1);cairo_paint(cr);

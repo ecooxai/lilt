@@ -12,6 +12,9 @@ class Sender(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
     def do_GET(self):
         self.server.paths.append(self.path)
+        if self.path.startswith(('/video/','/audio/')) and getattr(self.server,'gate',None):
+            if not self.server.gate.exists():
+                self.server.early.append(self.path)
         match=self.server.files.get(self.path)
         if self.path=='/identity' and hasattr(self.server,'issued'):
             self.server.issued+=1
@@ -55,7 +58,34 @@ document.getElementById('slot').appendChild(screenNode);
 const launch=document.createElement('button');
 launch.setAttribute('type','button');launch.id='start';launch.textContent='Prepare clip';
 document.body.appendChild(launch);globalThis.bootstrapReady=true;"""
-def resources(folder,fmt,scaled=False):
+LAZY="""
+    const watched=document.getElementById('screen');
+    const tail=document.createElement('div');tail.style.height='1000px';document.body.appendChild(tail);
+    let geometry=false,position=0;
+    const box=new ResizeObserver(([entry],observer)=>{
+        if(entry.target!==watched||entry.contentRect.width!==448||entry.contentRect.height!==252)
+            throw Error('size mismatch');
+        geometry=true;observer.disconnect();
+    });
+    const trigger=new IntersectionObserver(([entry],observer)=>{
+        const rect=watched.getBoundingClientRect();
+        if(!geometry||entry.target!==watched||entry.boundingClientRect.y!==rect.y||
+           entry.rootBounds.height!==innerHeight||entry.rootBounds.width!==innerWidth)
+            throw Error('stale layout');
+        if(position===0&&!entry.isIntersecting&&entry.intersectionRatio===0&&rect.top>innerHeight){
+            document.title='waiting:outside';position++;return;
+        }
+        if(position===1&&entry.isIntersecting&&Math.abs(entry.intersectionRatio-.25)<.005){
+            document.title='waiting:quarter';position++;return;
+        }
+        if(position!==2||!entry.isIntersecting||entry.intersectionRatio<.5||rect.top<0||rect.bottom>innerHeight)
+            throw Error('early loading');
+        observer.disconnect();begin();
+    },{threshold:[0,.5]});
+    box.observe(watched);trigger.observe(watched);
+"""
+
+def resources(folder,fmt,scaled=False,viewport=False):
     additions={}
     page,total=make_page(folder,fmt,action=fmt=='webm',dual=True,network=True)
     before,script=page.read_text().split('<script>')
@@ -67,6 +97,11 @@ def resources(folder,fmt,scaled=False):
     script=script.replace("start.onclick=begin;", "document.getElementById('start').onclick=begin;")
     script=b"if(globalThis.bootstrapReady!==true)throw Error('bootstrap missing');"+script.encode()
     assert len(script)<9000
+    if viewport and fmt=='mp4':
+        assert script.count(b'begin();')==1
+        before=before.replace('<div id=slot>', '<div style="height:1000px"></div><div id=slot>')
+        script=script.replace(b'begin();',LAZY.encode())
+        assert len(script)<11000
     disclosure=' nonce="SW50ZXJuYWw="' if fmt=='mp4' else ''
     if fmt=='webm':
         assert b"document.getElementById('screen')" in script
@@ -193,7 +228,7 @@ def actions(folder,servers,ports):
     assert servers[0].paths==['/actions','/actions.js']+['/identity']*8
     assert servers[1].paths==['/actions','/actions.js','/identity','/identity','/hold']
 
-def check(scaled=False):
+def check(scaled=False,viewport=False):
     start=time.monotonic()
     with ExitStack() as stack:
         folder=Path(stack.enter_context(tempfile.TemporaryDirectory(prefix='dual-trial-gui-',dir='tmp')))
@@ -203,7 +238,10 @@ def check(scaled=False):
         servers=[]
         for fmt in ('mp4','webm'):
             server=stack.enter_context(ThreadingHTTPServer(('127.0.0.1',0),Sender))
-            server.files=resources(folder,fmt,scaled)
+            server.files=resources(folder,fmt,scaled,viewport)
+            if viewport and fmt=='mp4':
+                server.gate=folder/'allow-media'
+                server.early=[]
             server.scaled=scaled
             server.paths=[]
             server.socket=tls.wrap_socket(server.socket,server_side=True)
@@ -213,7 +251,7 @@ def check(scaled=False):
             ports.append(str(server.server_port))
         env={**os.environ,'no_proxy':'127.0.0.1','NO_PROXY':'127.0.0.1',
              'NO_AT_BRIDGE':'1','SDL_AUDIODRIVER':'dummy','XDG_CONFIG_HOME':str(folder.resolve())}
-        p=subprocess.run(['./build/trial-gtk',*ports,str((folder/'root.pem').resolve()),*(['scale'] if scaled else [])],
+        p=subprocess.run(['./build/trial-gtk',*ports,str((folder/'root.pem').resolve()),*(['scale'] if scaled else ['viewport'] if viewport else [])],
                          timeout=23,env=env,stdout=subprocess.PIPE,text=True)
         print(p.stdout,flush=True)
         for server in servers:
@@ -221,6 +259,14 @@ def check(scaled=False):
             assert sorted(server.paths)==sorted(server.files)
         p.check_returncode()
         assert p.stdout.count('Event broker: action 1, 8 replies')==1
+        if viewport:
+            assert not servers[0].early and servers[0].gate.is_file()
+            assert p.stdout.count('Lazy GTK ')==3
+            assert '0.000 visible, waiting:outside' in p.stdout
+            assert '0.250 visible, waiting:quarter' in p.stdout
+            assert '1.000 visible, ready:mp4:' in p.stdout
+            assert p.stdout.count('Event broker: action 3, 8 replies')==1
+            print("Viewport: 0%, 25%, 100%; no early media, one threshold-triggered load")
         assert p.stdout.count('MSE state ')==13 and p.stdout.count('Visible frame ')==5
         assert p.stdout.count('TLS GUI: ')==2 and p.stdout.count('Pause acknowledged')==1
         assert 'ended:mp4:' in p.stdout and 'playing:webm:' in p.stdout
@@ -228,7 +274,7 @@ def check(scaled=False):
             assert "Private synthetic page:" in p.stdout
             assert servers[1].paths[1:8]==[f'/catalog/{i}.js' for i in range(7)]
             assert servers[1].paths[8]=='/screen.js'
-        else:
+        elif not viewport:
             actions(folder,servers,ports)
     print("Bootstrap: nonce and hash, SRI, generated buttons, click and playhead OK")
     print("Dynamic video: two generated players, detached decoy omitted, dimensions and controls reflected")
@@ -241,5 +287,8 @@ def check(scaled=False):
 if __name__=='__main__':
     import argparse
     arg=argparse.ArgumentParser()
-    arg.add_argument('--scale',action='store_true',help='larger generated component inventory')
-    check(arg.parse_args().scale)
+    group=arg.add_mutually_exclusive_group()
+    group.add_argument('--scale',action='store_true',help='larger generated component inventory')
+    group.add_argument('--viewport',action='store_true',help='wait for the generated video to cross half visibility')
+    args=arg.parse_args()
+    check(args.scale,args.viewport)
