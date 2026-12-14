@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Reading room</title>
+<style>
+  body { margin: 0; color: #20362e; background: #edf0e7; font: 17px/1.45 sans-serif }
+  main { width: 760px; max-width: 88%; margin: 40px auto; }
+  header { display:flex; align-items:center; justify-content:space-between; margin-bottom: 28px }
+  .tag { color: #206142; letter-spacing: 2px; font-size: 12px; font-weight:bold }
+  h1 { font: bold 40px/1.2 serif; margin: 4px 0 }
+  .badge { background:#173f36; color:white; border-radius:26px; padding: 9px 19px }
+  .filters { display:flex; align-items:center; gap:18px; margin-bottom: 20px }
+  input[type=search] { width: 320px; height:38px }
+  select { width:150px; height:38px }
+  .row { display:flex; align-items:center; gap:15px; margin-bottom:9px; background:#fff; padding:14px; border-radius:10px }
+  .book { width:28px; height:44px; background:#c15538; border-left:5px solid #9b3f2b; border-radius:3px }
+  .river { background:#46938b; border-color:#26675d }
+  .field { background:#dca744; border-color:#ab7933 }
+  .title { flex:1; font:bold 21px serif }
+  .mute { color:#546a5c; font-size:14px }
+  .hidden { display:none }
+  h2 { margin:24px 0 6px; font-size:18px }
+  textarea { width: 750px; height: 68px }
+  button { width:154px; height:38px }
+  footer { margin-top:10px; display:flex; align-items:center; gap:14px }
+</style>
+<main>
+  <header>
+    <div><div class="tag">OFFLINE COLLECTION</div><h1>Reading room</h1></div>
+    <div class="badge" id="count">Three titles</div>
+  </header>
+  <div class="filters">
+    <input type="search" id="query" placeholder="Find a title" maxlength="80">
+    <select id="filter"><option value="all">All formats</option><option value="essay">Essays</option><option value="poem">Poems</option></select>
+    <input type="checkbox" id="stars"><span>Starred only</span>
+  </div>
+  <div id="book0" class="row"><div class="book"></div><div class="title">The Salt Road</div><div class="mute">Essay · 12 min</div></div>
+  <div id="book1" class="row"><div class="book river"></div><div class="title">A River After Rain</div><div class="mute">Poem · 3 min</div></div>
+  <div id="book2" class="row"><div class="book field"></div><div class="title">Field Guide to Silence</div><div class="mute">Essay · 9 min</div></div>
+  <div id="empty" class="hidden">No titles match these filters.</div>
+  <h2>Reading note</h2>
+  <textarea id="note" placeholder="Only this page can see this note."></textarea>
+  <footer><button type="button" id="save">Pin note</button><span id="state" class="mute">Nothing pinned</span></footer>
+  <p class="mute" id="activity">Changes last until you reload this local page.</p>
+</main>
+<script defer src="reading-room.js"></script>

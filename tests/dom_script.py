@@ -5,6 +5,11 @@ from pathlib import Path
 from subprocess import run
 import time,re
 cases=[
+("sibling classic","<script src='logic/init.js?rev=2'></script><script>document.title=token+':body'</script>","first:body"),
+("deferred order","<script defer src='logic/end.js'></script><script>document.title='markup'</script><script defer src='logic/tail.js'></script>","markup:end:tail"),
+("unsupported script types","<script>document.title='kept'</script><script type=module src='logic/end.js'></script><script async src='logic/end.js'></script>","kept"),
+("non script sibling","<script>document.title='kept'</script><script src='logic/text.txt'></script>","kept"),
+("form controls","<input id=q type=text value=river><input type=checkbox id=star checked><select id=k><option value=one>First</option><option value=two selected>Second</option></select><script>document.title=[q.value,star.checked,k.value].join(':')</script>","river:true:two"),
 ("clone document","<section><p id=one class=\"old\">Hello</p></section><script>let other=document.cloneNode(true),y=other.getElementById('one');y.className='two';document.title=[other instanceof Document,other.defaultView===null,other.body.ownerDocument===other,y.className,one.className,y.textContent].join(':')</script>","true:true:true:two:old:Hello"),
 ("secondary document","<aside id=x>content</aside><script>let d=new Document();d.appendChild(document.documentElement.cloneNode(true));let p=d.getElementById('x');document.title=[p!==x,p.ownerDocument===d,d.documentElement.parentNode===d,d.body.nodeName,p.isConnected].join(':')</script>","true:true:true:BODY:true"),
 ("HTML document","<main id=x>before</main><script>let d=document.implementation.createHTMLDocument('Label');d.body.appendChild(x.cloneNode(true));let p=d.querySelector('#x');document.title=[p!==x,d.title,d.head.nodeName,d.body.nodeName,d.defaultView===null].join(':')</script>","true:Label:HEAD:BODY:true"),
@@ -71,6 +76,12 @@ cases=[
 ]
 start=time.monotonic()
 with TemporaryDirectory(dir="tmp") as tmp:
+    scripts=Path(tmp)/"logic"
+    scripts.mkdir()
+    (scripts/"init.js").write_text("globalThis.token='first';")
+    (scripts/"end.js").write_text("document.title+=':end';")
+    (scripts/"tail.js").write_text("document.title+=':tail';")
+    (scripts/"text.txt").write_text("document.title='not a script';")
     for i,(name,content,expected) in enumerate(cases):
         f=Path(tmp)/("case"+str(i)+".html")
         attrs=' onload="go()"' if name=="body load" else ''

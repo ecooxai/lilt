@@ -124,7 +124,8 @@ extern gboolean enable_local_scripts;
 void run_scripts(Document *doc,GCancellable *cancel);
 void run_gui_scripts(Document *doc,GCancellable *cancel);
 void scripts_close(Document *doc);
-gboolean scripts_click(Document *d,Node *which,GCancellable *cancel,GAsyncReadyCallback cb,gpointer data);
+gboolean scripts_control(Document *d,Node *which,unsigned event,const char *value,
+                         GCancellable *cancel,GAsyncReadyCallback cb,gpointer data);
 gboolean scripts_finish(Document *d,GAsyncResult *res);
 #endif
 

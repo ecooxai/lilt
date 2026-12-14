@@ -178,7 +178,9 @@ static GdkPixbuf *image_decode(Response *r){
     if(p)g_object_ref(p);
     g_object_unref(loader);return p;
 }
+#include "local_script.h"
 void load_resources(Document *doc,GCancellable *c){
+    local_programs(doc,c);
     SoupSession *session=new_session();soup_session_set_timeout(session,4);
     int count=0;size_t bytes=0,pixels=0;gint64 deadline=g_get_monotonic_time()+5*G_TIME_SPAN_SECOND;
     for(guint i=0;i<doc->nodes->len&&count<16 && bytes<8*1024*1024&&pixels<5000000;i++){

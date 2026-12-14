@@ -219,7 +219,7 @@ static Document *parse_mode(const char *url,const char *source,size_t size,gbool
         }
         if(among(n->name,"script style title textarea")){
             const char *e=raw_end(p,n->name);if(!e)e=p+strlen(p);
-            if(tag(n,"script")&&enable_local_scripts&&g_str_has_prefix(url,"file:///")&&!*attr(n,"src")&&e-p<=131072&&
+            if(tag(n,"script")&&enable_local_scripts&&g_str_has_prefix(url,"file:///")&&!(n->attr&&g_hash_table_contains(n->attr,"src"))&&e-p<=131072&&
                (!*attr(n,"type")||!g_ascii_strcasecmp(attr(n,"type"),"text/javascript")||!g_ascii_strcasecmp(attr(n,"type"),"application/javascript")))
                 n->script=raw_text(p,e,xml);
             if(tag(n,"style") && e-p<=262144){

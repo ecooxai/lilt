@@ -212,6 +212,10 @@ static int init_node(JSContext *c,unsigned i){
     JSValue o=elements[i]=JS_NewObjectProto(c,kind==9?doc_proto:kind==11?fragment_proto:proto_target);
     if(JS_IsException(o))return -1;
     setstr(c,o,"textContent",n->text);
+    if(n->field){
+        setstr(c,o,"value",n->initial);
+        if(n->field==SCRIPT_CHECK)JS_SetPropertyStr(c,o,"checked",JS_NewBool(c,n->checked));
+    }
     char upper[64]={0};for(size_t j=0;j<sizeof upper;j++)upper[j]=n->name[j]>='a'&&n->name[j]<='z'?n->name[j]-32:n->name[j];
     if(kind==1)setstr(c,o,"tagName",upper);
     setstr(c,o,"nodeName",kind==1?upper:n->name);
@@ -357,6 +361,7 @@ int main(int argc,char **argv){
     for(unsigned i=0;i<page.count;i++){
         JNode *n=&page.nodes[i];
         for(unsigned k=0;k<EXTRA_ATTRS;k++)if(n->attrs[k].name[47]||n->attrs[k].value[191])return 2;
+        if(n->field>SCRIPT_CHECK||n->checked>1||n->initial[sizeof n->initial-1])return 2;
         if(n->present>15||n->name[63]||n->id[127]||n->media[127]||n->classes[255]||n->style[INLINE_CSS-1]||n->text[TEXT-1])return 2;
     }
     JSRuntime *rt=JS_NewRuntime();if(!rt)return 3;

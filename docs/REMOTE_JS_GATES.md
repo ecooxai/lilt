@@ -1,0 +1,65 @@
+# Before remote script execution
+
+Lilt currently parses remote documents but **does not execute remote JavaScript**.
+This is an engineering checklist, not a claim of site support or a security audit.
+No user profile, passwords, input devices or existing browser sessions are needed
+for these checks. Keep the ordinary :100 preview script-free during development.
+
+## Release gates
+
+1. **Origin and navigation.** Carry an immutable, normalized origin and a fresh
+   document generation for every realm. Separate opaque local origins from HTTP(S);
+   validate every redirect against the initiating mode. Never re-use a worker,
+   storage partition, request or response after navigation. Confirm two synthetic
+   origins and concurrent tabs cannot receive each other's results. Retest rapid
+   navigation, stop, reload, history restore and renderer failure.
+2. **Program acquisition.** A host-side loader, not the interpreter, resolves and
+   validates URLs, response status, MIME, policy headers, integrity and origin on
+   every hop. First implement same-origin HTTPS with default certificate checks.
+   Reject rather than ignore unsupported script restrictions. Run controlled
+   local fixtures for parser blocking, defer and error events; then async,
+   modules and dependency order. A local file opt-in is never a network opt-in.
+3. **Containment.** Fresh process and private pipes; no inherited cookies, file
+   handles, credential stores, network, capture devices or unrestricted native
+   APIs. Validate every output against a bounded schema; no navigation or
+   privileged command from a text change. Test resource budgets and process
+   teardown under synthetic workloads. Review the OS-specific isolation and
+   dependency update policy independently; no automatic fallbacks on platforms
+   where a reviewed sandbox is missing. Moving more untrusted HTML and image
+   parsing out of the privileged UI remains a separate required hardening task.
+4. **Browser APIs and policy.** A bounded task loop needs timers, microtasks,
+   pause/visibility, cancellation and exception reporting. Build live DOM state,
+   input events, URL, fetch through a parent broker, response streams and normal
+   same-origin/CORS/credential handling. Enforce Content Security Policy (CSP),
+   mixed-content and permissions policy; test each against two isolated fixture
+   origins before any remote trial. Synthetic media defaults stay off. Real
+   camera, microphone and screen sources require explicit user choice and a
+   revocable visible indicator, never a test default.
+5. **Performance and reliability.** Profile sustained rendering, background tabs,
+   teardown and working-set growth at fixed content/viewport. Compare equivalent
+   Lilt and Chrome workloads with separate clean profiles, no concurrent heavy
+   jobs. Preserve pinned WPT and Blink results, custom controls and visual review.
+   A passing local screenshot is not a security, site or speed certification.
+6. **External validation.** Only after review, use a separate disposable
+   unauthenticated profile with explicit opt-in for an ordinary public page.
+   Never skip verification, solve access controls, impersonate support through
+   flags, or substitute a scraped or alternate player for the requested site.
+   Stop at sign-in or service challenges. Ordinary preview defaults stay separate.
+
+## Real-site milestones (still pending)
+
+- **YouTube:** in addition to the above, working script loading, media element and
+  event APIs, buffering, independent demux/decode, synchronized audio and video,
+  seek, and streaming/MSE where used. Start with an ordinary public, non-DRM
+  video. The same real player must show visible advancing frames and playhead.
+- **Google:** the browser must receive real results after a user-visible query
+  entered and submitted on Google, not merely display an HTTP response,
+  re-enable prompt or intermediary page.
+- **ChatGPT:** only public guest use if offered. Verify a harmless synthetic
+  message and a genuine response in the same thread. If a sign-in is needed,
+  arrange user takeover; do not collect credentials or attempt a workaround.
+
+For each first success, preserve three distinct safe **application-window**
+frames, exact UTC/Pacific timestamps, elapsed from the original request, commit,
+conditions, and verification in evidence/firsts.json. Exclude sensitive content,
+other windows and credentials. See evidence/index.md.

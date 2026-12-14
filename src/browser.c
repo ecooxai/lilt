@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include "identity.h"
 #include "controls.h"
+#include "script_action.h"
 #include "record.h"
 #include "compositor.h"
 #include <math.h>
@@ -20,6 +21,7 @@ typedef struct {
     gboolean alive;
     int opening;
 } App;
+typedef struct {Node *node;unsigned event;char *value;} PendingAction;
 typedef struct {
     App *app;
     GtkWidget *panel,*view,*caption,*stack,*cpu,*gl,*editor,*overlay;
@@ -39,7 +41,8 @@ typedef struct {
     Document *doc;
     cairo_surface_t *cache;
     GCancellable *cancel,*clip,*script_io;
-    Node *actions[32];guint action_count;
+    PendingAction actions[32];guint action_count;
+    gboolean changed;
     Recorder *record;
 #ifdef LILT_MEDIA
     Stream *stream;
@@ -60,9 +63,12 @@ static void invalidate(Tab *t){
     t->redraw=TRUE;
     if(t->cache){cairo_surface_destroy(t->cache);t->cache=NULL;}
 }
+static void clear_actions(Tab *t){
+    while(t->action_count)g_free(t->actions[--t->action_count].value);
+}
 static void unref_tab(Tab *t){
     if(--t->refs)return;
-    invalidate(t);free_document(t->doc);g_clear_object(&t->cancel);g_ptr_array_unref(t->history);
+    clear_actions(t);invalidate(t);free_document(t->doc);g_clear_object(&t->cancel);g_ptr_array_unref(t->history);
     g_free(t->url);g_free(t->message);g_free(t->renderer);g_free(t);
 }
 static void dismiss_field(Tab *t);
@@ -83,7 +89,7 @@ static void stop_refresh(Tab *t){
 static void cancel_tab(Tab *t){
     stop_refresh(t);
     if(t->script_io)g_cancellable_cancel(t->script_io);
-    g_clear_object(&t->script_io);t->action_count=0;
+    g_clear_object(&t->script_io);clear_actions(t);
     if(t->record)record_stop(t->record);
     cancel_clip(t);
     if(t->cancel)g_cancellable_cancel(t->cancel);
@@ -404,8 +410,12 @@ static gboolean wheel(GtkWidget *view,GdkEventScroll *e,gpointer ptr){
     else scroll_by(t,y*64);
     return TRUE;
 }
+static void send_action(Tab *t,Node *n,unsigned event,const char *value);
 static void dismiss_field(Tab *t){
     if(!t||!t->editor)return;
+    if(t->changed&&t->editing&&t->editing->scriptable&&!t->closed)
+        send_action(t,t->editing,SCRIPT_CHANGE,field_value(t->editing));
+    t->changed=FALSE;
     GtkWidget *widget=t->editor;t->editor=NULL;t->editing=NULL;
     gtk_widget_destroy(widget);
     invalidate(t);
@@ -436,6 +446,11 @@ static void value_changed(GObject *widget,gpointer data){
     if(GTK_IS_COMBO_BOX(widget)){
         const char *id=gtk_combo_box_get_active_id(GTK_COMBO_BOX(widget));
         if(id)field_change(n,id);
+    }
+    if(n->scriptable){
+        gboolean select=GTK_IS_COMBO_BOX(widget);
+        if(!select)t->changed=TRUE;
+        send_action(t,n,select?SCRIPT_SELECT:SCRIPT_INPUT,field_value(n));
     }
 }
 static void submit_field(Tab *t,Node *which){
@@ -546,7 +561,6 @@ static void play_clip(Tab *t,Node *n,gboolean popup){
 /* Dispatch only explicit local action buttons, never form submission.
  * Serialize rapid clicks on one document. Navigation cancels outstanding I/O
  * and drops queued node pointers before the current page is released. */
-static void send_action(Tab *t,Node *n);
 static void action_done(GObject *src,GAsyncResult *result,gpointer data){
     (void)src;
     Tab *t=data;
@@ -554,7 +568,7 @@ static void action_done(GObject *src,GAsyncResult *result,gpointer data){
         g_clear_object(&t->script_io);
         gboolean ok=scripts_finish(t->doc,result);
         if(!ok||!t->doc||!t->doc->session){
-            t->action_count=0;
+            clear_actions(t);
             status(t,ok?"Local event limit reached. Reload to resume.":"Local page script stopped. Reload to retry.");
         }
         if(ok&&t->doc){
@@ -568,31 +582,45 @@ static void action_done(GObject *src,GAsyncResult *result,gpointer data){
         }
         invalidate(t);gtk_widget_queue_draw(t->view);
         if(t->action_count){
-            Node *next=t->actions[0];t->action_count--;
+            PendingAction next=t->actions[0];t->action_count--;
             memmove(t->actions,t->actions+1,t->action_count*sizeof t->actions[0]);
-            send_action(t,next);
+            send_action(t,next.node,next.event,next.value);g_free(next.value);
         }
     }
     unref_tab(t);
 }
-static void send_action(Tab *t,Node *n){
+static void send_action(Tab *t,Node *n,unsigned event,const char *value){
+    if(!t->doc||!t->doc->session||!n->scriptable)return;
+    if(value&&strlen(value)>=SCRIPT_VALUE){
+        status(t,"Edited value too long for the local script preview.");return;
+    }
     if(t->script_io){
-        if(t->action_count<G_N_ELEMENTS(t->actions))t->actions[t->action_count++]=n;
-        else status(t,"Waiting for the previous button clicks…");
+        PendingAction *tail=t->action_count?&t->actions[t->action_count-1]:NULL;
+        /* Only the newest intermediate edit is needed. Never coalesce a
+         * committed change, another field, or an intervening button press. */
+        if(event==SCRIPT_INPUT&&tail&&tail->event==SCRIPT_INPUT&&tail->node==n){
+            g_free(tail->value);tail->value=g_strdup(value);return;
+        }
+        if(t->action_count<G_N_ELEMENTS(t->actions))
+            t->actions[t->action_count++]=(PendingAction){n,event,g_strdup(value)};
+        else status(t,"Waiting for the previous page updates…");
         return;
     }
     t->script_io=g_cancellable_new();t->refs++;
-    if(!scripts_click(t->doc,n,t->script_io,action_done,t)){
-        t->action_count=0;g_clear_object(&t->script_io);
-        status(t,"No active script for this button.");unref_tab(t);
+    if(!scripts_control(t->doc,n,event,value,t->script_io,action_done,t)){
+        clear_actions(t);g_clear_object(&t->script_io);
+        status(t,"No active script for this control.");unref_tab(t);
     }
 }
 static void activate_field(Tab *t,Node *n){
     if(!n||field_disabled(n)){status(t,"This control is unavailable.");return;}
     switch(field_kind(n)){
     case FIELD_TEXT:case FIELD_AREA:case FIELD_SELECT:start_edit(t,n);return;
-    case FIELD_CHECK:case FIELD_RADIO:field_toggle(t->doc,n);break;
-    case FIELD_BUTTON:send_action(t,n);return;
+    case FIELD_CHECK:case FIELD_RADIO:
+        field_toggle(t->doc,n);
+        if(n->scriptable)send_action(t,n,field_checked(n)?SCRIPT_CHECK:SCRIPT_UNCHECK,NULL);
+        break;
+    case FIELD_BUTTON:send_action(t,n,SCRIPT_CLICK,NULL);return;
     case FIELD_SUBMIT:submit_field(t,n);return;
     case FIELD_RESET:field_reset(t->doc,n);break;
 #ifdef LILT_MEDIA

@@ -1,6 +1,6 @@
 #ifndef LILT_DOM_SESSION_H
 #define LILT_DOM_SESSION_H
-/* Browser -> worker input is only a fixed click record with a wire node index.
+/* Browser -> worker input is a bounded local control record with a wire node index.
  * The only output is a length-checked prefix of the existing DOM schema. All
  * IDs here belong to the process pair, never to another origin or tab. */
 static ScriptPage frame;
@@ -19,6 +19,35 @@ static int send_frame(void){
     }
     return transfer(&frame,offsetof(ScriptPage,nodes)+sizeof(JNode)*sent_count,1);
 }
+static int notify_control(JSContext *c,JSValueConst target,const char *name){
+    JSValue event=new_event(c,name,0,1,0,!strcmp(name,"input"));
+    if(JS_IsException(event))return -1;
+    JSValue result=dispatch(c,target,event);
+    JS_FreeValue(c,event);int fail=JS_IsException(result);JS_FreeValue(c,result);
+    return fail?-1:0;
+}
+static int control_action(JSContext *c,unsigned i,const ScriptAction *act){
+    JSValue target=elements[i];int field=page.nodes[i].field;
+    if(field==SCRIPT_CLICK||field==SCRIPT_CHECK){
+        if(field==SCRIPT_CLICK&&act->event!=SCRIPT_CLICK)return -1;
+        if(field==SCRIPT_CHECK){
+            if(act->event!=SCRIPT_CHECK&&act->event!=SCRIPT_UNCHECK)return -1;
+            if(JS_SetPropertyStr(c,target,"checked",JS_NewBool(c,act->event==SCRIPT_CHECK))<0)return -1;
+        }
+        JSValue result=dispatch_js(c,target,0,NULL,1);
+        if(JS_IsException(result))return -1;
+        JS_FreeValue(c,result);
+        if(field==SCRIPT_CLICK)return 0;
+    }else{
+        if(field==SCRIPT_INPUT){
+            if(act->event!=SCRIPT_INPUT&&act->event!=SCRIPT_CHANGE)return -1;
+        }else if(field!=SCRIPT_SELECT||act->event!=SCRIPT_SELECT)return -1;
+        if(JS_SetPropertyStr(c,target,"value",JS_NewString(c,act->value))<0)return -1;
+    }
+    if(act->event!=SCRIPT_CHANGE&&notify_control(c,target,"input"))return -1;
+    if(act->event!=SCRIPT_INPUT&&notify_control(c,target,"change"))return -1;
+    return 0;
+}
 static int run_local_events(JSContext *c,JSRuntime *rt,JSValue doc,unsigned original){
     sent_count=original;
     for(unsigned i=0;i<NODES;i++){
@@ -28,15 +57,12 @@ static int run_local_events(JSContext *c,JSRuntime *rt,JSValue doc,unsigned orig
     for(unsigned step=1;step<=SCRIPT_ACTIONS;step++){
         ScriptAction act;
         if(transfer(&act,sizeof act,0))return 0;
-        if(act.abi!=SCRIPT_ABI||act.sequence!=step||act.target>=sent_count||act.event!=SCRIPT_CLICK)return -1;
+        if(act.abi!=SCRIPT_ABI||act.sequence!=step||act.target>=sent_count||!memchr(act.value,0,sizeof act.value))return -1;
         unsigned i=source_ids[act.target];
-        JNode *n=&page.nodes[i];
-        if(strcmp(n->name,"button")&&strcmp(n->name,"input"))return -1;
+        if(!page.nodes[i].field)return -1;
         if(clock_gettime(CLOCK_MONOTONIC,&start))return -1;
         if(connected(i)){
-            JSValue ret=dispatch_js(c,elements[i],0,NULL,1);
-            if(JS_IsException(ret))return -1;
-            JS_FreeValue(c,ret);
+            if(control_action(c,i,&act))return -1;
             if(jobs(c,rt)||collect(c,doc)||interrupt(rt,NULL))return -1;
         }
         if(send_frame())return -1;

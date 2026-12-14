@@ -12,7 +12,7 @@ static void choose(Tab *t,int id){
     GdkEventButton e={.type=GDK_BUTTON_PRESS,.button=1,.x=(n->x+2)*t->zoom,.y=(n->y+2-gtk_adjustment_get_value(t->scroll))*t->zoom};
     g_assert_true(click(t->view,&e,t));
 }
-static char *guide,*stress;
+static char *guide,*stress,*reading;
 static Node *by_id(Document *d,const char *id){
     for(guint i=0;i<d->nodes->len;i++){
         Node *n=g_ptr_array_index(d->nodes,i);
@@ -101,6 +101,47 @@ static gboolean drive(gpointer unused){
     case 10:
         g_assert_null(d->session);g_assert_cmpint(d->script_status,==,0);
         g_assert_cmpstr(d->title,==,"Field Atlas");g_assert_true(field_disabled(by_id(d,"nextPlace")));
+        enable_local_scripts=TRUE;navigate(t,reading,TRUE);break;
+    case 11:
+        g_assert_nonnull(d->session);expect(d,"count","3 titles");
+        g_assert_cmpuint(d->controls->len,==,5);
+        capture(a,"tmp/live-input-01.png");
+        choose(t,0);g_assert_true(GTK_IS_ENTRY(t->editor));
+        gtk_entry_set_text(GTK_ENTRY(t->editor),"r");
+        gtk_entry_set_text(GTK_ENTRY(t->editor),"river");
+        gtk_entry_set_text(GTK_ENTRY(t->editor),"river a");
+        g_assert_cmpuint(t->action_count,<=,1);break;
+    case 12:
+        expect(d,"count","1 title");g_assert_cmpstr(attr(by_id(d,"book1"),"class"),==,"row");
+        g_assert_cmpstr(attr(by_id(d,"book2"),"class"),==,"hidden");
+        gtk_entry_set_text(GTK_ENTRY(t->editor),"");choose(t,1);
+        g_assert_true(GTK_IS_COMBO_BOX(t->editor));
+        g_assert_true(gtk_combo_box_set_active_id(GTK_COMBO_BOX(t->editor),"essay"));break;
+    case 13:
+        expect(d,"count","2 titles");expect(d,"activity","2 changes · filter");
+        choose(t,2);break;
+    case 14:
+        expect(d,"count","1 title");expect(d,"activity","3 changes · stars");
+        g_assert_true(field_checked(by_id(d,"stars")));
+        capture(a,"tmp/live-input-02.png");
+        choose(t,3);g_assert_true(GTK_IS_TEXT_VIEW(t->editor));
+        gtk_text_buffer_set_text(gtk_text_view_get_buffer(GTK_TEXT_VIEW(t->editor)),"Signal · Echo",-1);break;
+    case 15:
+        expect(d,"state","13 characters");
+        choose(t,4);break;
+    case 16:
+        expect(d,"state","Pinned: Signal · Echo");expect(d,"activity","4 changes · note");
+        capture(a,"tmp/live-input-03.png");choose(t,2);break;
+    case 17:
+        expect(d,"count","2 titles");g_assert_false(field_checked(by_id(d,"stars")));
+        choose(t,0);gtk_entry_set_text(GTK_ENTRY(t->editor),"no match");break;
+    case 18:
+        expect(d,"count","0 titles");g_assert_cmpstr(attr(by_id(d,"empty"),"class"),==,"row");
+        choose(t,2);navigate(t,reading,TRUE);break;
+    case 19:
+        expect(d,"count","3 titles");
+        g_assert_cmpuint(t->action_count,==,0);g_assert_null(t->editor);
+        g_assert_cmpstr(field_value(by_id(d,"query")),==,"");
         passed=TRUE;gtk_widget_destroy(a->window);return G_SOURCE_REMOVE;
     }
     return G_SOURCE_CONTINUE;
@@ -109,7 +150,8 @@ int main(int argc,char **argv){
     g_assert_cmpint(argc,==,1);
     guide=navigation_url(NULL,"examples/field-guide.html");stress=navigation_url(NULL,"tests/live-fixture.html");
     g_assert_true(g_str_has_prefix(guide,"file:///"));g_assert_true(g_str_has_prefix(stress,"file:///"));
+    reading=navigation_url(NULL,"examples/reading-room.html");
     lilt_backend=FORCE_CPU;enable_local_scripts=TRUE;
-    g_timeout_add(90,drive,NULL);browser(1,argv,guide);g_free(guide);g_free(stress);
+    g_timeout_add(90,drive,NULL);browser(1,argv,guide);g_free(guide);g_free(stress);g_free(reading);
     return passed?0:1;
 }

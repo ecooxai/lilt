@@ -6,6 +6,7 @@
 #include <pthread.h>
 #endif
 #include "identity.h"
+#include "controls.h"
 #include "script_wire.h"
 #include <string.h>
 
@@ -55,13 +56,30 @@ static void save_geometry(Document *doc,ScriptPage *p){
         o->w=o->cw+s->border[1]+s->border[3];o->h=n->h;o->ch=MAX(0,n->h-s->border[0]-s->border[2]);
     }
 }
+static unsigned native_control(const Node *n){
+    if((tag(n,"button")||tag(n,"input"))&&!g_ascii_strcasecmp(attr(n,"type"),"button"))return SCRIPT_CLICK;
+    if(field_disabled(n)||field_readonly(n)||!g_ascii_strcasecmp(attr(n,"autocomplete"),"off"))return 0;
+    Field kind=field_kind(n);
+    if(kind==FIELD_AREA)return SCRIPT_INPUT;
+    if(kind==FIELD_TEXT){
+        const char *type=attr(n,"type");
+        if(!*type||!g_ascii_strcasecmp(type,"text")||!g_ascii_strcasecmp(type,"search"))return SCRIPT_INPUT;
+    }
+    if(kind==FIELD_SELECT)return SCRIPT_SELECT;
+    if(kind==FIELD_CHECK)return SCRIPT_CHECK;
+    return 0;
+}
 static gboolean collect_page(Document *doc,ScriptPage *p){
     p->abi=SCRIPT_ABI;
     if(doc->body&&!store_string(p->onload,sizeof p->onload,attr(doc->body,"onload")))return FALSE;
     if(!store_string(p->title,TITLE,doc->title)||!store_string(p->agent,sizeof p->agent,ua_current()))return FALSE;
-    for(guint i=0;i<doc->nodes->len;i++){
-        Node *n=g_ptr_array_index(doc->nodes,i);
-        if(tag(n,"script")&&n->script){
+    /* Non-async classic scripts in source order, then deferred external
+     * scripts before DOMContentLoaded. The tree already exists in this mode. */
+    for(int defer=0;defer<2;defer++){
+        for(guint i=0;i<doc->nodes->len;i++){
+            Node *n=g_ptr_array_index(doc->nodes,i);
+            if(!tag(n,"script")||!n->script)continue;
+            if((field_has(n,"defer")&&*attr(n,"src"))!=defer)continue;
             if(p->scripts>=SCRIPT_LIMIT)return FALSE;
             const char *code=n->script;while(g_ascii_isspace(*code))code++;
             size_t at=p->offsets[p->scripts],len=strlen(code);
@@ -70,12 +88,21 @@ static gboolean collect_page(Document *doc,ScriptPage *p){
                 code+=9;len=(size_t)(end-code);
             }
             if(len+1>PROGRAM-at)return FALSE;
-            memcpy(p->code+at,code,len);p->code[at+len]=0;p->scripts++;p->offsets[p->scripts]=at+len+1;continue;
+            memcpy(p->code+at,code,len);p->code[at+len]=0;p->scripts++;p->offsets[p->scripts]=at+len+1;
         }
+    }
+    for(guint i=0;i<doc->nodes->len;i++){
+        Node *n=g_ptr_array_index(doc->nodes,i);
         if(n->text||!n->parent||tag(n,"script")||tag(n,"meta"))continue;
         if(p->count>=NODES)return FALSE;
         JNode *o=&p->nodes[p->count++];o->index=i;save_attributes(n,o);
         o->parent=ORIGINAL_ROOT;o->order=p->count;
+        o->field=native_control(n);
+        if(o->field){
+            const char *initial=field_value(n);
+            if(initial&&strlen(initial)<sizeof o->initial)store_string(o->initial,sizeof o->initial,initial);
+            o->checked=field_checked(n);
+        }
         for(guint k=p->count-1;k>0;k--){
             if(g_ptr_array_index(doc->nodes,p->nodes[k-1].index)==n->parent){o->parent=k-1;break;}
         }
@@ -132,7 +159,8 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
                 (i>=page->count||memcmp(a,&before->attrs[k],sizeof *a))))return FALSE;
         }
         if(i<page->count){
-            if(n->index!=before->index||strcmp(before->name,n->name))return FALSE;
+            if(n->index!=before->index||strcmp(before->name,n->name)||n->field!=before->field||
+                n->checked!=before->checked||memcmp(n->initial,before->initial,sizeof n->initial))return FALSE;
             if(!published[i])return FALSE;
             nodes[i]=published[i];
         }else if(n->index!=ORIGINAL_ROOT||!allowed_name(n->name))return FALSE;
@@ -280,14 +308,20 @@ void scripts_close(Document *d){
     g_subprocess_force_exit(s->proc);g_object_unref(s->proc);
     g_free(s->before);g_free(s);
 }
-gboolean scripts_click(Document *d,Node *which,GCancellable *cancel,GAsyncReadyCallback cb,gpointer data){
+gboolean scripts_control(Document *d,Node *which,unsigned event,const char *value,
+                         GCancellable *cancel,GAsyncReadyCallback cb,gpointer data){
     ScriptSession *s=d?d->session:NULL;
     if(!s||!which||!which->scriptable||s->sequence>=SCRIPT_ACTIONS)return FALSE;
     guint at=0;while(at<s->before->count&&s->published[at]!=which)at++;
     if(at==s->before->count)return FALSE;
+    unsigned native=native_control(which);
+    if(!native||!(native==event||(native==SCRIPT_INPUT&&event==SCRIPT_CHANGE)||
+                   (native==SCRIPT_CHECK&&event==SCRIPT_UNCHECK)))return FALSE;
+    if(value&&(strlen(value)>=SCRIPT_VALUE||!g_utf8_validate(value,-1,NULL)))return FALSE;
     GTask *task=g_task_new(s->proc,cancel,cb,data);
     ClickState *click=g_new0(ClickState,1);
-    click->action=(ScriptAction){SCRIPT_ABI,++s->sequence,at,SCRIPT_CLICK};
+    click->action=(ScriptAction){.abi=SCRIPT_ABI,.sequence=++s->sequence,.target=at,.event=event};
+    if(value&&native!=SCRIPT_CLICK)store_string(click->action.value,SCRIPT_VALUE,value);
     click->frame=g_new0(ScriptPage,1);
     g_task_set_task_data(task,click,click_free);g_task_run_in_thread(task,send_click);g_object_unref(task);
     return TRUE;
@@ -304,9 +338,6 @@ gboolean scripts_finish(Document *d,GAsyncResult *res){
     if(s->sequence>=SCRIPT_ACTIONS)scripts_close(d);
     return TRUE;
 }
-static gboolean native_button(const Node *n){
-    return (tag(n,"button")||tag(n,"input"))&&!g_ascii_strcasecmp(attr(n,"type"),"button");
-}
 static void run_with_mode(Document *doc,GCancellable *cancel,gboolean gui){
     if(!enable_local_scripts||!g_str_has_prefix(doc->url,"file:///"))return;
     ScriptPage *p=g_new0(ScriptPage,1);
@@ -317,7 +348,7 @@ static void run_with_mode(Document *doc,GCancellable *cancel,gboolean gui){
     Node *published[NODES]={0};gboolean interactive=FALSE;
     for(guint i=0;i<p->count;i++){
         published[i]=g_ptr_array_index(doc->nodes,p->nodes[i].index);
-        if(gui&&native_button(published[i]))interactive=TRUE;
+        if(gui&&native_control(published[i]))interactive=TRUE;
     }
     char *exe=g_file_read_link("/proc/self/exe",NULL);
     if(!exe){g_free(p);return;}
@@ -344,7 +375,7 @@ static void run_with_mode(Document *doc,GCancellable *cancel,gboolean gui){
             ScriptSession *s=doc->session=g_new0(ScriptSession,1);
             s->proc=g_object_ref(proc);s->before=g_steal_pointer(&result);
             memcpy(s->published,published,sizeof published);
-            for(guint i=0;i<s->before->count;i++)s->published[i]->scriptable=native_button(s->published[i]);
+            for(guint i=0;i<s->before->count;i++)s->published[i]->scriptable=native_control(s->published[i])!=0;
         }
     }else if(interactive)g_subprocess_force_exit(proc);
     g_free(result);g_object_unref(proc);g_free(p);
