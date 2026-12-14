@@ -1,0 +1,77 @@
+{
+  "chrome": "Chrome/156.0.8078.47",
+  "traces": {
+    "plain": [
+      "parser:sync=parser",
+      "parser:promise=parser",
+      "external:sync=external",
+      "external:promise=external",
+      "external:load=null",
+      "owner:start=owner",
+      "dynamic:sync=dynamic",
+      "owner:end=owner",
+      "dynamic:promise=owner",
+      "generated:sync=generated",
+      "generated:promise=generated",
+      "generated:load=null",
+      "deferred:sync=deferred",
+      "deferred:promise=deferred",
+      "deferred:load=null",
+      "DOM=null",
+      "window:load=null"
+    ],
+    "harness": [
+      "parser:sync=parser",
+      "parser:promise=parser",
+      "external:sync=external",
+      "external:promise=external",
+      "external:load=null",
+      "owner:start=owner",
+      "dynamic:sync=dynamic",
+      "owner:end=owner",
+      "dynamic:promise=owner",
+      "generated:sync=generated",
+      "generated:promise=generated",
+      "generated:load=null",
+      "deferred:sync=deferred",
+      "deferred:promise=deferred",
+      "deferred:load=null",
+      "DOM=null",
+      "window:load=null"
+    ],
+    "adapter": [
+      "parser:sync=parser",
+      "parser:promise=parser",
+      "external:sync=external",
+      "external:promise=external",
+      "external:load=null",
+      "owner:start=owner",
+      "dynamic:sync=dynamic",
+      "owner:end=owner",
+      "dynamic:promise=owner",
+      "generated:sync=generated",
+      "generated:promise=generated",
+      "generated:load=null",
+      "deferred:sync=deferred",
+      "deferred:promise=deferred",
+      "deferred:load=null",
+      "DOM=null",
+      "window:load=null"
+    ]
+  },
+  "resources": {
+    "wall_seconds": 0.595,
+    "child_cpu_s": 0.857,
+    "max_individual_RSS_native": 202832,
+    "peak_sampled_PSS_MiB": 14.18,
+    "child_block_writes_MiB": 6.109,
+    "artifacts_delta_MiB": 2.515,
+    "flags": [],
+    "disk_MiB": [
+      1000191.02,
+      1000191.02
+    ],
+    "samples": 1
+  },
+  "same_bindings": true
+}

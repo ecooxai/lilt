@@ -1,0 +1,130 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "scripts": [
+    {
+      "name": "current",
+      "file": "html/dom/documents/dom-tree-accessors/Document.currentScript.html",
+      "sha256": "e5ffee33014778b0af6fa949157770532de5152821f5c8b4a8518803486b75b6",
+      "n": 4,
+      "lines": [
+        [
+          1,
+          7
+        ],
+        [
+          9,
+          12
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          29,
+          73
+        ],
+        [
+          77,
+          84
+        ],
+        [
+          92,
+          103
+        ],
+        [
+          213,
+          219
+        ]
+      ]
+    },
+    {
+      "name": "collection",
+      "file": "html/dom/documents/dom-tree-accessors/document.scripts.html",
+      "sha256": "b8e1288a880fe800cb367e7562906a1adf13030e847f8c7e8aabd88a652416a2",
+      "n": 1,
+      "lines": []
+    },
+    {
+      "name": "noModule",
+      "file": "html/semantics/scripting-1/the-script-element/nomodule-reflect.html",
+      "sha256": "48e692be6f753ed9193aad6b209bc430ee76c103e52b8e4a983d1d5e6ab34669",
+      "n": 10,
+      "lines": []
+    },
+    {
+      "name": "execution",
+      "file": "html/semantics/scripting-1/the-script-element/nomodule-set-on-inline-classic-scripts.html",
+      "sha256": "90d51cde13669844333aa93ec6dd3a8ba308728a470c425a8673fc630a58848b",
+      "n": 4,
+      "lines": []
+    },
+    {
+      "name": "crossOrigin",
+      "file": "html/semantics/scripting-1/the-script-element/script-crossorigin.html",
+      "sha256": "d9ea4c4e0fe57a562aea45e0281b6de06d704a786f529e2da8dab4682b561fc8",
+      "n": 1,
+      "lines": []
+    },
+    {
+      "name": "referrerPolicy",
+      "file": "html/semantics/scripting-1/the-script-element/script-referrerpolicy-idl.html",
+      "sha256": "b35796f58b652272548d96707f5721974843d018a682b4223114b02692d0abaa",
+      "n": 1,
+      "lines": []
+    },
+    {
+      "name": "supports",
+      "file": "html/semantics/scripting-1/the-script-element/script-supports.html",
+      "sha256": "73b10554ad5f57251437a6d76473880ccbf68842eb9f0252a53eb730e36b5353",
+      "n": 5,
+      "lines": []
+    },
+    {
+      "name": "text",
+      "file": "html/semantics/scripting-1/the-script-element/script-text.html",
+      "sha256": "7dd81b55c93dfabe9bdb92616f76cef8d2da9cec56ea47325452cd12e9a2b77e",
+      "n": 6,
+      "lines": []
+    },
+    {
+      "name": "fetchPriority",
+      "file": "html/semantics/scripting-1/the-script-element/attr-script-fetchpriority.html",
+      "sha256": "4a82fc7557853c93abfa8a0bcd81a65616e96025853e1c5b6e6f4d2ce2ea670b",
+      "n": 1,
+      "lines": [
+        [
+          1,
+          6
+        ],
+        [
+          13,
+          13
+        ],
+        [
+          22,
+          26
+        ]
+      ]
+    },
+    {
+      "name": "historical",
+      "file": "html/semantics/scripting-1/the-script-element/historical.html",
+      "sha256": "4695c606182fdc5e4ce96d4805806c7e7d394435d84e1ff75fb17cf52ac6aeec",
+      "n": 2,
+      "lines": [
+        [
+          1,
+          14
+        ],
+        [
+          49,
+          49
+        ]
+      ]
+    }
+  ]
+}

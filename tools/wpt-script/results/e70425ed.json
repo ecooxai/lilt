@@ -1,0 +1,511 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "sha256": {
+    "lilt": "62b1c9873d426ffbaa84feabf4692c5daa284b9d644c5d3bcdec3da9452d1989",
+    "lilt-js": "843d83d47b780572036c4cad46107d8bb3a14732a28dd2a31e412968a2f82dca",
+    "lilt-js-v8": "e70425ed160376605bf4a23b34dc141fa45bda7f14c1c3ace3c6e0610e2b484a",
+    "lilt-js-v8.required": "8260e407ae8e0e29db823a3603eeab154fbae1ae8bfb138f869c1bb031eb6aac",
+    "lilt-markup": "d904786b5bc8c330a5a1950d308563fd8443742ebbf02cf918cfb332eae1e981",
+    "lilt-raster": "d69717587d99534e824b148d79db25f2730a1860533c59d3a93fe042161900b4"
+  },
+  "js_worker": {
+    "lilt-js-v8": "e70425ed160376605bf4a23b34dc141fa45bda7f14c1c3ace3c6e0610e2b484a"
+  },
+  "jobs": 4,
+  "chrome": "Chrome/156.0.8078.47",
+  "controls": "DOM-28c251b1-P1.F1.F1.R0.P0.P1.F1",
+  "guard": "DOM-d6c7e890-P1.P1.P1.T0.F1",
+  "overall": {
+    "total": 35,
+    "chrome_original": 35,
+    "chrome_positive_assertions": 35,
+    "lilt_returned": 19,
+    "strict": {
+      "pass": 18,
+      "fail": 11,
+      "unsupported": 5,
+      "inconclusive": 1
+    }
+  },
+  "by_api": {
+    "collection": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    },
+    "crossOrigin": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 0,
+      "strict": {
+        "fail": 1
+      }
+    },
+    "current": {
+      "total": 4,
+      "chrome_original": 4,
+      "chrome_positive_assertions": 4,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1,
+        "fail": 3
+      }
+    },
+    "execution": {
+      "total": 4,
+      "chrome_original": 4,
+      "chrome_positive_assertions": 4,
+      "lilt_returned": 3,
+      "strict": {
+        "pass": 2,
+        "fail": 1,
+        "inconclusive": 1
+      }
+    },
+    "fetchPriority": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 0,
+      "strict": {
+        "fail": 1
+      }
+    },
+    "historical": {
+      "total": 2,
+      "chrome_original": 2,
+      "chrome_positive_assertions": 2,
+      "lilt_returned": 2,
+      "strict": {
+        "pass": 2
+      }
+    },
+    "noModule": {
+      "total": 10,
+      "chrome_original": 10,
+      "chrome_positive_assertions": 10,
+      "lilt_returned": 8,
+      "strict": {
+        "pass": 8,
+        "unsupported": 1,
+        "fail": 1
+      }
+    },
+    "referrerPolicy": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 0,
+      "strict": {
+        "fail": 1
+      }
+    },
+    "supports": {
+      "total": 5,
+      "chrome_original": 5,
+      "chrome_positive_assertions": 5,
+      "lilt_returned": 0,
+      "strict": {
+        "fail": 1,
+        "unsupported": 4
+      }
+    },
+    "text": {
+      "total": 6,
+      "chrome_original": 6,
+      "chrome_positive_assertions": 6,
+      "lilt_returned": 4,
+      "strict": {
+        "fail": 2,
+        "pass": 4
+      }
+    }
+  },
+  "resources": {
+    "chrome": {
+      "wall_seconds": 1.062,
+      "child_cpu_s": 1.507,
+      "max_individual_RSS_native": 207708,
+      "peak_sampled_PSS_MiB": 188.83,
+      "child_block_writes_MiB": 8.227,
+      "artifacts_delta_MiB": 6.604,
+      "flags": [],
+      "disk_MiB": [
+        1000191.02,
+        1000191.02
+      ],
+      "samples": 2
+    },
+    "lilt": {
+      "wall_seconds": 0.583,
+      "child_cpu_s": 0.747,
+      "max_individual_RSS_native": 99328,
+      "peak_sampled_PSS_MiB": 3.66,
+      "child_block_writes_MiB": 0.074,
+      "artifacts_delta_MiB": 0.006,
+      "flags": [],
+      "disk_MiB": [
+        1000191.02,
+        1000191.02
+      ],
+      "samples": 1
+    }
+  },
+  "tests": [
+    {
+      "file": "current",
+      "index": 1,
+      "name": "Script parse-inline",
+      "group": "current",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "current",
+      "index": 2,
+      "name": "Script dom-inline",
+      "group": "current",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "current",
+      "index": 3,
+      "name": "Script nested",
+      "group": "current",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "current",
+      "index": 4,
+      "name": "Script microtask",
+      "group": "current",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "collection",
+      "index": 1,
+      "name": "Document.scripts should be a live collection",
+      "group": "collection",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "noModule",
+      "index": 1,
+      "name": "noModule IDL attribute on a parser created classic script element without nomodule content attribute",
+      "group": "noModule",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "noModule",
+      "index": 2,
+      "name": "noModule IDL attribute on a parser created classic script element with nomodule content attribute",
+      "group": "noModule",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "noModule",
+      "index": 3,
+      "name": "noModule IDL attribute on a parser created module script element without nomodule content attribute",
+      "group": "noModule",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "noModule",
+      "index": 4,
+      "name": "noModule IDL attribute on a parser created module script element with nomodule content attribute",
+      "group": "noModule",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "noModule",
+      "index": 5,
+      "name": "noModule IDL attribute on a dynamically created script element without nomodule content attribute",
+      "group": "noModule",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "noModule",
+      "index": 6,
+      "name": "noModule IDL attribute on a dynamically created script element after nomodule content attribute is set to \"nomodule\"",
+      "group": "noModule",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "noModule",
+      "index": 7,
+      "name": "noModule IDL attribute on a dynamically created script element after nomodule content attribute is set to \"\"",
+      "group": "noModule",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "noModule",
+      "index": 8,
+      "name": "noModule IDL attribute on a dynamically created script element after nomodule content attribute had been removed",
+      "group": "noModule",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "noModule",
+      "index": 9,
+      "name": "noModule IDL attribute must add nomodule content attribute on setting to true",
+      "group": "noModule",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "noModule",
+      "index": 10,
+      "name": "noModule IDL attribute must remove nomodule content attribute on setting to false",
+      "group": "noModule",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "execution",
+      "index": 1,
+      "name": "An inline classic script without nomodule content attribute must run",
+      "group": "execution",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "execution",
+      "index": 2,
+      "name": "An inline classic script with nomodule content attribute must not run",
+      "group": "execution",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "execution",
+      "index": 3,
+      "name": "An inline classic script element dynamically inserted after noModule was set to false must run.",
+      "group": "execution",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "execution",
+      "index": 4,
+      "name": "An inline classic script element dynamically inserted after noModule was set to true must not run.",
+      "group": "execution",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "crossOrigin",
+      "index": 1,
+      "name": "HTMLScriptElement: crossOrigin IDL attribute",
+      "group": "crossOrigin",
+      "chrome_original": 0,
+      "chrome_adapter": "P9",
+      "lilt_adapter": "F2",
+      "strict": "fail"
+    },
+    {
+      "file": "referrerPolicy",
+      "index": 1,
+      "name": "Missing/invalid/null referrerPolicy should reflect as the empty string",
+      "group": "referrerPolicy",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "supports",
+      "index": 1,
+      "name": "Type of HTMLScriptElement.supports is function",
+      "group": "supports",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "supports",
+      "index": 2,
+      "name": "HTMLScriptElement.supports resurns true for 'classic'",
+      "group": "supports",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "supports",
+      "index": 3,
+      "name": "HTMLScriptElement.supports resurns true for 'module'",
+      "group": "supports",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "supports",
+      "index": 4,
+      "name": "HTMLScriptElement.supports returns false for JavaScript MIME types",
+      "group": "supports",
+      "chrome_original": 0,
+      "chrome_adapter": "P16",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "supports",
+      "index": 5,
+      "name": "HTMLScriptElement.supports returns false for unsupported types",
+      "group": "supports",
+      "chrome_original": 0,
+      "chrome_adapter": "P11",
+      "lilt_adapter": "T0",
+      "strict": "unsupported"
+    },
+    {
+      "file": "text",
+      "index": 1,
+      "name": "Getter",
+      "group": "text",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "text",
+      "index": 2,
+      "name": "Setter (non-empty string)",
+      "group": "text",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "text",
+      "index": 3,
+      "name": "Setter (empty string)",
+      "group": "text",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "text",
+      "index": 4,
+      "name": "Setter (null)",
+      "group": "text",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "text",
+      "index": 5,
+      "name": "Setter (undefined)",
+      "group": "text",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "P5",
+      "strict": "pass"
+    },
+    {
+      "file": "text",
+      "index": 6,
+      "name": "Setter (text node reuse)",
+      "group": "text",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "P5",
+      "strict": "pass"
+    },
+    {
+      "file": "fetchPriority",
+      "index": 1,
+      "name": "default fetchpriority attribute on <script> elements should be 'auto'",
+      "group": "fetchPriority",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "historical",
+      "index": 1,
+      "name": "script.onbeforescriptexecute should not be supported",
+      "group": "historical",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "historical",
+      "index": 2,
+      "name": "script.onafterscriptexecute should not be supported",
+      "group": "historical",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    }
+  ]
+}
