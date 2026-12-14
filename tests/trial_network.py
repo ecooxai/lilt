@@ -8,6 +8,17 @@ from pathlib import Path
 
 POLICY="default-src 'none'; script-src 'self'; object-src 'none'; base-uri 'none'"
 START=b'document.title="accepted";'
+EXACT=b'   <![CDATA[document.title="not executable JavaScript";]]>'
+STRINGS=b"""
+let verdict=[];
+function observe(f){try{f();verdict.push("allowed")}catch(e){verdict.push(e.name)}}
+observe(()=>eval("2+2"));
+observe(()=>(0,eval)("2+3"));
+for(const F of [Function,(function*(){}).constructor,(async function(){}).constructor,
+                (async function*(){}).constructor])observe(()=>new F("return 2"));
+if (verdict.length===6 && verdict.every(x=>x==="EvalError") && eval(42)===42)
+    document.title="six string compilers denied";
+"""
 BASE=b'<title>initial</title><body onload="document.title=\'ignored\'">'
 GOOD='<script src="/code.js"></script>'
 def sri(kind,content):
@@ -19,6 +30,8 @@ def form(n,other):
     header=POLICY
     code=GOOD
     mime="text/html"
+    if n=="string-policy":code='<script src="/string-policy.js"></script>'
+    if n=="string-module":code='<script type="module" src="/string-policy.js"></script>'
     if n=="classics":
         code='<script defer src="/last.js"></script><script src="/first.js"></script><script src="/second.js"></script>'
     if n=="external":code=f'<script src="{other}/foreign.js"></script>'
@@ -30,6 +43,12 @@ def form(n,other):
     if n=="no-script":header="default-src 'self'; script-src 'none'"
     if n=="no-elements":header="script-src 'self'; script-src-elem 'none'"
     if n=="unknown-policy":header="sandbox; script-src 'self'"
+    if n=="cut-policy":code=GOOD+"<meta "+" ".join(f"x{k}" for k in range(64))+' http-equiv="Content-Security-Policy" content="script-src none">'
+    if n=="incomplete-tag":code=GOOD+'<div title="unterminated'
+    if n=="unclosed-comment":code=GOOD+'<!--'
+    if n=="truncated-node":code=GOOD+'<div>'*512
+    if n=="invalid-text":return BASE+GOOD.encode()+b"\x00",mime,header
+    if n=="source-exact":code=f'<script integrity="{sri("sha256",EXACT)}" src="/exact.js"></script><script src="/second.js"></script>'
     if n=="meta-restricted":code="""<meta http-equiv="Content-Security-Policy" content="script-src 'none'">"""+GOOD
     if n=="unsupported-base":code=f'<base href="{other}/">'+GOOD
     if n=="signed":code=signed(sri("sha256",START))
@@ -71,7 +90,7 @@ class Handler(BaseHTTPRequestHandler):
         name=self.path[1:]
         host=f"{self.server.scheme}://127.0.0.1:{self.server.server_port}"
         other=f"{self.server.scheme}://127.0.0.1:{self.server.other}"
-        code={"first.js":b'document.title="first";',
+        code={"string-policy.js":STRINGS,"exact.js":EXACT,"first.js":b'document.title="first";',
               "main.mjs":b'import {x} from "./dep.mjs";document.title=[document.readyState,x,import.meta.url===origin+"/main.mjs"].join(":")',
               "dep.mjs":b'export const x=await Promise.resolve(42);',
               "probe.mjs":b'import("./wrong.js").catch(e=>document.title=e.name);',
@@ -282,7 +301,7 @@ def exercise(scheme):
             print(out.stdout,flush=True,end='')
             out.check_returncode()
             counts.append(out.stdout.count('trial '))
-            if counts[-1]==76:
+            if counts[-1]==84:
                 for fmt,tracks in TRACKS.items():
                     expect=' '.join(k+'='+hashlib.sha256(v).hexdigest() for k,v in tracks.items())+' ok'
                     assert out.stdout.count(expect)==1
@@ -291,7 +310,7 @@ def exercise(scheme):
                 for fmt,payload in SAMPLES.items():
                     assert out.stdout.count('sha256='+hashlib.sha256(payload).hexdigest()+' ok')==1
                     for i in range(4):assert primary.requests.count(f'/media-{fmt}-{i}')==1
-            else:assert counts[-1]==72
+            else:assert counts[-1]==80
             assert primary.requests.count("/dep.mjs")==1 and primary.requests.count("/main.mjs")==2
             assert "/denied.mjs" not in primary.requests and "/foreign.mjs" not in primary.requests
             allowed="exact star omit not-found follow final absent mismatch opaque duplicate list redirect-deny redirect-leave".split()
@@ -299,6 +318,8 @@ def exercise(scheme):
             assert "/other.js" not in primary.requests
             assert "/no-request" not in primary.requests
             assert primary.requests.count("/unit")==8
+            assert primary.requests.count("/string-policy.js")==2
+            assert primary.requests.count("/exact.js")==1
             assert primary.requests.count("/code.js")==6,primary.requests
             assert primary.requests.count("/redirect.js")==1 and primary.requests.count("/outside.js")==1
 

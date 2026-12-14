@@ -100,7 +100,7 @@ struct Document {
     Node *root,*body, *html;
     char *title,*url,*base;
     int viewport_w,viewport_h,height;
-    gboolean truncated;
+    gboolean truncated,policy_incomplete;
     size_t text_bytes,work,pseudo_count,generated_bytes;
     int image_count, script_status;
     guint script_errors;

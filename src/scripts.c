@@ -108,12 +108,10 @@ static gboolean collect_page(Document *doc,ScriptPage *p){
         else if(async)info->kind=CLASSIC_ASYNC;
         else if(n->script_url&&field_has(n,"defer"))info->kind=CLASSIC_DEFER;
         if(n->script_url&&!store_string(info->url,sizeof info->url,n->script_url))return FALSE;
-        const char *code=n->script;while(g_ascii_isspace(*code))code++;
+        /* XML CDATA is handled in the parser. Never transform verified
+         * external JavaScript, including leading whitespace or comments. */
+        const char *code=n->script;
         size_t at=p->offsets[p->scripts],len=strlen(code);
-        if(g_str_has_prefix(code,"<![CDATA[")){
-            const char *end=strstr(code+9,"]]>");if(!end)return FALSE;
-            code+=9;len=(size_t)(end-code);
-        }
         if(len+1>PROGRAM-at)return FALSE;
         memcpy(p->code+at,code,len);p->code[at+len]=0;p->scripts++;p->offsets[p->scripts]=at+len+1;
     }
@@ -445,15 +443,20 @@ static gboolean receive_clips(GInputStream *in,const ScriptPage *frame,GBytes **
     return receive_track(in,v,container,video,cancel)&&
         (!a->bytes||receive_track(in,a,container,audio,cancel));
 }
-static gboolean receive(GSubprocess *proc,ScriptPage *frame,gboolean interactive,GCancellable *cancel,GBytes **video,GBytes **audio){
+static gboolean send_document(GSubprocess *proc,ScriptPage *p,GCancellable *cancel){
+    if(!wire_seal(p,FRAME_DOCUMENT,0))return FALSE;
+    return write_pipe(proc,p,SCRIPT_HEADER+p->count*sizeof(JNode),cancel)&&
+           (!p->scripts||(write_pipe(proc,p->code,p->offsets[p->scripts],cancel)&&
+                          write_pipe(proc,p->source,p->scripts*sizeof(ProgramInfo),cancel)));
+}
+static gboolean receive(GSubprocess *proc,ScriptPage *frame,guint64 doc,guint seq,
+                        gboolean interactive,GCancellable *cancel,GBytes **video,GBytes **audio){
     GInputStream *in=g_subprocess_get_stdout_pipe(proc);
-    gsize got=0,n=interactive?offsetof(ScriptPage,nodes):sizeof *frame;
+    gsize got=0,n=SCRIPT_HEADER;
     if(!g_input_stream_read_all(in,frame,n,&got,cancel,NULL)||got!=n)return FALSE;
-    if(frame->abi!=SCRIPT_ABI||frame->count>NODES)return FALSE;
-    if(interactive){
-        n=frame->count*sizeof(JNode);got=0;
-        if(!g_input_stream_read_all(in,frame->nodes,n,&got,cancel,NULL)||got!=n)return FALSE;
-    }
+    if(!wire_identify(frame,seq?FRAME_ACTION:FRAME_INITIAL,doc,seq))return FALSE;
+    n=frame->count*sizeof(JNode);got=0;
+    if(n&&(!g_input_stream_read_all(in,frame->nodes,n,&got,cancel,NULL)||got!=n))return FALSE;
     if(!receive_clips(in,frame,video,audio,cancel))return FALSE;
     if(interactive)return TRUE;
     guint8 unexpected;
@@ -470,7 +473,7 @@ static void send_click(GTask *task,gpointer source,gpointer data,GCancellable *c
 #ifdef LILT_TEST_NETWORK
     if(ok)ok=pump_fixture(s->action.document_id,s->action.sequence,proc,cancel);
 #endif
-    if(ok)ok=receive(proc,s->frame,TRUE,cancel,&s->video,&s->audio);
+    if(ok)ok=receive(proc,s->frame,s->action.document_id,s->action.sequence,TRUE,cancel,&s->video,&s->audio);
     deadline_stop(timer);g_task_return_boolean(task,ok);
 }
 void scripts_close(Document *d){
@@ -578,13 +581,13 @@ static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
     if(!proc){g_free(p);return;}
     ScriptPage *result=g_new0(ScriptPage,1);
     GSource *timer=interactive?deadline(proc,2500):NULL;
-    gboolean ok=write_pipe(proc,p,sizeof *p,cancel);
+    gboolean ok=send_document(proc,p,cancel);
 #ifdef LILT_TEST_NETWORK
     if(ok)ok=trial_bind(doc,proc)&&pump_fixture(doc->origin.document_id,0,proc,cancel);
 #endif
     if(!interactive)g_output_stream_close(g_subprocess_get_stdin_pipe(proc),NULL,NULL);
     g_autoptr(GBytes) video=NULL,audio=NULL;
-    if(ok)ok=receive(proc,result,interactive,cancel,&video,&audio);
+    if(ok)ok=receive(proc,result,p->document_id,0,interactive,cancel,&video,&audio);
     deadline_stop(timer);
     if(!ok)g_subprocess_force_exit(proc);
     if(!interactive)ok=g_subprocess_wait_check(proc,NULL,NULL)&&ok;

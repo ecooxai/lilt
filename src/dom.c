@@ -138,6 +138,9 @@ static Document *parse_mode(const char *url,const char *source,size_t size,gbool
     d->links=g_array_new(FALSE,FALSE,sizeof(Link));
     d->url=g_strdup(url);d->base=g_strdup(url);d->title=g_strdup("");
     d->root=child(d,NULL,"#document");
+    /* Continue rendering imperfect input, but do not treat a recovery-only
+     * parse as a complete policy decision for the isolated script trial. */
+    d->policy_incomplete=size>LILT_MAX_BODY||!g_utf8_validate(source,(gssize)size,NULL);
     char *buf=g_utf8_make_valid(source,(gssize)MIN(size,LILT_MAX_BODY));
     const char *p=buf;
     /* The structural elements always exist even when their tags are omitted.
@@ -161,18 +164,18 @@ static Document *parse_mode(const char *url,const char *source,size_t size,gbool
             }
             text_node(d,parent,p,(size_t)(e-p));p=e;continue;
         }
-        if(g_str_has_prefix(p,"<!--")){const char *e=strstr(p+4,"-->");if(!e)break;p=e+3;continue;}
-        if(p[1]=='!'||p[1]=='?'){const char *e=strchr(p,'>');if(!e)break;p=e+1;continue;}
+        if(g_str_has_prefix(p,"<!--")){const char *e=strstr(p+4,"-->");if(!e){d->policy_incomplete=TRUE;break;}p=e+3;continue;}
+        if(p[1]=='!'||p[1]=='?'){const char *e=strchr(p,'>');if(!e){d->policy_incomplete=TRUE;break;}p=e+1;continue;}
         p++;
         gboolean close=*p=='/'; if(close)p++;
         const char *name=p;while(name_char(*p))p++;
-        if(p==name||p-name>100){const char *e=strchr(p,'>');if(!e)break;p=e+1;continue;}
+        if(p==name||p-name>100){d->policy_incomplete=TRUE;const char *e=strchr(p,'>');if(!e){d->policy_incomplete=TRUE;break;}p=e+1;continue;}
         char *lower=g_ascii_strdown(name,(gssize)(p-name));
         if(close){
             Node *n=parent;unsigned k=depth;
             while(n!=d->root && !tag(n,lower)){n=n->parent;k--;}
             if(n!=d->root){parent=n->parent;depth=k-1;}
-            g_free(lower);const char *e=strchr(p,'>');if(!e)break;p=e+1;continue;
+            g_free(lower);const char *e=strchr(p,'>');if(!e){d->policy_incomplete=TRUE;break;}p=e+1;continue;
         }
         if((tag(parent,"p") && among(lower,"p div h1 h2 h3 h4 h5 h6 section table ul ol pre hr article header footer")) ||
            (tag(parent,"li") && !strcmp(lower,"li")) || (tag(parent,"option")&&!strcmp(lower,"option")) || (tag(parent,"head") && !strcmp(lower,"body"))){
@@ -196,12 +199,12 @@ static Document *parse_mode(const char *url,const char *source,size_t size,gbool
             n=child(d,parent,lower);
         }
         g_free(lower);
-        unsigned attrs=0;gboolean self=FALSE;
+        unsigned attrs=0;gboolean self=FALSE,closed=FALSE;
         while(*p){
             p=spaces(p);if(!*p)break;
-            if(*p=='>'){p++;break;}
-            if(*p=='/'&&p[1]=='>'){p+=2;self=TRUE;break;}
-            if(!name_char(*p)){p++;continue;}
+            if(*p=='>'){p++;closed=TRUE;break;}
+            if(*p=='/'&&p[1]=='>'){p+=2;self=TRUE;closed=TRUE;break;}
+            if(!name_char(*p)){d->policy_incomplete=TRUE;p++;continue;}
             const char *a=p;while(name_char(*p))p++;
             size_t l=(size_t)(p-a);p=spaces(p);
             const char *value="";size_t vlen=0;
@@ -211,19 +214,21 @@ static Document *parse_mode(const char *url,const char *source,size_t size,gbool
                 while(*p && (quote?*p!=quote:!g_ascii_isspace(*p)&&*p!='>'))p++;
                 vlen=(size_t)(p-value);if(*p && quote)p++;
             }
-            if(attrs++>=64 || l>128 || vlen>262144)continue;
+            if(attrs++>=64 || l>128 || vlen>262144){d->policy_incomplete=TRUE;continue;}
             if(!n->attr)n->attr=g_hash_table_new_full(g_str_hash,g_str_equal,g_free,g_free);
             char *k=g_ascii_strdown(a,(gssize)l);
             if(g_hash_table_contains(n->attr,k))g_free(k);
             else g_hash_table_insert(n->attr,k,unescape(value,vlen));
         }
+        if(!closed)d->policy_incomplete=TRUE;
         if(structural)continue;
         if(tag(n,"base") && *attr(n,"href") && !strcmp(d->base,url)){
             char *base=resolve_url(url,attr(n,"href"));
             if(base){g_free(d->base);d->base=base;}
         }
         if(among(n->name,"script style title textarea")){
-            const char *e=raw_end(p,n->name);if(!e)e=p+strlen(p);
+            const char *e=raw_end(p,n->name);
+            if(!e){d->policy_incomplete=TRUE;e=p+strlen(p);}
             if(tag(n,"script")&&enable_local_scripts&&g_str_has_prefix(url,"file:///")&&!(n->attr&&g_hash_table_contains(n->attr,"src"))&&e-p<=131072&&
                (!*attr(n,"type")||!g_ascii_strcasecmp(attr(n,"type"),"module")||!g_ascii_strcasecmp(attr(n,"type"),"text/javascript")||!g_ascii_strcasecmp(attr(n,"type"),"application/javascript")))
                 n->script=raw_text(p,e,xml);

@@ -2,6 +2,7 @@
 #define LILT_SCRIPT_WIRE_H
 /* Host and isolated interpreter share a fixed, bounded native-endian ABI. */
 #include <stdint.h>
+#include <stddef.h>
 #include <string.h>
 static inline int script_data_name(const char *key){
     if(strncmp(key,"data-",5)&&strncmp(key,"aria-",5)&&strcmp(key,"title")&&strcmp(key,"role"))return 0;
@@ -9,7 +10,8 @@ static inline int script_data_name(const char *key){
     return 1;
 }
 #include "script_action.h"
-#define SCRIPT_ABI 0x4c4c0016U
+#define SCRIPT_ABI 0x4c4c0017U
+enum { FRAME_DOCUMENT=1, FRAME_INITIAL, FRAME_ACTION };
 enum { SCRIPT_CLIP_PARTS=64, SCRIPT_CLIP_MAX=4*1024*1024 };
 typedef struct {
     uint32_t bytes,count,node,pieces[SCRIPT_CLIP_PARTS];
@@ -35,7 +37,8 @@ typedef struct {
 typedef struct {
     uint64_t document_id;
     char origin[320],address[8193];
-    uint32_t abi,count,scripts,timer_ms,mse_allowed;
+    uint32_t abi,frame_kind,frame_sequence,frame_bytes;
+    uint32_t count,scripts,timer_ms,mse_allowed;
     uint32_t hidden,visibility_listener,faults;
     uint32_t media_action,progressive,prefix_offset,prefix_bytes,audio_offset,audio_bytes;
     int64_t media_seek_us;
@@ -47,4 +50,28 @@ typedef struct {
     char code[PROGRAM];
     ProgramInfo source[SCRIPT_LIMIT];
 } ScriptPage;
+
+/* Each envelope describes only the serialized DOM payload. Byte streams for
+ * each media track are validated separately and only after identity + sequence.
+ * A document has node records, code bytes and source descriptors. Replies
+ * never echo the code or unused records. Check sizes before any variable read. */
+#define SCRIPT_HEADER offsetof(ScriptPage,nodes)
+static inline size_t wire_size(const ScriptPage *p,uint32_t kind){
+    if(p->count>NODES||p->scripts>SCRIPT_LIMIT||p->offsets[0]!=0)return 0;
+    for(uint32_t i=0;i<p->scripts;i++)
+        if(p->offsets[i+1]<=p->offsets[i]||p->offsets[i+1]>PROGRAM)return 0;
+    size_t n=SCRIPT_HEADER+(size_t)p->count*sizeof(JNode);
+    if(kind==FRAME_DOCUMENT)return n+p->offsets[p->scripts]+p->scripts*sizeof(ProgramInfo);
+    return kind==FRAME_INITIAL||kind==FRAME_ACTION?n:0;
+}
+static inline int wire_identify(const ScriptPage *p,uint32_t kind,uint64_t doc,uint32_t seq){
+    if(!doc||p->document_id!=doc||p->abi!=SCRIPT_ABI||p->frame_kind!=kind||
+       p->frame_sequence!=seq||seq>SCRIPT_ACTIONS||(kind==FRAME_ACTION)!=(seq!=0))return 0;
+    return p->frame_bytes&&p->frame_bytes==wire_size(p,kind);
+}
+static inline int wire_seal(ScriptPage *p,uint32_t kind,uint32_t seq){
+    p->frame_kind=kind;p->frame_sequence=seq;
+    p->frame_bytes=(uint32_t)wire_size(p,kind);
+    return wire_identify(p,kind,p->document_id,seq);
+}
 #endif

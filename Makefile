@@ -96,15 +96,21 @@ TRIAL_SUPPORT := $(filter-out build/src/net.o build/src/scripts.o,$(APP_SUPPORT)
 build/trial-scripts.o: src/scripts.c src/script_wire.h src/lilt.h
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -DLILT_TEST_NETWORK -MMD -MP -c $< -o $@
-build/lilt-js-trial: src/js_worker.c src/fetch_task.h src/fetch_wire.h build/lilt-js
-	$(CC) $(JS_CFLAGS) -DLILT_TEST_NETWORK src/js_worker.c src/origin.c media/mse/mse.c $(JS_LIBS) -o $@
+build/deps/qjs-policy.o: tools/quickjs_policy.sh build/deps/libqjs-core.a
+	CC="$(CC)" sh tools/quickjs_policy.sh
+build/lilt-js-trial: src/js_worker.c src/fetch_task.h src/fetch_wire.h build/lilt-js build/deps/qjs-policy.o
+	$(CC) $(JS_CFLAGS) -DLILT_TEST_NETWORK src/js_worker.c src/origin.c media/mse/mse.c build/deps/qjs-policy.o $(JS_LIBS) -o $@
 build/trial-loader: tests/trial_loader.c tests/trial_known.h tests/trial_fetch.h src/net.c src/classic_policy.h build/trial-scripts.o $(TRIAL_SUPPORT) | build/lilt-js-trial
 	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< build/trial-scripts.o $(TRIAL_SUPPORT) $(LDLIBS) -o $@
 build/trial-gtk: tests/trial_gtk.c tests/mse_gui.c tests/trial_known.h tests/trial_fetch.h src/net.c src/browser.c src/classic_policy.h build/trial-scripts.o $(TRIAL_SUPPORT) | build/lilt-js-trial
 	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< build/trial-scripts.o $(TRIAL_SUPPORT) $(LDLIBS) -o $@
 -include build/trial-scripts.d build/trial-loader.d build/trial-gtk.d
 
-TEST_BINS := build/mse-gui build/trial-gtk build/trial-loader build/live-test build/preview-test build/check build/gui-test build/gl-test build/ua-test build/controls build/controls-gui build/record-gui
+build/wire-check: tests/wire.c src/script_wire.h src/script_action.h
+	@mkdir -p build
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< -o $@
+
+TEST_BINS := build/wire-check build/mse-gui build/trial-gtk build/trial-loader build/live-test build/preview-test build/check build/gui-test build/gl-test build/ua-test build/controls build/controls-gui build/record-gui
 -include $(TEST_BINS:=.d)
 # Optional process-isolated HTML media path. No network or package installation
 # is performed by this dependency probe. Fallback builds retain the existing
@@ -139,6 +145,7 @@ test-build: all scripts $(TEST_BINS)
 smoke: test-build
 	@mkdir -p tmp
 	./build/check
+	./build/wire-check
 	./build/gui-test
 	./build/preview-test
 	./build/gl-test

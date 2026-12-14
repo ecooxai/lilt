@@ -16,6 +16,14 @@ static const Expect checks[]={
     {"no-script","initial",0},
     {"no-elements","initial",0},
     {"unknown-policy","initial",0},
+    {"cut-policy","initial",0},
+    {"incomplete-tag","initial",0},
+    {"unclosed-comment","initial",0},
+    {"truncated-node","initial",0},
+    {"invalid-text","initial",0},
+    {"source-exact","initial:second",2},
+    {"string-policy","six string compilers denied",1},
+    {"string-module","six string compilers denied",1},
     {"meta-restricted","initial",0},
     {"unsupported-base","initial",0},
     {"signed","accepted",1},
@@ -124,6 +132,8 @@ int main(int argc,char **argv){
         stop_network();
         g_assert_cmpint(d->script_status,==,count);
         g_assert_cmpstr(d->title,==,t->title);g_assert_null(d->session);
+        if(!strcmp(t->path,"source-exact"))g_assert_cmpuint(d->script_errors,==,1);
+        if(!strcmp(t->path,"truncated-node"))g_assert_true(d->truncated);
         g_assert_cmpuint(d->synthetic_sources,==,0);
         if(g_str_has_prefix(t->path,"read-dual-")){
             g_assert_nonnull(d->buffered_video);g_assert_true(tag(d->buffered_video,"video"));

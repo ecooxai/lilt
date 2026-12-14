@@ -75,7 +75,8 @@ static gboolean classic_mime(const char *type){
     return type&&(!g_ascii_strcasecmp(type,"text/javascript")||!g_ascii_strcasecmp(type,"application/javascript"));
 }
 static gboolean classic_document(const Document *d,const Response *r){
-    if(!r||r->status!=200||!d->origin.document_id||!origin_allows(&d->origin,r->url)||
+    if(!d||d->truncated||d->policy_incomplete||!r||r->status!=200||
+       !d->origin.document_id||!origin_allows(&d->origin,r->url)||
        !classic_policy(r->csp)||g_strcmp0(d->base,d->url)||g_ascii_strcasecmp(r->mime,"text/html"))return FALSE;
     for(guint i=0;i<d->nodes->len;i++){
         Node *n=g_ptr_array_index(d->nodes,i);

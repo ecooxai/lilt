@@ -5,7 +5,7 @@
  * IDs here belong to the process pair, never to another origin or tab. */
 static ScriptPage frame;
 static unsigned wire_ids[NODES],source_ids[NODES],sent_count;
-static int send_frame(void){
+static int send_frame(unsigned sequence){
     for(unsigned i=0;i<page.count;i++){
         if(wire_ids[i]!=DETACHED)continue;
         int kind=node_kind(page.nodes[i].name);
@@ -18,7 +18,8 @@ static int send_frame(void){
         if(out->parent<page.count)out->parent=wire_ids[out->parent];
     }
     mse_prepare(&frame);
-    return transfer(&frame,offsetof(ScriptPage,nodes)+sizeof(JNode)*sent_count,1)||mse_send(&frame);
+    if(!wire_seal(&frame,sequence?FRAME_ACTION:FRAME_INITIAL,sequence))return -1;
+    return transfer(&frame,frame.frame_bytes,1)||mse_send(&frame);
 }
 static int notify_control(JSContext *c,JSValueConst target,const char *name){
     JSValue event=new_event(c,name,0,1,0,!strcmp(name,"input"));
@@ -95,7 +96,7 @@ static int run_local_events(JSContext *c,JSRuntime *rt,JSValue doc,unsigned orig
     for(unsigned i=0;i<NODES;i++){
         wire_ids[i]=i<original?i:DETACHED;source_ids[i]=i;
     }
-    if(send_frame())return -1;
+    if(send_frame(0))return -1;
     for(unsigned step=1;step<=SCRIPT_ACTIONS;step++){
         ScriptAction act;
         if(transfer(&act,sizeof act,0))return 0;
@@ -124,7 +125,7 @@ static int run_local_events(JSContext *c,JSRuntime *rt,JSValue doc,unsigned orig
         if(fetch_drain(c,rt,step))return -1;
 #endif
         if(collect(c,doc)||interrupt(rt,NULL))return -1;
-        if(send_frame())return -1;
+        if(send_frame(step))return -1;
     }
     return 0;
 }

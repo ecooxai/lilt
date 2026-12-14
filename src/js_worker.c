@@ -417,9 +417,11 @@ int main(int argc,char **argv){
 #else
     alarm(interactive?900:2);
 #endif
-    if(transfer(&page,sizeof page,0)||page.abi!=SCRIPT_ABI||page.timer_ms!=0||page.count>NODES||page.scripts>SCRIPT_LIMIT||page.offsets[0]!=0)return 2;
-    for(unsigned i=0;i<page.scripts;i++)if(page.offsets[i+1]<=page.offsets[i]||page.offsets[i+1]>PROGRAM||
-        page.code[page.offsets[i+1]-1]!=0||page.source[i].kind>MODULE_PRELOAD||
+    if(transfer(&page,SCRIPT_HEADER,0)||!wire_identify(&page,FRAME_DOCUMENT,page.document_id,0)||
+       page.timer_ms||transfer(page.nodes,page.count*sizeof(JNode),0)||
+       transfer(page.code,page.offsets[page.scripts],0)||
+       transfer(page.source,page.scripts*sizeof(ProgramInfo),0))return 2;
+    for(unsigned i=0;i<page.scripts;i++)if(page.code[page.offsets[i+1]-1]!=0||page.source[i].kind>MODULE_PRELOAD||
         page.source[i].url[sizeof page.source[i].url-1]||
         (page.source[i].kind==MODULE_PRELOAD&&!*page.source[i].url))return 2;
     if(!page.document_id||!memchr(page.origin,0,sizeof page.origin)||!memchr(page.address,0,sizeof page.address))return 2;
@@ -441,7 +443,8 @@ int main(int argc,char **argv){
     int status=execute(c,rt,interactive);
     JS_FreeContext(c);JS_FreeRuntime(rt);
     int rc=status?4:0;
-    if(!status&&!interactive&&(transfer(&page,sizeof page,1)||mse_send(&page)))rc=5;
+    if(!status&&!interactive&&(!wire_seal(&page,FRAME_INITIAL,0)||
+       transfer(&page,page.frame_bytes,1)||mse_send(&page)))rc=5;
     for(int i=0;i<2;i++)g_clear_pointer(&mse.tracks[i].sealed,g_bytes_unref);
     return rc;
 }

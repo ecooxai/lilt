@@ -230,6 +230,10 @@ cases=[(name,'<script>(async()=>{'+script+'})().then(x=>document.title=String(x)
 ("head style",'<div id="box">styled</div><script>let style=document.createElement("style");style.appendChild(document.createTextNode("#box{color:green}"));document.head.appendChild(style);document.title="sheet"</script>',"sheet"),
 ("text data",'<p id="x">hello</p><script>x.firstChild.data="after";x.id="new";document.title=document.querySelector("#new").textContent</script>',"after"),
 ("body load",'<p id="label">before</p><script>function go(){document.title=label.textContent}</script>',"before"),
+("external source exact","<script src='logic/exact.js'></script><script>document.title+=':continued'</script>","initial:continued"),
+("external module exact","<script type=module src='logic/exact.mjs'></script>",None),
+("html raw text",'<script><![CDATA[document.title="Wrong";]]></script><script>document.title+=":continued"</script>',"initial:continued"),
+("explicit local compilation","<script>document.title=String(eval('2+2')+Function('return 5')())</script>","9"),
 ("CDATA",'<script><![CDATA[document.title="CDATA";]]></script>',"CDATA"),
 ("script fault isolated","<script>throw new Error('first')</script><script>document.title='Second ran'</script>","Second ran"),
 ("syntax fault isolated","<script>const 9</script><script>document.title='Second ran'</script>","Second ran"),
@@ -248,12 +252,14 @@ with TemporaryDirectory(dir="tmp") as tmp:
     (scripts/"root.js").write_text("import{value,inc}from './value.mjs';inc();document.title=value+'|'+import.meta.url")
     (scripts/"outer.mjs").write_text("import{add}from './inner.mjs';export const n=40;document.title=String(add())")
     (scripts/"inner.mjs").write_text("import{n}from './outer.mjs';export function add(){return n+2}")
+    for filename in ("exact.js","exact.mjs"):
+        (scripts/filename).write_text('  <![CDATA[document.title="Wrong";]]>')
     (scripts/"init.js").write_text("globalThis.token='first';")
     (scripts/"end.js").write_text("document.title+=':end';")
     (scripts/"tail.js").write_text("document.title+=':tail';")
     (scripts/"text.txt").write_text("document.title='not a script';")
     for i,(name,content,expected) in enumerate(cases):
-        f=Path(tmp)/("case"+str(i)+".html")
+        f=Path(tmp)/("case"+str(i)+(".xht" if name=="CDATA" else ".html"))
         attrs=' onload="go()"' if name=="body load" else ''
         f.write_text(content if name=="implicit document" else '<html><head><title>initial</title></head><body'+attrs+'>'+content+'</body></html>')
         r=run(["./build/lilt","--dump","--enable-local-scripts","--screenshot",str(f.with_suffix(".png")),str(f)],
@@ -263,7 +269,7 @@ with TemporaryDirectory(dir="tmp") as tmp:
             assert 'title="initial"' in r.stdout and 'scripts=-1' in r.stdout,(name,r.stdout)
         else:
             assert f'title="{expected}"' in r.stdout and re.search(r'scripts=[1-9]',r.stdout),(name,r.stdout)
-        if name in ("script fault isolated","syntax fault isolated"):
+        if name in ("script fault isolated","syntax fault isolated","html raw text","external source exact"):
             assert "errors=1 " in r.stdout,(name,r.stdout)
         # The original explicit report and the exception in onerror are two
         # faults. The inner exception must not recursively dispatch onerror.

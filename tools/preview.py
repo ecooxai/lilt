@@ -29,8 +29,13 @@ def window(pid):
         m=re.search(r'^\s*(0x[\da-fA-F]+)\s+',line)
         if not m or "Lilt" not in line:continue
         wid=m[1]
-        info=run("xprop","-id",wid,"_NET_WM_PID","_NET_WM_NAME")
+        info=run("xprop","-id",wid,"_NET_WM_PID","_NET_WM_NAME","_NET_WM_WINDOW_TYPE","WM_TRANSIENT_FOR","WM_PROTOCOLS")
         if not re.search(r'_NET_WM_PID\(CARDINAL\) = '+str(pid)+r'\b',info):continue
+        # GTK tooltips and dialogs can be above the browser, share its PID
+        # and include Lilt in their class. Never direct a close to them.
+        if not re.search(r"(?m)^_NET_WM_WINDOW_TYPE\(ATOM\) = _NET_WM_WINDOW_TYPE_NORMAL(?:,|$)",info):continue
+        if re.search(r"(?m)^WM_TRANSIENT_FOR\(WINDOW\)",info):continue
+        if not re.search(r"(?m)^WM_PROTOCOLS\(ATOM\).*\bWM_DELETE_WINDOW\b",info):continue
         stats=run("xwininfo","-id",wid,"-stats")
         if "Map State: IsViewable" not in stats:continue
         if "Lilt" in info:return wid,next((name for name in ("YouTube","ChatGPT","Google","Start • Lilt") if name in info),"Lilt")
