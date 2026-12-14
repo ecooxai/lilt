@@ -39,20 +39,31 @@ def mark(message):
 
 
 def artifacts():
-    # Count only regular, non-linked job files. Visiting all of this on every
-    # frame would dominate small tests, so use tree I/O counters in between.
-    paths = [Path("tmp"), Path("build"), *Path("tools").glob("*/.work")]
+    # Count precisely the same roots and regular (not symlink) entries,
+    # baseline & final. A long absolute lookup per stat was taking ~1.35 s
+    # each pass on 190k artifacts. Keep directory descriptors bounded by
+    # depth so stat/open use short, relative paths and refuse symlink hops.
+    flags=os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC | os.O_NOFOLLOW
     total = count = omitted = 0
-    while paths:
-        path = paths.pop()
-        if path.is_symlink() or not path.exists():
-            continue
+
+    def visit(name, parent=None, depth=0):
+        nonlocal total, count, omitted
+        if depth>96:
+            omitted+=1
+            return
         try:
-            with os.scandir(path) as entries:
+            fd=os.open(name,flags,dir_fd=parent)
+        except (FileNotFoundError,NotADirectoryError):
+            return
+        except OSError:
+            omitted+=1
+            return
+        try:
+            with os.scandir(fd) as entries:
                 for f in entries:
                     try:
                         if f.is_dir(follow_symlinks=False):
-                            paths.append(Path(f.path))
+                            visit(f.name,fd,depth+1)
                         elif f.is_file(follow_symlinks=False):
                             total += f.stat(follow_symlinks=False).st_size
                             count += 1
@@ -60,6 +71,11 @@ def artifacts():
                         omitted += 1
         except OSError:
             omitted += 1
+        finally:
+            os.close(fd)
+
+    for path in [Path("tmp"),Path("build"),*Path("tools").glob("*/.work")]:
+        visit(path)
     return dict(bytes=total, files=count, unreadable=omitted)
 
 
