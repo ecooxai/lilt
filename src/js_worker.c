@@ -20,6 +20,10 @@
 #include <sys/syscall.h>
 
 static ScriptPage page;
+/* These buffers live in the worker realm only. Their checked lengths are
+ * covered by the address-space ceiling even though the VM heap is separate. */
+static char *source_bytes;
+static ProgramInfo *program_info;
 static JSValue elements[NODES];
 static struct timespec start;
 static int interrupt(JSRuntime *rt,void *opaque){
@@ -426,12 +430,20 @@ int main(int argc,char **argv){
     alarm(interactive?900:2);
 #endif
     if(transfer(&page,SCRIPT_HEADER,0)||!wire_identify(&page,FRAME_DOCUMENT,page.document_id,0)||
-       page.timer_ms||transfer(page.nodes,page.count*sizeof(JNode),0)||
-       transfer(page.code,page.offsets[page.scripts],0)||
-       transfer(page.source,page.scripts*sizeof(ProgramInfo),0))return 2;
-    for(unsigned i=0;i<page.scripts;i++)if(page.code[page.offsets[i+1]-1]!=0||page.source[i].kind>MODULE_PRELOAD||
-        page.source[i].url[sizeof page.source[i].url-1]||
-        (page.source[i].kind==MODULE_PRELOAD&&!*page.source[i].url))return 2;
+       page.timer_ms||transfer(page.nodes,page.count*sizeof(JNode),0))return 2;
+    if(page.scripts){
+        size_t length=page.offsets[page.scripts];
+        source_bytes=malloc(length);
+        program_info=calloc(page.scripts,sizeof *program_info);
+        if(!source_bytes||!program_info)return 3;
+        if(transfer(source_bytes,length,0)||transfer(program_info,page.scripts*sizeof *program_info,0))return 2;
+        for(unsigned i=0;i<page.scripts;i++){
+            size_t start_at=page.offsets[i],end=page.offsets[i+1];
+            if(source_bytes[end-1]||memchr(source_bytes+start_at,0,end-start_at-1)||
+               program_info[i].kind>MODULE_PRELOAD||program_info[i].url[sizeof program_info[i].url-1]||
+               (program_info[i].kind==MODULE_PRELOAD&&!*program_info[i].url))return 2;
+        }
+    }
     if(!page.document_id||!memchr(page.origin,0,sizeof page.origin)||!memchr(page.address,0,sizeof page.address))return 2;
     if(page.log.count||page.faults||page.hidden>1||page.visibility_listener||page.progressive>1||(page.progressive&&(!interactive||!page.mse_allowed))||page.prefix_offset||page.prefix_bytes||page.audio_offset||page.audio_bytes||
        page.mse_allowed>1||page.clip.bytes||page.clip.count||page.audio.bytes||page.audio.count||page.media_action||page.media_seek_us)return 2;
@@ -453,6 +465,7 @@ int main(int argc,char **argv){
     int rc=status?4:0;
     if(!status&&!interactive&&(!wire_seal(&page,FRAME_INITIAL,0)||
        transfer(&page,page.frame_bytes,1)||mse_send(&page)))rc=5;
+    free(source_bytes);free(program_info);
     for(int i=0;i<2;i++)g_clear_pointer(&mse.tracks[i].sealed,g_bytes_unref);
     return rc;
 }

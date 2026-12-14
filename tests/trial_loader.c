@@ -7,6 +7,9 @@
 typedef struct {const char *path,*title; int scripts;} Expect;
 static const Expect checks[]={
     {"valid","accepted",1},
+    {"large-app",NULL,47},
+    {"large-search",NULL,39},
+    {"large-count","initial",0},
     {"inline-nonce","inline ready",1},
     {"inline-hash","inline ready",1},
     {"inline-wrong","initial",0},
@@ -159,7 +162,7 @@ int main(int argc,char **argv){
     for(guint i=0;i<G_N_ELEMENTS(checks);i++){
         const Expect *t=&checks[i];
         char *url=g_strconcat(base,t->path,NULL);
-        Response *r=request(url,base,262144,session,NULL,NULL);
+        Response *r=request(url,base,LILT_MAX_BODY,session,NULL,NULL);
         g_assert_nonnull(r);g_assert_true(same_origin(base,r->url));
         Document *d=document_from_response(r,NULL);
         g_assert_nonnull(d);g_assert_true(origin_allows(&d->origin,base));
@@ -172,7 +175,8 @@ int main(int argc,char **argv){
         if(stopped)g_cancellable_cancel(parent);
         GThread *stop=manual?g_thread_new("test-stop",cancel_batch,parent):NULL;
         gint64 begin=g_get_monotonic_time();
-        int count=expiry?acquire_for(d,r,session,parent,260000):acquire(d,r,session,parent);
+        int count=g_str_has_prefix(t->path,"budget-")?
+            acquire_for(d,r,session,parent,expiry?260000:1500000,131072):acquire(d,r,session,parent);
         gint64 spent=g_get_monotonic_time()-begin;
         if(stop)g_thread_join(stop);
         g_assert_cmpint(g_cancellable_is_cancelled(parent),==,manual||stopped);
@@ -191,7 +195,12 @@ int main(int argc,char **argv){
         run_fixture_scripts(d,FALSE,NULL);
         stop_network();
         g_assert_cmpint(d->script_status,==,count);
-        g_assert_cmpstr(d->title,==,t->title);g_assert_null(d->session);
+        if(t->title)g_assert_cmpstr(d->title,==,t->title);
+        else{
+            g_assert_cmpuint(d->script_errors,==,0);
+            g_print("%s ",d->title);
+        }
+        g_assert_null(d->session);
         if(!strcmp(t->path,"source-exact"))g_assert_cmpuint(d->script_errors,==,1);
         if(!strcmp(t->path,"truncated-node"))g_assert_true(d->truncated);
         g_assert_cmpuint(d->synthetic_sources,==,0);

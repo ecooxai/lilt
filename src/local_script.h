@@ -1,6 +1,7 @@
 #ifndef LILT_LOCAL_SCRIPT_H
 #define LILT_LOCAL_SCRIPT_H
 #include <errno.h>
+#include "script_wire.h"
 #include <stdint.h>
 #include <fcntl.h>
 #include <unistd.h>
@@ -59,9 +60,9 @@ static void local_programs(Document *d,GCancellable *cancel){
     g_autofree char *folder=g_strndup(d->url,strcspn(d->url,"?#"));
     char *slash=strrchr(folder,'/');if(!slash)return;
     slash[1]=0;
-    size_t remaining=131072;
+    size_t remaining=PROGRAM;
     int loads=0;
-    for(unsigned i=0;i<d->nodes->len&&remaining&&loads<24;i++){
+    for(unsigned i=0;i<d->nodes->len&&remaining&&loads<SCRIPT_LIMIT;i++){
         Node *n=g_ptr_array_index(d->nodes,i);
         gboolean hint=tag(n,"link")&&!g_ascii_strcasecmp(attr(n,"rel"),"modulepreload");
         if(!hint&&!tag(n,"script"))continue;

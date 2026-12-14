@@ -26,10 +26,34 @@ def sri(kind,content):
     return kind+"-"+base64.b64encode(digest).decode()
 def signed(*tokens):
     return '<script integrity="'+" ".join(tokens)+'" src="/code.js"></script>'
+def large_fixture(count,total,largest):
+    # Synthetic program sizes from the public document inventory only.
+    # No real source bodies, script URLs or server state are used.
+    programs=[]
+    for i in range(count):
+        length=largest if i==0 else (total-largest)*i//(count-1)-(total-largest)*(i-1)//(count-1)
+        prefix='globalThis.units=0;globalThis.ord=0;' if not i else ''
+        prefix+=f'if(ord++!=={i})throw Error("order");units+="'
+        suffix='".length;'
+        fill=length-len(prefix)-len(suffix)
+        assert fill>0
+        code=prefix+('p'*fill)+suffix
+        assert len(code)==length
+        programs.append((code,fill))
+    assert sum(len(p[0]) for p in programs)==total
+    body=''.join('<script nonce="TGlsdA==">'+code+'</script>' for code,_ in programs)
+    for i in range(7):
+        body+='<script src="/bundle-'+str(i)+'.js"></script>'
+    return body,sum(p[1] for p in programs)
+
 def form(n,other):
     header=POLICY
     code=GOOD
     mime="text/html"
+    if n in ('large-app','large-search','large-count'):
+        header=POLICY.replace("script-src 'self'","script-src 'self' 'nonce-TGlsdA=='")
+        if n=='large-count':code='<script nonce="TGlsdA==">document.title="partial"</script>'*97
+        else:code=large_fixture(*((40,1421920,859508) if n=='large-app' else (32,1211786,861500)))[0]
     if n.startswith("budget-"):
         programs={"length":["excess.js"],"status":["missing-big.js","wrong-big.js"],
                   "redirect":["paid.js"],"hops":["hop0.js"]*9,"stopped":[],
@@ -157,7 +181,11 @@ class Handler(BaseHTTPRequestHandler):
               "same.js":('if(window.origin==="'+host+'")document.title="correct origin";').encode(),
               "denied-media.js":b'navigator.mediaDevices.getUserMedia({video:true}).catch(e=>document.title=e.name);'}
         allow=[]
-        if name.startswith('policy-'):body,mime,header=policy_page(name[7:],host,other)
+        if name.startswith('bundle-'):
+            step=int(name[7:-3]); assert 0<=step<7
+            body=(f'globalThis.s=(globalThis.s||"")+"{step}";').encode()
+            if step==6:body+=b'document.title=ord+":"+units+":"+s;'
+        elif name.startswith('policy-'):body,mime,header=policy_page(name[7:],host,other)
         elif name.startswith(('pixel-','poster-')):body=png();mime='image/png'
         elif name.startswith('theme-'):body=b'#item{margin-left:19px}';mime='text/css'
         elif name.startswith("cors-") and name.endswith(".js"):
@@ -386,7 +414,10 @@ def exercise(scheme):
             assert '/stop.mp4' not in primary.requests and '/submit' not in primary.requests
             counts.append(out.stdout.count('trial '))
             assert primary.requests.count("/after-inline.js")==1
-            if counts[-1]==100:
+            for key,shape in [('large-app',(40,1421920,859508)),('large-search',(32,1211786,861500))]:
+                assert f'trial {key}: {shape[0]}:{large_fixture(*shape)[1]}:0123456 ok' in out.stdout
+            for i in range(7):assert primary.requests.count(f'/bundle-{i}.js')==2
+            if counts[-1]==103:
                 for fmt,tracks in TRACKS.items():
                     expect=' '.join(k+'='+hashlib.sha256(v).hexdigest() for k,v in tracks.items())+' ok'
                     assert out.stdout.count(expect)==1
@@ -395,7 +426,7 @@ def exercise(scheme):
                 for fmt,payload in SAMPLES.items():
                     assert out.stdout.count('sha256='+hashlib.sha256(payload).hexdigest()+' ok')==1
                     for i in range(4):assert primary.requests.count(f'/media-{fmt}-{i}')==1
-            else:assert counts[-1]==96
+            else:assert counts[-1]==99
             assert primary.requests.count("/dep.mjs")==1 and primary.requests.count("/main.mjs")==2
             assert "/denied.mjs" not in primary.requests and "/foreign.mjs" not in primary.requests
             allowed="exact star omit not-found follow final absent mismatch opaque duplicate list redirect-deny redirect-leave".split()

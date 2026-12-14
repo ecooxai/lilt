@@ -1,4 +1,5 @@
 #include "lilt.h"
+#include "script_wire.h"
 #include "media_feed.h"
 #include <string.h>
 #include <stdlib.h>
@@ -239,7 +240,7 @@ static Document *parse_mode(const char *url,const char *source,size_t size,gbool
             if(tag(n,"script")&&!xml&&(gsize)(e-buf)<=size){
                 n->raw_offset=(guint32)(p-buf);n->raw_length=(guint32)(e-p);
             }
-            if(tag(n,"script")&&enable_local_scripts&&g_str_has_prefix(url,"file:///")&&!(n->attr&&g_hash_table_contains(n->attr,"src"))&&e-p<=131072&&
+            if(tag(n,"script")&&enable_local_scripts&&g_str_has_prefix(url,"file:///")&&!(n->attr&&g_hash_table_contains(n->attr,"src"))&&e-p<PROGRAM&&
                (!*attr(n,"type")||!g_ascii_strcasecmp(attr(n,"type"),"module")||!g_ascii_strcasecmp(attr(n,"type"),"text/javascript")||!g_ascii_strcasecmp(attr(n,"type"),"application/javascript")))
             {
                 char *text=raw_text(p,e,xml);

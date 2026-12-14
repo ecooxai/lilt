@@ -7,13 +7,14 @@
 #include <stdio.h>
 
 void run_fixture_scripts(Document *d,gboolean gui,GCancellable *cancel);
-static int acquire_for(Document *d,const Response *r,SoupSession *session,GCancellable *parent,gint64 duration){
+static int acquire_for(Document *d,const Response *r,SoupSession *session,GCancellable *parent,gint64 duration,gsize maximum){
     if(!classic_document(d,r)||g_cancellable_is_cancelled(parent))return 0;
     ResourceBudget budget;
-    budget_start(&budget,parent,duration,131072,32);
-    Node *fetched[24]={0};
+    budget_start(&budget,parent,duration,MIN(maximum,(gsize)PROGRAM),32);
+    Node *fetched[SCRIPT_LIMIT]={0};
     guint requested=0,approved=0,accepted=0;
-    for(guint i=0;i<d->nodes->len&&requested<24&&approved<G_N_ELEMENTS(fetched)&&budget_open(&budget);i++){
+    gboolean overflow=FALSE;
+    for(guint i=0;i<d->nodes->len&&budget_open(&budget);i++){
         Node *n=g_ptr_array_index(d->nodes,i);
         gboolean hint=tag(n,"link")&&!g_ascii_strcasecmp(attr(n,"rel"),"modulepreload");
         gboolean module=!g_ascii_strcasecmp(attr(n,"type"),"module");
@@ -21,6 +22,7 @@ static int acquire_for(Document *d,const Response *r,SoupSession *session,GCance
         if((!tag(n,"script")&&!hint)||n->script||field_has(n,"crossorigin")||
            (field_has(n,"nomodule")&&!module))continue;
         if(*attr(n,"type")&&!module&&!classic_mime(attr(n,"type")))continue;
+        if(approved==G_N_ELEMENTS(fetched)||requested>=SCRIPT_LIMIT){overflow=TRUE;break;}
         if(!hint&&!field_has(n,"src")){
             char *text=inline_source(d,r,n,budget.left);
             if(text){
@@ -45,7 +47,7 @@ static int acquire_for(Document *d,const Response *r,SoupSession *session,GCance
         }
         g_free(url);
     }
-    if(!budget_finish(&budget)){
+    if(!budget_finish(&budget)||overflow){
         /* The canceled batch must never deliver partial code to a new page. */
         for(guint i=0;i<approved;i++){
             g_clear_pointer(&fetched[i]->script,g_free);
@@ -56,6 +58,6 @@ static int acquire_for(Document *d,const Response *r,SoupSession *session,GCance
     return (int)accepted;
 }
 static int acquire(Document *d,const Response *r,SoupSession *session,GCancellable *parent){
-    return acquire_for(d,r,session,parent,1500*G_TIME_SPAN_MILLISECOND);
+    return acquire_for(d,r,session,parent,1500*G_TIME_SPAN_MILLISECOND,PROGRAM);
 }
 #endif

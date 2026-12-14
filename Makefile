@@ -180,6 +180,7 @@ smoke-core:
 	./build/gl-test
 	/usr/bin/python3 tests/check_ua.py
 	sh tests/script.sh
+	/usr/bin/python3 tests/bundle.py
 	/usr/bin/python3 tests/controls_loopback.py
 smoke-bridge:
 	/usr/bin/python3 tests/readiness.py

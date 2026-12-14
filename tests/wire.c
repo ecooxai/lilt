@@ -32,7 +32,10 @@ int main(void){
     p.count=NODES;p.scripts=SCRIPT_LIMIT;
     for(uint32_t i=1;i<=p.scripts;i++)p.offsets[i]=i;
     p.offsets[SCRIPT_LIMIT]=PROGRAM;
-    assert(wire_seal(&p,FRAME_DOCUMENT,0)&&p.frame_bytes<=sizeof p);
+    assert(wire_seal(&p,FRAME_DOCUMENT,0));
+    assert(p.frame_bytes==SCRIPT_HEADER+NODES*sizeof(JNode)+PROGRAM+SCRIPT_LIMIT*sizeof(ProgramInfo));
+    assert(sizeof p < 2u*1024*1024);
+    assert(wire_seal(&p,FRAME_INITIAL,0)&&p.frame_bytes<=sizeof p);
     p.offsets[SCRIPT_LIMIT]=PROGRAM+1;
     assert(!wire_seal(&p,FRAME_DOCUMENT,0));
     p.offsets[SCRIPT_LIMIT]=0;

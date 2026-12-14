@@ -18,18 +18,18 @@ static JSValue module_resolve(JSContext *c,JSValueConst self,int argc,JSValueCon
     (void)self;
     if(!argc||index<0||(unsigned)index>=page.scripts)return JS_ThrowTypeError(c,"Missing module specifier");
     const char *spec=JS_ToCString(c,argv[0]);if(!spec)return JS_EXCEPTION;
-    const char *base=page.source[index].url;
+    const char *base=program_info[index].url;
     char *url=module_url(*base?base:page.address,spec);JS_FreeCString(c,spec);
     if(!url)return JS_ThrowTypeError(c,"Invalid or bare module specifier");
     JSValue result=JS_NewString(c,url);g_free(url);return result;
 }
 static JSValue compile_module(JSContext *c,unsigned i,const char *name){
-    JSValue value=JS_Eval(c,page.code+page.offsets[i],page.offsets[i+1]-page.offsets[i]-1,
+    JSValue value=JS_Eval(c,source_bytes+page.offsets[i],page.offsets[i+1]-page.offsets[i]-1,
                           name,JS_EVAL_TYPE_MODULE|JS_EVAL_FLAG_COMPILE_ONLY);
     if(JS_IsException(value))return value;
     JSModuleDef *m=JS_VALUE_GET_PTR(value);
     JSValue meta=JS_GetImportMeta(c,m);
-    const char *url=*page.source[i].url?page.source[i].url:page.address;
+    const char *url=*program_info[i].url?program_info[i].url:page.address;
     int bad=JS_IsException(meta)||
         JS_DefinePropertyValueStr(c,meta,"url",JS_NewString(c,url),JS_PROP_C_W_E)<0||
         JS_DefinePropertyValueStr(c,meta,"resolve",JS_NewCFunctionMagic(c,module_resolve,"resolve",1,
@@ -41,7 +41,7 @@ static JSValue compile_module(JSContext *c,unsigned i,const char *name){
 static JSModuleDef *module_load(JSContext *c,const char *url,void *opaque,JSValueConst attributes){
     (void)opaque;(void)attributes;
     for(unsigned i=0;i<page.scripts;i++){
-        const ProgramInfo *s=&page.source[i];
+        const ProgramInfo *s=&program_info[i];
         if(s->kind<MODULE_ENTRY||!*s->url||strcmp(s->url,url))continue;
         JSValue value=compile_module(c,i,url);
         if(JS_IsException(value))return NULL;
@@ -62,9 +62,9 @@ static int module_attributes(JSContext *c,void *unused,JSValueConst attributes){
     return 0;
 }
 static int program_eval(JSContext *c,JSRuntime *rt,unsigned i){
-    ProgramInfo *s=&page.source[i];JSValue value;
+    ProgramInfo *s=&program_info[i];JSValue value;
     if(s->kind<MODULE_ENTRY){
-        value=JS_Eval(c,page.code+page.offsets[i],page.offsets[i+1]-page.offsets[i]-1,
+        value=JS_Eval(c,source_bytes+page.offsets[i],page.offsets[i+1]-page.offsets[i]-1,
                       *s->url?s->url:page.address,JS_EVAL_TYPE_GLOBAL);
     }else if(*s->url){
         value=JS_LoadModule(c,page.address,s->url);
@@ -81,7 +81,7 @@ static int program_eval(JSContext *c,JSRuntime *rt,unsigned i){
          * same document must still receive their own turn. Module graph and
          * resource policy failures remain fail-closed. */
         unsigned active=0;
-        for(unsigned j=0;j<page.scripts;j++)active+=page.source[j].kind!=MODULE_PRELOAD;
+        for(unsigned j=0;j<page.scripts;j++)active+=program_info[j].kind!=MODULE_PRELOAD;
         if(handled<0||(!handled&&active<2))return 1;
         value=JS_UNDEFINED;
     }
@@ -102,12 +102,12 @@ static int ready_change(JSContext *c,JSRuntime *rt,JSValue doc,const char *state
 static int run_programs(JSContext *c,JSRuntime *rt,JSValue global,JSValue doc){
     JS_SetModuleLoaderFunc2(rt,module_normalize,module_load,module_attributes,NULL);
     for(unsigned i=0;i<page.scripts;i++)
-        if(page.source[i].kind==CLASSIC_SYNC&&program_eval(c,rt,i))return 1;
+        if(program_info[i].kind==CLASSIC_SYNC&&program_eval(c,rt,i))return 1;
     if(ready_change(c,rt,doc,"interactive"))return 1;
     /* All authorized resources are already available. Use reproducible
      * document order for the ready async queue, then ordered defer/modules. */
     for(int async=1;async>=0;--async)for(unsigned i=0;i<page.scripts;i++){
-        int kind=page.source[i].kind;
+        int kind=program_info[i].kind;
         if(kind==CLASSIC_SYNC||kind==MODULE_PRELOAD)continue;
         if((kind==CLASSIC_ASYNC||kind==MODULE_ASYNC)!=async)continue;
         if(program_eval(c,rt,i))return 1;

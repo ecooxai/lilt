@@ -74,7 +74,10 @@ static unsigned native_control(const Node *n){
     if(kind==FIELD_CHECK)return SCRIPT_CHECK;
     return 0;
 }
-static gboolean collect_page(Document *doc,ScriptPage *p){
+/* Borrow the DOM-owned UTF-8 program bytes only until the initial write.
+ * Descriptors grow with actual program count, not the document limit. */
+typedef struct { const char *text[SCRIPT_LIMIT]; GArray *info; } ProgramSet;
+static gboolean collect_page(Document *doc,ScriptPage *p,ProgramSet *set){
     p->abi=SCRIPT_ABI;p->hidden=!!doc->script_hidden;
 #ifdef LILT_MEDIA_ISOLATED
     p->mse_allowed=g_str_has_prefix(doc->url,"file:///");
@@ -102,7 +105,8 @@ static gboolean collect_page(Document *doc,ScriptPage *p){
         gboolean module=!g_ascii_strcasecmp(attr(n,"type"),"module");
         if(!module&&field_has(n,"nomodule"))continue;
         if(p->scripts>=SCRIPT_LIMIT)return FALSE;
-        ProgramInfo *info=&p->source[p->scripts];
+        g_array_set_size(set->info,p->scripts+1);
+        ProgramInfo *info=&g_array_index(set->info,ProgramInfo,p->scripts);
         gboolean async=field_has(n,"async")&&(n->script_url||module);
         if(hint)info->kind=MODULE_PRELOAD;
         else if(module)info->kind=async?MODULE_ASYNC:MODULE_ENTRY;
@@ -114,7 +118,7 @@ static gboolean collect_page(Document *doc,ScriptPage *p){
         const char *code=n->script;
         size_t at=p->offsets[p->scripts],len=strlen(code);
         if(len+1>PROGRAM-at)return FALSE;
-        memcpy(p->code+at,code,len);p->code[at+len]=0;p->scripts++;p->offsets[p->scripts]=at+len+1;
+        set->text[p->scripts++]=code;p->offsets[p->scripts]=(uint32_t)(at+len+1);
     }
     for(guint i=0;i<doc->nodes->len;i++){
         Node *n=g_ptr_array_index(doc->nodes,i);
@@ -448,11 +452,14 @@ static gboolean receive_clips(GInputStream *in,const ScriptPage *frame,GBytes **
     return receive_track(in,v,container,video,cancel)&&
         (!a->bytes||receive_track(in,a,container,audio,cancel));
 }
-static gboolean send_document(GSubprocess *proc,ScriptPage *p,GCancellable *cancel){
-    if(!wire_seal(p,FRAME_DOCUMENT,0))return FALSE;
-    return write_pipe(proc,p,SCRIPT_HEADER+p->count*sizeof(JNode),cancel)&&
-           (!p->scripts||(write_pipe(proc,p->code,p->offsets[p->scripts],cancel)&&
-                          write_pipe(proc,p->source,p->scripts*sizeof(ProgramInfo),cancel)));
+static gboolean send_document(GSubprocess *proc,ScriptPage *p,const ProgramSet *set,GCancellable *cancel){
+    if(set->info->len!=p->scripts||!wire_seal(p,FRAME_DOCUMENT,0)||
+       !write_pipe(proc,p,SCRIPT_HEADER+p->count*sizeof(JNode),cancel))return FALSE;
+    for(unsigned i=0;i<p->scripts;i++){
+        gsize n=p->offsets[i+1]-p->offsets[i];
+        if(!write_pipe(proc,set->text[i],n,cancel))return FALSE;
+    }
+    return !p->scripts||write_pipe(proc,set->info->data,p->scripts*sizeof(ProgramInfo),cancel);
 }
 static gboolean receive(GSubprocess *proc,ScriptPage *frame,guint64 doc,guint seq,
                         gboolean interactive,GCancellable *cancel,GBytes **video,GBytes **audio){
@@ -559,9 +566,11 @@ gboolean scripts_finish(Document *d,GAsyncResult *res){
 }
 static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
     ScriptPage *p=g_new0(ScriptPage,1);
-    if(!collect_page(doc,p)){doc->script_status=-1;g_free(p);return;}
+    g_autoptr(GArray) programs=g_array_new(FALSE,TRUE,sizeof(ProgramInfo));
+    ProgramSet set={.info=programs};
+    if(!collect_page(doc,p,&set)){doc->script_status=-1;g_free(p);return;}
     int active=0;
-    for(unsigned i=0;i<p->scripts;i++)active+=p->source[i].kind!=MODULE_PRELOAD;
+    for(unsigned i=0;i<p->scripts;i++)active+=g_array_index(programs,ProgramInfo,i).kind!=MODULE_PRELOAD;
     if(!active&&!*p->onload){g_free(p);return;}
     doc->script_status=-1;
 #ifdef LILT_MEDIA_ISOLATED
@@ -591,7 +600,7 @@ static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
     if(!proc){g_free(p);return;}
     ScriptPage *result=g_new0(ScriptPage,1);
     GSource *timer=interactive?deadline(proc,2500):NULL;
-    gboolean ok=send_document(proc,p,cancel);
+    gboolean ok=send_document(proc,p,&set,cancel);
 #ifdef LILT_TEST_NETWORK
     if(ok)ok=trial_bind(doc,proc)&&pump_fixture(doc->origin.document_id,0,proc,cancel);
 #endif
