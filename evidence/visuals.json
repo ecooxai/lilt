@@ -68,5 +68,26 @@
     "file": "visuals/reading-room-3.png",
     "checkpoint": "645c376",
     "captured": "2026-12-14T11:28:00.848700+00:00"
+  },
+  {
+    "title": "Input lab · Blue and silence",
+    "description": "Pre-commit 0519a17d / 06c8363f, local GTK page on private Xvfb; synthetic sources only.",
+    "file": "visuals/input-lab-1.png",
+    "checkpoint": "7ffb207",
+    "captured": "2026-12-14T11:37:33.991747+00:00"
+  },
+  {
+    "title": "Input lab · Revoked",
+    "description": "Pre-commit 0519a17d / 06c8363f, local GTK page on private Xvfb; synthetic sources only.",
+    "file": "visuals/input-lab-2.png",
+    "checkpoint": "7ffb207",
+    "captured": "2026-12-14T11:37:34.082747+00:00"
+  },
+  {
+    "title": "Input lab · Black",
+    "description": "Pre-commit 0519a17d / 06c8363f, local GTK page on private Xvfb; synthetic sources only.",
+    "file": "visuals/input-lab-3.png",
+    "checkpoint": "7ffb207",
+    "captured": "2026-12-14T11:37:34.718750+00:00"
   }
 ]

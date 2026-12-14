@@ -158,7 +158,7 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   passes), 1 neither and 2 pixel-identical across engines. Build 4.020 s,
   smoke 48.242 s, 215.9 MiB sampled peak. See 4601ce0ff4 in tools/wpt-wide.
 - 8b4f2a6 28/100: first Flex layout. Static sample 22→33 nonuniform pairs
-  (11→9 visibly suspect). 20 C checks. 3.764 s build, 60.584 s smoke,
+  (11→8 visibly suspect after revised review). 20 C checks. 3.764 s build, 60.584 s smoke,
   220.3 MiB sampled peak. Three visual regressions found by review.
 - 223350b 29/100: HTML MP4/WebM sandboxed decoder on verified Linux
   build. 3.880 s build, 58.669 s smoke, 228.0 MiB sampled peak. Actual
@@ -180,15 +180,34 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   HTTP 200 at startup. This is **not** YouTube playback, successful Google
   results or a ChatGPT exchange. All three firsts remain pending.
 
+- c57ec00 32/100: bounded foreground timers, frame callbacks and microtasks,
+  23 GTK states, 73 script checks. Build 2.293 s, smoke 51.456 s, 221.2 MiB
+  sampled PSS. Flexbox visual audit corrected earlier #12 flag (8 not 9
+  visibly wrong), and confirmed 51 matches less 6 obvious issues. #51 failed.
+- bede2b9 32/100: tests/monitor.py logs baseline and final RAM, disk free,
+  artifact delta, rusage child CPU and Linux block writes, approximate 1 s
+  tree PSS/RSS/CPU/I/O, host idle and alerts. Use it around every test and
+  build. Inspect flags, especially saturation and sustained growth, before
+  repeating. Available bytes in project/OS tmp are shared across jobs.
+- 7ffb207 34/100: virtual synthetic inputs with separate grants to a single
+  trusted local file page only. Demo: ./build/lilt --enable-local-scripts
+  examples/input-lab.html; see README for the two explicit user steps. 39 GTK
+  states, 78 script checks, 4 native policy tests, 21 C checks. No remote,
+  hardware or file-based capture grants. Build 5.050 s; smoke 53.343 s,
+  50.1% CPU (one CPU=100%), 221.8 MiB peak sampled smoke PSS, 29.20 MiB
+  block writes, +1.00 MiB project files, zero alerts. Fixed the #51 specified
+  table width regression without losing any other flex matches: 52 matching,
+  45 failing, 3 uniform on the 100-example screen. Other samples unchanged.
+
 ## Next priorities
 
-1. Continue browser interaction and HTML media from controlled fixtures.
-   Network scripts need a hardened, reviewed isolation boundary and a much
-   richer DOM/event model before enabling them; do not merely flip a flag.
+1. Establish immutable per-document origins, clear on navigation, then an
+   explicitly bounded network fixture broker. See docs/REMOTE_JS_GATES.md.
+   The shared preview must never use a fixture or script flag.
 2. Verify before expanding selected WPT/Blink samples. Compare real performance
    only after equivalent content and process lifecycles are established.
-3. Add page-facing media permissions and synthetic tests before testing real
-   device paths. Never enable real input in automated tests.
+3. Maintain local input revocation tests. Never enable real input or file
+   sharing in automated tests. Keep network media separate from local clips.
 4. Run native macOS when connected and repeat Linux on every change. Android
    and daily-site workflows remain open. Do not mistake HTTP status or basic
    static equality for YouTube, security or standards parity.

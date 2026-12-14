@@ -225,7 +225,7 @@
     "8b4f2a6",
     28,
     "Flexible rows and columns",
-    "20 C checks, 3.764 s build, 60.584 s isolated smoke, 220.3 MiB sampled harness PSS. [Separate 100-pair Flexbox sample](../tools/wpt-flex/README.md): 22→33 nonuniform matches, 11→9 visually flagged among matches. Three actual regressions under review. 124/129 wider CSS, 119 shared with Chrome."
+    "20 C checks, 3.764 s build, 60.584 s isolated smoke, 220.3 MiB sampled harness PSS. [Separate 100-pair Flexbox sample](../tools/wpt-flex/README.md): 22→33 nonuniform matches, 11→8 visibly flagged after the revised glyph review. Three actual regressions under review. 124/129 wider CSS, 119 shared with Chrome."
   ],
   [
     "223350b",
@@ -244,5 +244,23 @@
     31,
     "Editable local page controls and classic scripts",
     "20 interactive GTK states, 68 script checks, 3.193 s build, 64.070 s smoke, 221.0 MiB sampled harness PSS. 42/42 WPT and 16/16 Blink static, 19/22 dynamic with controls, 119/129 shared wide, 120/123 synchronous DOM. External classic .js files are opt-in, local and bounded. [Remote gates](../docs/REMOTE_JS_GATES.md) remain open."
+  ],
+  [
+    "c57ec00",
+    32,
+    "Foreground timers and microtask delivery",
+    "23 GTK states, 73 script checks. Build 2.293 s, 51.456 s smoke, 221.2 MiB sampled PSS. Cancel and teardown tests; timers remain bounded. Flex visual review of 6d9f978: 51 nonuniform matches, 6 obvious false matches, 45 at most plausible. One regression isolated."
+  ],
+  [
+    "bede2b9",
+    32,
+    "Resource monitoring expanded",
+    "Linux GTK 2.858 s, mean 41.4% CPU (100% is one logical core), 77.68 MiB peak sampled PSS. +0.001 MiB artifacts, 0.012 MiB writes; no flags. Full baseline/exit memory and disk accounting applies to subsequent tests, not earlier milestones."
+  ],
+  [
+    "7ffb207",
+    34,
+    "Input lab: page-specific synthetic media",
+    "39 GTK states, 78 script checks, 4 native permission tests. Verified typed-array samples and visible solid frames, denial, per-source consent, revocation and reload on synthetic data only. Build 5.050 s, smoke 53.343 s; mean CPU 50.1%, 221.8 MiB peak sampled tree PSS, 29.20 MiB block writes and +1.00 MiB artifacts; no alerts. Table flex sizing corrected: 52/100 nonuniform pairs, 45 failures, 3 uniform."
   ]
 ]

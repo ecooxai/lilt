@@ -412,7 +412,7 @@
       "commit": "8b4f2a6056409580184abdf0bd740fa0fd8b64ad",
       "score": 28,
       "title": "Flexible rows and columns",
-      "proof": "20 C checks, 3.764 s build, 60.584 s isolated smoke, 220.3 MiB sampled harness PSS. [Separate 100-pair Flexbox sample](../tools/wpt-flex/README.md): 22→33 nonuniform matches, 11→9 visually flagged among matches. Three actual regressions under review. 124/129 wider CSS, 119 shared with Chrome.",
+      "proof": "20 C checks, 3.764 s build, 60.584 s isolated smoke, 220.3 MiB sampled harness PSS. [Separate 100-pair Flexbox sample](../tools/wpt-flex/README.md): 22→33 nonuniform matches, 11→8 visibly flagged after the revised glyph review. Three actual regressions under review. 124/129 wider CSS, 119 shared with Chrome.",
       "time_source": "Git commit time",
       "utc": "2026-12-14 11:16:46 UTC",
       "pacific": "2026-12-14 03:16:46 PST",
@@ -451,6 +451,39 @@
       "pacific": "2026-12-14 03:27:53 PST",
       "elapsed_seconds": 8746,
       "elapsed": "02:25:46"
+    },
+    {
+      "commit": "c57ec00743a0d92a279edf25d0d356363b20ab48",
+      "score": 32,
+      "title": "Foreground timers and microtask delivery",
+      "proof": "23 GTK states, 73 script checks. Build 2.293 s, 51.456 s smoke, 221.2 MiB sampled PSS. Cancel and teardown tests; timers remain bounded. Flex visual review of 6d9f978: 51 nonuniform matches, 6 obvious false matches, 45 at most plausible. One regression isolated.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 11:32:49 UTC",
+      "pacific": "2026-12-14 03:32:49 PST",
+      "elapsed_seconds": 9042,
+      "elapsed": "02:30:42"
+    },
+    {
+      "commit": "bede2b98403de993bf339be38001b86c4dc2caab",
+      "score": 32,
+      "title": "Resource monitoring expanded",
+      "proof": "Linux GTK 2.858 s, mean 41.4% CPU (100% is one logical core), 77.68 MiB peak sampled PSS. +0.001 MiB artifacts, 0.012 MiB writes; no flags. Full baseline/exit memory and disk accounting applies to subsequent tests, not earlier milestones.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 11:35:20 UTC",
+      "pacific": "2026-12-14 03:35:20 PST",
+      "elapsed_seconds": 9193,
+      "elapsed": "02:33:13"
+    },
+    {
+      "commit": "7ffb2079c0991a9f10818f1d605f8387e7e82ee3",
+      "score": 34,
+      "title": "Input lab: page-specific synthetic media",
+      "proof": "39 GTK states, 78 script checks, 4 native permission tests. Verified typed-array samples and visible solid frames, denial, per-source consent, revocation and reload on synthetic data only. Build 5.050 s, smoke 53.343 s; mean CPU 50.1%, 221.8 MiB peak sampled tree PSS, 29.20 MiB block writes and +1.00 MiB artifacts; no alerts. Table flex sizing corrected: 52/100 nonuniform pairs, 45 failures, 3 uniform.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 11:39:45 UTC",
+      "pacific": "2026-12-14 03:39:45 PST",
+      "elapsed_seconds": 9458,
+      "elapsed": "02:37:38"
     }
   ],
   "visuals": [
@@ -573,6 +606,42 @@
       "elapsed_seconds": 8753,
       "elapsed": "02:25:53",
       "sha256": "785ed42b8bf68dcc80e0561e40a945b138a6bdb39fd2e898724b81712346e0ce"
+    },
+    {
+      "title": "Input lab · Blue and silence",
+      "description": "Pre-commit 0519a17d / 06c8363f, local GTK page on private Xvfb; synthetic sources only.",
+      "file": "visuals/input-lab-1.png",
+      "checkpoint": "7ffb207",
+      "captured": "2026-12-14T11:37:33.991747+00:00",
+      "utc": "2026-12-14 11:37:33 UTC",
+      "pacific": "2026-12-14 03:37:33 PST",
+      "elapsed_seconds": 9326,
+      "elapsed": "02:35:26",
+      "sha256": "ddd262bad07bf02412ade47d3d5119848eaeecef9a90a06cc735e74cc0a74b9e"
+    },
+    {
+      "title": "Input lab · Revoked",
+      "description": "Pre-commit 0519a17d / 06c8363f, local GTK page on private Xvfb; synthetic sources only.",
+      "file": "visuals/input-lab-2.png",
+      "checkpoint": "7ffb207",
+      "captured": "2026-12-14T11:37:34.082747+00:00",
+      "utc": "2026-12-14 11:37:34 UTC",
+      "pacific": "2026-12-14 03:37:34 PST",
+      "elapsed_seconds": 9327,
+      "elapsed": "02:35:27",
+      "sha256": "d13a0703990bbcdbb9793f3aec2d41eff0dea290532870480892e9c26a1686c2"
+    },
+    {
+      "title": "Input lab · Black",
+      "description": "Pre-commit 0519a17d / 06c8363f, local GTK page on private Xvfb; synthetic sources only.",
+      "file": "visuals/input-lab-3.png",
+      "checkpoint": "7ffb207",
+      "captured": "2026-12-14T11:37:34.718750+00:00",
+      "utc": "2026-12-14 11:37:34 UTC",
+      "pacific": "2026-12-14 03:37:34 PST",
+      "elapsed_seconds": 9327,
+      "elapsed": "02:35:27",
+      "sha256": "ea58f3a97c07d5b34864781a08137e69cd215a78025f689135acd3a872633e5e"
     }
   ],
   "firsts": {
