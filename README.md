@@ -121,6 +121,13 @@ and replaces its internal string-eval entry point in a generated build file.
 The ordinary local worker still uses the unchanged library. A dependency
 upgrade must review this hook and rerun the trial, not just change a digest.
 
+MSE fixtures expose immutable TimeRanges via SourceBuffer.buffered and
+video.buffered, including partial segmented MP4/WebM data and intersections
+of separately appended audio and video. Only complete supported units are
+reported. video.seekable still describes actual decoder availability. See
+media/timeline/README.md for bounds and tools/wpt-media for the separate
+offline API comparison. A media type match does not prove codec playback.
+
 HTTP(S) navigation uses default TLS verification. The current loader reads up
 to 4 MiB per body, limits redirects and only loads bounded same-origin PNG/JPEG
 and CSS resources. Local HTML subresources must stay beneath the document's

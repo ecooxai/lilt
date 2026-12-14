@@ -342,6 +342,15 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   checks, 336 controlled HTTP/TLS documents. Linux smoke 181.585 s wall,
   87.081 child CPU s, 237.39 MiB peak sampled PSS, 51.52 MiB writes, +3.992
   MiB artifacts. No alerts. Public JavaScript remains disabled.
+- 872334e 54/100: Coded media ranges before EOF and cancellable network batches.
+  Fragmented MP4 and WebM support now includes immutable SourceBuffer and
+  video ranges for muxed and split data. 9 timeline groups and 3,878 partial
+  prefixes also under ASan/UBSan. Browser tests use the fixture's first video
+  timestamp instead of assuming zero: WebM starts at 7 ms. 236 bridge checks,
+  364 controlled HTTP/TLS documents. Selected offline media WPT 47/64 strict
+  vs Chrome 64; custom empty ranges 16/48. Monitored smoke 182.885 s wall,
+  88.535 CPU s, 250.42 MiB peak sampled PSS, 49.801 MiB writes and +5.51 MiB
+  artifacts. No alerts. No public-site result.
 
 ## Next priorities
 

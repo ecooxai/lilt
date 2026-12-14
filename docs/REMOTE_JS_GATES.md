@@ -146,6 +146,11 @@ for these checks. Keep the ordinary :100 preview script-free during development.
   input. It preserves externally accepted source bytes, including whitespace.
   In its separate pinned VM build the string compiler refuses eval and all four
   function constructors. This is only part of CSP, not a general policy engine.
+* **872334e:** Shared batch deadlines propagate parent cancellation. The resource
+  ledger charges decoded bytes during IO (including failed reads), declared
+  redirect bodies and per-hop capacity. Expired script batches never publish
+  partially acquired programs. Tested in controlled HTTP and TLS fixtures.
+  Coded timeline range snapshots are not playback or site-level proof.
 * **Next:** advance streaming, task execution and policy-enforced resource
   loaders using controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any
