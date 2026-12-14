@@ -143,8 +143,15 @@ static Document *parse_mode(const char *url,const char *source,size_t size,gbool
         buf[length]=0;d->policy_incomplete=TRUE;
     }
     Markup markup={0};
+#ifdef LILT_SEALED_STILL
+    /* In the one-shot static process we already run behind confinement.
+     * Never compile a second-parser launch into this image. */
+    (void)markup_remote;
+    gboolean parsed=!network&&mark_parse(buf,(uint32_t)length,&markup);
+#else
     gboolean parsed=network?markup_remote(&markup,buf,(uint32_t)length,cancel):
                             mark_parse(buf,(uint32_t)length,&markup);
+#endif
     if(!parsed||!validate_markup(&markup,buf,(unsigned)length)){
         if(!cancel||!g_cancellable_set_error_if_cancelled(cancel,err))
             g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_FAILED,"HTML parser unavailable or document failed validation");
@@ -202,6 +209,9 @@ static Document *parse_mode(const char *url,const char *source,size_t size,gbool
                 if(policy_inline(d,CSP_SCRIPT_ELEM,n,text))n->script=text;
                 else g_free(text);
             }
+#ifdef LILT_SEALED_STILL
+            if(!inert&&tag(n,"style")&&e-p>262144)d->truncated=TRUE;
+#endif
             if(tag(n,"style") && e-p<=262144){
                 char *css=raw_text(p,e,xml);if(!inert)add_sheet(d,n,css);
                 if(enable_local_scripts&&g_str_has_prefix(url,"file:///")&&e-p<2048)n->script=css;

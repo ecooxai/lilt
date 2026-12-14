@@ -1,7 +1,8 @@
-/* v5 viewer and synthetic admission: .invalid only. The separate
- * LILT_WATCH_METADATA build accepts one document identity and cannot
- * evaluate or paint. No URI, DOM or source leaves the envelope via the
- * control lane. All fields have native endianness on one machine. */
+/* v5 viewer and synthetic admission: .invalid only. The distinct
+ * metadata and static builds accept one document identity. Neither
+ * links a VM, fetches or navigates. Only the static build can produce
+ * one frame. No URI, DOM or source leaves via the control lane.
+ * Fields have native endianness on one machine. */
 #ifndef LILT_PRESENT_PIPE_H
 #define LILT_PRESENT_PIPE_H
 #include "../wire.h"
@@ -9,9 +10,18 @@
 #include <glib.h>
 #include <string.h>
 enum { COUNTS=56, PHASES, REFUSED, DISPLAY_DUE_US=275000 };
+#if defined(LILT_SEALED_STILL)
+#if !defined(LILT_OFFLINE_SURFACE) || !defined(LILT_ENTRY_FRAME) || !defined(LILT_BUNDLE_FRAME) || \
+    defined(LILT_WATCH_METADATA) || defined(LILT_ADMISSION_ONLY) || defined(LILT_LAYOUT_PROOF) || \
+    defined(LILT_TEST_NETWORK)
+#error static viewer cannot use any other frame type, device or network
+#endif
+#endif
+#if defined(LILT_WATCH_METADATA) || defined(LILT_SEALED_STILL)
 #ifdef LILT_WATCH_METADATA
 #if !defined(LILT_ADMISSION_ONLY) || !defined(LILT_LAYOUT_PROOF) || defined(LILT_TEST_NETWORK)
 #error the watch-only admission target must not support scripts, pixels or subrequests
+#endif
 #endif
 #include "tests/isolated/targets.h"
 #define INERT_PAGE (pages[0])
@@ -23,12 +33,16 @@ enum { COUNTS=56, PHASES, REFUSED, DISPLAY_DUE_US=275000 };
  * separate hard limit on errors as well as this per-program bound. */
 static inline int aggregate_bounds(unsigned scripts,unsigned attempts,unsigned errors,
         unsigned changes,unsigned frames,unsigned original,unsigned videos,unsigned links){
+#ifdef LILT_SEALED_STILL
+    return frames==1&&!scripts&&!attempts&&!errors&&!changes&&!original&&!videos&&!links;
+#else
     return scripts<=SCRIPT_LIMIT&&attempts==scripts&&errors<=attempts&&errors<=SCRIPT_ERRORS&&
         changes<=WIRE_NODES&&original<=WIRE_NODES&&videos<=65536&&links<=65536&&
         (scripts?(frames==2&&original):(frames==1&&!errors&&!changes&&!original));
+#endif
 }
 static inline int compatible(ObserverInput h){
-#ifdef LILT_WATCH_METADATA
+#if defined(LILT_WATCH_METADATA) || defined(LILT_SEALED_STILL)
     if(h.count!=1||h.bytes>2u*1024*1024)return 0;
 #endif
     return h.magic==OBS_MAGIC&&h.version==OBS_VERSION&&

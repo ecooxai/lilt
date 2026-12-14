@@ -19,7 +19,11 @@
 
 typedef struct {const char *file,*digest;} Image;
 #ifdef LILT_OFFLINE_SURFACE
+#ifdef LILT_SEALED_STILL
+#include "build/isolated/screen/still.h"
+#else
 #include "build/isolated/screen/presenter.h"
+#endif
 enum { VIEWER, RENDERER, CLEANER };
 _Static_assert(G_N_ELEMENTS(images)==3,"disconnected image catalog");
 #else

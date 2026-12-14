@@ -9,7 +9,15 @@ ObserverResult *trial_metrics;
 #undef LILT_ENTRY_FRAME
 #include "src/url_core.h"
 #endif
+#ifdef LILT_SEALED_STILL
+#include "src/url_core.h"
+/* This binary contains no script session creation, wire encoder or
+ * runtime. A session in this image is an invalid internal state. */
+gboolean enable_local_scripts=FALSE;
+void scripts_close(Document *d){if(d&&d->session)abort();}
+#else
 #include "src/scripts.c"
+#endif
 #include "src/classic_policy.h"
 #include "tests/observer/observe.h"
 #if defined(LILT_PINNED_SESSION)
@@ -92,11 +100,15 @@ static unsigned document_issue(Document *d,const Response *r){
 #define TRACK(category) ((void)0)
 #define HOLD(category) ((void)0)
 #endif
+#ifdef LILT_SEALED_STILL
+#include "screen/offline/still.h"
+#else
 #if defined(LILT_SCAN_FRAME)||defined(LILT_BUNDLE_FRAME)
 #include "static.h"
 #endif
 #ifdef LILT_BUNDLE_FRAME
 #include "catalog.h"
+#endif
 #endif
 #ifdef LILT_SCAN_FRAME
 /* No QuickJS linked into this discovery process. Return at most seven
@@ -123,8 +135,8 @@ static void discover(Document *d,const char *policy,ObserverResult *out){
 }
 #elif defined(LILT_SOURCE_ONLY_FRAME)
 #include "inventory.h"
-#elif defined(LILT_ADMISSION_ONLY)
-/* Dry-run: no call to run_realm is compiled or linked. */
+#elif defined(LILT_ADMISSION_ONLY) || defined(LILT_SEALED_STILL)
+/* No call to run_realm is compiled or linked. */
 #else
 #ifdef LILT_OFFLINE_SURFACE
 static int run_page(Document *d,ObserverResult *out,unsigned states){
@@ -209,7 +221,7 @@ void observe_transcript(const unsigned char *buf,const ObserverInput *in,Observe
     trial_metrics=out;
     guint32 meta[6];
     out->status=OBS_MALFORMED;
-#ifdef LILT_ADMISSION_ONLY
+#if defined(LILT_ADMISSION_ONLY) || defined(LILT_SEALED_STILL)
     if(!compatible(*in)||!envelope(*in,buf)){out->status=OBS_UNPINNED;return;}
 #endif
     if(!in->count||in->count>MAX_ASSETS||in->bytes<sizeof meta)return;
@@ -229,7 +241,7 @@ void observe_transcript(const unsigned char *buf,const ObserverInput *in,Observe
     if(primary>in->bytes||!g_utf8_validate((const char *)buf,meta[2],NULL)||
        !g_utf8_validate((const char *)buf+meta[2]+meta[3],meta[4],NULL)||
        !g_utf8_validate((const char *)buf+meta[2]+meta[3]+meta[4],meta[5],NULL))return;
-#ifdef LILT_BUNDLE_FRAME
+#if defined(LILT_BUNDLE_FRAME) && !defined(LILT_SEALED_STILL)
     Catalog catalog={.next=buf+(primary-sizeof meta),.left=in->bytes-primary,.remaining=in->count-1};
 #else
     if(primary!=in->bytes)return;
@@ -242,7 +254,7 @@ void observe_transcript(const unsigned char *buf,const ObserverInput *in,Observe
     out->status=OBS_UNPINNED;
 #if defined(LILT_PINNED_PAINT) || defined(LILT_PINNED_SESSION)
     if(!fixture)return;
-#elif defined(LILT_WATCH_METADATA)
+#elif defined(LILT_WATCH_METADATA) || defined(LILT_SEALED_STILL)
     if(strcmp(url,INERT_PAGE))return;
 #elif defined(LILT_OFFLINE_SURFACE)
     if(strcmp(url,"https://lilt.invalid/manual"))return;
@@ -256,7 +268,11 @@ void observe_transcript(const unsigned char *buf,const ObserverInput *in,Observe
     unsigned why=document_issue(d,&r);
     if(!why&&(fixture?!classic_document(d,&r):!entry_policy(policy,NULL)))why=9;
     if(why){out->marker=fixture?0:why;goto done;}
-#ifdef LILT_SCAN_FRAME
+#ifdef LILT_SEALED_STILL
+    out->status=still_frame(d,meta[5])?OBS_OK:OBS_REJECTED;
+done:
+    (void)0;
+#elif defined(LILT_SCAN_FRAME)
     discover(d,policy,out);
 done:
 #else

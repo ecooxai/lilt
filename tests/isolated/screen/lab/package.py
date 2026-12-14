@@ -3,14 +3,16 @@
 from pathlib import Path
 import sys,subprocess,os,stat,hashlib,json
 offline=sys.argv[1:2]==['--offline']
-files=sys.argv[2:] if offline else sys.argv[1:]
-root=Path('build/isolated')/('presenter' if offline else 'capsule')
+still=sys.argv[1:2]==['--still']
+files=sys.argv[2:] if offline or still else sys.argv[1:]
+root=Path('build/isolated')/('still' if still else 'presenter' if offline else 'capsule')
 root.mkdir(mode=0o700,parents=True,exist_ok=True)
 if root.is_symlink() or (root.stat().st_mode&0o077) or root.stat().st_uid!=os.geteuid():
     raise ValueError('unsafe package directory')
 binaries=('lilt-lab-view','lilt-origins','lilt-guest','lilt-bridge','clean',
           'lilt-screen-clock','lilt-screen-player','lilt-progress','lilt-media')
 if offline:binaries=('lilt-screen-viewer','lilt-composed','clean')
+if still:binaries=('lilt-screen-viewer','lilt-still-guest','clean')
 if tuple(Path(x).name for x in files)!=binaries:raise ValueError('unexpected archive member')
 def regular(p):
     st=p.stat()
@@ -29,7 +31,7 @@ for x in files:
     digest=hashlib.sha256(out.read_bytes()).hexdigest()
     if digest!=hashlib.sha256(p.read_bytes()).hexdigest():raise ValueError('copy mismatch')
     rows.append('    {"'+p.name+'","'+digest+'"}')
-image=root/('lilt-composed' if offline else 'lilt-guest')
+image=root/('lilt-still-guest' if still else 'lilt-composed' if offline else 'lilt-guest')
 libs=subprocess.run(['/usr/bin/ldd',str(image)],env={'PATH':'/usr/bin:/bin'},stdout=subprocess.PIPE,
                     stderr=subprocess.DEVNULL,text=True,check=True,timeout=3).stdout
 paths=set()
@@ -44,5 +46,5 @@ for line in libs.splitlines():
 if not 2<len(paths)<250:raise ValueError('unexpected VM dependencies')
 text='static const Image images[]={\n'+',\n'.join(rows)+'\n};\n'
 text+='static const char *const libs[]={\n'+',\n'.join(json.dumps(x) for x in sorted(paths))+'\n};\n'
-(Path('build/isolated/screen')/('presenter.h' if offline else 'package.h')).write_text(text)
+(Path('build/isolated/screen')/('still.h' if still else 'presenter.h' if offline else 'package.h')).write_text(text)
 print('private package:',len(rows),'binary peers,',len(paths),'verified system-library binds')

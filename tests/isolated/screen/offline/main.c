@@ -76,6 +76,13 @@ static int paint(Presentation *s){
         CHECK(header(v,rec(id,FRAME,i,SW,SH,SS,SN))&&offer(v,s->frames[i],SN));
         CHECK(expect(v,rec(id,PAINTED,i,SW,SH,SS,SN)));
         printf("PAINT %u %u\n",m.a,i);
+#ifdef LILT_SEALED_STILL
+        /* Host-computed commitment to the painted RGB for a private
+         * readback comparison, never a digest of the response envelope. */
+        g_autofree char *rgb=g_compute_checksum_for_data(G_CHECKSUM_SHA256,s->frames[i],SN);
+        CHECK(rgb!=NULL);
+        printf("RGB %s\n",rgb);
+#endif
         /* Only for observable presentation. Not a loading time or frame rate. */
         g_usleep(DISPLAY_DUE_US);
     }

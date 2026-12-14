@@ -159,3 +159,51 @@ metadata is not a script execution result; a missing asset is not a
 policy rejection. A measured layout is not a visible or complete webpage,
 let alone evidence of playback. Do not replay arbitrary content, enable
 asset fetching or forward this decision to a viewer.
+
+### One-frame, no-runtime channel
+
+This is a **different package** from the .invalid presenter above.
+An input is exactly one v5 envelope labeled with the one declared watch
+address. The checker does not assign or rewrite the URL. There is no
+script VM or HTTP client in either binary. The program, CI fixtures and
+regression command do not request a site. Supplying any real input
+requires an independent one-off review: the diagnostic result of the
+geometry checker is not such authorization.
+
+Build as above, including admission.mk, and add
+`-f tests/isolated/screen/offline/still.mk` with target `lilt-still`.
+Under the same resource monitor, run the synthetic-only command
+`/usr/bin/python3 -B -O tests/isolated/screen/offline/still.py` with
+X11/Wayland display variables unset. It creates and tears down a private
+Xvfb; it never shares the normal desktop.
+
+- The supervisor and guest constrain the input to the fixed URL, status
+  200, zero redirects, UTF-8 HTML, CSP and a 2 MiB envelope payload.
+  No other responses can be supplied. The guest verifies byte identity
+  and the same origin, document, base and policy boundaries. Recognized
+  style directives still apply; over-budget CSP, styles, state declarations,
+  font limits and truncation cause refusal. An external URL in a tag
+  confers **no** request permission, regardless of its CSP.
+- Nothing is dispatched: neither blocking, module, inline, deferred,
+  event handler, state block, manifest, CSS import nor media. There is
+  no active script, cookie jar, event dispatch, form submission,
+  navigation, credential or video playback. The all-zero activity
+  counters do not imply the markup contains no script, input or media tags.
+  Text, selectors and CSS layout remain bounded approximations, not full
+  Chromium semantics. The checker cannot turn itself into an active page.
+- Handshake, executable identity, namespace separation and the existing
+  process budgets apply. Exactly one RGB24 frame of 800 × 600 × 3 bytes
+  may be committed. The parent requires zero interactive counters,
+  the frame header and length, matching end record, EOF and an exited
+  guest before launching the pixel-only viewer. It checks the native
+  paint acknowledgement. The test reads the **window**, not the display,
+  and verifies its raw RGB hash against the host's commitment to the
+  transferred pixels. The result is a still, not a proof of interactions.
+  A page consisting entirely of a placeholder or blank background must
+  still be reported as such.
+- Synthetic tests compare a script-free page to an identical page with
+  40 inline tags, an inert state and eight external script tags; check
+  layout coordinates, a second palette, and effective policy intersections;
+  and verify fail-closed denial with no window. Reports in `tmp/still94`
+  contain synthetic window proofs only. Do not feed site data, query
+  parameters or source text into a log.

@@ -61,7 +61,7 @@ def shutdown(p,boxes,ids,expected):
     # subreaper can inherit that exact PID. All identities must be gone.
     for pid in ids:host.gone(pid)
     return dict(processes=len(ids),subreaped=reaped,already_gone=len(ids)-2*boxes-reaped)
-def test(name,buf,count=0,errors=0,refuse=0,check=None):
+def test(name,buf,count=0,errors=0,refuse=0,check=None,*,still=False):
     require(not alive(),'leftover surface')
     env={x:os.environ[x] for x in ('DISPLAY','XAUTHORITY')}
     start=host.now()
@@ -90,6 +90,10 @@ def test(name,buf,count=0,errors=0,refuse=0,check=None):
                     require(xid in (None,window),'surface changed')
                     xid=window
                     img,meta=picture(name,xid,i)
+                    if still:
+                        require(info=='COMMITTED 0 0 0 0 1 0 0 0','unexpected still state')
+                        require(line(p)=='RGB '+meta['rgb'],'native RGB readback differs from sealed frame')
+                        meta['matched_source_rgb']=True
                     if check:check(img,i,meta,metadata)
                     captures.append(meta)
                 metadata.update(shutdown(p,2,ids,'REAPED '+str(n)))
@@ -102,7 +106,8 @@ def test(name,buf,count=0,errors=0,refuse=0,check=None):
             if p.poll() is None:p.terminate();p.wait(timeout=2)
     require(not alive(),'window leak')
     print(name,refuse,len(captures),metadata,flush=True)
-    return dict(name=name,input_sha256=sha(buf),bytes=len(buf),began=start,ended=host.now(),
+    source={} if still else dict(input_sha256=sha(buf),bytes=len(buf))
+    return dict(name=name,**source,began=start,ended=host.now(),
                 rc=refuse,mapped=bool(captures),closed=True,frames=captures,**metadata)
 def pixels(img,coords):
     return ['#'+bytes(img.getpixel(pt)).hex() for pt in coords]
