@@ -1001,6 +1001,138 @@
       "pacific": "2026-12-14 10:00:05 PST",
       "elapsed_seconds": 32278,
       "elapsed": "08:57:58"
+    },
+    {
+      "commit": "033f221a10e1296d68dad88fcd1f215652709d07",
+      "score": 66,
+      "title": "Distinguish script authorization and web API errors",
+      "proof": "Anonymous isolated entry catalog and numeric diagnostic vocabulary; applies applicable policy layers without returning source, raw exception strings, stack frames or sensitive URLs. See evidence/diagnostics/20261214-isolated-entry/diagnostic.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 18:04:56 UTC",
+      "pacific": "2026-12-14 10:04:56 PST",
+      "elapsed_seconds": 32569,
+      "elapsed": "09:02:49"
+    },
+    {
+      "commit": "1f22d64834a4623e3105ed2f3bc07c8e219e1fcc",
+      "score": 66,
+      "title": "Verify ordinary desktop rendering with no GPU",
+      "proof": "Private Xvfb/namespace no-device check under automatic selection, explicit GPU request and --cpu. Each mapped Lilt window painted the expected 96 blue and 80 salmon rows. 15 GUI transition controls. This checks normal Cairo fallback, not WebGPU. See tests/cpu_only.sh.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 18:05:26 UTC",
+      "pacific": "2026-12-14 10:05:26 PST",
+      "elapsed_seconds": 32599,
+      "elapsed": "09:03:19"
+    },
+    {
+      "commit": "b9c00241973bb8f24fd538fabd26ea7e28fd6f1b",
+      "score": 66,
+      "title": "Observe navigation milestones in the browser runtime",
+      "proof": "10 local document timing controls; monotonic timestamps and lifecycle events. Anonymous signed-out YouTube dispatch diagnostic only: evidence/diagnostics/20261214-isolated-entry/timing.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 18:08:33 UTC",
+      "pacific": "2026-12-14 10:08:33 PST",
+      "elapsed_seconds": 32786,
+      "elapsed": "09:06:26"
+    },
+    {
+      "commit": "a5dae94fadc1c926fcb0f2e3095d1c739987a871",
+      "score": 66,
+      "title": "Walk and filter the live DOM",
+      "proof": "20 local TreeWalker, NodeIterator, NodeFilter and mutation-order controls. The earlier missing traversal API was resolved, but an undefined prototype was still observed in dispatch 7. No player or real search results. See evidence/diagnostics/20261214-isolated-entry/walker.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 18:16:38 UTC",
+      "pacific": "2026-12-14 10:16:38 PST",
+      "elapsed_seconds": 33271,
+      "elapsed": "09:14:31"
+    },
+    {
+      "commit": "baad0b0ea4995f549774d7d479892da339e3be70",
+      "score": 66,
+      "title": "Validate hardware and software Vulkan paths",
+      "proof": "Pinned C wgpu-native ABI, real Tesla T4 and explicit Mesa software adapter. 180 changing 640×360 frames per adapter and isolated command checks including cancellation. 3.03 s combined monitored native exercise, sampled peak 65 MiB PSS; not JS or a browsing speed result. Details: gpu/README.md.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 18:18:08 UTC",
+      "pacific": "2026-12-14 10:18:08 PST",
+      "elapsed_seconds": 33361,
+      "elapsed": "09:16:01"
+    },
+    {
+      "commit": "646ece53accde762cb9f3830d6029264e5b6c52c",
+      "score": 66,
+      "title": "Retain standards baselines and refresh three-tab preview",
+      "proof": "29-stage desktop gate in evidence/standards/walk64.json. 189.84 s summed wall, 516.91 MiB maximum sampled tree PSS, no flags. Dedicated :100 mapped build c37b25986220. YouTube, ChatGPT and Google opened script-free and returned HTTP 200, not verified interactions.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 18:23:02 UTC",
+      "pacific": "2026-12-14 10:23:02 PST",
+      "elapsed_seconds": 33655,
+      "elapsed": "09:20:55"
+    },
+    {
+      "commit": "0bd8539e1bdfbd7f57763cb3f0a2ef8ccdc11e1e",
+      "score": 66,
+      "title": "Exercise browser-owned asynchronous XHR and cancellation",
+      "proof": "12 local XHR cases, 620 controlled private HTTP/TLS documents and production negatives. 18:24 UTC anonymous watch 46 scripts and 3 reported errors; search 38 and 2, still no player or proven results. Private-only transport remains unavailable to public scripts. See evidence/diagnostics/20261214-isolated-entry/xhr.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 18:25:48 UTC",
+      "pacific": "2026-12-14 10:25:48 PST",
+      "elapsed_seconds": 33821,
+      "elapsed": "09:23:41"
+    },
+    {
+      "commit": "00ea67fcce6f198bf04dcf7342bb8835448da733",
+      "score": 67,
+      "title": "Paint a scripted WebGPU canvas through isolated Vulkan and Cairo",
+      "proof": "9/9 local panel captures and 518,400 inspected pixels across T4, Mesa and no-adapter paths. Two real adapters each painted a 16,080-pixel interpolated triangle, a clear, and a recovery triangle after 38 validation checks. Exact WGSL profile, one submission. Not a general WebGPU implementation. Details: evidence/standards/webgpu66.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 18:29:42 UTC",
+      "pacific": "2026-12-14 10:29:42 PST",
+      "elapsed_seconds": 34055,
+      "elapsed": "09:27:35"
+    },
+    {
+      "commit": "c3248c636e736c1000448638ced5a74b332947e1",
+      "score": 67,
+      "title": "Refine bounded prototype diagnostics",
+      "proof": "20 isolation and 14 delivery controls before the paired anonymous trial. The undefined prototype owner remained unidentified; no origin privileges were added. See evidence/diagnostics/20261214-isolated-entry/receivers.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 18:33:04 UTC",
+      "pacific": "2026-12-14 10:33:04 PST",
+      "elapsed_seconds": 34257,
+      "elapsed": "09:30:57"
+    },
+    {
+      "commit": "f4cafa7feec20cea5a25f5cff7530c3340553d4d",
+      "score": 67,
+      "title": "Share browser interfaces across the DOM prototype chain",
+      "proof": "18 project constructor/prototype controls plus 620 private-origin HTTP/TLS documents. Watch 46/46 admitted scripts dispatched and search 37/37, DOM mutation commit on each. 3/2 faults. Neither video nor actual search results verified. See evidence/diagnostics/20261214-isolated-entry/interfaces.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 18:36:20 UTC",
+      "pacific": "2026-12-14 10:36:20 PST",
+      "elapsed_seconds": 34453,
+      "elapsed": "09:34:13"
+    },
+    {
+      "commit": "834558a1e8711c43a3bfebe190b94e3459336394",
+      "score": 67,
+      "title": "Exercise the reserved window.parent name",
+      "proof": "The full desktop gate caught a test that incorrectly treated <section id=parent> as the global window.parent. Resolve the original section by ID, retain the clone cycle expectation and verify the built-in in the same document. Targeted bridge, mutation, custom element, template, shadow and constructor tests passed.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 18:39:11 UTC",
+      "pacific": "2026-12-14 10:39:11 PST",
+      "elapsed_seconds": 34624,
+      "elapsed": "09:37:04"
+    },
+    {
+      "commit": "d209bf9c49ed12d3273c9630601debe0319a92a8",
+      "score": 67,
+      "title": "Verify shared DOM changes and refresh the three-tab preview",
+      "proof": "32 independent Linux stages passed (184.59 s cumulative, 498.21 MiB peak sampled process-tree PSS, no resource flags). Same exact previous positive IDs retained across the 19 selected paired standards cohorts, no timeouts. 9 local WebGPU screenshots; 27 requests/16 media parts/13 states/5 synthetic frames through the scaled GTK controller. Dedicated :100 three-tab preview SHA a0bca8884647, verified by mapped owner and HTTP 200 for YouTube, ChatGPT, Google, scripts off. None of those live workflows verified. See evidence/standards/dom67r.json.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 18:45:19 UTC",
+      "pacific": "2026-12-14 10:45:19 PST",
+      "elapsed_seconds": 34992,
+      "elapsed": "09:43:12"
     }
   ],
   "visuals": [
@@ -1471,6 +1603,42 @@
       "elapsed_seconds": 28319,
       "elapsed": "07:51:59",
       "sha256": "3497defe3d81833df1129aafbeccd18a7813e3b7e8b8cfb6c47cf9a595dbbaf6"
+    },
+    {
+      "title": "Local WebGPU · No adapter",
+      "description": "No driver supplied: requestAdapter returned null, no draw, existing matte intact. Private synthetic Lilt screenshot.",
+      "file": "diagnostics/20261214-webgpu/none-0.png",
+      "checkpoint": "00ea67f",
+      "captured": "2026-12-14T18:27:27.058169+00:00",
+      "utc": "2026-12-14 18:27:27 UTC",
+      "pacific": "2026-12-14 10:27:27 PST",
+      "elapsed_seconds": 33920,
+      "elapsed": "09:25:20",
+      "sha256": "96be6ec519df09b4f94e19115bb2a67d824a58cd364668ca87d5fbeef5e7d335"
+    },
+    {
+      "title": "Local WebGPU · Mesa software",
+      "description": "Lilt local JS submits one validated triangle; actual Vulkan readback composited by Cairo. Restricted profile only. No site content.",
+      "file": "diagnostics/20261214-webgpu/lavapipe-0.png",
+      "checkpoint": "00ea67f",
+      "captured": "2026-12-14T18:27:27.333170+00:00",
+      "utc": "2026-12-14 18:27:27 UTC",
+      "pacific": "2026-12-14 10:27:27 PST",
+      "elapsed_seconds": 33920,
+      "elapsed": "09:25:20",
+      "sha256": "bfecccd2e375ea97a95ced657111a1e22733ea1175f5f073b8dfd229a5cd249c"
+    },
+    {
+      "title": "Local WebGPU · Tesla T4",
+      "description": "Lilt local JS submits one validated triangle; actual Vulkan readback composited by Cairo. Restricted profile only. No site content.",
+      "file": "diagnostics/20261214-webgpu/vulkan-0.png",
+      "checkpoint": "00ea67f",
+      "captured": "2026-12-14T18:27:28.473176+00:00",
+      "utc": "2026-12-14 18:27:28 UTC",
+      "pacific": "2026-12-14 10:27:28 PST",
+      "elapsed_seconds": 33921,
+      "elapsed": "09:25:21",
+      "sha256": "7f52cb75058f892ed24f2bcbc9c51895a519fc5f7c38e9b6e4efd8721801d9bd"
     }
   ],
   "firsts": {

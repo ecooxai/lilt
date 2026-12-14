@@ -237,6 +237,27 @@ for these checks. Keep the ordinary :100 preview script-free during development.
   reviews ahead of each expansion of the remote trial. Never patch around a
   site's requirements.
 
+### 2026-12-14 · shared APIs and anonymous entry replay
+
+The disposable, ordinary HTTPS watch/search replay now has navigation timing,
+tree traversal, XHR construction, and shared Window / Document / Element
+prototypes. A separate private synthetic build checks XHR state, abort, reuse
+and delivery. **The anonymous renderer cannot send these GETs.** A missing
+property diagnostic is a hint only; never infer a permission, universal
+compatibility or functional outcome from it. As of the [18:36 UTC diagnostic](../evidence/diagnostics/20261214-isolated-entry/interfaces.json),
+the first reported error on both routes was an undefined prototype during
+script 7; the receiver was not established. Host denial of one script resource
+per route outside the asset grammar is separately recorded. No challenge
+bypass, signed endpoints or public requests issued by JavaScript.
+
+Before any interactive player trial, establish the script owner and resolve
+the missing standard API. Then validate ordinary parser-owned and dynamic
+resource lifecycles on controlled pages; authorize only resources permitted
+by origin, effective policy and response metadata. Media requests require a
+bounded, independently reviewed broker and a clear playback policy. A genuine
+search result or advancing public player will need actual rendered evidence,
+not just a count of elements or a committed frame.
+
 ## Real-site milestones (priority order, all pending)
 
 - **YouTube:** in addition to the above, working script loading, media element and

@@ -271,5 +271,26 @@
     "file": "diagnostics/20261214-components/component-blue.png",
     "checkpoint": "5b805ba",
     "captured": "2026-12-14T16:54:06.511362+00:00"
+  },
+  {
+    "title": "Local WebGPU · No adapter",
+    "description": "No driver supplied: requestAdapter returned null, no draw, existing matte intact. Private synthetic Lilt screenshot.",
+    "file": "diagnostics/20261214-webgpu/none-0.png",
+    "checkpoint": "00ea67f",
+    "captured": "2026-12-14T18:27:27.058169+00:00"
+  },
+  {
+    "title": "Local WebGPU · Mesa software",
+    "description": "Lilt local JS submits one validated triangle; actual Vulkan readback composited by Cairo. Restricted profile only. No site content.",
+    "file": "diagnostics/20261214-webgpu/lavapipe-0.png",
+    "checkpoint": "00ea67f",
+    "captured": "2026-12-14T18:27:27.333170+00:00"
+  },
+  {
+    "title": "Local WebGPU · Tesla T4",
+    "description": "Lilt local JS submits one validated triangle; actual Vulkan readback composited by Cairo. Restricted profile only. No site content.",
+    "file": "diagnostics/20261214-webgpu/vulkan-0.png",
+    "checkpoint": "00ea67f",
+    "captured": "2026-12-14T18:27:28.473176+00:00"
   }
 ]

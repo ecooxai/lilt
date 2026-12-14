@@ -1,0 +1,159 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "helpers": {
+    "support/assert-node.js": [
+      "dom/traversal/support/assert-node.js",
+      "f0acc4e2b3b9b154a586126d25889c727c2b2f4118478d9359016255ce771096"
+    ],
+    "../constants.js": [
+      "dom/constants.js",
+      "d234258f5a4a56afb58094e08e53a079f30a8e2f2932531b0f9cd873918e7777"
+    ]
+  },
+  "scripts": [
+    {
+      "name": "factory",
+      "n": 5,
+      "file": "dom/nodes/Document-createTreeWalker.html",
+      "sha256": "12885fbbc80b1d1e35815b925eacb50ae5cc5cfcb2b047a62b3ba53f1409826d",
+      "lines": []
+    },
+    {
+      "name": "iterator",
+      "n": 6,
+      "file": "dom/traversal/NodeIterator.html",
+      "sha256": "094238200df2af6cc7fad30325bfeb5d41a8e6c94648d4c8e7676b685774a204",
+      "lines": [
+        [
+          1,
+          7
+        ],
+        [
+          9,
+          71
+        ],
+        [
+          215,
+          215
+        ]
+      ]
+    },
+    {
+      "name": "remove",
+      "n": 2,
+      "file": "dom/traversal/NodeIterator-removal.html",
+      "sha256": "f2094e37a4fc61156a788c9c4c4904082c1656972cffcc7831a8e7a2c1b7fd38",
+      "lines": [
+        [
+          1,
+          7
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          98,
+          178
+        ]
+      ]
+    },
+    {
+      "name": "during",
+      "n": 4,
+      "file": "dom/traversal/NodeIterator-removal-during-filtering.html",
+      "sha256": "df919a487b2b594859523019ee248939d5401383c32c2e6401619b536688a163",
+      "lines": []
+    },
+    {
+      "name": "accept",
+      "n": 14,
+      "file": "dom/traversal/TreeWalker-acceptNode-filter.html",
+      "sha256": "e30b0c4908136a4a6367e36fa80ea8fa1b7662df00b734816aa7c4f03eb0633c",
+      "lines": []
+    },
+    {
+      "name": "basic",
+      "n": 6,
+      "file": "dom/traversal/TreeWalker-basic.html",
+      "sha256": "5af8226112ff607bada1179fc8257aa6365c62229a05cd535003308c5f6c7f8d",
+      "lines": []
+    },
+    {
+      "name": "current",
+      "n": 4,
+      "file": "dom/traversal/TreeWalker-currentNode.html",
+      "sha256": "6c248d24e55e35ced42d1d85a56e67a1fe4e2201ec23facd2ce0eca053fcf7e7",
+      "lines": []
+    },
+    {
+      "name": "last-reject",
+      "n": 1,
+      "file": "dom/traversal/TreeWalker-previousNodeLastChildReject.html",
+      "sha256": "0f3da53e98c7697a0a7ef7a7b43195d7c4d882474457846a6ea6eda0cd17e399",
+      "lines": []
+    },
+    {
+      "name": "last-skip",
+      "n": 1,
+      "file": "dom/traversal/TreeWalker-previousSiblingLastChildSkip.html",
+      "sha256": "82413df438ed2c02e331920e9212285868d8373643551aa0fbd93c999f50b6bc",
+      "lines": []
+    },
+    {
+      "name": "reject",
+      "n": 6,
+      "file": "dom/traversal/TreeWalker-traversal-reject.html",
+      "sha256": "0f80f1de2b3af7b02bae1e45ad6b0fa499d86308039527671d4ce9109b97a2e1",
+      "lines": []
+    },
+    {
+      "name": "most",
+      "n": 2,
+      "file": "dom/traversal/TreeWalker-traversal-skip-most.html",
+      "sha256": "fa727a2e69735bdd9d92b3241431d5f4acb861174f176680f29bcb72b6dae7ff",
+      "lines": []
+    },
+    {
+      "name": "skip",
+      "n": 6,
+      "file": "dom/traversal/TreeWalker-traversal-skip.html",
+      "sha256": "6f8f7a182afa8d090528e3fdfc05f106dfd9801b09861b4386fd8a1633fba11a",
+      "lines": []
+    },
+    {
+      "name": "outside",
+      "n": 1,
+      "file": "dom/traversal/TreeWalker-walking-outside-a-tree.html",
+      "sha256": "1b5af5f42844795e8b69080bd781424df522af266060207f471b303071b8c33e",
+      "lines": []
+    },
+    {
+      "name": "recursion",
+      "n": 1,
+      "file": "dom/traversal/TreeWalker.html",
+      "sha256": "626168b6f17da54bf424cb0c5c3826e94a45f9d1bb33aca0e9341e1cefb8a470",
+      "lines": [
+        [
+          1,
+          7
+        ],
+        [
+          9,
+          38
+        ],
+        [
+          324,
+          324
+        ]
+      ]
+    },
+    {
+      "name": "constants",
+      "n": 2,
+      "file": "dom/traversal/NodeFilter-constants.html",
+      "sha256": "cd6c9df1f40321d99fa6506ae8271d5416e2cf2e901f0e7900c5365d9b826449",
+      "lines": []
+    }
+  ]
+}

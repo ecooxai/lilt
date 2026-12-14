@@ -544,5 +544,77 @@
     66,
     "Verify desktop metadata and restart the three-tab preview",
     "All 19 selected standards comparisons remained at the previous baseline, including strict 42/42 shadow, 53/65 directly asserted mutation, and 57/64 media. The Linux parallel smoke took 46.284 s wall, 126.092 CPU s, 581.49 MiB peak sampled tree PSS, +5.259 MiB artifact delta. No resource flags. Mapped dedicated :100 preview c03b762081d0 with YouTube, ChatGPT and Google, each HTTP 200 and scripts off; not evidence of working applications. Details: evidence/standards/live61.json."
+  ],
+  [
+    "033f221",
+    66,
+    "Distinguish script authorization and web API errors",
+    "Anonymous isolated entry catalog and numeric diagnostic vocabulary; applies applicable policy layers without returning source, raw exception strings, stack frames or sensitive URLs. See evidence/diagnostics/20261214-isolated-entry/diagnostic.json."
+  ],
+  [
+    "1f22d64",
+    66,
+    "Verify ordinary desktop rendering with no GPU",
+    "Private Xvfb/namespace no-device check under automatic selection, explicit GPU request and --cpu. Each mapped Lilt window painted the expected 96 blue and 80 salmon rows. 15 GUI transition controls. This checks normal Cairo fallback, not WebGPU. See tests/cpu_only.sh."
+  ],
+  [
+    "b9c0024",
+    66,
+    "Observe navigation milestones in the browser runtime",
+    "10 local document timing controls; monotonic timestamps and lifecycle events. Anonymous signed-out YouTube dispatch diagnostic only: evidence/diagnostics/20261214-isolated-entry/timing.json."
+  ],
+  [
+    "a5dae94",
+    66,
+    "Walk and filter the live DOM",
+    "20 local TreeWalker, NodeIterator, NodeFilter and mutation-order controls. The earlier missing traversal API was resolved, but an undefined prototype was still observed in dispatch 7. No player or real search results. See evidence/diagnostics/20261214-isolated-entry/walker.json."
+  ],
+  [
+    "baad0b0",
+    66,
+    "Validate hardware and software Vulkan paths",
+    "Pinned C wgpu-native ABI, real Tesla T4 and explicit Mesa software adapter. 180 changing 640×360 frames per adapter and isolated command checks including cancellation. 3.03 s combined monitored native exercise, sampled peak 65 MiB PSS; not JS or a browsing speed result. Details: gpu/README.md."
+  ],
+  [
+    "646ece5",
+    66,
+    "Retain standards baselines and refresh three-tab preview",
+    "29-stage desktop gate in evidence/standards/walk64.json. 189.84 s summed wall, 516.91 MiB maximum sampled tree PSS, no flags. Dedicated :100 mapped build c37b25986220. YouTube, ChatGPT and Google opened script-free and returned HTTP 200, not verified interactions."
+  ],
+  [
+    "0bd8539",
+    66,
+    "Exercise browser-owned asynchronous XHR and cancellation",
+    "12 local XHR cases, 620 controlled private HTTP/TLS documents and production negatives. 18:24 UTC anonymous watch 46 scripts and 3 reported errors; search 38 and 2, still no player or proven results. Private-only transport remains unavailable to public scripts. See evidence/diagnostics/20261214-isolated-entry/xhr.json."
+  ],
+  [
+    "00ea67f",
+    67,
+    "Paint a scripted WebGPU canvas through isolated Vulkan and Cairo",
+    "9/9 local panel captures and 518,400 inspected pixels across T4, Mesa and no-adapter paths. Two real adapters each painted a 16,080-pixel interpolated triangle, a clear, and a recovery triangle after 38 validation checks. Exact WGSL profile, one submission. Not a general WebGPU implementation. Details: evidence/standards/webgpu66.json."
+  ],
+  [
+    "c3248c6",
+    67,
+    "Refine bounded prototype diagnostics",
+    "20 isolation and 14 delivery controls before the paired anonymous trial. The undefined prototype owner remained unidentified; no origin privileges were added. See evidence/diagnostics/20261214-isolated-entry/receivers.json."
+  ],
+  [
+    "f4cafa7",
+    67,
+    "Share browser interfaces across the DOM prototype chain",
+    "18 project constructor/prototype controls plus 620 private-origin HTTP/TLS documents. Watch 46/46 admitted scripts dispatched and search 37/37, DOM mutation commit on each. 3/2 faults. Neither video nor actual search results verified. See evidence/diagnostics/20261214-isolated-entry/interfaces.json."
+  ],
+  [
+    "834558a",
+    67,
+    "Exercise the reserved window.parent name",
+    "The full desktop gate caught a test that incorrectly treated <section id=parent> as the global window.parent. Resolve the original section by ID, retain the clone cycle expectation and verify the built-in in the same document. Targeted bridge, mutation, custom element, template, shadow and constructor tests passed."
+  ],
+  [
+    "d209bf9",
+    67,
+    "Verify shared DOM changes and refresh the three-tab preview",
+    "32 independent Linux stages passed (184.59 s cumulative, 498.21 MiB peak sampled process-tree PSS, no resource flags). Same exact previous positive IDs retained across the 19 selected paired standards cohorts, no timeouts. 9 local WebGPU screenshots; 27 requests/16 media parts/13 states/5 synthetic frames through the scaled GTK controller. Dedicated :100 three-tab preview SHA a0bca8884647, verified by mapped owner and HTTP 200 for YouTube, ChatGPT, Google, scripts off. None of those live workflows verified. See evidence/standards/dom67r.json."
   ]
 ]

@@ -51,6 +51,15 @@ status bar shows the active backend. Layout, text shaping, rasterization and GTK
 controls remain CPU-side. This is **not** a GPU-accelerated rendering pipeline
 throughout. Offscreen screenshots use the same page engine with a CPU surface.
 
+[The separate WebGPU experiment](tests/webgpu/README.md) exercises a fixed
+local page with an actual navigator.gpu call, adapter/device promises, bounded
+commands and Lilt canvas readback through [wgpu-native](gpu/README.md).
+Tesla T4 and software Mesa Vulkan pass the same triangle, clear and validation
+checks; a missing adapter returns null and leaves the CPU-drawn page intact.
+This test-only feature supports one exact shader and one submission, not
+general WebGPU. Normal CPU browsing works with no GPU devices, no dedicated
+software Vulkan adapter and no GL display extension (tests/cpu_only.sh).
+
 The dedicated preview, **not normal startup**, opens the three requested
 sites in order using --preview-sites: YouTube, ChatGPT and Google. Their
 static responses are not working web applications. On WTDLA, after a
@@ -352,8 +361,11 @@ is distinct from website compatibility. Private test-only builds can run
 scripts, declared module graphs and bounded fetch trials against two synthetic
 loopback origins. This includes credential-free cross-origin GET with
 explicit per-hop origin checks, restrictive CSP intersection and invalid
-grant rejection. No preflight, credential forwarding or general XHR
-support is implied. An additional private GTK test checks the complete path
+grant rejection. The private test target also supports bounded anonymous
+XMLHttpRequest GETs using the same host transport, with response metadata,
+ready-state transitions, abort and reuse. No preflight, credential forwarding
+or general XHR support is implied. These private requests are not available
+inside the separate anonymous site observer. An additional private GTK test checks the complete path
 from two generated HTTPS pages through signed scripts, same-origin GETs,
 separate track assembly, replay, frame colors and a dummy audio sink.
 The MP4 page loads its pieces immediately; the WebM page requests them
@@ -402,6 +414,12 @@ streaming downloader, adaptive bitrate selection, or unrestricted JS.
 Lilt-only/neither results by case rather than pooling unrelated samples.
 
 ## Verification
+
+The [paired report](evidence/standards/dom67r.json) records a monitored Linux
+gate. Read each selected cohort independently, including overlapping raw,
+strict, inconclusive and timeout outcomes. A separate [traversal comparison](tools/wpt-walk/README.md)
+covers 61 selected TreeWalker / NodeIterator checks. The constructor,
+navigation timing and scripted WebGPU checks are custom, not WPT.
 
     mkdir -p tmp
     export NO_AT_BRIDGE=1

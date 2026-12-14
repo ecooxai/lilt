@@ -561,18 +561,35 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   Mapped dedicated :100 preview c03b762081d0 with YouTube, ChatGPT and
   Google, each HTTP 200 and scripts off; not evidence of working
   applications. Details: evidence/standards/live61.json.
+- 033f221 66/100: Distinguish script authorization and web API errors.
+- 1f22d64 66/100: Verify ordinary desktop rendering with no GPU.
+- b9c0024 66/100: Observe navigation milestones in the browser runtime.
+- a5dae94 66/100: Walk and filter the live DOM.
+- baad0b0 66/100: Validate hardware and software Vulkan paths.
+- 646ece5 66/100: Retain standards baselines and refresh three-tab preview.
+- 0bd8539 66/100: Exercise browser-owned asynchronous XHR and cancellation.
+- 00ea67f 67/100: Paint a scripted WebGPU canvas through isolated Vulkan and Cairo.
+- c3248c6 67/100: Refine bounded prototype diagnostics.
+- f4cafa7 67/100: Share browser interfaces across the DOM prototype chain.
+- 834558a 67/100: Exercise the reserved window.parent name.
+- d209bf9 67/100: Verify shared DOM changes and refresh the three-tab preview.
 
 ## Next priorities
 
-1. Prioritize reusable browser capabilities that enable real YouTube playback,
-   then ChatGPT exchange, Google search, TikTok, and X in that order. Track
-   WPT along the way. See docs/REMOTE_JS_GATES.md; static titles are not
-   interactivity. No scraping, bypassing access gates, or credential import.
-2. Move the controlled workload toward streaming and standard script APIs.
-   Do not confuse a private test runner, finite streams, or a completely
-   buffered synthetic clip with public or adaptive network playback.
-3. Extend networking and script policy coverage with isolated tests. No
-   public remote script flag. Maintain input revocation and resource checks.
-4. Preserve originals and three separate safe Lilt captures for each verified
-   real workflow. Mac runtime still offline, Android unverified. Continue on
-   WTDLA with Linux :100 preview, all interaction tests in private displays.
+1. YouTube first. Anonymous entry/BOM diagnostics are explicitly opt-in,
+   in a disconnected namespace. Only an allowlisted HTTPS acquisition
+   broker fetches documents and eligible resources. No full application,
+   search, Play, network media, or rendered public player yet. Resolve the
+   initial browser API faults before widening any transport. Preserve CSP
+   and the disposable boundary. No login or access-control bypass.
+2. Coordinate the independent C V8 JS runtime integration after equivalent
+   private GTK, WebGPU, isolation and paired test acceptance. Keep CPU
+   startup even with no adapter. GPU fixtures are restricted laboratory
+   draw checks, not general WebGPU. WebGL2 follows WebGPU.
+3. Track ordinary ChatGPT chat, Google search, TikTok and X after YouTube.
+   Preserve UTC/Pacific timestamps plus three safe original Lilt captures
+   for each first successful YouTube, ChatGPT and Google workflow.
+4. Current regular preview is the dedicated display :100, no remote scripts.
+   Never replace it before a monitored clean gate. Test interactions only in
+   fresh private displays. Current implementation verified on Linux x86-64;
+   Mac runtime remains offline, Android unverified. No public push.
