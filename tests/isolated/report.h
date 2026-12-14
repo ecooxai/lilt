@@ -7,6 +7,9 @@
  * from page content. Stack, bytes, positions and exception text never leave
  * the disconnected process. Inspect native data, not JS accessors. */
 static unsigned trial_current_program;
+#ifdef LILT_LOOKUP
+#include "lookup.h"
+#endif
 static const char *const diagnostic_names[]={
 #include "apis.inc"
 };
@@ -150,6 +153,12 @@ static void entry_report(JSContext *c,JSValueConst exception,const char *message
             }
         }
     }
+#ifdef LILT_LOOKUP
+    if(code==25&&prototype){
+        unsigned standard=missing_standard();
+        if(standard){api=standard;frame=4;}
+    }
+#endif
     if(!slot){
         trial_metrics->issue_index=trial_metrics->attempted;
         trial_metrics->issue_kind=code;

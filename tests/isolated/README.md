@@ -55,3 +55,22 @@ a readable /proc on the host and the normal Lilt build dependencies.
 A separately authorized `--live` adds one public watch/search pair, not global browser
 settings. Inspect the numeric-only result in tmp/isolated-{page,bundle}.json. A completed realm
 can still have errors, lack its dependencies or fail validated mutation commit.
+
+### Paired missing-interface diagnostic
+
+`make -f Makefile -f tests/observer/build.mk -f tests/isolated/build.mk -f tests/isolated/lookup.mk lookup`
+builds a separate, disconnected Linux QuickJS probe. The ordinary browser and
+entry VM are unchanged. Run `/usr/bin/python3 -B -O tests/isolated/lookup.py`
+inside the normal resource monitor for offline verification. Entry access
+requires the same explicit opt-in as bundle.py.
+
+The probe sees a **closed vocabulary** of standard, capitalized globals. If
+such a property is absent on the global object within six property lookups
+before an undefined prototype receiver, the bounded report may suggest a
+correlation. This is not a diagnosis; earlier assignments, private objects
+and accessors returning undefined need not trigger a hint. The ordinary
+and counter-only realms must agree on all phase totals and the reported
+issue order for the identical immutable bytes. Neither raw strings nor a
+property trace leave the process. The corpus includes positive, accessor,
+unrecognized-name, intervening-read and present-constructor controls in
+addition to the normal isolation and manifest acceptance checks.

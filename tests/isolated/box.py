@@ -55,7 +55,8 @@ def verify(pid,binary,digest):
 
 def probe(binary,cmd,digest,payload,timeout=4.5):
     scan=binary.name=='lilt-scan'
-    bundle=binary.name=='lilt-bundle'
+    lookups=binary.name=='lilt-lookup'
+    bundle=binary.name=='lilt-bundle' or lookups
     v2=binary.name=='lilt-page' or scan or bundle
     expected_ready=(iso.READY[0],3 if scan else 2,iso.READY[2],64) if v2 else iso.READY
     if bundle:expected_ready=(iso.READY[0],5,12*1024*1024,96)
@@ -96,7 +97,8 @@ def probe(binary,cmd,digest,payload,timeout=4.5):
                 for field in answer[16:]:
                     if not field:ended=True;continue
                     step,why,api,frame=(field>>s & 255 for s in (0,8,16,24))
-                    require(not ended and last<=step<=started and 1<=why<=63 and api<=240 and frame<=3,'issue vocabulary')
+                    label=(frame<=3 and api<=240) or (lookups and frame==4 and 1<=api<=96 and why==25)
+                    require(not ended and last<=step<=started and 1<=why<=63 and label,'issue vocabulary')
                     if not last:require((step,why)==(idx,kind))
                     last=step
                 require(bool(answer[16])==bool(kind))

@@ -114,7 +114,7 @@ def tests(cmd,scmd,fixed):
     print('PASS',len(cases),'isolated delivery cases; checked delivery and bounded numeric diagnosis',flush=True)
     require(fixed==pin())
     return raw,cases
-def trial(which,cmd,scmd,fixed):
+def trial(which,cmd,scmd,fixed,compare=None):
     started=time.monotonic()
     due=started+22.0
     require(fixed==pin())
@@ -135,7 +135,9 @@ def trial(which,cmd,scmd,fixed):
     print(which,'HTTPS bodies',len(resources),'response record sizes',[len(x) for x in resources],flush=True)
     blob=final(doc,resources)
     before=time.monotonic()
-    rc,n,accepted,missing,denied,faults,phase,called,idx,kind,changes,videos,links,stop,nodes,*diagnostic=probe(BINARY,cmd,fixed[BINARY.name],blob)
+    result=probe(BINARY,cmd,fixed[BINARY.name],blob)
+    if compare is not None:compare(which,blob,result)
+    rc,n,accepted,missing,denied,faults,phase,called,idx,kind,changes,videos,links,stop,nodes,*diagnostic=result
     require(not (phase&2) or (phase&1))
     require(not (phase&4) or ((phase&3)==3))
     require(fixed==pin())
