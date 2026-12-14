@@ -37,5 +37,5 @@ with ThreadingHTTPServer(("127.0.0.1",0),Handler) as server:
     server.shutdown()
 assert not p.returncode,(p.returncode,seen)
 assert seen==["/","/results?q=C%2B%2B+%2F+%CE%B1&format=film&cc=yes&mode=search&source=lilt","/",
-"/fixture.mp4","/results?q=second&format=all&source=lilt","/search?q=C+programming"],seen
-print(f"12 GUI states, 6 verified requests (no video preload), {time.monotonic()-start:.3f}s")
+"/fixture.mp4","/fixture.mp4","/results?q=second&format=all&source=lilt","/search?q=C+programming"],seen
+print(f"18 GUI states, 7 verified requests (no video preload), {time.monotonic()-start:.3f}s")

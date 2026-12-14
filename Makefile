@@ -5,7 +5,7 @@ SYS_LIBS := $(shell pkg-config --libs $(PKGS))
 CPPFLAGS += -I. $(SYS_CFLAGS)
 CFLAGS ?= -std=c11 -O2 -g -Wall -Wextra -Wpedantic
 LDLIBS += $(SYS_LIBS) -lm -pthread
-ENGINE = src/record.c src/controls.c src/identity.c src/compositor.c src/scripts.c src/dom.c src/net.c src/style.c src/render.c src/home.c
+ENGINE = src/stream.c src/record.c src/controls.c src/identity.c src/compositor.c src/scripts.c src/dom.c src/net.c src/style.c src/render.c src/home.c
 MEDIA = $(wildcard media/*.c)
 ifneq ($(MEDIA),)
 CPPFLAGS += -DLILT_MEDIA
@@ -94,6 +94,7 @@ smoke: test-build
 	sh media/tests/run.sh
 	sh media/tests/player.sh
 	sh media/tests/player-audio.sh
+	sh media/tests/inline-video.sh
 	/usr/bin/python3 tests/controls_loopback.py
 build/preview-test: tests/preview.c src/browser.c $(APP_SUPPORT) src/lilt.h
 	@mkdir -p build

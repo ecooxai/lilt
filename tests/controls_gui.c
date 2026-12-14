@@ -29,6 +29,26 @@ static gboolean playback(void){
     }
     g_list_free(win);return yes;
 }
+static void verify_frame(Tab *t,int channel,const char *file){
+    g_assert_nonnull(t->stream);g_assert_nonnull(t->movie);
+    int w=gtk_widget_get_allocated_width(t->view),h=gtk_widget_get_allocated_height(t->view);
+    cairo_surface_t *surface=cairo_image_surface_create(CAIRO_FORMAT_RGB24,w,h);
+    cairo_t *cr=cairo_create(surface);
+    page_draw(t,cr,w,h);cairo_destroy(cr);cairo_surface_flush(surface);
+    int x=(t->movie->x+t->movie->w*.5)*t->zoom;
+    int y=(t->movie->y+t->movie->h*.5-gtk_adjustment_get_value(t->scroll))*t->zoom;
+    g_assert_cmpint(x,>=,0);g_assert_cmpint(x,<,w);g_assert_cmpint(y,>=,0);g_assert_cmpint(y,<,h);
+    const guint32 *row=(const guint32 *)(cairo_image_surface_get_data(surface)+y*cairo_image_surface_get_stride(surface));
+    guint rgb=row[x]&0xffffff;
+    for(int i=0;i<3;i++){
+        guint v=(rgb>>(8*i))&255;
+        if(channel==i)g_assert_cmpuint(v,>,200);else g_assert_cmpuint(v,<,30);
+    }
+    g_assert_cmpint(cairo_surface_write_to_png(surface,file),==,CAIRO_STATUS_SUCCESS);
+    cairo_surface_destroy(surface);
+    g_print("Visible frame %"G_GINT64_FORMAT" us RGB #%06x\n",stream_position(t->stream),rgb);
+}
+static gint64 paused_at;
 static gboolean drive(gpointer unused){
     (void)unused;
     GList *wins=gtk_window_list_toplevels();App *a=NULL;
@@ -49,7 +69,10 @@ static gboolean drive(gpointer unused){
     if(++ticks>180){g_printerr("Timeout: %d\n",phase);gtk_main_quit();return G_SOURCE_REMOVE;}
     if(!a)return G_SOURCE_CONTINUE;
     Tab *t=current(a);if(!t||t->cancel||!t->cache||!t->doc)return G_SOURCE_CONTINUE;
-    if(phase==8&&!playback())return G_SOURCE_CONTINUE;
+    if((phase==8&&stream_position(t->stream)<120000)||
+       (phase==11&&stream_position(t->stream)<2000000)||
+       (phase==12&&stream_position(t->stream)<5000000)||
+       (phase==14&&!playback()))return G_SOURCE_CONTINUE;
     g_print("controls %d: %s\n",phase,t->doc->title);
     switch(phase++){
     case 0:
@@ -67,14 +90,40 @@ static gboolean drive(gpointer unused){
     case 6:g_assert_cmpint(t->doc->controls->len,==,6);choose(t,2);choose(t,4);
         g_assert_false(field_checked(g_ptr_array_index(t->doc->controls,2)));break;
     case 7:choose(t,5);break;
-    case 8:shortcut(a,GDK_KEY_plus,GDK_CONTROL_MASK);break;
-    case 9:choose(t,0);g_assert_true(GTK_IS_ENTRY(t->editor));
+    case 8:
+        g_assert_true(stream_playing(t->stream));
+        verify_frame(t,2,"tmp/video-red.png");
+        shortcut(a,GDK_KEY_space,0);paused_at=stream_position(t->stream);
+        g_assert_false(stream_playing(t->stream));break;
+    case 9:g_assert_cmpint(stream_position(t->stream),==,paused_at);
+        shortcut(a,GDK_KEY_space,0);g_assert_true(stream_playing(t->stream));break;
+    case 10:{
+        Node *n=t->movie;
+        g_assert_cmpint(stream_position(t->stream),>,paused_at);
+        GdkEventButton e={.button=1,.x=(n->x+130+(n->w-195)*.42)*t->zoom,
+            .y=(n->y+n->h-16-gtk_adjustment_get_value(t->scroll))*t->zoom};
+        g_assert_true(click(t->view,&e,t));break;
+    }
+    case 11:verify_frame(t,0,"tmp/video-blue.png");shortcut(a,GDK_KEY_Right,0);break;
+    case 12:
+        verify_frame(t,1,"tmp/video-green.png");
+        stream_seek(t->stream,0);g_assert_true(stream_playing(t->stream));
+        shortcut(a,GDK_KEY_t,GDK_CONTROL_MASK);g_assert_false(stream_playing(t->stream));
+        gtk_notebook_set_current_page(GTK_NOTEBOOK(a->book),0);break;
+    case 13:{
+        Node *n=t->movie;g_assert_nonnull(n);
+        GdkEventButton e={.button=1,.state=GDK_SHIFT_MASK,.x=(n->x+20)*t->zoom,
+            .y=(n->y+20-gtk_adjustment_get_value(t->scroll))*t->zoom};
+        g_assert_true(click(t->view,&e,t));g_assert_null(t->stream);break;
+    }
+    case 14:shortcut(a,GDK_KEY_plus,GDK_CONTROL_MASK);break;
+    case 15:choose(t,0);g_assert_true(GTK_IS_ENTRY(t->editor));
         gtk_entry_set_text(GTK_ENTRY(t->editor),"second");g_signal_emit_by_name(t->editor,"activate");break;
-    case 10:g_assert_cmpstr(t->doc->title,==,"Submission received");choose(t,0);
+    case 16:g_assert_cmpstr(t->doc->title,==,"Submission received");choose(t,0);
         g_assert_true(GTK_IS_TEXT_VIEW(t->editor));
         gtk_text_buffer_set_text(gtk_text_view_get_buffer(GTK_TEXT_VIEW(t->editor)),"C programming",-1);
         shortcut(a,GDK_KEY_Return,GDK_CONTROL_MASK);break;
-    case 11:g_assert_cmpstr(t->doc->title,==,"Multiline received");
+    case 17:g_assert_cmpstr(t->doc->title,==,"Multiline received");
         g_assert_true(g_str_has_suffix(t->doc->url,"/search?q=C+programming"));passed=TRUE;
         gtk_widget_destroy(a->window);return G_SOURCE_REMOVE;
     }

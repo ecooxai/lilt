@@ -9,6 +9,7 @@
 #ifdef LILT_MEDIA
 #include "media/media.h"
 #include "media/player.h"
+#include "stream.h"
 #endif
 
 typedef struct {
@@ -35,6 +36,10 @@ typedef struct {
     cairo_surface_t *cache;
     GCancellable *cancel,*clip;
     Recorder *record;
+#ifdef LILT_MEDIA
+    Stream *stream;
+    Node *movie;
+#endif
     gboolean closed,hot;
     int refs,opening;
 } Tab;
@@ -55,6 +60,12 @@ static void unref_tab(Tab *t){
 }
 static void dismiss_field(Tab *t);
 static void cancel_clip(Tab *t){
+#ifdef LILT_MEDIA
+    if(t->stream){
+        stream_close(t->stream);t->stream=NULL;t->movie=NULL;
+        if(!t->closed){t->redraw=TRUE;gtk_widget_queue_draw(t->view);}
+    }
+#endif
     if(t->clip)g_cancellable_cancel(t->clip);
     g_clear_object(&t->clip);
 }
@@ -191,6 +202,12 @@ static void page_draw(Tab *t,cairo_t *cr,int width,int height){
     cairo_save(cr);cairo_scale(cr,t->zoom,t->zoom);
     cairo_set_source_surface(cr,t->cache,0,-gtk_adjustment_get_value(t->scroll));
     cairo_paint(cr);
+#ifdef LILT_MEDIA
+    if(t->stream&&t->movie){
+        Node *n=t->movie;
+        stream_paint(t->stream,cr,n->x,n->y-gtk_adjustment_get_value(t->scroll),n->w,n->h);
+    }
+#endif
     if(t->focused&&!t->editor){
         Node *node=t->focused;
         cairo_set_source_rgb(cr,.04,.48,.37);cairo_set_line_width(cr,2.0);
@@ -364,9 +381,20 @@ static void start_edit(Tab *t,Node *n){
     status(t,field_readonly(n)?"Read-only":kind==FIELD_AREA?"Editing · Ctrl+Enter submits · Esc returns":"Editing · Esc returns to the page");
 }
 #ifdef LILT_MEDIA
-typedef struct {char *owner,*url;} Clip;
+typedef struct {char *owner,*url;Node *node;gboolean popup;LiltVideo *opened;} Clip;
+static void stream_changed(gpointer data,const char *message){
+    Tab *t=data;
+    if(t->closed||!t->app->alive)return;
+    if(message)status(t,message);
+    t->redraw=TRUE;
+    Node *n=t->movie;
+    if(!n||t->view!=t->cpu)gtk_widget_queue_draw(t->view);
+    else gtk_widget_queue_draw_area(t->view,(int)floor(n->x*t->zoom)-3,
+        (int)floor((n->y-gtk_adjustment_get_value(t->scroll))*t->zoom)-3,
+        (int)ceil(n->w*t->zoom)+6,(int)ceil(n->h*t->zoom)+6);
+}
 static void drop_clip(gpointer ptr){
-    Clip *clip=ptr;g_free(clip->owner);g_free(clip->url);g_free(clip);
+    Clip *clip=ptr;lilt_video_free(clip->opened);g_free(clip->owner);g_free(clip->url);g_free(clip);
 }
 static void read_clip(GTask *task,gpointer source,gpointer data,GCancellable *cancel){
     (void)source;Clip *clip=data;GError *error=NULL;
@@ -374,6 +402,10 @@ static void read_clip(GTask *task,gpointer source,gpointer data,GCancellable *ca
     g_main_context_push_thread_default(io);
     ua_begin();Response *r=fetch_clip(clip->owner,clip->url,cancel,&error);ua_end();
     g_main_context_pop_thread_default(io);g_main_context_unref(io);
+    if(r&&!clip->popup&&!g_cancellable_is_cancelled(cancel)){
+        clip->opened=lilt_video_open(r->body,r->mime,&error);
+        if(!clip->opened){free_response(r);r=NULL;}
+    }
     if(r)g_task_return_pointer(task,r,(GDestroyNotify)free_response);
     else if(error)g_task_return_error(task,error);
     else g_task_return_new_error(task,G_IO_ERROR,G_IO_ERROR_FAILED,"Could not load this clip.");
@@ -383,18 +415,24 @@ static void clip_ready(GObject *source,GAsyncResult *result,gpointer ptr){
     if(!t->closed&&t->clip==g_task_get_cancellable(task)){
         GError *error=NULL;Response *r=g_task_propagate_pointer(task,&error);
         g_clear_object(&t->clip);
-        if(r&&current(t->app)==t&&lilt_player_open_bytes(GTK_WINDOW(t->app->window),r->body,r->mime,&error))
+        Clip *clip=g_task_get_task_data(task);
+        if(r&&current(t->app)==t&&clip->opened){
+            t->movie=clip->node;
+            t->stream=stream_new(g_steal_pointer(&clip->opened),stream_changed,t);
+            status(t,"Starting inline playback…");
+        }else if(r&&current(t->app)==t&&clip->popup&&lilt_player_open_bytes(GTK_WINDOW(t->app->window),r->body,r->mime,&error))
             status(t,"Local video opened");
         else status(t,error?error->message:"Playback cancelled");
         g_clear_error(&error);free_response(r);
     }
     unref_tab(t);
 }
-static void play_clip(Tab *t,Node *n){
+static void play_clip(Tab *t,Node *n,gboolean popup){
+    if(!popup&&t->stream&&n==t->movie){stream_toggle(t->stream);return;}
     GError *error=NULL;char *url=video_target(t->doc,n,&error);
     if(!url){status(t,error?error->message:"No source.");g_clear_error(&error);return;}
     cancel_clip(t);
-    Clip *clip=g_new0(Clip,1);clip->owner=g_strdup(t->doc->url);clip->url=url;
+    Clip *clip=g_new0(Clip,1);clip->owner=g_strdup(t->doc->url);clip->url=url;clip->node=n;clip->popup=popup;
     t->refs++;t->clip=g_cancellable_new();
     GTask *task=g_task_new(NULL,t->clip,clip_ready,t);
     g_task_set_task_data(task,clip,drop_clip);
@@ -409,7 +447,7 @@ static void activate_field(Tab *t,Node *n){
     case FIELD_SUBMIT:submit_field(t,n);return;
     case FIELD_RESET:field_reset(t->doc,n);break;
 #ifdef LILT_MEDIA
-    case FIELD_VIDEO:play_clip(t,n);return;
+    case FIELD_VIDEO:play_clip(t,n,FALSE);return;
 #endif
     default:return;
     }
@@ -460,6 +498,20 @@ static gboolean click(GtkWidget *view,GdkEventButton *e,gpointer ptr){
     Node *control=control_at(t,e->x,e->y);
     dismiss_field(t);t->focused=control;t->redraw=TRUE;gtk_widget_queue_draw(t->view);
     if(control){
+#ifdef LILT_MEDIA
+        if(field_kind(control)==FIELD_VIDEO&&!field_disabled(control)){
+            gboolean popout=e->button==2||(e->state&GDK_SHIFT_MASK);
+            if(popout){play_clip(t,control,TRUE);return TRUE;}
+            if(t->stream&&t->movie==control&&control->w>230&&control->h>=55&&stream_duration(t->stream)>0){
+                double dx=e->x/t->zoom-control->x;
+                double dy=e->y/t->zoom+gtk_adjustment_get_value(t->scroll)-control->y;
+                if(dx>=130&&dx<=control->w-65&&dy>=control->h-28){
+                    double fraction=(dx-130)/(control->w-195);
+                    stream_seek(t->stream,(gint64)(stream_duration(t->stream)*fraction));return TRUE;
+                }
+            }
+        }
+#endif
         if(e->button==1)activate_field(t,control);
         return TRUE;
     }
@@ -594,6 +646,12 @@ static void switched(GtkNotebook *book,GtkWidget *panel,guint pos,gpointer data)
     (void)book;(void)pos;App *a=data;
     Tab *t=g_object_get_data(G_OBJECT(panel),"tab");
     if(a->recording&&(!t||t->record!=a->recording))record_stop(a->recording);
+#ifdef LILT_MEDIA
+    for(int i=0;i<gtk_notebook_get_n_pages(book);i++){
+        Tab *other=g_object_get_data(G_OBJECT(gtk_notebook_get_nth_page(book,i)),"tab");
+        if(other&&other!=t&&other->stream)stream_pause(other->stream);
+    }
+#endif
     if(t&&a->alive)sync_tab(t);
 }
 static void open_input(Tab *t,const char *url){
@@ -720,6 +778,9 @@ static gboolean keys(GtkWidget *widget,GdkEventKey *e,gpointer data){
     }
     if(k==GDK_KEY_Escape){
         if(t->editor||t->focused){dismiss_field(t);t->focused=NULL;t->redraw=TRUE;gtk_widget_queue_draw(t->view);gtk_widget_grab_focus(t->view);status(t,t->message);return TRUE;}
+#ifdef LILT_MEDIA
+        if(t->stream){cancel_clip(t);status(t,"Stopped video");return TRUE;}
+#endif
         if(t->clip){cancel_clip(t);status(t,"Stopped");return TRUE;}
         if(t->cancel){cancel_tab(t);g_free(t->message);t->message=g_strdup("Stopped");}
         sync_tab(t);gtk_widget_grab_focus(t->view);return TRUE;
@@ -735,6 +796,11 @@ static gboolean keys(GtkWidget *widget,GdkEventKey *e,gpointer data){
         }
         return FALSE;
     }
+#ifdef LILT_MEDIA
+    if(t->stream&&t->focused==t->movie&&(k==GDK_KEY_Left||k==GDK_KEY_Right)){
+        stream_seek(t->stream,stream_position(t->stream)+(k==GDK_KEY_Left?-5000000:5000000));return TRUE;
+    }
+#endif
     if(t->focused&&(k==GDK_KEY_space||k==GDK_KEY_Return||k==GDK_KEY_KP_Enter)){
         activate_field(t,t->focused);return TRUE;
     }
