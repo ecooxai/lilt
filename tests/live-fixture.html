@@ -1,0 +1,27 @@
+<!doctype html>
+<title>Small counter</title>
+<section id="box"></section>
+<button type="button" id="go">Count</button>
+<button type="button" id="hang">Budget check</button>
+<script>
+(() => {
+  const box = document.getElementById("box");
+  const neverAttached = document.createElement("div");
+  let label, count = 0;
+  document.getElementById("go").onclick = () => {
+    if (!label) {
+      label = document.createElement("p");
+      label.id = "label";
+      box.append(label);
+    }
+    count++;
+    label.textContent = String(count);
+    label.setAttribute("data-value", count);
+    document.title = "Count " + count;
+  };
+  document.getElementById("hang").onclick = () => {
+    document.title = "Not a valid commit";
+    while (true) {}
+  };
+})();
+</script>

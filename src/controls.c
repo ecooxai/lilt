@@ -15,6 +15,7 @@ Field field_kind(const Node *n){
     const char *type=attr(n,"type");
     if(eq(type,"submit")||(tag(n,"button")&&!*type))return FIELD_SUBMIT;
     if(eq(type,"reset"))return FIELD_RESET;
+    if(eq(type,"button")&&n->scriptable)return FIELD_BUTTON;
     if(tag(n,"button"))return FIELD_UNSUPPORTED;
     if(eq(type,"radio"))return FIELD_RADIO;
     if(eq(type,"checkbox"))return FIELD_CHECK;
@@ -71,9 +72,9 @@ const char *field_value(const Node *n){
 char *field_label(const Node *n){
     Field f=field_kind(n);const char *text="";
     if(f==FIELD_TEXT||f==FIELD_AREA)text=*field_value(n)?field_value(n):attr(n,"placeholder");
-    else if(f==FIELD_SUBMIT||f==FIELD_RESET||f==FIELD_UNSUPPORTED){
+    else if(f==FIELD_SUBMIT||f==FIELD_RESET||f==FIELD_BUTTON||f==FIELD_UNSUPPORTED){
         text=tag(n,"button")?first_text(n):f==FIELD_UNSUPPORTED?"":field_value(n);
-        if(!*text)text=f==FIELD_SUBMIT?"Submit":f==FIELD_RESET?"Reset":"Unavailable";
+        if(!*text)text=f==FIELD_SUBMIT?"Submit":f==FIELD_RESET?"Reset":f==FIELD_BUTTON?"Button":"Unavailable";
     }else if(f==FIELD_SELECT){const Node *k=option(n);if(k)text=first_text(k);}
     else if(f==FIELD_VIDEO)text="Play video";
     else if(tag(n,"option"))text=first_text(n);
@@ -138,7 +139,7 @@ char *form_target(Document *d,Node *which,GError **err){
     GString *out=g_string_new(base);g_string_append_c(out,'?');gboolean first=TRUE;
     for(guint i=0;i<d->nodes->len;i++){
         Node *n=g_ptr_array_index(d->nodes,i);Field f=field_kind(n);
-        if(!f||f==FIELD_VIDEO||f==FIELD_RESET||(f==FIELD_SUBMIT&&n!=which)||form_of(n)!=form)continue;
+        if(!f||f==FIELD_VIDEO||f==FIELD_BUTTON||f==FIELD_RESET||(f==FIELD_SUBMIT&&n!=which)||form_of(n)!=form)continue;
         if(field_has(n,"form")||f==FIELD_UNSUPPORTED){
             if(*attr(n,"name")&&!field_has(n,"disabled")){
                 g_string_free(out,TRUE);g_free(base);return problem(err,"This form uses unsupported controls. No data sent.");

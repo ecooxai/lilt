@@ -3,7 +3,7 @@
 #include "lilt.h"
 typedef enum {
     FIELD_NONE,FIELD_TEXT,FIELD_AREA,FIELD_CHECK,FIELD_RADIO,FIELD_SUBMIT,FIELD_RESET,
-    FIELD_SELECT,FIELD_HIDDEN,FIELD_UNSUPPORTED,FIELD_VIDEO
+    FIELD_SELECT,FIELD_HIDDEN,FIELD_UNSUPPORTED,FIELD_VIDEO,FIELD_BUTTON
 } Field;
 Field field_kind(const Node *n);
 Node *field_at(Document *doc,double x,double y);

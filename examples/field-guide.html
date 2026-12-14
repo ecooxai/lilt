@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Field Atlas</title>
+<style>
+body { margin:0; color:#1b3737; background:#f5f4ef; font-family:sans-serif }
+main { max-width:780px; margin:38px auto; padding:0 28px }
+header { color:#204446; margin-bottom:24px; font-size:14px; font-weight:bold }
+header b { color:#a55b33 }
+section { padding:38px; border-radius:22px; background:linear-gradient(110deg,#103945,#217874) }
+section.redwood { background:linear-gradient(110deg,#153825,#667c48) }
+section.desert { background:linear-gradient(110deg,#783a28,#c5793a) }
+section p { color:#f0f9ed; margin:0; font-size:18px; line-height:28px }
+section h1 { font-size:50px; color:#fffdee; margin:19px 0 14px; font-family:serif; font-weight:normal }
+section small { color:#e2f8cd; font-size:13px; font-weight:bold }
+section.desert small { color:#ffefba }
+nav { margin:20px 0 32px }
+button { font-family:sans-serif; font-size:16px; font-weight:bold; height:39px; border-radius:12px }
+article { padding-top:23px; border-top:1px solid #c4d2c7; margin-bottom:26px }
+article h2 { margin:0 0 9px; font-size:21px }
+article p { font-size:16px; color:#526e6c; margin:0; line-height:24px }
+footer { font-size:13px; color:#607f77; margin-top:12px }
+</style>
+</head>
+<body>
+<main>
+<header><b>✳</b> &nbsp; F I E L D &nbsp; A T L A S &nbsp; &nbsp; / &nbsp; &nbsp; THE WEST COAST</header>
+<section id="panel">
+<small id="where">01 &nbsp; / &nbsp; 03 &nbsp; &nbsp; • &nbsp; &nbsp; OREGON</small>
+<h1 id="place">Tidal pools</h1>
+<p id="note">When the sea retreats, look in the basalt hollows. Anemones fold their tentacles in, keeping a pocket of salt water until the tide returns.</p>
+</section>
+<nav><button type="button" id="nextPlace">Next habitat →</button><button type="button" id="bookmark">Save this stop</button><button type="button" id="reset">Reset trip</button></nav>
+<article>
+<h2 id="count">Your field notes</h2>
+<p id="stops">Save a stop to build a list for your trip.</p>
+</article>
+<footer>Three habitats &nbsp; · &nbsp; A local, interactive page for the Lilt browser</footer>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const atlas = [
+    ["Tidal pools","OREGON","", $("note").textContent],
+    ["Redwood groves","CALIFORNIA","redwood",
+      "Look for a ring of young trees around a wide, hollow center. New trunks can rise from the roots of a redwood long after the old tree falls."],
+    ["High desert","NEVADA","desert",
+      "At first light, the shadows give the ridges away. Follow the dry washes with your eyes to see where a rare cloudburst carries the sand."]
+  ];
+  let pos = 0;
+  const notes = new Set();
+  function draw(){
+    const [title,state,color,detail] = atlas[pos];
+    $("panel").className = color;
+    $("place").textContent = title;
+    $("where").textContent = "0" + (pos+1) + "   /   03      •      " + state;
+    $("note").textContent = detail;
+    $("bookmark").textContent = notes.has(title) ? "Remove stop" : "Save this stop";
+    $("count").textContent = "Your field notes" + (notes.size ? "  ·  " + notes.size : "");
+    $("stops").textContent = notes.size ? [...notes].join("   →   ") : "Save a stop to build a list for your trip.";
+    document.title = title + " | Field Atlas";
+  }
+  $("nextPlace").addEventListener("click", () => { pos = (pos+1) % atlas.length; draw(); });
+  $("bookmark").addEventListener("click", () => {
+    const here = atlas[pos][0];
+    if(notes.has(here)) notes.delete(here); else notes.add(here);
+    queueMicrotask(draw);
+  });
+  $("reset").onclick = () => { pos=0; notes.clear(); draw(); };
+  draw();
+})();
+</script>
+</body>
+</html>

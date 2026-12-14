@@ -117,17 +117,32 @@ x86-64 or AArch64, with a syscall filter, a 16 MiB JS heap, address-space,
 execution-time and stack limits. A small validated message transfers text,
 class and style changes back to Lilt. This is not a security audit or a
 production sandbox. Inline classic scripts run on **explicitly enabled local
-files only**. The single load-time frame includes a small event system,
+files only**. The initial frame includes a small event system,
 bounded microtasks, class lists, basic attribute reflection, selector lists,
 combinators, a subset of relational selectors and an initial geometry snapshot.
 Selectors support escaped names, attribute flags and a bounded subset of
 :is, :not, :where, :has, :scope and :nth-child. This is **not** a live
-document: static list snapshots are arrays, attribute snapshots are not live
+general browser DOM: static list snapshots are arrays, attribute snapshots are not live
 NamedNodeMaps, and no full form or namespace semantics are promised.
 No remote execution, fetch, browser event loop, WebRTC, MSE, EME or DRM.
 
     make scripts
     ./build/lilt --enable-local-scripts examples/script.html
+    ./build/lilt --enable-local-scripts examples/field-guide.html
+
+In the Field Atlas fixture, click **Save this stop** and **Next habitat**.
+The GUI preserves one isolated local-file scripting realm across deliberate
+type=button clicks (also Tab + Enter/Space). Listener state, microtasks,
+class/text changes, document titles and safe dynamic nodes are committed only
+after validation. A worker receives no GTK resources, paths, network handles
+or raw keyboard events. Only the browser's private command pipe can be read;
+the snapshot output is size-bounded and IDs are matched to that tab's tree.
+Navigation drops the session. A timed-out handler leaves the last good frame
+visible. Each session has a 16 MiB JS heap, one CPU-second, a 15-minute wall
+deadline and at most 192 clicks. Entering another page starts over. This is
+not an unrestricted JS event loop; there are no remote scripts, network APIs,
+device permissions or automatic form submissions. Screenshot mode is still
+one-shot. The Linux-only helper cannot be enabled via a web page.
 
 GTK, GLib, Cairo, Pango, libsoup and libepoxy are external system libraries,
 not bundled browser engines. GTK, GLib, Pango and libsoup are LGPL libraries;
@@ -148,6 +163,7 @@ Node and shell files are external testing, fixture and build tools.
     sh media/tests/player-audio.sh
     SDL_AUDIODRIVER=dummy sh media/tests/stream-audio.sh
     /usr/bin/python3 tests/dom_script.py
+    make build/live-test && xvfb-run -a -n 110 ./build/live-test
     /usr/bin/python3 tools/wpt-dom/run.py --jobs 8
     make -j30 controls-check record-check
     LILT_JOBS=30 /usr/bin/python3 tools/wpt/run.py lilt --file

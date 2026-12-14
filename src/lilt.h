@@ -13,6 +13,7 @@
 #define LILT_MATCH_LIMIT 500u
 
 typedef struct Document Document;
+typedef struct ScriptSession ScriptSession;
 typedef struct {
     char *url, *mime, *refresh;
     GBytes *body;
@@ -44,6 +45,7 @@ typedef struct Node {
     struct Node *pseudo[4];
     gboolean own_color, own_font, own_family, first_used, line_used;
     int toggle;
+    gboolean scriptable;
     GHashTable *attr;
     struct Node *parent, *first, *last, *next, *prev;
     Style style;
@@ -53,6 +55,7 @@ typedef struct Node {
 typedef struct { char *selector,*body,*media; unsigned priority,order,pseudo,layer; Node *owner; gboolean enabled,expired; } Rule;
 typedef struct { double x,y,w,h; const char *href; } Link;
 struct Document {
+    ScriptSession *session;
     GPtrArray *nodes, *rules, *controls;
     GArray *links;
     GRegex *find_pattern;
@@ -94,5 +97,9 @@ int browser_preview(int argc,char **argv);
 extern const char *start_page;
 extern gboolean enable_local_scripts;
 void run_scripts(Document *doc,GCancellable *cancel);
+void run_gui_scripts(Document *doc,GCancellable *cancel);
+void scripts_close(Document *doc);
+gboolean scripts_click(Document *d,Node *which,GCancellable *cancel,GAsyncReadyCallback cb,gpointer data);
+gboolean scripts_finish(Document *d,GAsyncResult *res);
 #endif
 

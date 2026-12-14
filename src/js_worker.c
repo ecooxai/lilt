@@ -27,7 +27,7 @@ static int interrupt(JSRuntime *rt,void *opaque){
     if(clock_gettime(CLOCK_MONOTONIC,&now))return 1;
     return (now.tv_sec-start.tv_sec)*1000+(now.tv_nsec-start.tv_nsec)/1000000>180;
 }
-static int protect(void){
+static int protect(int interactive){
 #if defined(__x86_64__)
 #define LILT_ARCH AUDIT_ARCH_X86_64
 #elif defined(__aarch64__)
@@ -42,7 +42,19 @@ static int protect(void){
         BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,LILT_ARCH,1,0),
         BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_KILL_PROCESS),
         BPF_STMT(BPF_LD|BPF_W|BPF_ABS,offsetof(struct seccomp_data,nr)),
-        ALLOW(write),ALLOW(exit),ALLOW(exit_group),ALLOW(brk),ALLOW(mmap),ALLOW(munmap),
+        /* No general reading after isolation: interactive workers can only
+         * receive fixed commands through the parent's private stdin pipe. */
+        BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,__NR_read,0,4),
+        BPF_STMT(BPF_LD|BPF_W|BPF_ABS,offsetof(struct seccomp_data,args[0])),
+        BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,STDIN_FILENO,0,1),
+        BPF_STMT(BPF_RET|BPF_K,interactive?SECCOMP_RET_ALLOW:(SECCOMP_RET_ERRNO|EPERM)),
+        BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ERRNO|EPERM),
+        BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,__NR_write,0,4),
+        BPF_STMT(BPF_LD|BPF_W|BPF_ABS,offsetof(struct seccomp_data,args[0])),
+        BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,STDOUT_FILENO,0,1),
+        BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ALLOW),
+        BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ERRNO|EPERM),
+        ALLOW(exit),ALLOW(exit_group),ALLOW(brk),ALLOW(mmap),ALLOW(munmap),
         ALLOW(mremap),ALLOW(madvise),ALLOW(futex),ALLOW(clock_gettime),ALLOW(gettimeofday),
         ALLOW(rt_sigreturn),ALLOW(rt_sigprocmask),ALLOW(getrandom),
         BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ERRNO|EPERM)
@@ -293,7 +305,8 @@ static int emit_event(JSContext *c,JSRuntime *rt,JSValue global,JSValue doc,int 
     }
     return failed;
 }
-static int execute(JSContext *c,JSRuntime *rt){
+#include "dom_session.h"
+static int execute(JSContext *c,JSRuntime *rt,int interactive){
     JSValue global=JS_GetGlobalObject(c),doc=JS_NewObject(c);
     if(JS_IsException(doc))return -1;
     JS_SetPropertyStr(c,global,"document",JS_DupValue(c,doc));
@@ -324,16 +337,19 @@ static int execute(JSContext *c,JSRuntime *rt){
     if(!status){setstr(c,doc,"readyState","interactive");status=emit_event(c,rt,global,doc,1);}
     if(!status){setstr(c,doc,"readyState","complete");status=emit_event(c,rt,global,doc,2);}
     if(!status)status=collect(c,doc);
+    if(interactive&&!status)status=run_local_events(c,rt,doc,original);
     tree_finish(c);events_finish(c);
     for(unsigned i=0;i<page.count;i++){JS_FreeValue(c,token_lists[i]);JS_FreeValue(c,elements[i]);}
-    if(!status)compact_output(original);
+    if(!interactive&&!status)compact_output(original);
     JS_FreeValue(c,token_proto);
     JS_FreeValue(c,style_proto);JS_FreeValue(c,doc);JS_FreeValue(c,global);return status;
 }
-int main(void){
+int main(int argc,char **argv){
+    int interactive=argc==2&&!strcmp(argv[1],"--local-events");
+    if(argc!=1&&!interactive)return 2;
     const struct rlimit cpu={1,1},mem={96u*1024*1024,96u*1024*1024},core={0,0};
     if(setrlimit(RLIMIT_CPU,&cpu)||setrlimit(RLIMIT_AS,&mem)||setrlimit(RLIMIT_CORE,&core))return 9;
-    alarm(2);
+    alarm(interactive?900:2);
     if(transfer(&page,sizeof page,0)||page.abi!=SCRIPT_ABI||page.count>NODES||page.scripts>SCRIPT_LIMIT||page.offsets[0]!=0)return 2;
     for(unsigned i=0;i<page.scripts;i++)if(page.offsets[i+1]<=page.offsets[i]||page.offsets[i+1]>PROGRAM||
         page.code[page.offsets[i+1]-1]!=0)return 2;
@@ -347,10 +363,10 @@ int main(void){
     JS_SetCanBlock(rt,0);
     JS_SetMemoryLimit(rt,16u*1024*1024);JS_SetMaxStackSize(rt,384u*1024);
     JSContext *c=JS_NewContext(rt);if(!c)return 3;
-    if(clock_gettime(CLOCK_MONOTONIC,&start)||protect())return 9;
+    if(clock_gettime(CLOCK_MONOTONIC,&start)||protect(interactive))return 9;
     JS_SetInterruptHandler(rt,interrupt,NULL);
-    int status=execute(c,rt);
+    int status=execute(c,rt,interactive);
     JS_FreeContext(c);JS_FreeRuntime(rt);
     if(status)return 4;
-    return transfer(&page,sizeof page,1)?5:0;
+    return interactive?0:transfer(&page,sizeof page,1)?5:0;
 }

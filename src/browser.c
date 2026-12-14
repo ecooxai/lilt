@@ -38,7 +38,8 @@ typedef struct {
     double zoom;
     Document *doc;
     cairo_surface_t *cache;
-    GCancellable *cancel,*clip;
+    GCancellable *cancel,*clip,*script_io;
+    Node *actions[32];guint action_count;
     Recorder *record;
 #ifdef LILT_MEDIA
     Stream *stream;
@@ -81,6 +82,8 @@ static void stop_refresh(Tab *t){
 }
 static void cancel_tab(Tab *t){
     stop_refresh(t);
+    if(t->script_io)g_cancellable_cancel(t->script_io);
+    g_clear_object(&t->script_io);t->action_count=0;
     if(t->record)record_stop(t->record);
     cancel_clip(t);
     if(t->cancel)g_cancellable_cancel(t->cancel);
@@ -189,7 +192,7 @@ static void run_job(GTask *task,gpointer origin,gpointer data,GCancellable *canc
         if(j->doc){
             if(r->status==200)j->automatic_target=document_refresh(j->doc,r->refresh,&j->delay);
             if(!j->automatic_target||j->delay>0)load_resources(j->doc,cancel);
-            j->doc->viewport_w=j->width;j->doc->viewport_h=j->height;run_scripts(j->doc,cancel);
+            j->doc->viewport_w=j->width;j->doc->viewport_h=j->height;run_gui_scripts(j->doc,cancel);
         }
         free_response(r);
     }
@@ -540,11 +543,56 @@ static void play_clip(Tab *t,Node *n,gboolean popup){
     status(t,"Loading a local video…");g_task_run_in_thread(task,read_clip);g_object_unref(task);
 }
 #endif
+/* Dispatch only explicit local action buttons, never form submission.
+ * Serialize rapid clicks on one document. Navigation cancels outstanding I/O
+ * and drops queued node pointers before the current page is released. */
+static void send_action(Tab *t,Node *n);
+static void action_done(GObject *src,GAsyncResult *result,gpointer data){
+    (void)src;
+    Tab *t=data;
+    if(!t->closed&&t->script_io==g_task_get_cancellable(G_TASK(result))){
+        g_clear_object(&t->script_io);
+        gboolean ok=scripts_finish(t->doc,result);
+        if(!ok||!t->doc||!t->doc->session){
+            t->action_count=0;
+            status(t,ok?"Local event limit reached. Reload to resume.":"Local page script stopped. Reload to retry.");
+        }
+        if(ok&&t->doc){
+            const char *title=*t->doc->title?t->doc->title:t->url;
+            gtk_label_set_text(GTK_LABEL(t->caption),title);
+            if(current(t->app)==t){
+                char *caption=g_strdup_printf("%s  ·  Lilt",title);
+                gtk_window_set_title(GTK_WINDOW(t->app->window),caption);g_free(caption);
+                if(t->doc->session)status(t,t->message);
+            }
+        }
+        invalidate(t);gtk_widget_queue_draw(t->view);
+        if(t->action_count){
+            Node *next=t->actions[0];t->action_count--;
+            memmove(t->actions,t->actions+1,t->action_count*sizeof t->actions[0]);
+            send_action(t,next);
+        }
+    }
+    unref_tab(t);
+}
+static void send_action(Tab *t,Node *n){
+    if(t->script_io){
+        if(t->action_count<G_N_ELEMENTS(t->actions))t->actions[t->action_count++]=n;
+        else status(t,"Waiting for the previous button clicks…");
+        return;
+    }
+    t->script_io=g_cancellable_new();t->refs++;
+    if(!scripts_click(t->doc,n,t->script_io,action_done,t)){
+        t->action_count=0;g_clear_object(&t->script_io);
+        status(t,"No active script for this button.");unref_tab(t);
+    }
+}
 static void activate_field(Tab *t,Node *n){
     if(!n||field_disabled(n)){status(t,"This control is unavailable.");return;}
     switch(field_kind(n)){
     case FIELD_TEXT:case FIELD_AREA:case FIELD_SELECT:start_edit(t,n);return;
     case FIELD_CHECK:case FIELD_RADIO:field_toggle(t->doc,n);break;
+    case FIELD_BUTTON:send_action(t,n);return;
     case FIELD_SUBMIT:submit_field(t,n);return;
     case FIELD_RESET:field_reset(t->doc,n);break;
 #ifdef LILT_MEDIA

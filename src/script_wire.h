@@ -8,7 +8,9 @@ static inline int script_data_name(const char *key){
     for(const char *c=key;*c;c++)if(!((*c>='a'&&*c<='z')||(*c>='0'&&*c<='9')||*c=='-'||*c=='_'||*c=='.'))return 0;
     return 1;
 }
-#define SCRIPT_ABI 0x4c4c0005U
+#define SCRIPT_ABI 0x4c4c0006U
+enum { SCRIPT_CLICK=1, SCRIPT_ACTIONS=192 };
+typedef struct {uint32_t abi,sequence,target,event;} ScriptAction;
 #define ORIGINAL_ROOT UINT32_MAX
 #define DETACHED (UINT32_MAX-1)
 enum { NODES=256, PROGRAM=131072, SCRIPT_LIMIT=24, TITLE=1024, TEXT=2048, INLINE_CSS=1024 };

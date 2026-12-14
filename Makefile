@@ -40,7 +40,7 @@ gui-check: build/gui-test
 scripts: build/lilt-js
 build/deps/libqjs-core.a: tools/quickjs.sh
 	sh tools/quickjs.sh
-build/lilt-js: src/js_worker.c src/dom_tree.h src/dom_selector.h src/dom_attrs.h src/dom_events.h src/dom_tokens.h src/cssom.h src/script_wire.h build/deps/libqjs-core.a
+build/lilt-js: src/js_worker.c src/dom_session.h src/dom_tree.h src/dom_selector.h src/dom_attrs.h src/dom_events.h src/dom_tokens.h src/cssom.h src/script_wire.h build/deps/libqjs-core.a
 	$(CC) -O2 -Wall -std=c11 -isystem build/deps src/js_worker.c build/deps/libqjs-core.a -lm -lpthread -o $@
 
 build/gl-test: tests/gl.c $(APP_SUPPORT) src/lilt.h src/compositor.h
@@ -76,7 +76,10 @@ record-check: build/record-gui
 	@mkdir -p tmp
 	/usr/bin/python3 tests/record_page.py
 
-TEST_BINS := build/preview-test build/check build/gui-test build/gl-test build/ua-test build/controls build/controls-gui build/record-gui
+build/live-test: tests/live.c src/browser.c $(APP_SUPPORT) src/lilt.h
+	@mkdir -p build
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< $(APP_SUPPORT) $(LDLIBS) -o $@
+TEST_BINS := build/live-test build/preview-test build/check build/gui-test build/gl-test build/ua-test build/controls build/controls-gui build/record-gui
 -include $(TEST_BINS:=.d)
 .PHONY: test-build smoke
 test-build: all scripts $(TEST_BINS)
@@ -89,6 +92,7 @@ smoke: test-build
 	/usr/bin/python3 tests/check_ua.py
 	sh tests/script.sh
 	/usr/bin/python3 tests/dom_script.py
+	./build/live-test
 	./build/controls
 	/usr/bin/python3 tests/record_page.py
 	sh media/tests/run.sh

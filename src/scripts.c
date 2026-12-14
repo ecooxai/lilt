@@ -1,4 +1,10 @@
+#define _POSIX_C_SOURCE 200809L
 #include "lilt.h"
+#ifdef __linux__
+#include <signal.h>
+#include <errno.h>
+#include <pthread.h>
+#endif
 #include "identity.h"
 #include "script_wire.h"
 #include <string.h>
@@ -108,7 +114,7 @@ static gboolean allowed_name(const char *s){
     for(int i=0;names[i];i++)if(!strcmp(s,names[i]))return TRUE;
     return FALSE;
 }
-static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage *result){
+static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage *result,Node **published){
     if(result->abi!=SCRIPT_ABI||result->count<page->count||result->count>NODES||!valid(result->title,TITLE))return FALSE;
     Node *nodes[NODES]={NULL};
     guint order[NODES]={0},pending=0;
@@ -127,7 +133,8 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
         }
         if(i<page->count){
             if(n->index!=before->index||strcmp(before->name,n->name))return FALSE;
-            nodes[i]=g_ptr_array_index(doc->nodes,before->index);
+            if(!published[i])return FALSE;
+            nodes[i]=published[i];
         }else if(n->index!=ORIGINAL_ROOT||!allowed_name(n->name))return FALSE;
         if(i>=page->count||strcmp(n->text,before->text))bytes+=strlen(n->text);
         if(bytes>LILT_MAX_TEXT)return FALSE;
@@ -150,7 +157,11 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
         if(!target){
             nodes[i]=target=g_new0(Node,1);target->name=g_strdup(changed->name);g_ptr_array_add(doc->nodes,target);
         }
-        if(tag(target,"#text")){target->text=g_strdup(changed->text);continue;}
+        published[i]=target;
+        if(tag(target,"#text")){
+            if(!target->text||strcmp(target->text,changed->text)){g_free(target->text);target->text=g_strdup(changed->text);}
+            continue;
+        }
         if(strcmp(before->text,changed->text)){
             while(target->first)unlink_node(target->first);
             if(*changed->text){
@@ -196,13 +207,118 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
     doc->text_bytes=bytes;
     g_free(doc->title);doc->title=g_strdup(result->title);return TRUE;
 }
-void run_scripts(Document *doc,GCancellable *cancel){
+/* One optional local event worker per active, opted-in document. No process
+ * ever serves two navigations. Only GTK's main loop applies validated frames;
+ * I/O tasks hold the subprocess, not pointers into a document being freed. */
+struct ScriptSession {
+    GSubprocess *proc;
+    ScriptPage *before;
+    Node *published[NODES];
+    guint sequence;
+};
+typedef struct {
+    ScriptAction action;
+    ScriptPage *frame;
+} ClickState;
+static gboolean expire(gpointer proc){
+    g_subprocess_force_exit(G_SUBPROCESS(proc));
+    return G_SOURCE_REMOVE;
+}
+static GSource *deadline(GSubprocess *proc,guint milliseconds){
+    GSource *s=g_timeout_source_new(milliseconds);
+    g_source_set_callback(s,expire,g_object_ref(proc),g_object_unref);
+    g_source_attach(s,NULL);return s;
+}
+static void deadline_stop(GSource *s){
+    if(s){g_source_destroy(s);g_source_unref(s);}
+}
+static gboolean write_pipe(GSubprocess *proc,const void *src,gsize bytes,GCancellable *cancel){
+    GOutputStream *out=g_subprocess_get_stdin_pipe(proc);
+#ifdef __linux__
+    /* Do not let a helper that hit its time/memory limit terminate the UI.
+     * Scope signal handling to this task thread and preserve a pending signal. */
+    sigset_t mask,old,pending;
+    sigemptyset(&mask);sigaddset(&mask,SIGPIPE);
+    if(pthread_sigmask(SIG_BLOCK,&mask,&old))return FALSE;
+    sigpending(&pending);int previous=sigismember(&pending,SIGPIPE);
+#endif
+    gboolean ok=g_output_stream_write_all(out,src,bytes,NULL,cancel,NULL);
+#ifdef __linux__
+    if(!ok&&!previous){
+        struct timespec now={0,0};
+        while(sigtimedwait(&mask,NULL,&now)<0&&errno==EINTR){}
+    }
+    pthread_sigmask(SIG_SETMASK,&old,NULL);
+#endif
+    return ok;
+}
+static gboolean receive(GSubprocess *proc,ScriptPage *frame,gboolean interactive,GCancellable *cancel){
+    GInputStream *in=g_subprocess_get_stdout_pipe(proc);
+    gsize got=0,n=interactive?offsetof(ScriptPage,nodes):sizeof *frame;
+    if(!g_input_stream_read_all(in,frame,n,&got,cancel,NULL)||got!=n)return FALSE;
+    if(frame->abi!=SCRIPT_ABI||frame->count>NODES)return FALSE;
+    if(interactive){
+        n=frame->count*sizeof(JNode);got=0;
+        return g_input_stream_read_all(in,frame->nodes,n,&got,cancel,NULL)&&got==n;
+    }
+    guint8 unexpected;
+    return g_input_stream_read(in,&unexpected,1,cancel,NULL)==0;
+}
+static void click_free(gpointer data){
+    ClickState *s=data;g_free(s->frame);g_free(s);
+}
+static void send_click(GTask *task,gpointer source,gpointer data,GCancellable *cancel){
+    ClickState *s=data;GSubprocess *proc=G_SUBPROCESS(source);
+    GSource *timer=deadline(proc,1500);
+    gboolean ok=write_pipe(proc,&s->action,sizeof s->action,cancel)&&receive(proc,s->frame,TRUE,cancel);
+    deadline_stop(timer);g_task_return_boolean(task,ok);
+}
+void scripts_close(Document *d){
+    if(!d||!d->session)return;
+    ScriptSession *s=g_steal_pointer(&d->session);
+    for(guint i=0;i<s->before->count;i++)s->published[i]->scriptable=FALSE;
+    g_subprocess_force_exit(s->proc);g_object_unref(s->proc);
+    g_free(s->before);g_free(s);
+}
+gboolean scripts_click(Document *d,Node *which,GCancellable *cancel,GAsyncReadyCallback cb,gpointer data){
+    ScriptSession *s=d?d->session:NULL;
+    if(!s||!which||!which->scriptable||s->sequence>=SCRIPT_ACTIONS)return FALSE;
+    guint at=0;while(at<s->before->count&&s->published[at]!=which)at++;
+    if(at==s->before->count)return FALSE;
+    GTask *task=g_task_new(s->proc,cancel,cb,data);
+    ClickState *click=g_new0(ClickState,1);
+    click->action=(ScriptAction){SCRIPT_ABI,++s->sequence,at,SCRIPT_CLICK};
+    click->frame=g_new0(ScriptPage,1);
+    g_task_set_task_data(task,click,click_free);g_task_run_in_thread(task,send_click);g_object_unref(task);
+    return TRUE;
+}
+gboolean scripts_finish(Document *d,GAsyncResult *res){
+    ScriptSession *s=d?d->session:NULL;
+    if(!s||!g_task_is_valid(res,s->proc))return FALSE;
+    ClickState *click=g_task_get_task_data(G_TASK(res));
+    if(s->sequence!=click->action.sequence||!g_task_propagate_boolean(G_TASK(res),NULL)||
+       !apply_page(d,s->before,click->frame,s->published)){
+        scripts_close(d);return FALSE;
+    }
+    g_free(s->before);s->before=g_steal_pointer(&click->frame);
+    if(s->sequence>=SCRIPT_ACTIONS)scripts_close(d);
+    return TRUE;
+}
+static gboolean native_button(const Node *n){
+    return (tag(n,"button")||tag(n,"input"))&&!g_ascii_strcasecmp(attr(n,"type"),"button");
+}
+static void run_with_mode(Document *doc,GCancellable *cancel,gboolean gui){
     if(!enable_local_scripts||!g_str_has_prefix(doc->url,"file:///"))return;
     ScriptPage *p=g_new0(ScriptPage,1);
     if(!collect_page(doc,p)){doc->script_status=-1;g_free(p);return;}
     if(!p->scripts&&!*p->onload){g_free(p);return;}
     doc->script_status=-1;
     save_geometry(doc,p);
+    Node *published[NODES]={0};gboolean interactive=FALSE;
+    for(guint i=0;i<p->count;i++){
+        published[i]=g_ptr_array_index(doc->nodes,p->nodes[i].index);
+        if(gui&&native_button(published[i]))interactive=TRUE;
+    }
     char *exe=g_file_read_link("/proc/self/exe",NULL);
     if(!exe){g_free(p);return;}
     char *dir=g_path_get_dirname(exe),*worker=g_build_filename(dir,"lilt-js",NULL);g_free(exe);g_free(dir);
@@ -211,20 +327,27 @@ void run_scripts(Document *doc,GCancellable *cancel){
     char *environment[]={"LANG=C","TZ=UTC",NULL};
     g_subprocess_launcher_set_environ(launcher,environment);
     g_subprocess_launcher_set_cwd(launcher,"/");
-    GSubprocess *proc=g_subprocess_launcher_spawn(launcher,NULL,worker,NULL);
+    GSubprocess *proc=g_subprocess_launcher_spawn(launcher,NULL,worker,interactive?"--local-events":NULL,NULL);
     g_free(worker);g_object_unref(launcher);
     if(!proc){g_free(p);return;}
-    /* One fixed-size request and reply. Never collect arbitrary worker output. */
-    ScriptPage *result=g_new0(ScriptPage,1);gsize got=0;
-    GOutputStream *input=g_subprocess_get_stdin_pipe(proc);
-    GInputStream *output=g_subprocess_get_stdout_pipe(proc);
-    gboolean ok=g_output_stream_write_all(input,p,sizeof *p,NULL,cancel,NULL);
-    g_output_stream_close(input,NULL,NULL);
-    if(ok)ok=g_input_stream_read_all(output,result,sizeof *result,&got,cancel,NULL)&&got==sizeof *result;
-    guint8 unexpected;
-    if(ok)ok=g_input_stream_read(output,&unexpected,1,cancel,NULL)==0;
+    ScriptPage *result=g_new0(ScriptPage,1);
+    GSource *timer=interactive?deadline(proc,2500):NULL;
+    gboolean ok=write_pipe(proc,p,sizeof *p,cancel);
+    if(!interactive)g_output_stream_close(g_subprocess_get_stdin_pipe(proc),NULL,NULL);
+    if(ok)ok=receive(proc,result,interactive,cancel);
+    deadline_stop(timer);
     if(!ok)g_subprocess_force_exit(proc);
-    if(g_subprocess_wait_check(proc,NULL,NULL)&&ok&&apply_page(doc,p,result))
+    if(!interactive)ok=g_subprocess_wait_check(proc,NULL,NULL)&&ok;
+    if(ok&&apply_page(doc,p,result,published)){
         doc->script_status=(int)p->scripts+!!*p->onload;
+        if(interactive){
+            ScriptSession *s=doc->session=g_new0(ScriptSession,1);
+            s->proc=g_object_ref(proc);s->before=g_steal_pointer(&result);
+            memcpy(s->published,published,sizeof published);
+            for(guint i=0;i<s->before->count;i++)s->published[i]->scriptable=native_button(s->published[i]);
+        }
+    }else if(interactive)g_subprocess_force_exit(proc);
     g_free(result);g_object_unref(proc);g_free(p);
 }
+void run_scripts(Document *doc,GCancellable *cancel){run_with_mode(doc,cancel,FALSE);}
+void run_gui_scripts(Document *doc,GCancellable *cancel){run_with_mode(doc,cancel,TRUE);}

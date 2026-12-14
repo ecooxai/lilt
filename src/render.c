@@ -278,7 +278,7 @@ static void field_box(Flow *f,Node *n,Field kind){
     if(kind==FIELD_HIDDEN)return;
     Style *s=&n->style;
     gboolean tick=kind==FIELD_CHECK||kind==FIELD_RADIO;
-    gboolean action=kind==FIELD_SUBMIT||kind==FIELD_RESET||kind==FIELD_UNSUPPORTED;
+    gboolean action=kind==FIELD_SUBMIT||kind==FIELD_RESET||kind==FIELD_BUTTON||kind==FIELD_UNSUPPORTED;
     gboolean movie=kind==FIELD_VIDEO;
     if(f->text->len||s->display==BLOCK||movie)flush(f);
     double size=CLAMP(s->font,12,32);
@@ -416,7 +416,7 @@ static void tile(cairo_t *cr,Style *s,double x,double y,double w,double h){
 static void paint_control(cairo_t *cr,Node *n,double x,double y,double w,double h){
     Field kind=field_kind(n);Style *s=&n->style;
     gboolean tick=kind==FIELD_CHECK||kind==FIELD_RADIO;
-    gboolean action=kind==FIELD_SUBMIT||kind==FIELD_RESET||kind==FIELD_UNSUPPORTED;
+    gboolean action=kind==FIELD_SUBMIT||kind==FIELD_RESET||kind==FIELD_BUTTON||kind==FIELD_UNSUPPORTED;
     gboolean muted=field_disabled(n),movie=kind==FIELD_VIDEO;
     gboolean selected=tick&&field_checked(n);
     gboolean accent=!muted&&(selected||kind==FIELD_SUBMIT);
