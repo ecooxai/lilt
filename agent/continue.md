@@ -303,6 +303,12 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   48,640 and 48,000 samples. Smoke 133.98s, 70.58 CPU-s, 247.5 MiB sampled
   PSS, 43.75 MiB writes, +6.07 MiB artifacts. Prior standards subsets held.
   No public streaming.
+- 0cf072e 50/100: Preauthorized ES modules and script timing.
+  27/27 project module traces matched Chrome versus 0/27 before. Not official
+  WPT. Three controls, 196 script checks, 220 private-origin documents and
+  unchanged WPT cohorts. 136.38s smoke, 73.23 CPU-s, 245.6 MiB sampled PSS,
+  42.89 MiB writes, +13.96 MiB artifacts. Local opt-in and private fixtures
+  only; no arbitrary network imports.
 
 ## Next priorities
 

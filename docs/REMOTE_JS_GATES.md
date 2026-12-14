@@ -118,6 +118,11 @@ for these checks. Keep the ordinary :100 preview script-free during development.
   segment in private GTK and ordinary local-script trials. Independent bounded
   queues stop the presentation clock while either active track waits. Audio
   samples are consumed in memory; no real speaker or web player is involved.
+* **0cf072e:** module graph execution (including shared bindings and cycles)
+  with explicit entry/preload URLs, bounded promise jobs and deferred timing.
+  Reviewed fixture labels still distinguish private test-only origins, production
+  network navigation, and explicit local files. No automatic imports outside
+  the declared catalog. No public script activation.
 * **Next:** advance streaming, task execution and policy-enforced resource
   loaders using controlled fixtures. Keep WPT and visual regressions in the same work
   cycle. Complete independent containment and permission reviews before any

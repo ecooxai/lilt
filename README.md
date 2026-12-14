@@ -128,13 +128,20 @@ build/deps/LICENSE.quickjs. The worker runs in its own process on Linux
 x86-64 or AArch64, with a syscall filter, a 16 MiB JS heap, address-space,
 execution-time and stack limits. A small validated message transfers text,
 class and style changes back to Lilt. This is not a security audit or a
-production sandbox. Classic scripts run on **explicitly enabled local files only**.
-In addition to inline code, the parent can read regular .js files beneath the
-document directory, without following symlinks or loading network programs.
-Simple scripts run in source order after a tree snapshot; external defer runs
-after ordinary scripts. Async, modules and integrity-tagged resources are
-skipped, not approximated as safe executable code. Only open trusted local
-files with this switch. The initial frame includes a small event system,
+production sandbox. Scripts run on **explicitly enabled local files only**.
+In addition to inline code, the parent can read regular .js and .mjs files
+beneath the document directory without following symlinks or loading network
+programs. Explicitly list each dependency with
+`<link rel=modulepreload href="./data.js">` and load the entry via
+`<script type=module src="./start.js"></script>`. The bounded module map
+supports static and dynamic imports, cycles, re-exports, live bindings and
+top-level await on locally settled jobs. It cannot fetch missing files, use
+bare specifiers or honor import maps. Ordinary scripts see the complete
+tree, followed by the ready async queue in document order and then ordered
+deferred scripts/modules while the document is interactive. This deterministic
+order is not streaming HTML parsing. Local integrity-tagged files are skipped.
+Only open trusted local files with this switch. See the independent
+[module diagnostics](tools/wpt-modules/README.md) (project cases, not WPT). The initial frame includes a small event system,
 bounded microtasks, class lists, basic attribute reflection, selector lists,
 combinators, a subset of relational selectors and an initial geometry snapshot.
 Selectors support escaped names, attribute flags and a bounded subset of
@@ -271,7 +278,7 @@ These are **pending interactions**, not claims of support. The normal app
 does not run remote JavaScript. Its [URL comparison](tools/wpt-origin/README.md)
 covers selected normalized origin and serialized HTTP(S) URL values; this
 is distinct from website compatibility. Private test-only builds can run
-classic scripts and short same-origin fetch trials against two synthetic
+scripts, declared module graphs and bounded fetch trials against two synthetic
 loopback origins. An additional private GTK test checks the complete path
 from two generated HTTPS pages through signed scripts, same-origin GETs,
 separate track assembly, replay, frame colors and a dummy audio sink.
