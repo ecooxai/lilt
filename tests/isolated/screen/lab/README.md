@@ -16,7 +16,7 @@ Python to run.
    browser profile, keyring and real devices are not used.
 2. A test-only C origin process makes a short-lived CA and one loopback
    leaf in memory. It binds two ephemeral IPv4 loopback ports; one serves
-   the selected document and script, the other serves a fixed JSON reply
+   the selected document and scripts, the other serves a fixed JSON reply
    or media parts. Requests must follow the declared order, method, host
    and Origin. Cookies, credentials, ranges, body framing and redirects
    are not part of the profile. Only the public root certificate is
@@ -40,7 +40,7 @@ Python to run.
    frame. An optional test observer checks independently captured X
    images against those hashes. No page string or pixel bytes are sent
    to the console.
-6. One native click is accepted after the first readback. Only a valid
+6. One native click is accepted after the first readback of each document. Only a valid
    frame receipt plus a native media click can release GETs 5–6 of the
    incremental film. A separately armed F5/Escape phase acknowledges
    the race between GET 5 and the next event. Its lifecycle keys never
@@ -90,6 +90,11 @@ it does not parse media, issue requests or acknowledge protocol frames.
 The display disappears after the test. These are not launch instructions
 for the normal UI on :100. No additional server setup or credentials.
 
+* `search`: enter the only approved term in an HTML search field. The
+  demo sends a typo, Backspace, correction and Return via XTest. A normal
+  Lilt same-origin form GET, a hit-tested link and Play visit three
+  documents in the **same** GTK window using the same ephemeral TLS
+  listeners. See below.
 * `lesson`, `gold`: different JSON-driven palettes with the same HTML.
 * `movie`: six approved GETs seal the silent clip before Play.
 * `stream`: first video paint before requesting the final two parts.
@@ -103,3 +108,33 @@ The independently launched verifier is deliberately powerless over
 resource selection, media bytes, session keys, network and route order.
 It provides native pointer/keyboard gestures, checks process and window
 identity and captures just the test window. No live site result is claimed.
+
+### Controlled search to playback
+
+```sh
+watch_run demo-search build/isolated/capsule/demo.sh search
+```
+
+This is one authored project-only flow, not a query to a real search
+engine. A private in-memory server serves `/catalog`, `/results?q=light`
+and `/film`, plus two independent classic scripts on each of the first
+two pages and one script on the last. The parser sees a deferred view
+before its synchronous dependency. Both must pass policy and integrity,
+resolve their own currentScript, execute in dependency order and update
+the visible seal. No dictionary of site-specific browser APIs is injected.
+
+The private viewer accepts lowercase ASCII, Backspace and Return only
+after a hit-tested tap in the search field and explicit per-edit prompts.
+The real form serializer derives the target from the control. The link
+target comes from layout hit testing. The guest passes only a numbered
+transition; the session owner independently checks its fixed route graph
+and accepted term. A fresh credential-free transport and a disconnected
+guest are created for each document. The previous worker is reaped and
+its surface blanked before the next generation reaches the same GTK
+viewer. This adds no keyboard channel to the public diagnostic or site scripts.
+
+The renderer's **private** `LILT_GRID_TEXT` build uses an original 5×7
+ASCII cell set, single-line blocks and the lab caret. It can draw this
+limited layout without granting the renderer access to host fonts,
+display or files. The desktop browser still uses Pango and its native GTK
+editor. This is neither general text shaping nor a public scripting mode.

@@ -82,7 +82,8 @@ static Response *read_one(Lane *lane,const char *url,const char *owner,const cha
     return r;
 }
 static int article(Lane *lane,const Plan *p){
-    Response *page=read_one(lane,p->article,NULL,NULL,"text/html",PAGE_MAX),*js=NULL;
+    Response *page=read_one(lane,p->article,NULL,NULL,"text/html",PAGE_MAX),*js=NULL,*model=NULL;
+    guint8 combined[SCRIPT_MAX_BYTES];
     if(!page)return 0;
     int ok=0;
     gsize n=0,len=0;
@@ -93,12 +94,22 @@ static int article(Lane *lane,const Plan *p){
     js=read_one(lane,p->asset,p->site,NULL,"text/javascript",SCRIPT_MAX_BYTES);
     if(!js||js->csp)goto done;
     const guint8 *program=g_bytes_get_data(js->body,&len);
+    if(is_catalog(p->boot.c)){
+        if(len!=CATALOG_VIEW_SIZE||len>=sizeof combined||!pinned(program,len,CATALOG_VIEW_SHA))goto done;
+        model=read_one(lane,p->second,p->site,NULL,"text/javascript",sizeof combined-len);
+        if(!model||model->csp)goto done;
+        gsize extra=0;
+        const guint8 *next=g_bytes_get_data(model->body,&extra);
+        if(!extra||extra>sizeof combined-len)goto done;
+        memcpy(combined,program,len);memcpy(combined+len,next,extra);
+        len+=extra;program=combined;
+    }
     if(!approved_source(p,program,len))goto done;
-    Record body=rec(p->boot,MANIFEST,0,(unsigned)n,(unsigned)len,(unsigned)strlen(page->csp),2);
+    Record body=rec(p->boot,MANIFEST,0,(unsigned)n,(unsigned)len,(unsigned)strlen(page->csp),manifest_count(p->boot.c));
     ok=io(&body,sizeof body,1)&&io((void *)html,n,1)&&io((void *)program,len,1)&&
        io(page->csp,body.c,1);
 done:
-    free_response(js);free_response(page);return ok;
+    free_response(model);free_response(js);free_response(page);return ok;
 }
 static int data(Lane *lane,const Plan *p,Record query){
     Record reply=rec(p->boot,RESPONSE,query.seq,query.a,query.b,0,0);
@@ -191,6 +202,10 @@ int main(int argc,char **argv){
     Lane lane={session,cancel,boot.c,2+(movie?FILM_PARTS:1),
                PAGE_MAX+SCRIPT_MAX_BYTES+(movie?total_bytes(boot.c):DATA_MAX),g_get_monotonic_time()+4800000};
     if(!article(&lane,&p))return 5;
+    if(is_catalog(boot.c)){
+        char more;
+        return lane.slots==0&&read(0,&more,1)==0?0:8;
+    }
     if(movie)return preload(&lane,&p);
     /* Only the trusted host can provide this event. Never accept a URI
      * from a renderer, and use no part of the event as a destination. */

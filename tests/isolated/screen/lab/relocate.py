@@ -37,15 +37,17 @@ def main():
         (lab/'lilt-guest').chmod(0o500)
         require(all(hashlib.sha256(p.read_bytes()).digest()==hashlib.sha256((ROOT/p.name).read_bytes()).digest()
                     for p in lab.iterdir()),'package drift')
-        for mode in ('lesson','stream','reload','escape'):
+        for mode in ('lesson','stream','reload','escape','search'):
             result=subprocess.run([lab/'demo.sh',mode],stdin=subprocess.DEVNULL,capture_output=True,
                 env={'PATH':'/usr/bin:/bin'},cwd='/',timeout=20)
             text=result.stdout.decode()
             require(result.returncode==0 and text.count('REAPED')==1 and 'INCOMPLETE' not in text and
-                    text.count('MAPPED')==(2 if mode=='reload' else 1) and
+                    text.count('MAPPED')==(3 if mode=='search' else 2 if mode=='reload' else 1) and
+                    text.count('NAV ')==(2 if mode=='search' else 0) and
+                    text.count('KEY ')==(8 if mode=='search' else 0) and
                     text.count('CANCEL')==int(mode in ('reload','escape')) and
-                    text.count('MUTED')==int(mode in ('reload','stream')),
+                    text.count('MUTED')==int(mode in ('reload','stream','search')),
                     ('fresh install',mode,result.returncode,text[-250:]))
             print('relocated',mode,'pass',flush=True)
-    print('PASS 6 prelaunch refusals and 4 isolated launches with only the release directory')
+    print('PASS 6 prelaunch refusals and 5 isolated launches with only the release directory')
 if __name__=='__main__':run_private(__file__,main)

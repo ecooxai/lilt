@@ -9,7 +9,7 @@ screen-check-build: build/lilt-screen-viewer build/lilt-screen-clip
 # Synthetic HTTPS, separately linked roles. Invoke after tests/{observer,
 # isolated}/build.mk and tests/isolated/paint.mk.
 SURFACE := build/isolated/screen
-$(SURFACE)/catalog.h: $(SCREEN_SRC)/fixture.py $(SCREEN_SRC)/actions.js $(SCREEN_SRC)/film.js $(SCREEN_SRC)/film.py tests/isolated/paint.html
+$(SURFACE)/catalog.h: $(SCREEN_SRC)/fixture.py $(SCREEN_SRC)/catalog.py $(SCREEN_SRC)/catalog-view.js $(SCREEN_SRC)/catalog-model.js $(SCREEN_SRC)/actions.js $(SCREEN_SRC)/film.js $(SCREEN_SRC)/film.py tests/isolated/paint.html
 	mkdir -p $(@D)
 	/usr/bin/python3 -B $(SCREEN_SRC)/fixture.py $@
 $(SURFACE)/bridge.o: $(SCREEN_SRC)/bridge.c $(SURFACE)/catalog.h $(SCREEN_SRC)/screen.mk
@@ -24,7 +24,10 @@ $(SURFACE)/realm.o: $(SCREEN_SRC)/realm.c $(SCREEN_SRC)/screen.mk build/deps/qjs
 	$(CC) -I. $(JS_CFLAGS) -ffunction-sections -fdata-sections -MMD -MP -DLILT_TEST_NETWORK -DLILT_ISOLATED_ENTRY -c $< -o $@
 $(SURFACE)/guest.o: $(SCREEN_SRC)/guest.c $(SURFACE)/catalog.h $(SCREEN_SRC)/screen.mk
 	$(CC) $(CPPFLAGS) $(CFLAGS) -ffunction-sections -fdata-sections -MMD -MP -DLILT_ISOLATED_ENTRY -c $< -o $@
-$(SURFACE)/lilt-guest: $(SURFACE)/guest.o $(SURFACE)/realm.o $(PAINT)/render.o $(OBS_LINK) build/deps/qjs-policy.o build/deps/libqjs-core.a
+$(SURFACE)/render.o: src/render.c src/grid_text.h $(SCREEN_SRC)/screen.mk $(SURFACE)/catalog.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DLILT_GRID_TEXT -ffunction-sections -fdata-sections -MMD -MP -c $< -o $@
+-include $(SURFACE)/render.d
+$(SURFACE)/lilt-guest: $(SURFACE)/guest.o $(SURFACE)/realm.o $(SURFACE)/render.o $(OBS_LINK) build/deps/qjs-policy.o build/deps/libqjs-core.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -Wl,--gc-sections,-z,now $^ $(JS_LIBS) $(shell pkg-config --libs gdk-3.0 gio-2.0 pangocairo) -Wl,--no-export-dynamic -o $@
 .PHONY: screen-https
 screen-https: build/lilt-screen-viewer $(ISO)/clean $(SURFACE)/lilt-bridge $(SURFACE)/lilt-guest

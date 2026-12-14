@@ -7,7 +7,7 @@
 enum {
     SCR_VERSION=0x10002, SW=800, SH=600, SS=3*SW, SN=SS*SH, MAX_FRAMES=10,
     INIT=1, MAPPED, FRAME, PAINTED, PROMPT, ARMED, ACTION, END, TIMING,
-    FETCH, RESPONSE, DONE,
+    FETCH, RESPONSE, DONE, INPUT_KEY=20, NEXT_DOC,
     TAP=1, HIDE, SHOW
 };
 typedef struct {
@@ -24,6 +24,10 @@ static inline int match(Record m,Record id,unsigned kind,unsigned seq){
 }
 static inline int empty(Record m){return !(m.a||m.b||m.c||m.d);}
 static inline int geometry(Record m){return m.a==SW && m.b==SH && m.c==SS && m.d==SN;}
+static inline int edit_key(Record m,Record id,unsigned seq){
+    return match(m,id,ACTION,seq)&&m.a==INPUT_KEY&&!m.c&&!m.d&&
+        (m.b==8||m.b==13||(m.b>='a'&&m.b<='z'));
+}
 static inline int valid_input(Record m,Record id,unsigned n,int hidden){
     if(!match(m,id,ACTION,n)||m.d)return 0;
     if(m.a==TAP)return !hidden && m.b<SW && m.c<SH;

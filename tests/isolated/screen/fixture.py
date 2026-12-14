@@ -2,7 +2,7 @@
 on the console. Tested servers use separately generated leafs for each run."""
 from pathlib import Path
 import base64,hashlib,sys
-import film
+import film,catalog
 
 HERE=Path(__file__).resolve().parent
 BASE=(HERE.parent/'paint.html').read_bytes().split(b'<script nonce=',1)[0]
@@ -45,7 +45,9 @@ def generate():
         return ('#define '+name+'_SIZE '+str(len(data))+'u\n#define '+name+
                 '_SHA "'+hashlib.sha256(data).hexdigest()+'"\n')
     return ''.join(constant(k,v) for k,v in [('PREFIX',BEGIN),('SUFFIX',END),('PROGRAM_BODY',SCRIPT),
-        ('FILM_PREFIX',film.BEGIN),('FILM_SUFFIX',film.END),('FILM_PROGRAM',film.SCRIPT)])
+        ('FILM_PREFIX',film.BEGIN),('FILM_SUFFIX',film.END),('FILM_PROGRAM',film.SCRIPT),
+        ('CATALOG_ROOT',catalog.begin),('CATALOG_RESULTS',catalog.results),
+        ('CATALOG_VIEW',catalog.view),('CATALOG_MODEL',catalog.model)])
 
 if __name__=='__main__':
     if len(sys.argv)!=2 or sys.argv[1]!='build/isolated/screen/catalog.h':raise SystemExit(2)

@@ -8,8 +8,8 @@ from display import require,run_private,host,now,iso,Image
 
 PKG=Path('build/isolated/capsule').resolve()
 RUN=PKG/'lilt-lab'
-OUT=Path('tmp/capsule-88').resolve()
-CASES=('lesson','gold','movie','stream','deny','escape','reload')
+OUT=Path('tmp/capsule-89').resolve()
+CASES=('search','lesson','gold','movie','stream','deny','escape','reload')
 def check_window(xid):
     host.display()
     require(host.xcmd('getwindowname',xid)=='Lilt | Private surface','title')
@@ -62,6 +62,8 @@ def run(which):
     try:
         deadline=time.monotonic()+13
         previous=0
+        keylist=('l','i','g','h','h','BackSpace','t','Return')
+        nav=[];glass=[];guests=set();server=None
         owner=viewer=None
         records=[];windows=[];monitored=set()
         while select.select([p.stdout],[],[],max(0,deadline-time.monotonic()))[0]:
@@ -73,7 +75,9 @@ def run(which):
             kind=fields[0]
             n=int(fields[1])
             if kind=='MAPPED':
-                require(n==previous+1 and n<=2 and (n==1 or which=='reload'),'navigation count')
+                require(n==previous+1 and 1<=n<=(3 if which=='search' else 2 if which=='reload' else 1),'navigation count')
+                if which=='search':
+                    require(fields[3]==('5','6','4')[n-1],'approved route')
                 previous=n
                 xid=fields[2]
                 check_window(xid)
@@ -92,19 +96,39 @@ def run(which):
                 a=targets(p.pid);monitored.update(a.values())
                 require('lilt-guest' in a,'VM absent')
                 host.verify(a['lilt-guest'],PKG/'lilt-guest',iso.executable_id(PKG/'lilt-guest'))
+                if which=='search':
+                    require(a['lilt-guest'] not in guests and 'lilt-origins' in a,'fresh guest')
+                    guests.add(a['lilt-guest'])
+                    require(server is None or server==a['lilt-origins'],'same origin and ports')
+                    server=a['lilt-origins']
                 current['isolation']=True
             elif kind=='PAINT':
                 idx,phase,pts,parts,rgb=fields[2:]
                 require(n==previous and current['isolation'] and int(idx)==len(current['frames']),'paint order')
                 row=dict(sequence=int(idx),state=phase,pts=int(pts),parts=int(parts),rgb=rgb)
+                if which=='search' and ((n==1 and int(idx) in (0,8)) or n==2 or n==3 and int(idx) in (0,1,3,4)):
+                    row.update(snap(xid,f'search-{n}-{idx}',rgb))
                 if (which=='stream' and (phase=='ready' or phase=='playing')) or which in ('lesson','gold') and phase=='ready':
                     row.update(snap(xid,which+'-'+idx,rgb))
                 current['frames'].append(row)
             elif kind=='ARMED':
                 require(n==previous and fields[2]==xid and len(current['frames'])==1,'input order')
                 x,y=(559,509) if mode in ('lesson','gold') else (400,276)
+                if which=='search':x,y=((220,380),(212,386),(400,276))[n-1]
                 host.xcmd('mousemove','--window',xid,str(x),str(y),'mousedown','1','mouseup','1')
                 current['inputs'].append([x,y])
+            elif kind=='KEY':
+                seq=int(fields[3])
+                require(which=='search' and n==previous==1 and fields[2]==xid and
+                        seq==len(current['frames'])==len(current['inputs'])+1 and
+                        2<=seq<=9,'key order')
+                key=keylist[seq-2]
+                host.xcmd('key','--delay','2',key)
+                current['inputs'].append(key)
+            elif kind=='NAV':
+                require(which=='search' and n==previous==len(nav)+1 and n<=2 and
+                        'requests' in current and fields[2:]==(['5','6'] if n==1 else ['6','4']),'navigation')
+                nav.append(n)
             elif kind=='HELD':
                 require(mode=='held' and n==previous==1 and fields[2]==xid,'unexpected stall')
                 a=targets(p.pid)
@@ -124,7 +148,10 @@ def run(which):
                 require(n==previous and 'requests' not in current,'TLS accounting')
                 current['requests']=int(fields[2])
             elif kind=='BLANK':
-                require(n==1 and which=='reload' and 'cancel_us' in current,'blanking order')
+                if which=='search':
+                    require(n==previous==len(nav)==len(glass)+1,'blank after navigation')
+                    glass.append(n)
+                else:require(n==1 and which=='reload' and 'cancel_us' in current,'blanking order')
             elif kind=='BOOTSTRAPS':
                 require(n==previous+1 and int(fields[2])<=n*2,'auxiliary launcher count')
             elif kind=='REAPED':
@@ -133,11 +160,23 @@ def run(which):
             records.append(kind)
         require(p.wait(timeout=.5)==0 and records[-1]=='REAPED' and not p.stderr.read(2),'controller shutdown')
         for pid in monitored:host.gone(pid)
-        require(len(windows)==(2 if which=='reload' else 1),'sessions')
+        require(len(windows)==(3 if which=='search' else 2 if which=='reload' else 1),'sessions')
+        if which=='search':
+            require(nav==glass==[1,2] and len(guests)==3,'new document and cleared frame')
+            require(windows[0]['inputs']==[[220,380],*keylist] and
+                    windows[1]['inputs']==[[212,386]] and windows[2]['inputs']==[[400,276]],'UI events')
         for i,row in enumerate(windows):
             frames=row['frames']
             actual=[f['state'] for f in frames]
-            if mode in ('lesson','gold'):
+            if which=='search' and i<2:
+                if i==0:
+                    images=[f['rgb'] for f in frames]
+                    require(len(images)==9 and len(set(images[1:]))==7 and images[5]==images[7] and
+                            images[6]!=images[8],'typing, backspace and correction')
+                    states=['catalog','focus']+['input']*7
+                else:states=['results']
+                requests=3
+            elif mode in ('lesson','gold'):
                 states=['ready','data'];requests=3
             elif mode=='deny':
                 states=['ready','playing','blocked'];requests=7
@@ -149,7 +188,7 @@ def run(which):
                 require(len(set(f['rgb'] for f in frames[1:5]))==4,'frame diversity')
                 require(('muted' in row)==(mode!='movie'),'correct audiovisual route')
             require(actual==states and row['requests']==requests,'session results')
-            if mode not in ('lesson','gold'):
+            if mode not in ('lesson','gold') and (which!='search' or i==2):
                 require(frames[1]['parts']==(6 if mode=='movie' else 4),'pre-EOF prefix')
         return dict(case=which,windows=windows,confirmed_shutdown=True)
     finally:

@@ -14,7 +14,7 @@ $(LAB_UI): $(SCREEN_SRC)/viewer.c $(SCREEN_SRC)/wire.h $(LAB_SRC)/watch.h $(LAB_
 	$(CC) -I. $(LAB_FLAGS) -DLILT_LAB_WATCH $< $(shell pkg-config --cflags --libs gtk+-3.0) -o $@
 $(SURFACE)/package.h: $(LAB_INPUTS) $(LAB_SRC)/package.py
 	/usr/bin/python3 -B $(LAB_SRC)/package.py $(LAB_INPUTS)
-$(LAB_OUT)/lilt-lab: $(LAB_SRC)/controller.c $(LAB_SRC)/launch.h $(LAB_SRC)/contract.h $(LAB_SRC)/lifecycle.h $(LAB_SRC)/route.h $(SURFACE)/package.h $(SURFACE)/catalog.h $(SCREEN_SRC)/film.h $(SCREEN_SRC)/plan.h $(SCREEN_SRC)/wire.h
+$(LAB_OUT)/lilt-lab: $(LAB_SRC)/controller.c $(LAB_SRC)/launch.h $(LAB_SRC)/contract.h $(LAB_SRC)/lifecycle.h $(LAB_SRC)/route.h $(LAB_SRC)/navigate.h $(SURFACE)/package.h $(SURFACE)/catalog.h $(SCREEN_SRC)/film.h $(SCREEN_SRC)/plan.h $(SCREEN_SRC)/wire.h
 	$(CC) -I. $(LAB_FLAGS) $< $(shell pkg-config --cflags --libs glib-2.0) -o $@
 .PHONY: lab-prepare lilt-lab
 lab-prepare: $(SURFACE)/package.h

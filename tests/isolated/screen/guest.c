@@ -14,7 +14,7 @@
 #include "src/classic_policy.h"
 #include "src/fetch_wire.h"
 #include "plan.h"
-extern int screen_execute(const ScriptPage *,const ProgramInfo *,const char *);
+extern int screen_execute(const ScriptPage *,const ProgramInfo *,const char *const *);
 
 typedef struct {
     Plan plan;
@@ -22,7 +22,8 @@ typedef struct {
     ScriptPage *prior,*pending;
     guint8 *movie;
     unsigned movie_target,started,finished;
-    Node *shown[NODES];
+    Node *shown[NODES],*focused;
+    unsigned transition;
     guint8 *pixels;
     unsigned frames,step,delivered,asked,header,body,ended,turn_done,armed,can_get;
     TrialResult reply;
@@ -37,6 +38,28 @@ static int display_frame(Live *s,int repaint){
         cairo_surface_t *surface=cairo_image_surface_create(CAIRO_FORMAT_RGB24,SW,SH);
         cairo_t *ctx=cairo_create(surface);
         render(s->doc,ctx,SW,SH);
+        if(s->focused){
+            /* The production editor is a GTK widget. This disconnected
+             * frame instead draws the caret over its own field pixels. */
+            const Node *f=s->focused;
+            if(f->x<2||f->y<2||f->x+f->w+2>SW||f->y+f->h+2>SH){
+                cairo_destroy(ctx);cairo_surface_destroy(surface);return 0;
+            }
+            size_t n=strlen(field_value(f));
+            cairo_save(ctx);
+            cairo_set_source_rgb(ctx,.53,.94,.82);
+            cairo_set_line_width(ctx,2);
+            double x=f->x,y=f->y,w=f->w,h=f->h;
+            cairo_arc(ctx,x+w-10,y+10,12,-G_PI/2,0);
+            cairo_arc(ctx,x+w-10,y+h-10,12,0,G_PI/2);
+            cairo_arc(ctx,x+10,y+h-10,12,G_PI/2,G_PI);
+            cairo_arc(ctx,x+10,y+10,12,G_PI,1.5*G_PI);
+            cairo_close_path(ctx);
+            cairo_stroke(ctx);
+            cairo_set_source_rgb(ctx,.03,.20,.33);
+            cairo_rectangle(ctx,f->x+16+18*n,f->y+14,2,26);cairo_fill(ctx);
+            cairo_restore(ctx);
+        }
         cairo_surface_flush(surface);
         const guint8 *data=cairo_image_surface_get_data(surface);
         int ok=!s->doc->truncated&&cairo_status(ctx)==CAIRO_STATUS_SUCCESS&&
@@ -70,9 +93,9 @@ static int accept_page(Live *s,const ScriptPage *p,size_t n,GBytes *movie){
     if(!s->turn_done||s->header||s->body||s->delivered!=s->step||
        n<SCRIPT_HEADER||n>sizeof *p||p->frame_bytes!=n||
        !wire_identify(p,s->step?FRAME_ACTION:FRAME_INITIAL,s->plan.boot.doc,s->step)||
-       p->count!=s->prior->count||p->scripts!=1||p->faults||p->media_action||p->media_seek_us||
+       p->count!=s->prior->count||p->scripts!=s->prior->scripts||p->faults||p->media_action||p->media_seek_us||
        p->audio.bytes||!!p->clip.bytes!=!!movie||p->audio_bytes||p->timer_ms||
-       (!p->visibility_listener&&!is_movie(s->plan.boot.c))||p->hidden!=(unsigned)!!s->doc->script_hidden||
+       (!p->visibility_listener&&!is_movie(s->plan.boot.c)&&!is_catalog(s->plan.boot.c))||p->hidden!=(unsigned)!!s->doc->script_hidden||
        !viewport_same(p->viewport,s->prior->viewport))return 0;
     if(!apply_page(s->doc,s->prior,p,s->shown,movie,NULL))return 0;
     if(movie&&s->plan.boot.c==STREAM){
@@ -146,6 +169,8 @@ static int movie_action(Live *s,Record m,ScriptAction *a){
     return 1;
 }
 
+#include "catalog_input.h"
+
 /* The DOM event order is independent of the paint order: a tap on a
  * non-interactive pixel consumes a bounded paint, not a script event. */
 static int input(Live *s,ScriptAction *a){
@@ -154,8 +179,12 @@ static int input(Live *s,ScriptAction *a){
         Record m;
         if(transfer(&m,sizeof m,0))return 0;
         if(match(m,s->plan.boot,END,s->frames)&&empty(m)){
-            if(s->started&&!s->finished)return 0;
+            if((s->started&&!s->finished)||(is_catalog(s->plan.boot.c)&&!s->transition))return 0;
             s->ended=1;return 0;
+        }
+        if(is_catalog(s->plan.boot.c)){
+            if(!catalog_action(s,m))return 0;
+            continue;
         }
         if(is_movie(s->plan.boot.c)){
             if(!s->started&&(!begin_movie(s,m)||transfer(&m,sizeof m,0)))return 0;
@@ -193,6 +222,7 @@ static int query(Live *s,const TrialQuery *q){
         if(q->cors||*q->target)return 0;
         s->turn_done=1;return 1;
     }
+    if(is_catalog(s->plan.boot.c))return 0;
     if(is_movie(s->plan.boot.c)){
         unsigned step=s->plan.boot.c==STREAM&&s->asked>=STREAM_HEAD?2:0;
         if(s->step!=step||s->frames!=step||(step&&!s->started)||!s->can_get||s->asked>=FILM_PARTS||
@@ -279,23 +309,28 @@ int screen_exchange(void *data,size_t bytes,int output){
     return bytes==sizeof(ScriptAction)&&input(s,data)?0:-1;
 }
 
-static int start(Live *s,Response *page,Response *asset){
+static int start(Live *s,Response *page,Response *asset,Response *model){
     (void)inline_source;
     Document *d=s->doc;
     if(!classic_document(d,page)||!origin_allows(&d->origin,asset->url)||
        !policy_url(d,CSP_SCRIPT_ELEM,asset->url)||d->capture_allowed||d->capture_all)return 0;
     s->can_get=policy_url(d,CSP_CONNECT,s->plan.resource);
     int film=is_movie(s->plan.boot.c);
-    if(s->can_get!=(s->plan.boot.c!=SHARE_NO)||(film&&!policy_url(d,CSP_MEDIA,"blob:")))return 0;
-    unsigned scripts=0;
+    int browse=is_catalog(s->plan.boot.c);
+    if(s->can_get!=(s->plan.boot.c!=SHARE_NO&&!browse)||(film&&!policy_url(d,CSP_MEDIA,"blob:")))return 0;
+    if(browse&&(!model||!origin_allows(&d->origin,model->url)||
+       !policy_url(d,CSP_SCRIPT_ELEM,model->url)))return 0;
+    unsigned scripts=0,needed=browse?2:1;
     for(unsigned i=0;i<d->nodes->len;i++){
         Node *n=g_ptr_array_index(d->nodes,i);
         if(!tag(n,"script"))continue;
-        if(++scripts!=1||template_content(n)||strcmp(attr(n,"src"),film?"/film.js":"/actions.js")||
-           !field_has(n,"integrity")||!field_has(n,"defer")||
-           !classic_source(d,n,asset,SCRIPT_MAX_BYTES+1))return 0;
+        const char *expected=browse?(scripts?"/model.js":"/view.js"):film?"/film.js":"/actions.js";
+        if(scripts>=needed||template_content(n)||strcmp(attr(n,"src"),expected)||
+           !field_has(n,"integrity")||!!field_has(n,"defer")!=(!scripts)||
+           !classic_source(d,n,scripts?model:asset,SCRIPT_MAX_BYTES+1))return 0;
+        scripts++;
     }
-    if(scripts!=1)return 0;
+    if(scripts!=needed)return 0;
     d->viewport_w=SW;d->viewport_h=SH;
     /* One new worker per document. Retain the authenticated TLS tuple;
      * the session owner, not a page field, chooses its opaque wire id. */
@@ -303,14 +338,14 @@ static int start(Live *s,Response *page,Response *asset){
     g_autoptr(GArray) scripts_info=g_array_new(FALSE,TRUE,sizeof(ProgramInfo));
     ProgramSet set={.info=scripts_info};
     ScriptPage *p=s->prior;
-    if(!collect_page(d,p,&set)||p->scripts!=1)return 0;
+    if(!collect_page(d,p,&set)||p->scripts!=needed)return 0;
     p->mse_allowed=film;
     p->progressive=s->plan.boot.c==STREAM;
     if(!wire_seal(p,FRAME_DOCUMENT,0))return 0;
     for(unsigned i=0;i<p->count;i++)s->shown[i]=g_ptr_array_index(d->nodes,p->nodes[i].index);
     save_geometry(d,p);
     current=s;
-    int ok=screen_execute(p,(const ProgramInfo *)scripts_info->data,set.text[0]);
+    int ok=screen_execute(p,(const ProgramInfo *)scripts_info->data,set.text);
     current=NULL;
     return ok&&s->ended&&s->delivered==s->step+1&&!s->header&&!s->body&&!s->turn_done;
 }
@@ -320,13 +355,15 @@ static int application(const Plan *plan){
     guint8 html[PAGE_MAX],script[SCRIPT_MAX_BYTES];
     char policy[POLICY_MAX];
     if(transfer(&packet,sizeof packet,0)||!match(packet,plan->boot,MANIFEST,0)||
-       packet.a>sizeof html||packet.b>sizeof script||packet.c!=strlen(plan->policy)||packet.d!=2||
+       packet.a>sizeof html||packet.b>sizeof script||packet.c!=strlen(plan->policy)||packet.d!=manifest_count(plan->boot.c)||
        transfer(html,packet.a,0)||transfer(script,packet.b,0)||transfer(policy,packet.c,0)||
        !approved_body(plan,html,packet.a)||!approved_source(plan,script,packet.b)||
        memcmp(policy,plan->policy,packet.c))return 4;
     policy[packet.c]=0;
     g_autoptr(GBytes) body=g_bytes_new_static(html,packet.a);
-    g_autoptr(GBytes) src=g_bytes_new_static(script,packet.b);
+    int browse=is_catalog(plan->boot.c);
+    g_autoptr(GBytes) src=g_bytes_new_static(script,browse?CATALOG_VIEW_SIZE:packet.b);
+    g_autoptr(GBytes) second=browse?g_bytes_new_static(script+CATALOG_VIEW_SIZE,CATALOG_MODEL_SIZE):NULL;
     g_autofree Live *s=g_new0(Live,1);
     s->plan=*plan;
     Response page={.url=s->plan.article,.mime="text/html",.csp=policy,.body=body,.status=200};
@@ -335,7 +372,8 @@ static int application(const Plan *plan){
     if(!s->doc)return 5;
     s->prior=g_new0(ScriptPage,1);
     s->pixels=g_malloc(SN);
-    int ok=start(s,&page,&js);
+    Response model={.url=s->plan.second,.mime="text/javascript",.body=second,.status=200};
+    int ok=start(s,&page,&js,browse?&model:NULL);
     g_free(s->pending);g_free(s->movie);
     free_document(s->doc);g_free(s->pixels);g_free(s->prior);
     if(!ok)return 6;

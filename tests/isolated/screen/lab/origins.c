@@ -1,5 +1,5 @@
 /* Two ephemeral loopback HTTPS authorities. This test-only binary has
- * only three fixed pages/data plans and a fresh in-memory TLS identity.
+ * only fixed page/data plans and a fresh in-memory TLS identity.
  * The browser never gets the private keys, or a way to select a URL. */
 #define _GNU_SOURCE
 #include "contract.h"
@@ -131,13 +131,28 @@ static int exchange(Fixture *s,SSL *ssl,unsigned slot){
     const Plan *p=&s->plan;
     unsigned profile=p->boot.c;
     int movie=is_movie(profile);
-    gboolean peer=slot>=2;
+    gboolean peer=slot>=2&&!is_catalog(profile);
     unsigned piece=peer?slot-2:0;
     char path[80],extra[384]={0},header[768],html[PAGE_MAX];
     const void *content;
     const char *type;
     size_t size;
-    if(!slot){
+    if(is_catalog(profile)){
+        if(slot>2)return 0;
+        const char *uri=!slot?p->article:slot==1?p->asset:p->second;
+        if(!g_str_has_prefix(uri,p->site))return 0;
+        g_strlcpy(path,uri+strlen(p->site),sizeof path);
+        if(!slot){
+            content=profile==CATALOG?catalog_home:catalog_results;
+            size=profile==CATALOG?sizeof catalog_home:sizeof catalog_results;
+            type="text/html";
+            g_snprintf(extra,sizeof extra,"Content-Security-Policy: %s\r\n",p->policy);
+        }else{
+            content=slot==1?catalog_view:catalog_model;
+            size=slot==1?sizeof catalog_view:sizeof catalog_model;
+            type="text/javascript";
+        }
+    }else if(!slot){
         g_strlcpy(path,movie?"/film":"/lesson",sizeof path);
         const unsigned char *head=movie?film_a:scene_a,*tail=movie?film_b:scene_b;
         size_t before=movie?sizeof film_a:sizeof scene_a,after=movie?sizeof film_b:sizeof scene_b;
@@ -188,7 +203,7 @@ static int stop_signal(const Fixture *s){
 static int serve(Fixture *s){
     unsigned count=!is_movie(s->plan.boot.c)?3:(s->mode==SLOW||s->mode==DENY)?7:2+FILM_PARTS;
     for(unsigned i=0;i<count;i++){
-        struct pollfd fds[]={{s->port[i>=2],POLLIN,0},{0,POLLIN,0}};
+        struct pollfd fds[]={{s->port[i>=2&&!is_catalog(s->plan.boot.c)],POLLIN,0},{0,POLLIN,0}};
         if(poll(fds,2,3800)<=0||!(fds[0].revents&POLLIN)||fds[1].revents)return 0;
         struct sockaddr_in addr;socklen_t n=sizeof addr;
         int fd=accept4(fds[0].fd,(struct sockaddr *)&addr,&n,SOCK_CLOEXEC);
@@ -224,6 +239,19 @@ int main(int argc,char **argv){
     if(s.port[0]<0||s.port[1]<0||!make_plan(&s.plan,m)||
        !send_info(rec(m,CA_READY,0,m.a,m.b,m.c,0)))return 5;
     int ok=serve(&s);
+    /* Search and watch are genuine navigations on the same origin,
+     * not relabelled documents on a succession of new test ports. */
+    for(unsigned i=0;ok&&is_catalog(m.c)&&i<2;i++){
+        Record next;
+        unsigned expected=m.c==CATALOG?RESULTS:STREAM;
+        uint32_t gen=m.generation==UINT32_MAX?1:m.generation+1;
+        if(!exact(&next,sizeof next,0)||!match(next,next,INIT,0)||next.a||next.b||
+           next.c!=expected||next.d!=NORMAL||next.key==m.key||next.doc==m.doc||
+           next.generation!=gen){ok=0;break;}
+        next.a=m.a;next.b=m.b;m=next;
+        s.received=0;
+        ok=make_plan(&s.plan,m)&&send_info(rec(m,CA_READY,0,m.a,m.b,m.c,0))&&serve(&s);
+    }
     close(s.port[0]);close(s.port[1]);SSL_CTX_free(s.ctx);
     return ok?0:6;
 }

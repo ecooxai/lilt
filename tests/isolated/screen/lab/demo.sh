@@ -6,7 +6,7 @@ umask 077
 PATH=/usr/bin:/bin
 export PATH
 mode=${1:-stream}
-case "$mode" in lesson|gold|movie|stream|deny|reload|escape) ;; *) exit 2;; esac
+case "$mode" in lesson|gold|movie|stream|deny|reload|escape|search) ;; *) exit 2;; esac
 test "$#" -le 1
 bin=$(cd "$(dirname "$0")" && pwd -P)/lilt-lab
 exec env -i PATH="$PATH" LANG=C.UTF-8 timeout -k 1 17 xvfb-run -a -n 270 \
@@ -31,9 +31,24 @@ exec env -i PATH="$PATH" LANG=C.UTF-8 timeout -k 1 17 xvfb-run -a -n 270 \
                 test "$a" = "$window"
                 case "$profile" in
                     lesson|gold) x=559; y=509;;
+                    search)
+                        case "$n" in
+                            1) x=220; y=380;;
+                            2) x=212; y=386;;
+                            3) x=400; y=276;;
+                            *) exit 3;;
+                        esac;;
                     *) x=400; y=276;;
                 esac
                 xdotool mousemove --window "$window" "$x" "$y" mousedown 1 mouseup 1;;
+            KEY)
+                test "$profile" = search && test "$n" = 1 && test "$a" = "$window" || exit 3
+                case "$rest" in
+                    2) key=l;; 3) key=i;; 4) key=g;; 5|6) key=h;;
+                    7) key=BackSpace;; 8) key=t;; 9) key=Return;;
+                    *) exit 3;;
+                esac
+                xdotool key --delay 2 "$key";;
             HELD)
                 test "$a" = "$window"
                 if test "$action" = reload;then key=F5;else key=Escape;fi

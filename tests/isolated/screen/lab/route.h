@@ -6,6 +6,7 @@ typedef struct {
     Plan plan;
     Record boot,gesture,receipt;
     unsigned epoch,xid,shown,granted,completed,mode,key;
+    unsigned journey,site,peer;
     guint8 *frame,*video,*buffer;
     gint64 started;
 } Browser;
@@ -24,7 +25,7 @@ static Record geometry_message(const Browser *s,unsigned kind,unsigned seq){
     return rec(s->boot,kind,seq,SW,SH,SS,SN);
 }
 static int new_view(Browser *s,unsigned profile,unsigned mode){
-    CHECK(valid_case(profile,mode)&&s->epoch<2);
+    CHECK(valid_case(profile,mode)&&s->epoch<(s->journey?3u:2u));
     Record old=s->boot,boot={0};
     uint64_t keys[3];
     CHECK(getrandom(keys,sizeof keys,0)==sizeof keys);
@@ -50,15 +51,19 @@ static int new_view(Browser *s,unsigned profile,unsigned mode){
     return 1;
 }
 static int load_document(Browser *s){
-    CHECK(begin(&s->origin,FIXTURES)&&header(&s->origin,s->boot));
+    if(s->journey&&s->epoch>1)CHECK(s->origin.pid>0&&s->site&&s->peer);
+    else CHECK(begin(&s->origin,FIXTURES));
+    CHECK(header(&s->origin,s->boot));
     Record m;
     CHECK(take(&s->origin,&m,sizeof m)&&equal_msg(m,rec(s->boot,CA_READY,0,m.a,m.b,s->boot.c,0)));
+    if(s->journey&&s->epoch>1)CHECK(m.a==s->site&&m.b==s->peer);
+    s->site=m.a;s->peer=m.b;
     s->boot=rec(s->boot,INIT,0,m.a,m.b,s->boot.c,0);
     CHECK(make_plan(&s->plan,s->boot));
     CHECK(begin(&s->broker,NETWORK)&&header(&s->broker,s->boot));
     CHECK(take(&s->broker,&m,sizeof m)&&match(m,s->boot,MANIFEST,0)&&
          m.a&&m.a<=PAGE_MAX&&m.b&&m.b<=SCRIPT_MAX_BYTES&&
-         m.c==strlen(s->plan.policy)&&m.d==2);
+         m.c==strlen(s->plan.policy)&&m.d==manifest_count(s->boot.c));
     unsigned n=m.a+m.b+m.c;
     CHECK(n<=STREAM_BYTES&&take(&s->broker,s->buffer,n)&&
           approved_body(&s->plan,s->buffer,m.a)&&
@@ -73,19 +78,23 @@ static int load_document(Browser *s){
     return 1;
 }
 static int server_done(Browser *s){
-    Record r=rec(s->boot,SERVER_STOP,s->granted+2,0,0,0,0);
+    unsigned count=s->granted+manifest_count(s->boot.c);
+    Record r=rec(s->boot,SERVER_STOP,count,0,0,0,0);
     CHECK(header(&s->origin,r));
-    close_end(&s->origin.in);
+    int reuse=s->journey&&is_catalog(s->boot.c);
+    if(!reuse)close_end(&s->origin.in);
     r.kind=SERVER_DONE;
-    CHECK(expect(&s->origin,r)&&finish(&s->origin,0)&&clean_generation());
-    printf("TLS %u %u\n",s->epoch,s->granted+2);
+    CHECK(expect(&s->origin,r));
+    if(!reuse)CHECK(finish(&s->origin,0)&&clean_generation());
+    printf("TLS %u %u\n",s->epoch,count);
     return 1;
 }
 static int document_done(Browser *s){
     Record end=rec(s->boot,END,s->shown,0,0,0,0);
     CHECK(header(&s->guest,end));
     close_end(&s->guest.in);
-    CHECK(expect(&s->guest,rec(s->boot,DONE,s->shown,s->shown-1,s->granted,s->shown,0)));
+    unsigned events=is_catalog(s->boot.c)?0:s->shown-1;
+    CHECK(expect(&s->guest,rec(s->boot,DONE,s->shown,events,s->granted,events+1,0)));
     CHECK(finish(&s->guest,0));
     return 1;
 }
@@ -107,6 +116,8 @@ static int paint(Browser *s,const char *stage,unsigned color,unsigned progress,i
         for(unsigned x=4;x<456;x+=23)
             CHECK(pixel(s,184+x,458)==(x<progress?0x99e3d1u:0x2f425fu));
         if(video)CHECK(region(s));
+    }else if(is_catalog(s->boot.c)){
+        CHECK(pixel(s,112,243)==color);
     }else CHECK(pixel(s,130,510)==color);
     CHECK(header(&s->view,m)&&offer(&s->view,s->frame,SN));
     Record ack=geometry_message(s,PAINTED,n);
@@ -126,6 +137,8 @@ static int click(Browser *s){
     CHECK(take(&s->view,&e,sizeof e)&&valid_input(e,s->boot,1,0)&&e.a==TAP);
     if(is_movie(s->boot.c))
         CHECK(e.b>=160&&e.b<160+FILM_WIDTH&&e.c>=141&&e.c<141+FILM_HEIGHT);
+    else if(s->boot.c==CATALOG)CHECK(e.b>=106&&e.b<694&&e.c>=354&&e.c<408);
+    else if(s->boot.c==RESULTS)CHECK(e.b>=128&&e.b<326&&e.c>=374&&e.c<398);
     else CHECK(e.b>=548&&e.b<570&&e.c>=498&&e.c<520);
     s->gesture=e;
     s->started=now();
@@ -261,14 +274,24 @@ static int movie(Browser *s){
     CHECK(paint(s,"ended",0xbe9af1,456,1,1000000)&&document_done(s));
     return 1;
 }
+#include "navigate.h"
+
 static int run_profile(Browser *s,unsigned profile,unsigned mode){
-    for(unsigned i=0;i<2;i++){
+    s->journey=profile==CATALOG;
+    for(unsigned i=0;i<(s->journey?3u:2u);i++){
         CHECK(new_view(s,profile,i?NORMAL:mode)&&load_document(s));
+        if(is_catalog(profile)){
+            CHECK(s->journey&&((!i&&profile==CATALOG)||(i==1&&profile==RESULTS)));
+            CHECK(browse(s));
+            profile=i==0?RESULTS:STREAM;
+            continue;
+        }
         if(is_movie(profile))CHECK(movie(s));
         else CHECK(lesson(s));
         if(s->key!=F5_ACTION)break;
         CHECK(!i&&mode==SLOW);
     }
+    if(s->journey)CHECK(s->epoch==3&&s->boot.c==STREAM&&s->shown==6&&!s->key);
     CHECK(header(&s->view,rec(s->boot,END,s->shown,0,0,0,0))&&finish(&s->view,0));
     return 1;
 }

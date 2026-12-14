@@ -6,7 +6,11 @@
 
 enum { T, R, B, L };
 typedef enum { PAINT_BOX, PAINT_TEXT, PAINT_IMAGE, PAINT_CLIP, END_CLIP, PAINT_DOT, PAINT_CONTROL, ISOLATE, COMPOSITE } Kind;
-typedef struct { Kind kind; Node *n; PangoLayout *layout; double x,y,w,h; } Item;
+typedef struct { Kind kind; Node *n; PangoLayout *layout; double x,y,w,h;
+#ifdef LILT_GRID_TEXT
+    char *grid;
+#endif
+} Item;
 typedef struct { int start,end;const char *href; } Span;
 typedef struct { int start,end;GdkRGBA color; } InkRange;
 typedef struct {
@@ -29,7 +33,11 @@ typedef struct {
     GArray *ink;
 } Flow;
 static Item *emit(Frame *f,Kind kind,Node *n,double x,double y,double w,double h){
+#ifdef LILT_GRID_TEXT
+    Item it={kind,n,NULL,x,y,w,h,NULL};
+#else
     Item it={kind,n,NULL,x,y,w,h};
+#endif
     g_array_append_val(f->ops,it);return &g_array_index(f->ops,Item,f->ops->len-1);
 }
 static void insert(PangoAttrList *attrs,PangoAttribute *v,int start,int end){
@@ -124,11 +132,20 @@ static void record_links(Flow *f,PangoLayout *layout,double x,double y){
     }while(pango_layout_iter_next_line(iter));
     pango_layout_iter_free(iter);
 }
+#ifdef LILT_GRID_TEXT
+#include "grid_text.h"
+#endif
 static void flush(Flow *f){
     f->space=FALSE;
     if(f->line_x>0||f->line_h>0){f->y+=f->line_h;f->line_x=f->line_h=0;}
     if(!f->text->len)return;
     f->y+=f->pending;f->pending=0;
+#ifdef LILT_GRID_TEXT
+    grid_layout(f);g_clear_pointer(&f->ink,g_array_unref);
+    g_string_truncate(f->text,0);g_array_set_size(f->spans,0);
+    pango_attr_list_unref(f->attrs);f->attrs=pango_attr_list_new();
+    return;
+#endif
     PangoLayout *layout=pango_cairo_create_layout(f->frame->cr);
     pango_layout_set_attributes(layout,f->attrs);
     pango_layout_set_text(layout,f->text->str,(int)f->text->len);
@@ -525,6 +542,13 @@ static void paint_control(cairo_t *cr,Node *n,double x,double y,double w,double 
         cairo_restore(cr);return;
     }
     char *label=field_label(n);
+#ifdef LILT_GRID_TEXT
+    if(muted||!*field_value(n))cairo_set_source_rgb(cr,.42,.46,.49);
+    else gdk_cairo_set_source_rgba(cr,&s->color);
+    unsigned unit=grid_unit(s);
+    grid_draw(cr,label,x+18,y+(h-unit*7)/2,unit);
+    g_free(label);cairo_restore(cr);return;
+#endif
     PangoLayout *layout=pango_cairo_create_layout(cr);
     PangoFontDescription *desc=pango_font_description_new();
     pango_font_description_set_family(desc,"sans-serif");
@@ -567,6 +591,15 @@ static void paint(Frame *f,Item *op){
         cairo_clip(cr);return;
     }
     if(op->kind==PAINT_TEXT){
+#ifdef LILT_GRID_TEXT
+        if(op->grid){
+            if(!s->invisible){
+                gdk_cairo_set_source_rgba(cr,&s->color);
+                grid_draw(cr,op->grid,x,y,grid_unit(s));
+            }
+            g_free(op->grid);return;
+        }
+#endif
         cairo_move_to(cr,x,y);cairo_set_source_rgb(cr,0,0,0);pango_cairo_show_layout(cr,op->layout);
         g_object_unref(op->layout);return;
     }

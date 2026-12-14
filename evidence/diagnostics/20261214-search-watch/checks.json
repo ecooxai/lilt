@@ -1,0 +1,911 @@
+{
+ "platform": "WTDLA Linux x86_64; CPU Cairo, detached private Xvfb and ephemeral loopback TLS. QuickJS only; no user profile, microphone, camera, site or device.",
+ "score": 68,
+ "workflow": "Native click, lighh, BackSpace, t, Return, same-origin form GET /results?q=light, ordinary result anchor /film, Play; private synthesized H.264 and AAC, muted sample counting, not general-site or continuous playback.",
+ "verification": "Reader and sender compare actual content only after authentication. Chrome is not involved. Repeated 8/8 profiles and all 45 RGB states match earlier private build; 5/5 copied package runs and 6/6 startup refusals. Older fixture suites also confirmed 11 progressive, 11 sealed and 14 JSON sessions; legacy clip has three native screenshots and nine denials. No monitor flags. Sampling can miss short jobs.",
+ "diagnostic": "A first equivalence comparison found that using a designated initializer changed optimized register allocation in the normal renderer. Reinstated its original aggregate initializer for the normal branch; stripped object SHA-256 before and after 5396bd949c6e38a76780ac48572851e95359c535a19fb6645a4ca8d498f56956. No preview deployment.",
+ "repeat": {
+  "utc": "2026-12-14T22:42:54.954711+00:00",
+  "runs": [
+   {
+    "case": "search",
+    "windows": [
+     {
+      "epoch": 1,
+      "xid": "0x200002",
+      "frames": [
+       {
+        "sequence": 0,
+        "state": "catalog",
+        "pts": 0,
+        "parts": 0,
+        "rgb": "d1e5fbff618242db6dde010b11e297bc5ab39927dab2730c7f66e0789255b1f8",
+        "captured": "2026-12-14T22:42:46.699685+00:00",
+        "file": "search-1-0.png",
+        "png": "9c241af5a7e14679bcf600ee6e07d526e1cd5b8d7c293d4a7c81fdf022a79582"
+       },
+       {
+        "sequence": 1,
+        "state": "focus",
+        "pts": 0,
+        "parts": 0,
+        "rgb": "9b6b03d9675cff70148c1fa2b6fe9a72e3b1532542ed34e9e628e07b94cf1ccf"
+       },
+       {
+        "sequence": 2,
+        "state": "input",
+        "pts": 0,
+        "parts": 0,
+        "rgb": "a07be4bc9ebfe4e3b93047d25afc6b5e2072af3b4f3571459153ffea7d0e774c"
+       },
+       {
+        "sequence": 3,
+        "state": "input",
+        "pts": 0,
+        "parts": 0,
+        "rgb": "782b4b39e4888092e8c08745587c138cf8ec5fc6e4452ea76d2441e8c2629584"
+       },
+       {
+        "sequence": 4,
+        "state": "input",
+        "pts": 0,
+        "parts": 0,
+        "rgb": "2700f951d09b138b1c2062483e6b51da870d6742384db8f05dc1fef9283d1025"
+       },
+       {
+        "sequence": 5,
+        "state": "input",
+        "pts": 0,
+        "parts": 0,
+        "rgb": "c5ed940f7442d8aeac6a3684e9dc39a8eb64f84a519df8990ae6ca1816124647"
+       },
+       {
+        "sequence": 6,
+        "state": "input",
+        "pts": 0,
+        "parts": 0,
+        "rgb": "ff8cf2f92352644268f95918b973c2e796f6741e460509359e0135878947fc4f"
+       },
+       {
+        "sequence": 7,
+        "state": "input",
+        "pts": 0,
+        "parts": 0,
+        "rgb": "c5ed940f7442d8aeac6a3684e9dc39a8eb64f84a519df8990ae6ca1816124647"
+       },
+       {
+        "sequence": 8,
+        "state": "input",
+        "pts": 0,
+        "parts": 0,
+        "rgb": "83fdcc5feb3209fc797aae4a62ce0a8c82b5bbe08b5c2d5a1d68e81e072158e0",
+        "captured": "2026-12-14T22:42:47.000058+00:00",
+        "file": "search-1-8.png",
+        "png": "c647b65f1e60ea2a06fefe5c3e7bbb3dfccf6b074dd55d6c6fc9284475553a5c"
+       }
+      ],
+      "inputs": [
+       [
+        220,
+        380
+       ],
+       "l",
+       "i",
+       "g",
+       "h",
+       "h",
+       "BackSpace",
+       "t",
+       "Return"
+      ],
+      "isolation": true,
+      "requests": 3
+     },
+     {
+      "epoch": 2,
+      "xid": "0x200002",
+      "frames": [
+       {
+        "sequence": 0,
+        "state": "results",
+        "pts": 0,
+        "parts": 0,
+        "rgb": "d4e29b0ba2b0901cb11ac33c14d4325a1d5d4923f408e522beb02af217b494ff",
+        "captured": "2026-12-14T22:42:47.237687+00:00",
+        "file": "search-2-0.png",
+        "png": "4bcafd06fe49f305d731383270b12244cb0964388257cb30d550eceae3cd0592"
+       }
+      ],
+      "inputs": [
+       [
+        212,
+        386
+       ]
+      ],
+      "isolation": true,
+      "requests": 3
+     },
+     {
+      "epoch": 3,
+      "xid": "0x200002",
+      "frames": [
+       {
+        "sequence": 0,
+        "state": "ready",
+        "pts": 0,
+        "parts": 4,
+        "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b",
+        "captured": "2026-12-14T22:42:47.504849+00:00",
+        "file": "search-3-0.png",
+        "png": "89b89fba16e0447edec240694750ad9202b946ad7f3937990566162719539a7c"
+       },
+       {
+        "sequence": 1,
+        "state": "playing",
+        "pts": 0,
+        "parts": 4,
+        "rgb": "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a",
+        "captured": "2026-12-14T22:42:47.663278+00:00",
+        "file": "search-3-1.png",
+        "png": "481c25fe1bcccca561f2d6824436cd2408a479698bdd08c68f18440e66ce682f"
+       },
+       {
+        "sequence": 2,
+        "state": "playing",
+        "pts": 250000,
+        "parts": 6,
+        "rgb": "9057ff69020e11d6c4a58f13186d2f0f6f5dbf8e807114f8015fefdde109ee7b"
+       },
+       {
+        "sequence": 3,
+        "state": "playing",
+        "pts": 500000,
+        "parts": 6,
+        "rgb": "e8056e32cd7ed255e83ac317d18941125d960950d1eddd25d6973c5bd357a94c",
+        "captured": "2026-12-14T22:42:48.130510+00:00",
+        "file": "search-3-3.png",
+        "png": "80518a04b4a04f73f4229390fbfe2ce3baa498241975b033cc998b8ece158aa3"
+       },
+       {
+        "sequence": 4,
+        "state": "playing",
+        "pts": 750000,
+        "parts": 6,
+        "rgb": "94809e8177cd68efee0e2a3e26a0134e76eb3c933e5a35c2a951b841d4c99c65",
+        "captured": "2026-12-14T22:42:48.382920+00:00",
+        "file": "search-3-4.png",
+        "png": "45fa58f5dc25671d52e54fe502d8ae58f044e20f34730763899952c9648e50c9"
+       },
+       {
+        "sequence": 5,
+        "state": "ended",
+        "pts": 1000000,
+        "parts": 6,
+        "rgb": "c5270902dd5cdbdb9eea26a1a1ce954699fad4bef1fe9193ae89675e3c059e87"
+       }
+      ],
+      "inputs": [
+       [
+        400,
+        276
+       ]
+      ],
+      "isolation": true,
+      "requests": 8,
+      "muted": [
+       24064,
+       7,
+       6128
+      ]
+     }
+    ],
+    "confirmed_shutdown": true
+   },
+   {
+    "case": "lesson",
+    "windows": [
+     {
+      "epoch": 1,
+      "xid": "0x200002",
+      "frames": [
+       {
+        "sequence": 0,
+        "state": "ready",
+        "pts": 0,
+        "parts": 0,
+        "rgb": "d6103fd5942b50d215f168aae899aaa4d92e593c2dae050f211a02571e87ea99"
+       },
+       {
+        "sequence": 1,
+        "state": "data",
+        "pts": 0,
+        "parts": 1,
+        "rgb": "e71c47cb38a2f8c6d5c2d8de342c8d8b52f7a3fead21dc7cb244bf6e9abdeb73"
+       }
+      ],
+      "inputs": [
+       [
+        559,
+        509
+       ]
+      ],
+      "isolation": true,
+      "requests": 3
+     }
+    ],
+    "confirmed_shutdown": true
+   },
+   {
+    "case": "gold",
+    "windows": [
+     {
+      "epoch": 1,
+      "xid": "0x200002",
+      "frames": [
+       {
+        "sequence": 0,
+        "state": "ready",
+        "pts": 0,
+        "parts": 0,
+        "rgb": "d6103fd5942b50d215f168aae899aaa4d92e593c2dae050f211a02571e87ea99"
+       },
+       {
+        "sequence": 1,
+        "state": "data",
+        "pts": 0,
+        "parts": 1,
+        "rgb": "3b80cdedd217ec7e5a6b039eb3d608dd536ce6645a41ab30f72faba144fb7800"
+       }
+      ],
+      "inputs": [
+       [
+        559,
+        509
+       ]
+      ],
+      "isolation": true,
+      "requests": 3
+     }
+    ],
+    "confirmed_shutdown": true
+   },
+   {
+    "case": "movie",
+    "windows": [
+     {
+      "epoch": 1,
+      "xid": "0x200002",
+      "frames": [
+       {
+        "sequence": 0,
+        "state": "ready",
+        "pts": 0,
+        "parts": 6,
+        "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b"
+       },
+       {
+        "sequence": 1,
+        "state": "playing",
+        "pts": 0,
+        "parts": 6,
+        "rgb": "7b05239f367d054e68e4f81eab8f9875e1fe2c261d9a75f27ef3f83dbb159a8f"
+       },
+       {
+        "sequence": 2,
+        "state": "playing",
+        "pts": 250000,
+        "parts": 6,
+        "rgb": "913d5a513d25a1cd65e67142b2c104b7be526b4d60ebcbff4cb0cf80b076b951"
+       },
+       {
+        "sequence": 3,
+        "state": "playing",
+        "pts": 500000,
+        "parts": 6,
+        "rgb": "7b002193a5bf9faacac8249486237ce898d7dc09d75363580a8ee1b1e7f280fe"
+       },
+       {
+        "sequence": 4,
+        "state": "playing",
+        "pts": 750000,
+        "parts": 6,
+        "rgb": "c279fce63c44463afbb6434fc907a54f85ef515f94082ba3cc596a62f2c77e92"
+       },
+       {
+        "sequence": 5,
+        "state": "ended",
+        "pts": 1000000,
+        "parts": 6,
+        "rgb": "a121b4b879d26e7ea3be096b264b9f906d4768bb9a5aa9662cb0fefe0d77f348"
+       }
+      ],
+      "inputs": [
+       [
+        400,
+        276
+       ]
+      ],
+      "isolation": true,
+      "requests": 8
+     }
+    ],
+    "confirmed_shutdown": true
+   },
+   {
+    "case": "stream",
+    "windows": [
+     {
+      "epoch": 1,
+      "xid": "0x200002",
+      "frames": [
+       {
+        "sequence": 0,
+        "state": "ready",
+        "pts": 0,
+        "parts": 4,
+        "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b"
+       },
+       {
+        "sequence": 1,
+        "state": "playing",
+        "pts": 0,
+        "parts": 4,
+        "rgb": "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a"
+       },
+       {
+        "sequence": 2,
+        "state": "playing",
+        "pts": 250000,
+        "parts": 6,
+        "rgb": "9057ff69020e11d6c4a58f13186d2f0f6f5dbf8e807114f8015fefdde109ee7b"
+       },
+       {
+        "sequence": 3,
+        "state": "playing",
+        "pts": 500000,
+        "parts": 6,
+        "rgb": "e8056e32cd7ed255e83ac317d18941125d960950d1eddd25d6973c5bd357a94c"
+       },
+       {
+        "sequence": 4,
+        "state": "playing",
+        "pts": 750000,
+        "parts": 6,
+        "rgb": "94809e8177cd68efee0e2a3e26a0134e76eb3c933e5a35c2a951b841d4c99c65"
+       },
+       {
+        "sequence": 5,
+        "state": "ended",
+        "pts": 1000000,
+        "parts": 6,
+        "rgb": "c5270902dd5cdbdb9eea26a1a1ce954699fad4bef1fe9193ae89675e3c059e87"
+       }
+      ],
+      "inputs": [
+       [
+        400,
+        276
+       ]
+      ],
+      "isolation": true,
+      "requests": 8,
+      "muted": [
+       24064,
+       7,
+       6128
+      ]
+     }
+    ],
+    "confirmed_shutdown": true
+   },
+   {
+    "case": "deny",
+    "windows": [
+     {
+      "epoch": 1,
+      "xid": "0x200002",
+      "frames": [
+       {
+        "sequence": 0,
+        "state": "ready",
+        "pts": 0,
+        "parts": 4,
+        "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b"
+       },
+       {
+        "sequence": 1,
+        "state": "playing",
+        "pts": 0,
+        "parts": 4,
+        "rgb": "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a"
+       },
+       {
+        "sequence": 2,
+        "state": "blocked",
+        "pts": 250000,
+        "parts": 5,
+        "rgb": "e3ccb4332ae666f6c4ead8b6b107082791fbb4c096b329a6b2e8c7d9aed9aa06"
+       }
+      ],
+      "inputs": [
+       [
+        400,
+        276
+       ]
+      ],
+      "isolation": true,
+      "requests": 7,
+      "cancel_us": 4075
+     }
+    ],
+    "confirmed_shutdown": true
+   },
+   {
+    "case": "escape",
+    "windows": [
+     {
+      "epoch": 1,
+      "xid": "0x200002",
+      "frames": [
+       {
+        "sequence": 0,
+        "state": "ready",
+        "pts": 0,
+        "parts": 4,
+        "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b"
+       },
+       {
+        "sequence": 1,
+        "state": "playing",
+        "pts": 0,
+        "parts": 4,
+        "rgb": "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a"
+       }
+      ],
+      "inputs": [
+       [
+        400,
+        276
+       ],
+       "Escape"
+      ],
+      "isolation": true,
+      "requests": 7,
+      "cancel_us": 4058
+     }
+    ],
+    "confirmed_shutdown": true
+   },
+   {
+    "case": "reload",
+    "windows": [
+     {
+      "epoch": 1,
+      "xid": "0x200002",
+      "frames": [
+       {
+        "sequence": 0,
+        "state": "ready",
+        "pts": 0,
+        "parts": 4,
+        "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b"
+       },
+       {
+        "sequence": 1,
+        "state": "playing",
+        "pts": 0,
+        "parts": 4,
+        "rgb": "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a"
+       }
+      ],
+      "inputs": [
+       [
+        400,
+        276
+       ],
+       "F5"
+      ],
+      "isolation": true,
+      "requests": 7,
+      "cancel_us": 4971
+     },
+     {
+      "epoch": 2,
+      "xid": "0x200002",
+      "frames": [
+       {
+        "sequence": 0,
+        "state": "ready",
+        "pts": 0,
+        "parts": 4,
+        "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b"
+       },
+       {
+        "sequence": 1,
+        "state": "playing",
+        "pts": 0,
+        "parts": 4,
+        "rgb": "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a"
+       },
+       {
+        "sequence": 2,
+        "state": "playing",
+        "pts": 250000,
+        "parts": 6,
+        "rgb": "9057ff69020e11d6c4a58f13186d2f0f6f5dbf8e807114f8015fefdde109ee7b"
+       },
+       {
+        "sequence": 3,
+        "state": "playing",
+        "pts": 500000,
+        "parts": 6,
+        "rgb": "e8056e32cd7ed255e83ac317d18941125d960950d1eddd25d6973c5bd357a94c"
+       },
+       {
+        "sequence": 4,
+        "state": "playing",
+        "pts": 750000,
+        "parts": 6,
+        "rgb": "94809e8177cd68efee0e2a3e26a0134e76eb3c933e5a35c2a951b841d4c99c65"
+       },
+       {
+        "sequence": 5,
+        "state": "ended",
+        "pts": 1000000,
+        "parts": 6,
+        "rgb": "c5270902dd5cdbdb9eea26a1a1ce954699fad4bef1fe9193ae89675e3c059e87"
+       }
+      ],
+      "inputs": [
+       [
+        400,
+        276
+       ]
+      ],
+      "isolation": true,
+      "requests": 8,
+      "muted": [
+       24064,
+       7,
+       6128
+      ]
+     }
+    ],
+    "confirmed_shutdown": true
+   }
+  ],
+  "images": {
+   "lilt-lab-view": "94be584df2728fd6645869ccd17f150aee1d162d7264cc439528081f1ea835d4",
+   "lilt-origins": "fe180497e8f4819cc2b341c3798e55051685a8bf49af71eff7ff0622fa02de9a",
+   "lilt-guest": "e20c6d335dcf327e9d45f3be01264136706c1c09c5af10b8ca52eb5746a27df0",
+   "lilt-bridge": "1bbfe5203d80bc86232726fa2792c782e2d1d4a3c73ae420a6bcdfa9cbd810d1",
+   "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915",
+   "lilt-screen-clock": "e8f36cf58f8b1b572e518de84185b8910d901c5c79e5349de1977b2f25e4417f",
+   "lilt-screen-player": "67d647826ea38c80590795aaaecf1655229352fc4144f21db125e6bfec26f182",
+   "lilt-progress": "442e63be6cd58791c54c15647e581e7ad99c9d7ebc7489fccfbe00b61a5558c3",
+   "lilt-media": "d46ae9be2f26f55cce02c658e61fe403a3b6723673d0634dbcc6bf1488d257c7",
+   "lilt-lab": "fe8db7758e8dfc3f349ddc41c2a508fce995c811b353bccb435c18cedfc57375",
+   "demo.sh": "1fab53005c1728ebb1ddb39342395e1609eb8226cb8b32daade90ae1f362533a"
+  },
+  "bytes": 3480638,
+  "scope": "Lilt experimental Linux C capsule. Private ephemeral loopback HTTPS, pinned local data only. Not live-site use, daily browser, continuous video, A/V sync or hardware."
+ },
+ "stats": [
+  {
+   "name": "journey89a-build",
+   "wall_seconds": 3.279,
+   "cpu_s": 3.17,
+   "mean_percent": 96.7,
+   "sampled_pss_MiB": 97.8,
+   "peak_single_rss_KiB": 105488,
+   "write_MiB": 4.523,
+   "artifacts_MiB": 0.328,
+   "samples": 4,
+   "min_ram_free_MiB": 119650.1,
+   "min_disk_free_MiB": 998407.47,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "journey89b-build",
+   "wall_seconds": 13.077,
+   "cpu_s": 13.056,
+   "mean_percent": 99.8,
+   "sampled_pss_MiB": 250.2,
+   "peak_single_rss_KiB": 265428,
+   "write_MiB": 9.008,
+   "artifacts_MiB": 0.029,
+   "samples": 14,
+   "min_ram_free_MiB": 119640.8,
+   "min_disk_free_MiB": 998407.23,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "journey89c-build",
+   "wall_seconds": 3.227,
+   "cpu_s": 3.114,
+   "mean_percent": 96.5,
+   "sampled_pss_MiB": 53.59,
+   "peak_single_rss_KiB": 71424,
+   "write_MiB": 5.043,
+   "artifacts_MiB": 0.03,
+   "samples": 4,
+   "min_ram_free_MiB": 119680.1,
+   "min_disk_free_MiB": 998406.01,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "journey89c-search",
+   "wall_seconds": 1.835,
+   "cpu_s": 0.933,
+   "mean_percent": 50.8,
+   "sampled_pss_MiB": 66.49,
+   "peak_single_rss_KiB": 33024,
+   "write_MiB": 0.012,
+   "artifacts_MiB": 0.002,
+   "samples": 2,
+   "min_ram_free_MiB": 119778.5,
+   "min_disk_free_MiB": 998406.01,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "journey89d-build",
+   "wall_seconds": 3.93,
+   "cpu_s": 3.811,
+   "mean_percent": 97,
+   "sampled_pss_MiB": 123.46,
+   "peak_single_rss_KiB": 137972,
+   "write_MiB": 9.168,
+   "artifacts_MiB": 0.009,
+   "samples": 4,
+   "min_ram_free_MiB": 119486.4,
+   "min_disk_free_MiB": 998405.68,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "journey89d-relocate",
+   "wall_seconds": 6.787,
+   "cpu_s": 3.521,
+   "mean_percent": 51.9,
+   "sampled_pss_MiB": 122.79,
+   "peak_single_rss_KiB": 33024,
+   "write_MiB": 6.004,
+   "artifacts_MiB": 0,
+   "samples": 7,
+   "min_ram_free_MiB": 119701.7,
+   "min_disk_free_MiB": 998405.68,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "journey89d-verify",
+   "wall_seconds": 9.183,
+   "cpu_s": 6.298,
+   "mean_percent": 68.6,
+   "sampled_pss_MiB": 98.02,
+   "peak_single_rss_KiB": 33024,
+   "write_MiB": 0.566,
+   "artifacts_MiB": 0.332,
+   "samples": 10,
+   "min_ram_free_MiB": 119602.2,
+   "min_disk_free_MiB": 998405.68,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "journey89e-base",
+   "wall_seconds": 1.328,
+   "cpu_s": 1.299,
+   "mean_percent": 97.8,
+   "sampled_pss_MiB": 28.24,
+   "peak_single_rss_KiB": 82684,
+   "write_MiB": 0.969,
+   "artifacts_MiB": 0,
+   "samples": 2,
+   "min_ram_free_MiB": 119731.7,
+   "min_disk_free_MiB": 998405.33,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "journey89e-clip",
+   "wall_seconds": 2.38,
+   "cpu_s": 1.318,
+   "mean_percent": 55.4,
+   "sampled_pss_MiB": 75.79,
+   "peak_single_rss_KiB": 35584,
+   "write_MiB": 0.305,
+   "artifacts_MiB": 0,
+   "samples": 3,
+   "min_ram_free_MiB": 119683.2,
+   "min_disk_free_MiB": 998405.16,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "journey89e-json",
+   "wall_seconds": 4.882,
+   "cpu_s": 3.249,
+   "mean_percent": 66.5,
+   "sampled_pss_MiB": 95.56,
+   "peak_single_rss_KiB": 37832,
+   "write_MiB": 0.227,
+   "artifacts_MiB": 0,
+   "samples": 5,
+   "min_ram_free_MiB": 119414.9,
+   "min_disk_free_MiB": 998405.33,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "journey89e-moved",
+   "wall_seconds": 6.787,
+   "cpu_s": 3.574,
+   "mean_percent": 52.7,
+   "sampled_pss_MiB": 112.08,
+   "peak_single_rss_KiB": 33024,
+   "write_MiB": 5.984,
+   "artifacts_MiB": 0,
+   "samples": 7,
+   "min_ram_free_MiB": 119628.3,
+   "min_disk_free_MiB": 998405.16,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "journey89e-normal",
+   "wall_seconds": 1.481,
+   "cpu_s": 1.432,
+   "mean_percent": 96.7,
+   "sampled_pss_MiB": 94.3,
+   "peak_single_rss_KiB": 102376,
+   "write_MiB": 1.332,
+   "artifacts_MiB": 0,
+   "samples": 2,
+   "min_ram_free_MiB": 119614.2,
+   "min_disk_free_MiB": 998405.16,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "journey89e-sealed",
+   "wall_seconds": 5.886,
+   "cpu_s": 3.3,
+   "mean_percent": 56.1,
+   "sampled_pss_MiB": 101.5,
+   "peak_single_rss_KiB": 37996,
+   "write_MiB": 0.375,
+   "artifacts_MiB": 0,
+   "samples": 6,
+   "min_ram_free_MiB": 119577.6,
+   "min_disk_free_MiB": 998405.33,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "journey89e-stream",
+   "wall_seconds": 8.078,
+   "cpu_s": 3.94,
+   "mean_percent": 48.8,
+   "sampled_pss_MiB": 115.25,
+   "peak_single_rss_KiB": 38388,
+   "write_MiB": 0.465,
+   "artifacts_MiB": 0,
+   "samples": 9,
+   "min_ram_free_MiB": 119564.4,
+   "min_disk_free_MiB": 998405.33,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "journey89e-verify",
+   "wall_seconds": 9.233,
+   "cpu_s": 6.355,
+   "mean_percent": 68.8,
+   "sampled_pss_MiB": 98.01,
+   "peak_single_rss_KiB": 33024,
+   "write_MiB": 0.512,
+   "artifacts_MiB": 0.003,
+   "samples": 10,
+   "min_ram_free_MiB": 119548.7,
+   "min_disk_free_MiB": 998405.16,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "journey89f-compare",
+   "wall_seconds": 0.077,
+   "cpu_s": 0.056,
+   "mean_percent": 73.5,
+   "sampled_pss_MiB": 0.17,
+   "peak_single_rss_KiB": 14592,
+   "write_MiB": 0.973,
+   "artifacts_MiB": 0.843,
+   "samples": 1,
+   "min_ram_free_MiB": 119635.6,
+   "min_disk_free_MiB": 998405.13,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "journey89g-build",
+   "wall_seconds": 2.629,
+   "cpu_s": 2.438,
+   "mean_percent": 92.7,
+   "sampled_pss_MiB": 95.29,
+   "peak_single_rss_KiB": 101392,
+   "write_MiB": 7.352,
+   "artifacts_MiB": 0,
+   "samples": 3,
+   "min_ram_free_MiB": 119708.4,
+   "min_disk_free_MiB": 998404.93,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "journey89g-moved",
+   "wall_seconds": 6.737,
+   "cpu_s": 3.517,
+   "mean_percent": 52.2,
+   "sampled_pss_MiB": 112.18,
+   "peak_single_rss_KiB": 33024,
+   "write_MiB": 6.02,
+   "artifacts_MiB": 0,
+   "samples": 7,
+   "min_ram_free_MiB": 119640.4,
+   "min_disk_free_MiB": 998405.03,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "journey89g-normal",
+   "wall_seconds": 1.43,
+   "cpu_s": 1.381,
+   "mean_percent": 96.6,
+   "sampled_pss_MiB": 95.39,
+   "peak_single_rss_KiB": 102804,
+   "write_MiB": 1.316,
+   "artifacts_MiB": 0,
+   "samples": 2,
+   "min_ram_free_MiB": 119733.4,
+   "min_disk_free_MiB": 998404.93,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "journey89g-verify",
+   "wall_seconds": 9.233,
+   "cpu_s": 6.324,
+   "mean_percent": 68.5,
+   "sampled_pss_MiB": 97.34,
+   "peak_single_rss_KiB": 33024,
+   "write_MiB": 0.527,
+   "artifacts_MiB": 0.003,
+   "samples": 10,
+   "min_ram_free_MiB": 119586.7,
+   "min_disk_free_MiB": 998405.03,
+   "flags": [],
+   "exit": 0
+  },
+  {
+   "name": "journey89g-smoke",
+   "wall_seconds": 58.335,
+   "cpu_s": 152.262,
+   "mean_percent": 261,
+   "sampled_pss_MiB": 523.65,
+   "peak_single_rss_KiB": 179436,
+   "write_MiB": 122.637,
+   "artifacts_MiB": 5.429,
+   "samples": 59,
+   "min_ram_free_MiB": 118867.2,
+   "min_disk_free_MiB": 998395.13,
+   "flags": [],
+   "exit": 0
+  }
+ ],
+ "smoke": "Normal private smoke gate exit 0; includes recording, scroll, stop, overwrite, switch and close."
+}

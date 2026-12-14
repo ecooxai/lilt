@@ -7,7 +7,7 @@
 
 int main(int argc,char **argv){
     static const struct {const char *name;unsigned profile,mode;} cases[]={
-        {"lesson",SHARE_YES,NORMAL},{"gold",SHARE_YES,GOLD},
+        {"search",CATALOG,NORMAL},{"lesson",SHARE_YES,NORMAL},{"gold",SHARE_YES,GOLD},
         {"movie",FILM,NORMAL},{"stream",STREAM,NORMAL},
         {"held",STREAM,SLOW},{"deny",STREAM,DENY}};
     if(argc!=2)return 2;

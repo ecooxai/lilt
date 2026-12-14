@@ -22,7 +22,7 @@ typedef struct {
     GdkPixbuf *surface;
     Record id;
 #ifdef LILT_LAB_WATCH
-    int lifecycle_only;
+    int lifecycle_only,keyboard;
 #endif
     unsigned phase,drawn,waiting,acted,broken,hidden,reset,rotations;
 } View;
@@ -51,13 +51,18 @@ static gboolean paint(GtkWidget *w,cairo_t *cr,gpointer data){
 }
 static gboolean send_action(View *s,unsigned kind,unsigned x,unsigned y){
     if(!s->waiting||s->acted||!s->drawn||s->broken)return TRUE;
-    #ifdef LILT_LAB_WATCH
+#ifdef LILT_LAB_WATCH
     if(s->lifecycle_only&&kind!=RELOAD_SURFACE&&kind!=STOP_SURFACE)return TRUE;
+    if(s->keyboard!=(kind==INPUT_KEY))return TRUE;
 #endif
     Record event=rec(s->id,ACTION,s->phase,kind,x,y,0);
     if(kind==RELOAD_SURFACE||kind==STOP_SURFACE){
         if(s->hidden||s->reset||x||y||(kind==RELOAD_SURFACE&&s->rotations))return TRUE;
         s->reset=kind;
+#ifdef LILT_LAB_WATCH
+    }else if(kind==INPUT_KEY){
+        if(s->hidden||s->reset||!edit_key(event,s->id,s->phase))return TRUE;
+#endif
     }else if(!valid_input(event,s->id,s->phase,s->hidden))return TRUE;
     if(kind==HIDE||kind==SHOW)s->hidden=kind==HIDE;
     if(!message(event))s->broken=1;
@@ -71,6 +76,16 @@ static gboolean click(GtkWidget *w,GdkEventButton *event,gpointer data){
 static gboolean key(GtkWidget *w,GdkEventKey *event,gpointer data){
     (void)w;
     if(event->type!=GDK_KEY_PRESS)return TRUE;
+#ifdef LILT_LAB_WATCH
+    if(((View *)data)->keyboard){
+        guint k=event->keyval;
+        if(event->state&(GDK_CONTROL_MASK|GDK_MOD1_MASK|GDK_SUPER_MASK))return TRUE;
+        if(k==GDK_KEY_BackSpace)return send_action(data,INPUT_KEY,8,0);
+        if(k==GDK_KEY_Return||k==GDK_KEY_KP_Enter)return send_action(data,INPUT_KEY,13,0);
+        if(k>=GDK_KEY_a&&k<=GDK_KEY_z)return send_action(data,INPUT_KEY,k,0);
+        return TRUE;
+    }
+#endif
     if(event->keyval==GDK_KEY_F5)return send_action(data,RELOAD_SURFACE,0,0);
     if(event->keyval==GDK_KEY_Escape)return send_action(data,STOP_SURFACE,0,0);
     if(event->keyval==GDK_KEY_F7)return send_action(data,HIDE,0,0);
@@ -111,7 +126,11 @@ static int next_input(View *s){
         gtk_main_iteration_do(FALSE);
     }
     s->waiting=1;
-    if(!message(rec(s->id,ARMED,s->phase,s->hidden,0,0,0)))return 0;
+    unsigned mode=s->hidden;
+#ifdef LILT_LAB_WATCH
+    if(s->keyboard)mode=INPUT_KEY;
+#endif
+    if(!message(rec(s->id,ARMED,s->phase,mode,0,0,0)))return 0;
     while(!s->acted&&!s->broken)gtk_main_iteration_do(TRUE);
     s->waiting=0;return !s->broken;
 }
@@ -147,14 +166,22 @@ int main(int argc,char **argv){
     for(;;){
         Record cmd;
         if(!io(&cmd,sizeof cmd,0))return 6;
-        if(state.reset==RELOAD_SURFACE){
+        int next=0;
+#ifdef LILT_LAB_WATCH
+        if(!state.reset&&match(cmd,boot,NEXT_DOC,state.phase)&&empty(cmd)&&
+           state.acted&&!state.hidden&&state.rotations<2){
+            if(!io(&cmd,sizeof cmd,0))return 6;
+            next=1;
+        }
+#endif
+        if(next||state.reset==RELOAD_SURFACE){
             /* Tear down and explicitly blank the previous surface before the
              * next page is admitted. All three identifiers must change. */
             uint32_t generation=boot.generation==UINT32_MAX?1:boot.generation+1;
             if(!match(cmd,cmd,INIT,0)||!geometry(cmd)||cmd.generation!=generation||
-               cmd.doc==boot.doc||cmd.key==boot.key||state.rotations)return 6;
+               cmd.doc==boot.doc||cmd.key==boot.key||(!next&&state.rotations))return 6;
             boot=state.id=cmd;
-            state.rotations=1;state.phase=state.reset=state.hidden=0;
+            state.rotations++;state.phase=state.reset=state.hidden=0;
             if(!show(&state,rec(boot,FRAME,0,SW,SH,SS,SN),1)||
                !message(rec(boot,MAPPED,0,(unsigned)xid,SW,SH,MAX_FRAMES)))return 6;
             continue;
@@ -167,6 +194,13 @@ int main(int argc,char **argv){
             continue;
         }
 #ifdef LILT_LAB_WATCH
+        if(match(cmd,boot,PROMPT,state.phase)&&cmd.a==INPUT_KEY&&!cmd.b&&!cmd.c&&!cmd.d&&
+           state.phase>=2&&!state.hidden&&!state.acted){
+            state.keyboard=1;
+            if(!next_input(&state))return 6;
+            state.keyboard=0;
+            continue;
+        }
         if(match(cmd,boot,WATCH,state.phase)&&empty(cmd)&&state.phase==2&&
            !state.hidden&&!state.acted){
             if(!watch_for_control(&state))return 6;
