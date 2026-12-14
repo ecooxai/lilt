@@ -1,4 +1,4 @@
-/* GTK-side adapter for a single multiplexed segment queue. The playback
+/* GTK-side adapter for multiplexed or independent segment queues. The playback
  * child is created by the presenter thread, only after user activation.
  * New chunks arrive on the same GTK context; a heartbeat never blocks
  * on decoder IO. No speaker or device is opened on this path. */
@@ -7,32 +7,41 @@ static gboolean prefix_fail(Stream *s,const char *msg){
     s->timer=0;s->failed=s->ended=TRUE;
     s->changed(s->user,msg);return G_SOURCE_REMOVE;
 }
-static gboolean prefix_tick(gpointer data){
-    Stream *s=data;LiltFeed *q=s->feed;
-    if(q->failed)return prefix_fail(s,"Source buffer closed before its final segment");
-    GError *err=NULL;
-    if(s->part<q->pieces->len){
-        GBytes *bytes=g_ptr_array_index(q->pieces,s->part);gsize n=0;
+static gboolean prefix_feed(Stream *s,LiltFeed *q,guint track,GError **err){
+    guint *part=&s->part[track];gsize *offset=&s->part_offset[track];
+    if(q->failed)return FALSE;
+    if(*part<q->pieces->len){
+        GBytes *bytes=g_ptr_array_index(q->pieces,*part);gsize n=0;
         const guint8 *p=g_bytes_get_data(bytes,&n);
-        gsize capacity=lilt_presenter_capacity(s->live);
-        gsize take=MIN(n-s->part_offset,capacity);
+        gsize capacity=s->split?lilt_split_capacity(s->split,track):lilt_presenter_capacity(s->live);
+        gsize take=MIN(n-*offset,capacity);
         take=MIN((gsize)65536,take);
         if(take){
-            if(!lilt_presenter_append(s->live,p+s->part_offset,take,&err)){
-                g_clear_error(&err);return prefix_fail(s,"Unable to queue the next segment");
-            }
-            s->part_offset+=take;
-            if(s->part_offset==n){s->part_offset=0;s->part++;}
+            gboolean sent=s->split?lilt_split_append(s->split,track,p+*offset,take,err):
+                                    lilt_presenter_append(s->live,p+*offset,take,err);
+            if(!sent)return FALSE;
+            *offset+=take;
+            if(*offset==n){*offset=0;(*part)++;}
         }
     }
-    if(q->finished&&!s->source_end&&s->part==q->pieces->len){
-        if(!lilt_presenter_finish(s->live,&err)){
-            g_clear_error(&err);return prefix_fail(s,"Unable to finalize the last segment");
-        }
-        s->source_end=TRUE;
+    if(q->finished&&!s->source_end[track]&&*part==q->pieces->len){
+        gboolean done=s->split?lilt_split_finish(s->split,track,err):lilt_presenter_finish(s->live,err);
+        if(!done)return FALSE;
+        s->source_end[track]=TRUE;
     }
-    LiltPresentation p={0};
-    LiltPresentationState st=lilt_presenter_tick(s->live,0,&p);
+    return TRUE;
+}
+static gboolean prefix_tick(gpointer data){
+    Stream *s=data;LiltFeed *q=s->feed;
+    GError *err=NULL;
+    if(!prefix_feed(s,q,0,&err)||(q->audio&&!prefix_feed(s,q->audio,1,&err))){
+        g_clear_error(&err);return prefix_fail(s,"Source buffer unavailable or closed before its final segment");
+    }
+    LiltPresentation p={0};LiltPresentationState st;
+    if(s->split){
+        LiltSplitPresentation pair={0};
+        st=lilt_split_tick(s->split,0,&pair);p=pair.media;s->live_samples=p.samples;
+    }else st=lilt_presenter_tick(s->live,0,&p);
     if(st==LILT_PRESENTATION_FAILED)return prefix_fail(s,"Stream decoding failed");
     gboolean advanced=p.pixels&&p.frames!=s->live_frames;
     const char *message=NULL;
@@ -66,6 +75,13 @@ static gboolean prefix_tick(gpointer data){
 }
 #endif
 gboolean stream_is_progressive(const Stream *s){return s&&s->feed!=NULL;}
+guint stream_timed_samples(const Stream *s){
+#ifdef LILT_MEDIA_ISOLATED
+    return s?s->live_samples:0;
+#else
+    (void)s;return 0;
+#endif
+}
 gboolean stream_starved(const Stream *s){
 #ifdef LILT_MEDIA_ISOLATED
     return stream_is_progressive(s)&&s->live_state==LILT_PRESENTATION_STARVED;
@@ -76,10 +92,12 @@ gboolean stream_starved(const Stream *s){
 Stream *stream_progressive(LiltFeed *q,StreamChange notify,gpointer user,GError **err){
 #ifdef LILT_MEDIA_ISOLATED
     if(!q||q->failed||q->finished||!q->size||!notify)return NULL;
-    LiltPresenter *p=lilt_presenter_new(lilt_mse_container(q->family),FALSE,err);
-    if(!p)return NULL;
+    if(q->audio&&(q->audio->failed||!q->audio->size))return NULL;
+    LiltSplit *pair=q->audio?lilt_split_new(q->mime,q->audio->mime,0,err):NULL;
+    LiltPresenter *p=q->audio?NULL:lilt_presenter_new(lilt_mse_container(q->family),FALSE,err);
+    if(!p&&!pair)return NULL;
     Stream *s=g_new0(Stream,1);
-    s->feed=feed_ref(q);s->live=p;s->changed=notify;s->user=user;
+    s->feed=feed_ref(q);s->live=p;s->split=pair;s->changed=notify;s->user=user;
     s->duration=s->seek_to=-1;s->timer=g_timeout_add(16,prefix_tick,s);
     return s;
 #else

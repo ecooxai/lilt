@@ -9,7 +9,7 @@ ENGINE = src/origin.c src/stream.c src/record.c src/controls.c src/identity.c sr
 MEDIA = $(wildcard media/*.c) media/mse/mse.c media/dual/dual.c
 ISOLATION_READY := $(shell test -r media/decoder/build.sh && sh media/decoder/build.sh --available && echo yes)
 ifeq ($(ISOLATION_READY),yes)
-MEDIA += media/incremental/progress.c media/incremental/presenter.c
+MEDIA += media/incremental/progress.c media/incremental/presenter.c media/splitprogress/split.c
 endif
 ifneq ($(MEDIA),)
 CPPFLAGS += -DLILT_MEDIA
@@ -120,7 +120,8 @@ build/lilt-media: media/decoder/main.c media/decoder/isolate.h media/decoder/bui
 build/lilt-dual: media/dual/worker.c media/dual/build.sh media/decoder/isolate.h media/decoder/build.sh
 	@mkdir -p build
 	sh media/dual/build.sh $@
-build/lilt-progress: media/incremental/worker.c media/incremental/wire.h media/incremental/build.sh media/decoder/isolate.h media/decoder/build.sh
+build/media/incremental/progress.o build/media/incremental/presenter.o build/media/splitprogress/split.o: media/incremental/track_internal.h
+build/lilt-progress: media/incremental/track_internal.h media/incremental/worker.c media/incremental/wire.h media/incremental/build.sh media/decoder/isolate.h media/decoder/build.sh
 	@mkdir -p build
 	sh media/incremental/build.sh $@
 $(TEST_BINS) build/lilt: | build/lilt-media build/lilt-dual build/lilt-progress
@@ -160,10 +161,13 @@ ifneq ($(MEDIA_ISOLATION),)
 	sh media/dual/timing.sh
 	sh media/incremental/check.sh
 	sh media/incremental/presenter.sh
+	sh media/splitprogress/check.sh
 	/usr/bin/python3 tests/mse.py --gui
 	/usr/bin/python3 tests/trial_gtk.py
 	/usr/bin/python3 tests/trial_prefix.py
+	/usr/bin/python3 tests/trial_prefix.py --split
 	LILT_ISOLATED_SMOKE=1 /usr/bin/python3 tests/local_prefix.py
+	LILT_ISOLATED_SMOKE=1 /usr/bin/python3 tests/local_prefix.py --split
 else
 	sh media/tests/inline-video.sh
 	sh media/tests/stream-audio.sh

@@ -4,8 +4,8 @@
 /* Experimental muxed or paired-track mode for the worker. A MediaSource
  * URL is a realm-local handle. It is never accepted by the network client.
  * Chunks are copied immediately, processed at a queued job boundary and
- * exported as bounded deltas for one muxed track, or sealed paired
- * tracks at endOfStream. Native playback always awaits a click. */
+ * exported as bounded deltas for one muxed or two separate tracks.
+ * Final seals replay every byte. Native playback always awaits a click. */
 typedef struct {
     JSValue buffer;
     int family,muxed,updating;
@@ -17,7 +17,7 @@ typedef struct {
 typedef struct {
     JSValue object,play_promise,play_handlers[2];
     int state,attached,issued,issued_ever,failed,sent;
-    unsigned count,order[2],published;
+    unsigned count,order[2],published,published_audio;
     MseTrack tracks[2]; /* video (possibly with sound), then optional audio */
     char url[396];
 } MseState;
@@ -264,26 +264,36 @@ static void mse_stop(JSContext *c){
 }
 static void mse_prepare(ScriptPage *out){
     out->clip=(ScriptClip){0};out->audio=(ScriptClip){0};
-    out->prefix_bytes=out->prefix_offset=0;
-    MseTrack *t=&mse.tracks[0];
+    out->prefix_bytes=out->prefix_offset=out->audio_offset=out->audio_bytes=0;
+    MseTrack *t=&mse.tracks[0],*a=&mse.tracks[1];
+    int single=mse.count==1&&t->muxed;
+    int pair=mse.count==2&&t->header.bytes&&a->header.bytes;
     if(page.progressive&&!mse.failed&&!mse.sent&&mse.attached>=0&&mse.state==1&&
-       mse.count==1&&t->muxed&&t->header.bytes>mse.published){
+       (single||pair)&&(t->header.bytes>mse.published||a->header.bytes>mse.published_audio)){
         out->clip=t->header;out->prefix_offset=mse.published;
         out->prefix_bytes=t->header.bytes-mse.published;
-    }else if(!mse.sent&&mse.state==2&&mse.attached>=0&&mse.tracks[0].sealed){
-        out->clip=mse.tracks[0].header;
-        if(mse.tracks[1].sealed)out->audio=mse.tracks[1].header;
+        if(pair){
+            out->audio=a->header;out->audio_offset=mse.published_audio;
+            out->audio_bytes=a->header.bytes-mse.published_audio;
+        }
+    }else if(!mse.sent&&mse.state==2&&mse.attached>=0&&t->sealed){
+        out->clip=t->header;
+        if(a->sealed)out->audio=a->header;
     }
+}
+static int mse_send_delta(MseTrack *t,unsigned *published,uint32_t total,uint32_t offset,uint32_t bytes){
+    if(!total)return offset||bytes?-1:0;
+    gsize n=0;const guint8 *src=lilt_mse_prefix(t->parser,&n);
+    if(!src||n!=total||offset!=*published||n!=offset+bytes)return -1;
+    if(bytes&&transfer((void *)(src+offset),bytes,1))return -1;
+    *published=(unsigned)n;return 0;
 }
 static int mse_send(const ScriptPage *out){
     if(!out->clip.bytes)return 0;
     if(mse.sent)return -1;
-    if(out->prefix_bytes){
-        gsize n=0;const guint8 *src=lilt_mse_prefix(mse.tracks[0].parser,&n);
-        if(!src||n!=out->clip.bytes||out->prefix_offset!=mse.published||
-           n!=mse.published+out->prefix_bytes)return -1;
-        if(transfer((void *)(src+mse.published),out->prefix_bytes,1))return -1;
-        mse.published=(unsigned)n;return 0;
+    if(out->prefix_bytes||out->audio_bytes){
+        if(mse_send_delta(&mse.tracks[0],&mse.published,out->clip.bytes,out->prefix_offset,out->prefix_bytes))return -1;
+        return mse_send_delta(&mse.tracks[1],&mse.published_audio,out->audio.bytes,out->audio_offset,out->audio_bytes);
     }
     mse.sent=1;
     for(int i=0;i<2;i++){

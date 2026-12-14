@@ -1,5 +1,5 @@
 #define _GNU_SOURCE
-#include "progress.h"
+#include "track_internal.h"
 #include "wire.h"
 #include "../mse/mse.h"
 #include <errno.h>
@@ -16,7 +16,7 @@ struct LiltProgress {
     LiltMse *source;
     GSubprocess *worker;
     int input,output;
-    gboolean audio,paused,waiting,finished,ended,failed;
+    gboolean audio,single_track,paused,waiting,finished,ended,failed;
     guint sent,queued,head,requests,frames,samples;
     gint64 video_pts,audio_pts;
     LPHeader record;
@@ -53,7 +53,9 @@ static gboolean launch(LiltProgress *p,GError **err) {
     g_autofree char *dir=g_path_get_dirname(self);
     g_autofree char *path=g_build_filename(dir,"lilt-progress",NULL);
     gboolean mov=!strcmp(lilt_mse_mime(p->source),"video/mp4");
-    const char *argv[]={path,mov?"mp4":"webm",p->audio?"pcm":"muted",NULL};
+    const char *mode=p->single_track ? (p->audio?"audio-only":"video-only") :
+                                      (p->audio?"pcm":"muted");
+    const char *argv[]={path,mov?"mp4":"webm",mode,NULL};
     char *env[]={"LC_ALL=C","OPENBLAS_NUM_THREADS=1",NULL};
     int pair[2]={-1,-1},pipefd[2]={-1,-1};
     if (socketpair(AF_UNIX,SOCK_STREAM|SOCK_CLOEXEC,0,pair) ||
@@ -74,6 +76,10 @@ static gboolean launch(LiltProgress *p,GError **err) {
 }
 
 LiltProgress *lilt_progress_new(const char *mime,gboolean audio,GError **err) {
+    return lilt_progress_open_role(mime,audio,FALSE,err);
+}
+LiltProgress *lilt_progress_open_role(const char *mime,gboolean audio,
+                                      gboolean single_track,GError **err) {
     LiltMse *source=lilt_mse_new(mime,err);
     if (!source) return NULL;
     LiltProgress *p=g_try_new0(LiltProgress,1);
@@ -85,6 +91,7 @@ LiltProgress *lilt_progress_new(const char *mime,gboolean audio,GError **err) {
     p->input=p->output=-1;
     p->audio_pts=p->video_pts=-1;
     p->audio=audio;
+    p->single_track=single_track;
     p->source=source;
     if (!launch(p,err)) { lilt_progress_free(p); return NULL; }
     return p;
@@ -154,9 +161,11 @@ static gboolean valid(LiltProgress *p) {
                ++p->requests<=131072;
     case LP_END:
         return p->finished && !p->queued && !h->size && !h->pts_us &&
-               h->a && h->a==p->frames && h->b==p->samples;
+               (p->single_track && p->audio ? h->b : h->a) &&
+               h->a==p->frames && h->b==p->samples;
     case LP_FRAME:
-        return h->a && h->a<=LP_WIDTH && h->b && h->b<=LP_HEIGHT &&
+        return !(p->single_track && p->audio) &&
+               h->a && h->a<=LP_WIDTH && h->b && h->b<=LP_HEIGHT &&
                h->size==h->a*h->b*LP_BPP && h->pts_us>p->video_pts &&
                p->frames<LP_MAX_FRAMES;
     case LP_PCM:

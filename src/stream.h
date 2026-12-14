@@ -13,6 +13,8 @@ typedef struct LiltFeed LiltFeed;
 Stream *stream_progressive(LiltFeed *q,StreamChange notify,gpointer user,GError **err);
 gboolean stream_is_progressive(const Stream *s);
 gboolean stream_starved(const Stream *s);
+/* Decoded, clocked PCM samples consumed on a muted split-track stream. */
+guint stream_timed_samples(const Stream *s);
 void stream_close(Stream *s);
 void stream_toggle(Stream *s);
 /* Muted by default; only call with FALSE on explicit native user action.

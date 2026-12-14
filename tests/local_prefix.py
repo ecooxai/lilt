@@ -10,14 +10,21 @@ from pathlib import Path
 from trial_prefix import site
 
 
-def make_page(folder,fmt):
-    sources=site(folder,fmt)
+def make_page(folder,fmt,paired=False):
+    sources=site(folder,fmt,paired)
     chunks=[list(sources['/piece/'+str(i)][1]) for i in range(4)]
     program='const localParts='+json.dumps(chunks,separators=(',',':'))+';\n'
     js=sources['/app.js'][1].decode()
     hook="await fetch('/piece/'+loaded)"
     assert js.count(hook)==1
-    program+=js.replace(hook,"new Response(new Uint8Array(localParts[loaded]))")
+    js=js.replace(hook,"new Response(new Uint8Array(localParts[loaded]))")
+    if paired:
+        audio=[list(sources['/audio/'+str(i)][1]) for i in range(4)]
+        program+='const localAudio='+json.dumps(audio,separators=(',',':'))+';\n'
+        hook="await fetch('/audio/'+loaded)"
+        assert js.count(hook)==1
+        js=js.replace(hook,"new Response(new Uint8Array(localAudio[loaded]))")
+    program+=js
     assert len(program.encode())<131072 and 'fetch(' not in program
     page=sources['/'+fmt][1].decode().replace('Private HTTPS fixture.','Local file fixture.')
     page,c=re.subn(r'<script src="/app.js" integrity="[^"]+"></script>',
@@ -100,18 +107,20 @@ def drive(folder,page):
 
 def main():
     ap=argparse.ArgumentParser()
+    ap.add_argument('--split',action='store_true',help='separate muted PCM and video sources')
     ap.add_argument('--write-demo',action='store_true',help='emit demo files without starting X or the app')
     args=ap.parse_args()
     if not args.write_demo:
         if not os.environ.get('LILT_ISOLATED_SMOKE') or not re.fullmatch(r':[1-9]\d{2,}',os.environ.get('DISPLAY','')) or os.environ['DISPLAY']==':100':
             raise SystemExit('Use LILT_ISOLATED_SMOKE=1 xvfb-run -a -n 110 -s "-screen 0 1280x900x24"')
     os.umask(0o077)
-    tmp=tempfile.TemporaryDirectory(prefix='mse-local-progress-',dir='tmp') if not args.write_demo else None
-    folder=Path(tmp.name if tmp else tempfile.mkdtemp(prefix='mse-demo-',dir='tmp'))
+    tag='dual-' if args.split else 'mse-'
+    tmp=tempfile.TemporaryDirectory(prefix=tag+'local-progress-',dir='tmp') if not args.write_demo else None
+    folder=Path(tmp.name if tmp else tempfile.mkdtemp(prefix=tag+'demo-',dir='tmp'))
     try:
-        subprocess.run(['sh','media/mse/fixtures.sh',str(folder)],check=True,timeout=18)
+        subprocess.run(['sh','media/dual/fixtures.sh' if args.split else 'media/mse/fixtures.sh',str(folder)],check=True,timeout=18)
         for fmt in ('mp4','webm'):
-            page=make_page(folder,fmt)
+            page=make_page(folder,fmt,args.split)
             if args.write_demo:print('./build/lilt --enable-local-scripts',page)
             else:drive(folder,page)
     finally:

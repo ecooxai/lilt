@@ -2,6 +2,7 @@
 #include "media_feed.h"
 #ifdef LILT_MEDIA_ISOLATED
 #include "media/incremental/presenter.h"
+#include "media/splitprogress/split.h"
 #endif
 #include "media/speaker.h"
 #include <math.h>
@@ -15,10 +16,11 @@ struct Stream {
     LiltFeed *feed;
 #ifdef LILT_MEDIA_ISOLATED
     LiltPresenter *live;
+    LiltSplit *split;
     LiltPresentationState live_state;
-    guint part,live_frames;
-    gsize part_offset;
-    gboolean source_end;
+    guint part[2],live_frames,live_samples;
+    gsize part_offset[2];
+    gboolean source_end[2];
 #endif
     StreamChange changed;
     gpointer user;
@@ -61,6 +63,7 @@ static void discard(Stream *s){
     if(s->decoder)lilt_video_free(s->decoder);
 #ifdef LILT_MEDIA_ISOLATED
     if(s->live)lilt_presenter_free(s->live);
+    if(s->split)lilt_split_free(s->split);
     feed_release(s->feed);
 #endif
     g_free(s);
@@ -207,6 +210,7 @@ void stream_pause(Stream *s){
     s->paused=TRUE;stop_timer(s);
 #ifdef LILT_MEDIA_ISOLATED
     if(s->live)lilt_presenter_pause(s->live,TRUE);
+    if(s->split)lilt_split_pause(s->split,TRUE);
 #endif
     if(s->device)output.PauseAudioDevice(s->device,1);
     s->audio_wait=0;
@@ -232,8 +236,10 @@ void stream_toggle(Stream *s){
     if(!s->paused){stream_pause(s);return;}
     s->paused=FALSE;s->base=g_get_monotonic_time()-s->pos;
 #ifdef LILT_MEDIA_ISOLATED
-    if(s->live){
-        lilt_presenter_pause(s->live,FALSE);s->timer=g_timeout_add(16,prefix_tick,s);
+    if(s->live||s->split){
+        if(s->split)lilt_split_pause(s->split,FALSE);
+        else lilt_presenter_pause(s->live,FALSE);
+        s->timer=g_timeout_add(16,prefix_tick,s);
         s->changed(s->user,"Playing as segments arrive · muted");return;
     }
 #endif

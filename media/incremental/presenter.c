@@ -1,5 +1,4 @@
-#include "presenter.h"
-#include "progress.h"
+#include "track_internal.h"
 #include "wire.h"
 #include "../mse/mse.h"
 #include <string.h>
@@ -18,7 +17,7 @@ struct LiltPresenter {
     GCond wake;
     GThread *poller;
     char *mime,*error;
-    gboolean pcm,paused,closing,finish_requested,waiting,done;
+    gboolean pcm,single_track,paused,closing,finish_requested,waiting,done;
     guint head,pending,accepted;
     guint8 input[LP_QUEUE];
     GQueue frames,audio;
@@ -82,7 +81,7 @@ static gboolean deliver(LiltPresenter *p,const LiltProgressEvent *e,GError **err
 static gpointer run(gpointer data) {
     LiltPresenter *p=data;
     GError *err=NULL;
-    LiltProgress *stream=lilt_progress_new(p->mime,p->pcm,&err);
+    LiltProgress *stream=lilt_progress_open_role(p->mime,p->pcm,p->single_track,&err);
     gboolean sealed=FALSE,ended=FALSE;
     guint8 batch[FEED];
     while (stream) {
@@ -138,6 +137,10 @@ static gpointer run(gpointer data) {
 }
 
 LiltPresenter *lilt_presenter_new(const char *mime,gboolean dummy_pcm,GError **err) {
+    return lilt_presenter_open_role(mime,dummy_pcm,FALSE,err);
+}
+LiltPresenter *lilt_presenter_open_role(const char *mime,gboolean dummy_pcm,
+                                        gboolean single_track,GError **err) {
     if (!lilt_mse_supported(mime)) {
         g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_NOT_SUPPORTED,"Unsupported media type.");
         return NULL;
@@ -153,6 +156,7 @@ LiltPresenter *lilt_presenter_new(const char *mime,gboolean dummy_pcm,GError **e
     g_queue_init(&p->audio);
     p->mime=g_strdup(mime);
     p->pcm=dummy_pcm;
+    p->single_track=single_track;
     p->last_video=-1;
     p->poller=g_thread_try_new("lilt-present",run,p,err);
     if (!p->poller) { lilt_presenter_free(p); return NULL; }

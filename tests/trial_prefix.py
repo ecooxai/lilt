@@ -4,7 +4,7 @@ from pathlib import Path
 from contextlib import ExitStack
 from threading import Thread
 from http.server import ThreadingHTTPServer
-import os,subprocess,tempfile,time
+import argparse,os,subprocess,tempfile,time
 from trial_gtk import Sender,test_context,sri
 
 def pieces(data,fmt):
@@ -21,10 +21,15 @@ def pieces(data,fmt):
     assert all(16<len(x)<=16384 for x in out)
     return out
 
-def site(folder,fmt):
-    data=(folder/('segments.'+fmt)).read_bytes()
+def site(folder,fmt,paired=False):
+    data=(folder/(('video.' if paired else 'segments.')+fmt)).read_bytes()
     parts=pieces(data,fmt)
     mime='video/mp4; codecs="avc1.42E01E,mp4a.40.2"' if fmt=='mp4' else 'video/webm; codecs="vp9,opus"'
+    audio=[]
+    if paired:
+        audio=pieces((folder/('audio.'+fmt)).read_bytes(),fmt)
+        mime='video/mp4; codecs=avc1.42c00a' if fmt=='mp4' else 'video/webm; codecs=vp9'
+        sound='audio/mp4; codecs=mp4a.40.2' if fmt=='mp4' else 'audio/webm; codecs=opus'
     script="""
     const display=document.getElementById('screen'),button=document.getElementById('play');
     const source=new MediaSource();
@@ -69,7 +74,19 @@ def site(folder,fmt):
       }
       if(loaded===1||loaded===3){goal=loaded===1?3:4;read()}
     };
-    """.replace('TYPE',mime).encode()
+    """.replace('TYPE',mime)
+    if paired:
+        script=script.replace('sb.onupdateend=()=>{',"""
+        const sound=source.addSourceBuffer('AUDIO');
+        sb.onupdateend=async()=>{
+          try{
+            const reply=await fetch('/audio/'+loaded);
+            if(!reply.ok)throw Error('failed');
+            sound.appendBuffer(await reply.arrayBuffer())
+          }catch(e){document.title='audio-error:'+e.name}
+        };
+        sound.onupdateend=()=>{""".replace('AUDIO',sound))
+    script=script.encode()
     page="""<!doctype html><meta charset=utf-8><title>Opening</title>
     <style>body{background:#101a29;color:#e6f0ff;margin:40px;font-family:Sans}
     h1{font-size:29px;margin:14px 0 8px} p{font-size:16px;margin:10px 0}
@@ -83,24 +100,30 @@ def site(folder,fmt):
     <script src="/app.js" integrity="HASH"></script>
     """.replace("FORMAT",fmt.upper()).replace("HASH",sri('sha256',script)).encode()
     print('Synthetic',fmt,'part sizes',list(map(len,parts)),flush=True)
-    return {'/'+fmt:('text/html',page),'/app.js':('text/javascript',script),
-            **{'/piece/'+str(i):('video/'+fmt,b) for i,b in enumerate(parts)}}
+    files={'/'+fmt:('text/html',page),'/app.js':('text/javascript',script)}
+    for i,b in enumerate(parts):
+        files['/piece/'+str(i)]=('video/'+fmt,b)
+        if paired:files['/audio/'+str(i)]=('audio/'+fmt,audio[i])
+    return files
 
 def main():
+    opts=argparse.ArgumentParser()
+    opts.add_argument('--split',action='store_true')
+    paired=opts.parse_args().split
     start=time.monotonic()
     with ExitStack() as stack:
-        folder=Path(stack.enter_context(tempfile.TemporaryDirectory(prefix='mse-prefix-',dir='tmp')))
-        subprocess.run(['sh','media/mse/fixtures.sh',str(folder)],check=True,timeout=18)
+        folder=Path(stack.enter_context(tempfile.TemporaryDirectory(prefix='dual-prefix-' if paired else 'mse-prefix-',dir='tmp')))
+        subprocess.run(['sh','media/dual/fixtures.sh' if paired else 'media/mse/fixtures.sh',str(folder)],check=True,timeout=18)
         tls=test_context(folder.resolve());ports=[];servers=[]
         for fmt in ('mp4','webm'):
             server=stack.enter_context(ThreadingHTTPServer(('127.0.0.1',0),Sender))
-            server.files=site(folder,fmt);server.paths=[]
+            server.files=site(folder,fmt,paired);server.paths=[]
             server.socket=tls.wrap_socket(server.socket,server_side=True)
             Thread(target=server.serve_forever,args=(.05,),daemon=True).start()
             stack.callback(server.shutdown)
             servers.append(server);ports.append(str(server.server_port))
         env={**os.environ,'no_proxy':'127.0.0.1','NO_PROXY':'127.0.0.1',
-             'NO_AT_BRIDGE':'1','SDL_AUDIODRIVER':'dummy','XDG_CONFIG_HOME':str(folder.resolve())}
+             'NO_AT_BRIDGE':'1','SDL_AUDIODRIVER':'dummy','XDG_CONFIG_HOME':str(folder.resolve()),'LILT_PAIR_CHECK':str(int(paired))}
         p=subprocess.run(['./build/trial-gtk',*ports,str((folder/'root.pem').resolve()),'progressive'],
                          timeout=23,env=env,stdout=subprocess.PIPE,text=True)
         print(p.stdout,flush=True)
@@ -110,6 +133,10 @@ def main():
         assert p.stdout.count('Prefix visible before final:')==4
         assert p.stdout.count('Prefix clock held:')==2
         assert p.stdout.count('Prefix ended:')==2
-    print(f'Private progressive GTK: 12 requests, 8 pieces, 4 pre-EOF frames, 2 holds, 2 endings, {time.monotonic()-start:.3f}s')
+    if paired:
+        assert p.stdout.count('Timed PCM before EOF:')==4
+        assert p.stdout.count('Timed PCM ended:')==2
+    label='split GTK: 20 requests, 16 pieces' if paired else 'progressive GTK: 12 requests, 8 pieces'
+    print(f'Private {label}, 4 pre-EOF frames, 2 holds, 2 endings, {time.monotonic()-start:.3f}s')
 
 if __name__=='__main__':main()

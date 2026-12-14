@@ -165,12 +165,13 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
        strcmp(result->address,g_str_has_prefix(doc->url,"file:///")?"file:///index.html":doc->url)||
        !valid(result->origin,sizeof result->origin)||strcmp(result->origin,origin_string(&doc->origin)))return FALSE;
     if(result->abi!=SCRIPT_ABI||result->timer_ms>SCRIPT_MAX_WAIT||result->count<page->count||result->count>NODES||!valid(result->title,TITLE))return FALSE;
+    gboolean prefix=result->prefix_bytes||result->audio_bytes;
     if(result->mse_allowed!=page->mse_allowed||result->progressive!=page->progressive||
        !!video!=!!result->clip.bytes||
-       !!audio!=!!result->audio.bytes||(audio&&(!video||g_bytes_get_size(audio)!=result->audio.bytes)))return FALSE;
+       !!audio!=!!result->audio.bytes||(audio&&(!video||g_bytes_get_size(audio)!=(prefix?result->audio_bytes:result->audio.bytes))))return FALSE;
     Node *buffered=NULL;
     if(video){
-        guint size=result->prefix_bytes?result->prefix_bytes:result->clip.bytes;
+        guint size=prefix?result->prefix_bytes:result->clip.bytes;
         if(!page->mse_allowed||doc->buffered_clip||g_bytes_get_size(video)!=size||
            result->clip.node>=doc->nodes->len)return FALSE;
         buffered=g_ptr_array_index(doc->nodes,result->clip.node);
@@ -220,12 +221,21 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
         }
     }
     if(doc->nodes->len+result->count*2>LILT_MAX_NODES)return FALSE;
-    if(video&&(result->prefix_bytes||doc->feed)){
+    if(video&&(prefix||doc->feed)){
         int muxed=0,kind=lilt_mse_track_kind(result->clip.mime,&muxed);
-        if(!page->progressive||!muxed||kind<=0||audio||
-           (doc->feed&&(doc->buffered_video!=buffered||doc->feed->family!=(unsigned)kind)))return FALSE;
-        if(!doc->feed)doc->feed=feed_new((guint)kind);
-        if(!doc->feed||!feed_apply(doc->feed,video,result->prefix_offset,!result->prefix_bytes))return FALSE;
+        if(!page->progressive||kind<=0||(!muxed!=!!audio))return FALSE;
+        if(!doc->feed){
+            doc->feed=feed_new((guint)kind,result->clip.mime);
+            if(!doc->feed)return FALSE;
+            if(audio)doc->feed->audio=feed_new((guint)kind,result->audio.mime);
+        }else if(doc->buffered_video!=buffered||doc->feed->family!=(unsigned)kind||
+                 strcmp(doc->feed->mime,result->clip.mime))return FALSE;
+        LiltFeed *q=doc->feed;
+        if(!!audio!=!!q->audio||(audio&&strcmp(q->audio->mime,result->audio.mime))||
+           !feed_apply(q,video,result->prefix_offset,!prefix)||
+           (audio&&!feed_apply(q->audio,audio,result->audio_offset,!prefix))){
+            q->failed=TRUE;return FALSE;
+        }
     }
     for(guint i=0;i<result->count;i++){
         const JNode *before=&page->nodes[i],*changed=&result->nodes[i];Node *target=nodes[i];
@@ -281,8 +291,8 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
     }
     if(video){
         doc->buffered_video=buffered;
-        if(!result->prefix_bytes)doc->buffered_clip=g_bytes_ref(video);
-        if(audio)doc->buffered_audio=g_bytes_ref(audio);
+        if(!prefix)doc->buffered_clip=g_bytes_ref(video);
+        if(audio&&!prefix)doc->buffered_audio=g_bytes_ref(audio);
         if(!doc->buffered_type)doc->buffered_type=g_strdup(lilt_mse_type_kind(result->clip.mime)==1?"video/mp4":"video/webm");
     }
     doc->text_bytes=bytes;
@@ -384,31 +394,36 @@ static gboolean receive_track(GInputStream *in,const ScriptClip *m,const char *c
     if(ok)*out=lilt_mse_end(parser,NULL);
     lilt_mse_free(parser);return ok&&*out!=NULL;
 }
+static gboolean receive_delta(GInputStream *in,const ScriptClip *h,guint offset,guint size,GBytes **out,GCancellable *cancel){
+    if(!h->count||offset>h->bytes||size!=h->bytes-offset)return FALSE;
+    guint total=0;
+    for(guint i=0;i<h->count;i++){
+        if(!h->pieces[i]||h->pieces[i]>h->bytes-total)return FALSE;
+        total+=h->pieces[i];
+    }
+    if(total!=h->bytes)return FALSE;
+    if(!size){*out=g_bytes_new(NULL,0);return TRUE;}
+    guint8 *part=g_try_malloc(size);gsize got=0;
+    if(!part)return FALSE;
+    if(!g_input_stream_read_all(in,part,size,&got,cancel,NULL)||got!=size){g_free(part);return FALSE;}
+    *out=g_bytes_new_take(part,got);return TRUE;
+}
 static gboolean receive_clips(GInputStream *in,const ScriptPage *frame,GBytes **video,GBytes **audio,GCancellable *cancel){
     const ScriptClip *v=&frame->clip,*a=&frame->audio;
-    if(frame->progressive>1||(!frame->prefix_bytes&&frame->prefix_offset))return FALSE;
-    if(!v->bytes)return !v->count&&!a->bytes&&!a->count&&!frame->prefix_bytes;
+    gboolean prefix=frame->prefix_bytes||frame->audio_bytes;
+    if(frame->progressive>1||(!prefix&&(frame->prefix_offset||frame->audio_offset))||
+       (!a->bytes&&(frame->audio_bytes||frame->audio_offset)))return FALSE;
+    if(!v->bytes)return !v->count&&!a->bytes&&!a->count&&!prefix;
     if(!frame->mse_allowed||!valid(v->mime,sizeof v->mime)||!valid(a->mime,sizeof a->mime)||
        v->bytes>SCRIPT_CLIP_MAX||a->bytes>SCRIPT_CLIP_MAX-v->bytes||
        v->count>SCRIPT_CLIP_PARTS||a->count>SCRIPT_CLIP_PARTS-v->count)return FALSE;
     int muxed=0,kind=lilt_mse_track_kind(v->mime,&muxed);
     if(kind<1||(!a->bytes&&a->count))return FALSE;
     if(a->bytes&&(muxed||a->node!=v->node||lilt_mse_track_kind(a->mime,NULL)!=-kind))return FALSE;
-    if(frame->prefix_bytes){
-        if(!frame->progressive||!muxed||a->bytes||!v->count||frame->prefix_offset>=v->bytes||
-           frame->prefix_bytes!=v->bytes-frame->prefix_offset)return FALSE;
-        guint total=0;
-        for(guint i=0;i<v->count;i++){
-            if(!v->pieces[i]||v->pieces[i]>v->bytes-total)return FALSE;
-            total+=v->pieces[i];
-        }
-        if(total!=v->bytes)return FALSE;
-        guint8 *part=g_try_malloc(frame->prefix_bytes);gsize got=0;
-        if(!part)return FALSE;
-        if(!g_input_stream_read_all(in,part,frame->prefix_bytes,&got,cancel,NULL)||got!=frame->prefix_bytes){
-            g_free(part);return FALSE;
-        }
-        *video=g_bytes_new_take(part,got);return TRUE;
+    if(prefix){
+        if(!frame->progressive||(!muxed!=!!a->bytes))return FALSE;
+        return receive_delta(in,v,frame->prefix_offset,frame->prefix_bytes,video,cancel)&&
+            (!a->bytes||receive_delta(in,a,frame->audio_offset,frame->audio_bytes,audio,cancel));
     }
     const char *container=lilt_mse_container(kind);
     return receive_track(in,v,container,video,cancel)&&

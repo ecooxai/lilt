@@ -9,7 +9,7 @@ echo "Private synthetic clips: $dir"
 sources="media/mse/mse.c"
 for flag in "$@"; do
     if [ "$flag" = -DLILT_MEDIA_ISOLATED ]; then
-        sources="$sources media/incremental/progress.c media/incremental/presenter.c"
+        sources="$sources media/incremental/progress.c media/incremental/presenter.c media/splitprogress/split.c"
         cp build/lilt-media "$dir/lilt-media"
     fi
 done

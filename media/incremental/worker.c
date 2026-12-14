@@ -59,7 +59,7 @@ static int deny(AVFormatContext *ctx,AVIOContext **io,const char *url,int flags,
     return AVERROR(EPERM);
 }
 
-static int open_pipeline(Pipeline *p,int mp4,int sound) {
+static int open_pipeline(Pipeline *p,int mp4,int sound,int single_track) {
     AVFormatContext *fmt=avformat_alloc_context();
     AVInputFormat *type=av_find_input_format(mp4?"mov":"matroska");
     uint8_t *buffer=av_malloc(4096);
@@ -84,6 +84,7 @@ static int open_pipeline(Pipeline *p,int mp4,int sound) {
         AVStream *s=fmt->streams[i];
         AVCodecParameters *par=s->codecpar;
         int audio=par->codec_type==AVMEDIA_TYPE_AUDIO;
+        if (single_track && (fmt->nb_streams!=1 || audio!=sound)) return -1;
         if ((!audio && par->codec_type!=AVMEDIA_TYPE_VIDEO) || p->stream[audio] ||
             (s->disposition&AV_DISPOSITION_ATTACHED_PIC) ||
             s->time_base.num<=0 || s->time_base.den<=0 ||
@@ -113,7 +114,7 @@ static int open_pipeline(Pipeline *p,int mp4,int sound) {
         if (avcodec_open2(c,codec,NULL)<0) return -1;
         p->decoder[audio]=c;
     }
-    return p->decoder[0]?0:-1;
+    return p->decoder[single_track && sound]?0:-1;
 }
 
 static int64_t stamp(Pipeline *p,AVFrame *frame,int audio) {
@@ -197,18 +198,20 @@ static int run(Pipeline *p) {
     for (int i=0;i<LP_MAX_PACKETS;i++) {
         int rc=av_read_frame(p->fmt,packet);
         if (rc==AVERROR_EOF) {
-            if (!p->eof || decode(p,0,NULL,frame) || decode(p,1,NULL,frame) || !p->frames)
+            if (!p->eof || decode(p,0,NULL,frame) || decode(p,1,NULL,frame) ||
+                (p->decoder[0] && !p->frames))
                 return -1;
             if (p->resample) {
                 int n;
                 do { n=pcm(p,NULL,0); } while (n>0);
                 if (n<0) return -1;
             }
+            if (!p->decoder[0] && !p->samples) return -1;
             return record((LPHeader){LP_END,0,p->frames,p->samples,0},NULL);
         }
         if (rc<0 || packet->size<=0 || packet->size>1048576 ||
             (packet->flags&AV_PKT_FLAG_CORRUPT)) return -1;
-        int audio=packet->stream_index!=p->stream[0]->index;
+        int audio=!p->stream[0] || packet->stream_index!=p->stream[0]->index;
         if (audio && (!p->stream[1] || packet->stream_index!=p->stream[1]->index))
             return -1;
         if (decode(p,audio,packet,frame)) return -1;
@@ -220,11 +223,13 @@ static int run(Pipeline *p) {
 int main(int argc,char **argv) {
     if (argc!=3) return 2;
     int mp4=!strcmp(argv[1],"mp4"), audio=!strcmp(argv[2],"pcm");
-    if ((!mp4 && strcmp(argv[1],"webm")) || (!audio && strcmp(argv[2],"muted"))) return 2;
+    int single_audio=!strcmp(argv[2],"audio-only"), single_video=!strcmp(argv[2],"video-only");
+    if ((!mp4 && strcmp(argv[1],"webm")) ||
+        (!audio && !single_audio && !single_video && strcmp(argv[2],"muted"))) return 2;
     if (isolate(0)) _exit(3);
     av_log_set_level(AV_LOG_QUIET);
     av_max_alloc(16*1024*1024);
     Pipeline pipeline={.last_video=-1};
-    if (open_pipeline(&pipeline,mp4,audio)) _exit(4);
+    if (open_pipeline(&pipeline,mp4,audio||single_audio,single_audio||single_video)) _exit(4);
     _exit(run(&pipeline)?5:0);
 }
