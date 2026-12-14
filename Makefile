@@ -3,7 +3,7 @@ PKGS = gtk+-3.0 libsoup-3.0 epoxy
 CPPFLAGS += -I. $(shell pkg-config --cflags $(PKGS))
 CFLAGS ?= -std=c11 -O2 -g -Wall -Wextra -Wpedantic
 LDLIBS += $(shell pkg-config --libs $(PKGS)) -lm
-ENGINE = src/compositor.c src/scripts.c src/dom.c src/net.c src/style.c src/render.c src/home.c
+ENGINE = src/identity.c src/compositor.c src/scripts.c src/dom.c src/net.c src/style.c src/render.c src/home.c
 MEDIA = $(wildcard media/*.c)
 ifneq ($(MEDIA),)
 CPPFLAGS += -DLILT_MEDIA
@@ -46,3 +46,12 @@ build/gl-test: tests/gl.c $(ENGINE) src/lilt.h src/compositor.h
 .PHONY: gl-check
 gl-check: build/gl-test
 	./build/gl-test
+
+build/ua-test: tests/ua.c src/browser.c $(ENGINE) $(MEDIA) src/lilt.h src/identity.h
+	@mkdir -p build
+	$(CC) $(CFLAGS) $(CPPFLAGS) $< $(ENGINE) $(MEDIA) $(LDLIBS) -o $@
+.PHONY: ua-check
+ua-check: build/ua-test all scripts
+	@mkdir -p tmp
+	/usr/bin/python3 tests/check_ua.py
+

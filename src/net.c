@@ -1,5 +1,6 @@
 #define _XOPEN_SOURCE 700
 #include "lilt.h"
+#include "identity.h"
 #include <libsoup/soup.h>
 #include <stdlib.h>
 #include <string.h>
@@ -133,7 +134,7 @@ fail:
     free_response(r);return NULL;
 }
 static SoupSession *new_session(void){
-    return soup_session_new_with_options("timeout",12u,"user-agent","Lilt/" LILT_VERSION,NULL);
+    return soup_session_new_with_options("timeout",12u,"user-agent",ua_current(),NULL);
 }
 Response *fetch(const char *url,GCancellable *c,GError **err){
     if(!url){g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_INVALID_ARGUMENT,"Unsupported address");return NULL;}

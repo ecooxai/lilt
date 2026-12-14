@@ -1,4 +1,5 @@
 #include "lilt.h"
+#include "identity.h"
 #include "compositor.h"
 #include <math.h>
 #include <string.h>
@@ -75,13 +76,13 @@ static void sync_tab(Tab *t){
 static void release_job(gpointer p){Job *j=p;free_document(j->doc);g_free(j->url);g_free(j);}
 static void run_job(GTask *task,gpointer origin,gpointer data,GCancellable *cancel){
     (void)origin;Job *j=data;
-    GError *err=NULL;Response *r=fetch(j->url,cancel,&err);
+    ua_begin();GError *err=NULL;Response *r=fetch(j->url,cancel,&err);
     if(r){
         j->status=(int)r->status;j->doc=document_from_response(r,&err);
         if(j->doc){load_resources(j->doc,cancel);run_scripts(j->doc,cancel);}
         free_response(r);
     }
-    if(err)g_task_return_error(task,err);
+    ua_end();if(err)g_task_return_error(task,err);
     else g_task_return_boolean(task,j->doc!=NULL);
 }
 static void finish_job(GObject *src,GAsyncResult *res,gpointer data){
@@ -345,13 +346,70 @@ static void back(GtkWidget *button,gpointer data){(void)button;go(data,-1);}
 static void next_page(GtkWidget *button,gpointer data){(void)button;go(data,1);}
 static void reload(GtkWidget *button,gpointer data){(void)button;Tab *t=current(data);if(t)navigate(t,t->url,FALSE);}
 static void more(GtkWidget *button,gpointer data){(void)button;new_tab(data,"about:home");}
+static void restore_ua(GtkButton *button,gpointer data){
+    (void)button;gtk_entry_set_text(GTK_ENTRY(data),ua_default());gtk_editable_set_position(GTK_EDITABLE(data),0);
+}
+static void limit_ua(GtkEditable *entry,gchar *value,gint n,gint *pos,gpointer data){
+    (void)pos;
+    if(n<0)n=(gint)strlen(value);
+    int before=0,after=0;
+    gtk_editable_get_selection_bounds(entry,&before,&after);
+    gboolean ok=n<=LILT_UA_LENGTH&&gtk_entry_get_text_length(GTK_ENTRY(entry))-ABS(after-before)+n<=LILT_UA_LENGTH;
+    for(int i=0;i<n;i++)if((unsigned char)value[i]<32||(unsigned char)value[i]>126)ok=FALSE;
+    if(!ok){
+        gtk_label_set_text(GTK_LABEL(data),"Use up to 512 printable ASCII characters, without line breaks.");
+        g_signal_stop_emission_by_name(entry,"insert-text");
+    }else gtk_label_set_text(GTK_LABEL(data),"");
+}
 static void settings(GtkWidget *button,gpointer data){
     (void)button;App *a=data;
+    GtkWidget *dialog=gtk_dialog_new_with_buttons("Lilt settings",GTK_WINDOW(a->window),
+        GTK_DIALOG_MODAL|GTK_DIALOG_DESTROY_WITH_PARENT,"Cancel",GTK_RESPONSE_CANCEL,"Save",GTK_RESPONSE_ACCEPT,NULL);
+    PangoLayout *ua_width=gtk_widget_create_pango_layout(dialog,ua_default());int ideal=0;
+    pango_layout_get_pixel_size(ua_width,&ideal,NULL);g_object_unref(ua_width);
+    GdkMonitor *monitor=gdk_display_get_monitor_at_window(gtk_widget_get_display(a->window),gtk_widget_get_window(a->window));
+    GdkRectangle area={0,0,1024,768};if(monitor)gdk_monitor_get_workarea(monitor,&area);
+    gtk_window_set_default_size(GTK_WINDOW(dialog),MIN(MAX(520,area.width-80),MAX(580,ideal+84)),-1);
+    gtk_dialog_set_default_response(GTK_DIALOG(dialog),GTK_RESPONSE_ACCEPT);
+    GtkWidget *box=gtk_dialog_get_content_area(GTK_DIALOG(dialog));
+    gtk_container_set_border_width(GTK_CONTAINER(box),20);gtk_box_set_spacing(GTK_BOX(box),10);
+    GtkWidget *heading=gtk_label_new(NULL);
+    gtk_label_set_markup(GTK_LABEL(heading),"<big><b>User-Agent</b></big>");
+    gtk_label_set_xalign(GTK_LABEL(heading),0);gtk_box_pack_start(GTK_BOX(box),heading,FALSE,FALSE,0);
+    GtkWidget *note=gtk_label_new("Chrome compatibility string for testing. This does not add Chrome features.\nApplies to new page loads. Reload existing tabs to use it.");
+    gtk_label_set_xalign(GTK_LABEL(note),0);gtk_label_set_line_wrap(GTK_LABEL(note),TRUE);
+    gtk_box_pack_start(GTK_BOX(box),note,FALSE,FALSE,0);
+    GtkWidget *entry=gtk_entry_new(),*warning=gtk_label_new("");
+    gtk_entry_set_max_length(GTK_ENTRY(entry),LILT_UA_LENGTH);gtk_entry_set_activates_default(GTK_ENTRY(entry),TRUE);
+    gtk_widget_set_name(entry,"lilt-user-agent");gtk_label_set_xalign(GTK_LABEL(warning),0);
+    g_object_set_data(G_OBJECT(dialog),"user-agent",entry);
+    char *initial=ua_read();gtk_entry_set_text(GTK_ENTRY(entry),initial);g_free(initial);
+    gtk_editable_set_position(GTK_EDITABLE(entry),0);
+    g_signal_connect(entry,"insert-text",G_CALLBACK(limit_ua),warning);
+    gtk_box_pack_start(GTK_BOX(box),entry,FALSE,FALSE,0);
+    GtkWidget *reset=gtk_button_new_with_label("Reset to Chrome default");
+    g_object_set_data(G_OBJECT(dialog),"reset-ua",reset);
+    gtk_widget_set_halign(reset,GTK_ALIGN_START);
+    g_signal_connect(reset,"clicked",G_CALLBACK(restore_ua),entry);
+    gtk_box_pack_start(GTK_BOX(box),reset,FALSE,FALSE,0);
+    gtk_box_pack_start(GTK_BOX(box),warning,FALSE,FALSE,0);
 #ifdef LILT_MEDIA
-    lilt_media_show(GTK_WINDOW(a->window));
-#else
-    status(current(a),"Media settings are not part of this build.");
+    gtk_box_pack_start(GTK_BOX(box),gtk_separator_new(GTK_ORIENTATION_HORIZONTAL),FALSE,FALSE,0);
+    GtkWidget *media=gtk_button_new_with_label("Virtual camera and microphone…");
+    gtk_widget_set_halign(media,GTK_ALIGN_START);
+    g_signal_connect_swapped(media,"clicked",G_CALLBACK(lilt_media_show),dialog);
+    gtk_box_pack_start(GTK_BOX(box),media,FALSE,FALSE,0);
 #endif
+    gtk_widget_show_all(dialog);
+    while(gtk_dialog_run(GTK_DIALOG(dialog))==GTK_RESPONSE_ACCEPT){
+        GError *err=NULL;
+        if(ua_save(gtk_entry_get_text(GTK_ENTRY(entry)),&err)){
+            if(current(a))status(current(a),"User-Agent saved. Reload this page to apply.");
+            break;
+        }
+        gtk_label_set_text(GTK_LABEL(warning),err?err->message:"Could not save.");g_clear_error(&err);
+    }
+    if(a->alive)gtk_widget_destroy(dialog);
 }
 static void focus_entry(App *a){
     gtk_widget_grab_focus(a->address);gtk_editable_select_region(GTK_EDITABLE(a->address),0,-1);
@@ -437,7 +495,7 @@ int browser(int argc,char **argv,const char *url){
     gtk_box_pack_start(GTK_BOX(bar),a->address,TRUE,TRUE,6);
     g_signal_connect(a->address,"activate",G_CALLBACK(address_go),a);
     button(bar,"list-add-symbolic","New tab (Ctrl + T)",G_CALLBACK(more),a);
-    button(bar,"preferences-system-symbolic","Media settings",G_CALLBACK(settings),a);
+    button(bar,"preferences-system-symbolic","Settings · User-Agent and media",G_CALLBACK(settings),a);
     a->book=gtk_notebook_new();gtk_notebook_set_scrollable(GTK_NOTEBOOK(a->book),TRUE);
     gtk_box_pack_start(GTK_BOX(box),a->book,TRUE,TRUE,0);
     g_signal_connect_after(a->book,"switch-page",G_CALLBACK(switched),a);

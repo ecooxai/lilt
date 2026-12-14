@@ -1,3 +1,110 @@
 # Lilt
 
-C-only web engine and browser. No browser embedding.
+A small C11 browser and independent web engine. Lilt parses markup, builds its
+own document tree, applies CSS, computes layout, paints pages and handles
+navigation. It does **not** embed Chromium, Blink, Gecko, Firefox or WebKit.
+Chrome appears only in separate test tooling.
+
+**Status: experimental, not suitable for private browsing, logins or sensitive
+data.** This is not daily-browser parity. YouTube's server responds to a page
+request, but Lilt does not yet run its web application or play its streams.
+
+## Run on Linux
+
+Use a C11 compiler and pkg-config with GTK 3, GLib 2.66+, libsoup 3, epoxy,
+Pango and Cairo. On Ubuntu the main development packages are libgtk-3-dev,
+libsoup-3.0-dev and libepoxy-dev. The GPU backend needs desktop OpenGL 3.2.
+Local video requires a patched FFmpeg executable. Tests can use Xvfb.
+
+    cd ~/project/lilt
+    make -j30
+    DISPLAY=:100 ./build/lilt
+    ./build/lilt --cpu https://example.org/
+    ./build/lilt --dump --width 800 --height 600 --screenshot page.png about:home
+
+Use your own DISPLAY if :100 is not available. The UI auto-selects GPU
+composition when a supported hardware context is available, otherwise Cairo.
+Use --cpu to skip GL or --gpu to request GL even with a software driver. The
+status bar shows the active backend. Layout, text shaping, rasterization and GTK
+controls remain CPU-side. This is **not** a GPU-accelerated rendering pipeline
+throughout. Offscreen screenshots use the same page engine with a CPU surface.
+
+- Ctrl+L focuses the address bar. Ctrl+O opens a document or trusted local
+  MP4/WebM file. Ctrl+T opens a tab; middle-click opens a link in a new tab.
+- Ctrl+Tab switches tabs; Ctrl+W closes the current one. Alt+Left/Right goes
+  back/forward, Alt+Home opens Start. Ctrl+R or F5 reloads; Esc stops loading.
+- Ctrl++/−/0 adjusts or resets zoom. Page Up/Down and scrolling move the page.
+- **Settings → User-Agent** edits the browser's compatibility string. Save and
+  reload to apply it. Reset to Chrome default, then Save, removes the override.
+  The Linux default matches the installed Chrome 156 test browser's measured
+  navigator.userAgent and outgoing request event; the Mac and Android profile strings are unverified.
+  This changes a compatibility string, not engine features. Lilt does not add
+  Chromium client hints. Each navigation snapshots a single value, including
+  redirects, same-origin resources and the optional local script worker.
+  Overrides are 1–512 printable ASCII bytes without outer spaces; control
+  characters are rejected. They persist in a private user configuration file,
+  normally ~/.config/lilt/user-agent, not the project. Never enter secrets.
+- **Settings → Virtual camera and microphone** opens a preview studio, disabled
+  by default. Solid blue/black, silent audio, and bounded Y4M/WAV clips are
+  preview-only. [Media scope](media/README.md) covers formats and limits.
+  No camera, microphone or desktop is captured. No page gets a media stream.
+  Local MP4/WebM playback currently displays video without audio.
+
+## What works and what does not
+
+HTTP(S) navigation uses default TLS verification. The current loader reads up
+to 4 MiB per body, limits redirects and only loads bounded same-origin PNG/JPEG
+and CSS resources. Local HTML subresources must stay beneath the document's
+folder. Text, simple links, headings, lists, block and inline content, small
+tables, selected CSS selectors, box-model declarations, borders, gradients and
+basic positioning work. HTML parsing, CSS, layout, Unicode and accessibility
+are incomplete. Local XHTML test files use the HTML parser, not a standalone
+XML implementation. No full cookie/session, storage, extension or download
+system is implemented.
+
+An **optional Linux-only local JavaScript experiment** builds a standalone C
+QuickJS core (not its OS/std modules) from the official pinned archive checked
+by SHA-256. See tools/quickjs.sh. Its MIT license is copied to
+build/deps/LICENSE.quickjs. The worker runs in its own process on Linux
+x86-64 or AArch64, with a syscall filter, a 16 MiB JS heap, address-space,
+execution-time and stack limits. A small validated message transfers text,
+class and style changes back to Lilt. This is not a security audit or a
+production sandbox. Inline classic scripts run on **explicitly enabled local
+files only**, with a small DOM subset; no remote execution, fetch, browser
+event loop, WebRTC, MSE, EME or DRM.
+
+    make scripts
+    ./build/lilt --enable-local-scripts examples/script.html
+
+GTK, GLib, Cairo, Pango, libsoup and libepoxy are external system libraries,
+not bundled browser engines. GTK, GLib, Pango and libsoup are LGPL libraries;
+Cairo is MPL/LGPL and libepoxy MIT. FFmpeg is a separate executable; its
+licensing depends on the installed build and codecs. Check package licenses
+before distribution. This project's production source is C only; the Python,
+Node and shell files are external testing, fixture and build tools.
+
+## Verification
+
+    mkdir -p tmp
+    export DISPLAY=:100 NO_AT_BRIDGE=1
+    make -j30 all scripts build/check build/gui-test build/gl-test build/ua-test
+    make check gui-check gl-check ua-check
+    sh tests/script.sh
+    sh media/tests/run.sh
+    sh media/tests/player.sh
+    LILT_JOBS=30 /usr/bin/python3 tools/wpt/run.py lilt --file
+    LILT_TEST_SUITE=blink LILT_JOBS=30 /usr/bin/python3 tools/wpt/run.py lilt --file
+
+Choose a smaller worker count on smaller machines. These are **correctness**
+runs, not speed benchmarks. The optional reference probe uses Node 20+ and an
+isolated test Chrome profile: node tests/reference_ua.mjs. Lilt's UA tests
+use a synthetic loopback server and temporary profile. The [reftest
+guide](tools/wpt/README.md) explains pinned revisions, repeat commands, the
+same-engine comparison rule and why a matching pair is not Chrome parity.
+See [current handoff](agent/continue.md) for platform and measurement gaps.
+
+macOS is the first requested native port; the Mac was offline. Linux/X11 is
+the only verified runtime. Android has not been built or tested. A native
+Mac build must replace the Linux-only optional script sandbox with a reviewed
+platform equivalent, and Android still needs a native presentation/input port.
+

@@ -11,7 +11,7 @@ typedef struct {
 typedef struct {
     uint32_t count, scripts;
     uint32_t offsets[SCRIPT_LIMIT+1];
-    char title[TITLE];
+    char title[TITLE],agent[513];
     JNode nodes[NODES];
     char code[PROGRAM];
 } ScriptPage;

@@ -1,4 +1,5 @@
 #include "lilt.h"
+#include "identity.h"
 #include "compositor.h"
 #include <stdlib.h>
 #include <string.h>
@@ -37,7 +38,7 @@ int main(int argc,char **argv){
         int r=browser(1,args,target);g_free(target);return r;
     }
     GError *err=NULL;gint64 before=g_get_monotonic_time();
-    Response *r=fetch(target,NULL,&err);g_free(target);
+    ua_begin();Response *r=fetch(target,NULL,&err);g_free(target);
     Document *d=r?document_from_response(r,&err):NULL;
     int result=0;
     if(d){
@@ -52,6 +53,6 @@ int main(int argc,char **argv){
         if(r->status>=400)result=3;
     }else result=1;
     if(err){fprintf(stderr,"Lilt: %s\n",err->message);g_clear_error(&err);}
-    free_document(d);free_response(r);return result;
+    free_document(d);free_response(r);ua_end();return result;
 }
 

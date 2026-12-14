@@ -1,4 +1,5 @@
 #include "lilt.h"
+#include "identity.h"
 #include "script_wire.h"
 #include <string.h>
 
@@ -15,7 +16,7 @@ static void set_attr(Node *n,const char *k,const char *v){
     g_hash_table_replace(n->attr,g_strdup(k),g_strdup(v));
 }
 static gboolean collect_page(Document *doc,ScriptPage *p){
-    if(!store_string(p->title,TITLE,doc->title))return FALSE;
+    if(!store_string(p->title,TITLE,doc->title)||!store_string(p->agent,sizeof p->agent,ua_current()))return FALSE;
     for(guint i=0;i<doc->nodes->len;i++){
         Node *n=g_ptr_array_index(doc->nodes,i);
         if(tag(n,"script")&&n->script){

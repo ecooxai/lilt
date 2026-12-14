@@ -130,6 +130,9 @@ static int execute(JSContext *c,JSRuntime *rt){
     if(JS_IsException(doc))return -1;
     JS_SetPropertyStr(c,global,"document",JS_DupValue(c,doc));
     JS_SetPropertyStr(c,global,"window",JS_DupValue(c,global));
+    JSValue navigator=JS_NewObject(c);
+    JS_DefinePropertyValueStr(c,navigator,"userAgent",JS_NewString(c,page.agent),JS_PROP_ENUMERABLE);
+    JS_SetPropertyStr(c,global,"navigator",navigator);
     setstr(c,doc,"title",page.title);
     static const char *methods[]={"getElementById","querySelector","querySelectorAll"};
     for(int i=0;i<3;i++){
@@ -167,7 +170,7 @@ int main(void){
     if(transfer(&page,sizeof page,0)||page.count>NODES||page.scripts>SCRIPT_LIMIT||page.offsets[0]!=0)return 2;
     for(unsigned i=0;i<page.scripts;i++)if(page.offsets[i+1]<=page.offsets[i]||page.offsets[i+1]>PROGRAM||
         page.code[page.offsets[i+1]-1]!=0)return 2;
-    if(page.title[TITLE-1])return 2;
+    if(page.title[TITLE-1]||page.agent[512])return 2;
     for(unsigned i=0;i<page.count;i++){
         JNode *n=&page.nodes[i];
         if(n->name[63]||n->id[127]||n->classes[255]||n->style[INLINE_CSS-1]||n->text[TEXT-1])return 2;

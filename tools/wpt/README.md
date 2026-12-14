@@ -101,3 +101,13 @@ Set `LILT_JOBS=30` for concurrent **correctness only** runs of Lilt in
 file mode. It defaults to one worker, capped at 30, CPU affinity and
 detected quota. Chrome intentionally uses only one private profile and
 job. Run performance measurements separately.
+
+### Second layout iteration (2026-12-14)
+
+Following inline formatting, table/flow, outline and gradient work, Lilt's
+fcbc247… binary reached 42/42 WPT and 16/16 nonblank Blink **same-engine**
+matches in separate 30-worker correctness runs. See results/*fcbc247.json.
+The previous low baseline above is retained deliberately. Cross-engine
+thumbnail inspection still showed font and geometry differences, including
+radial-gradient positioning, so these matches are not pixel parity with Chrome.
+
