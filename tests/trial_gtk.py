@@ -23,7 +23,11 @@ class Sender(BaseHTTPRequestHandler):
         mime,body=match
         self.send_response(200)
         if mime=='text/html':
-            self.send_header('Content-Security-Policy',POLICY+"; connect-src 'self'; media-src blob:; style-src 'unsafe-inline'")
+            policy=POLICY+"; connect-src 'self'; media-src blob:; style-src 'unsafe-inline'"
+            if self.path in ('/mp4','/webm') and b'/screen.js' in body:
+                allow="'nonce-SW50ZXJuYWw='" if self.path=='/mp4' else "'"+sri('sha256',BOOT)+"'"
+                policy=policy.replace("script-src 'self'","script-src 'self' "+allow)
+            self.send_header('Content-Security-Policy',policy)
         self.send_header('Content-Type',mime)
         self.send_header('Content-Length',str(len(body)))
         self.send_header('X-Content-Type-Options','nosniff')
@@ -35,15 +39,23 @@ class Sender(BaseHTTPRequestHandler):
             except OSError:pass
         else:self.wfile.write(body)
 
+BOOT=b"""const launch=document.createElement('button');
+launch.setAttribute('type','button');launch.id='start';launch.textContent='Prepare clip';
+document.body.appendChild(launch);globalThis.bootstrapReady=true;"""
 def resources(folder,fmt):
     page,total=make_page(folder,fmt,action=fmt=='webm',dual=True,network=True)
     before,script=page.read_text().split('<script>')
     script,after=script.split('</script>')
-    script=script.encode()
+    before=before.replace('<button id=start type=button>Prepare clip</button>', '')
+    assert 'id=start' not in before and '<button' not in before
+    script=script.replace("start.onclick=begin;", "document.getElementById('start').onclick=begin;")
+    script=b"if(globalThis.bootstrapReady!==true)throw Error('bootstrap missing');"+script.encode()
     assert len(script)<9000
-    tag='<script src="/screen.js" integrity="'+sri('sha256',script)+'"></script>'
+    disclosure=' nonce="SW50ZXJuYWw="' if fmt=='mp4' else ''
+    tag='<script'+disclosure+'>'+BOOT.decode()+'</script>'
+    tag+='<script src="/screen.js" integrity="'+sri('sha256',script)+'"></script>'
     page=(before+tag+after).encode()
-    assert len(page)<1500
+    assert len(page)<2050
     files={'/'+fmt:('text/html',page),'/screen.js':('text/javascript',script)}
     for kind in ('video','audio'):
         b=(folder/(kind+'.'+fmt)).read_bytes()
@@ -124,6 +136,7 @@ def check():
         assert p.stdout.count('TLS GUI: ')==2 and p.stdout.count('Pause acknowledged')==1
         assert 'ended:mp4:' in p.stdout and 'playing:webm:' in p.stdout
         actions(folder,servers,ports)
+    print("Bootstrap: nonce and hash, SRI, generated buttons, click and playhead OK")
     print(f'Private HTTPS GTK: 20 requests, 16 media parts, 13 states, 5 frames, 2 origins in {time.monotonic()-start:.3f}s')
 
 if __name__=='__main__':check()

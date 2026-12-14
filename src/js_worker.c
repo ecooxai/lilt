@@ -311,6 +311,12 @@ static int collect(JSContext *c,JSValue doc){
     for(unsigned i=0;i<page.count;i++){
         JNode *n=&page.nodes[i];JSValue o=elements[i];
         if(attr_flush(i))return -1;
+        /* Only explicitly non-submitting buttons can become new interactive
+         * controls. A different type never becomes a native form action. */
+        if(n->index==ORIGINAL_ROOT&&!strcmp(n->name,"button")){
+            const char *type=attr_value(i,"type");
+            if(type&&!strcmp(type,"button"))n->field=SCRIPT_CLICK;
+        }
         if(!strcmp(n->name,"video"))n->virtual_frame=video_source(i);
         if(!strcmp(n->name,"style")&&property(c,o,"media",n->media,sizeof n->media)<0)return -1;
         if(property(c,o,"id",n->id,sizeof n->id)<0)return -1;

@@ -1,0 +1,1355 @@
+{
+  "sha256": {
+    "lilt": "d7b63d7162a9419809c88319dd66803769c818f6090a7fe6d4a4a17e9d51823d",
+    "fixtures.py": "7f96e58514fc28d9afffa11ce2c1f2cd47e448acd94424260deff086f6e9783e",
+    "run.py": "faaf0676deb871b870a81b9ae8b84c066763d917d53e65256701b7510da14c62",
+    "pinned.json": "0dc797d5054c8c1af00742883a19e411dbfea7e85d993abf9af92e27214bcc4a"
+  },
+  "smoke": false,
+  "order": [
+    "sheet",
+    "elem",
+    "attr",
+    "image"
+  ],
+  "engines": {
+    "lilt-http": {
+      "version": "Lilt 0.1.0 \u00b7 C engine",
+      "results": [
+        {
+          "name": "plain",
+          "expected": "1111",
+          "bits": "1111",
+          "pixels": [
+            2880,
+            2880,
+            2880,
+            2880
+          ],
+          "ink": 286,
+          "gets": [
+            1,
+            1,
+            1
+          ],
+          "pass": true
+        },
+        {
+          "name": "closed",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            1,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "self",
+          "expected": "1001",
+          "bits": "1001",
+          "pixels": [
+            2880,
+            0,
+            0,
+            2880
+          ],
+          "ink": 286,
+          "gets": [
+            1,
+            1,
+            1
+          ],
+          "pass": true
+        },
+        {
+          "name": "external",
+          "expected": "1000",
+          "bits": "1000",
+          "pixels": [
+            2880,
+            0,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            1,
+            1,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "element",
+          "expected": "0100",
+          "bits": "0100",
+          "pixels": [
+            0,
+            2880,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            1,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "attribute",
+          "expected": "0010",
+          "bits": "0010",
+          "pixels": [
+            0,
+            0,
+            2880,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            1,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "image",
+          "expected": "0001",
+          "bits": "0001",
+          "pixels": [
+            0,
+            0,
+            0,
+            2880
+          ],
+          "ink": 286,
+          "gets": [
+            1,
+            0,
+            1
+          ],
+          "pass": true
+        },
+        {
+          "name": "elem-priority",
+          "expected": "0011",
+          "bits": "0011",
+          "pixels": [
+            0,
+            0,
+            2880,
+            2880
+          ],
+          "ink": 286,
+          "gets": [
+            1,
+            0,
+            1
+          ],
+          "pass": true
+        },
+        {
+          "name": "attr-priority",
+          "expected": "1101",
+          "bits": "1101",
+          "pixels": [
+            2880,
+            2880,
+            0,
+            2880
+          ],
+          "ink": 286,
+          "gets": [
+            1,
+            1,
+            1
+          ],
+          "pass": true
+        },
+        {
+          "name": "nonce",
+          "expected": "0100",
+          "bits": "0100",
+          "pixels": [
+            0,
+            2880,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            1,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "hash256",
+          "expected": "0100",
+          "bits": "0100",
+          "pixels": [
+            0,
+            2880,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            1,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "hash512",
+          "expected": "0100",
+          "bits": "0100",
+          "pixels": [
+            0,
+            2880,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            1,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "attribute-hash",
+          "expected": "0010",
+          "bits": "0010",
+          "pixels": [
+            0,
+            0,
+            2880,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            1,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "attribute-hash-alone",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            1,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "hash-pair",
+          "expected": "0111",
+          "bits": "0111",
+          "pixels": [
+            0,
+            2880,
+            2880,
+            2880
+          ],
+          "ink": 286,
+          "gets": [
+            1,
+            0,
+            1
+          ],
+          "pass": true
+        },
+        {
+          "name": "combined",
+          "expected": "1100",
+          "bits": "1100",
+          "pixels": [
+            2880,
+            2880,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            1,
+            1,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "multiple-fields",
+          "expected": "1000",
+          "bits": "1000",
+          "pixels": [
+            2880,
+            0,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            1,
+            1,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "meta",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            1,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "meta-hash",
+          "expected": "0100",
+          "bits": "0100",
+          "pixels": [
+            0,
+            2880,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            1,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "meta-only",
+          "expected": "1011",
+          "bits": "1011",
+          "pixels": [
+            2880,
+            0,
+            2880,
+            2880
+          ],
+          "ink": 286,
+          "gets": [
+            1,
+            1,
+            1
+          ],
+          "pass": true
+        }
+      ],
+      "requests": {
+        "/closed/index.html": 1,
+        "/plain/index.html": 1,
+        "/self/index.html": 1,
+        "/external/index.html": 1,
+        "/plain/sheet.css": 1,
+        "/self/sheet.css": 1,
+        "/external/sheet.css": 1,
+        "/plain/marker.png": 1,
+        "/self/marker.png": 1,
+        "/element/index.html": 1,
+        "/image/index.html": 1,
+        "/attribute/index.html": 1,
+        "/image/marker.png": 1,
+        "/elem-priority/index.html": 1,
+        "/elem-priority/marker.png": 1,
+        "/attr-priority/index.html": 1,
+        "/attr-priority/sheet.css": 1,
+        "/nonce/index.html": 1,
+        "/attr-priority/marker.png": 1,
+        "/hash256/index.html": 1,
+        "/hash512/index.html": 1,
+        "/attribute-hash/index.html": 1,
+        "/attribute-hash-alone/index.html": 1,
+        "/combined/index.html": 1,
+        "/hash-pair/index.html": 1,
+        "/combined/sheet.css": 1,
+        "/hash-pair/marker.png": 1,
+        "/multiple-fields/index.html": 1,
+        "/multiple-fields/sheet.css": 1,
+        "/meta/index.html": 1,
+        "/meta-only/index.html": 1,
+        "/meta-hash/index.html": 1,
+        "/meta-only/sheet.css": 1,
+        "/meta-only/marker.png": 1
+      },
+      "passed": 20,
+      "resources": {
+        "wall_seconds": 2.28,
+        "child_cpu_s": 3.078,
+        "max_individual_RSS_native": 33688,
+        "peak_sampled_PSS_MiB": 25.66,
+        "child_block_writes_MiB": 0.34,
+        "artifacts_delta_MiB": 4.064,
+        "flags": [],
+        "disk_MiB": [
+          1007450.08,
+          1007450.08
+        ],
+        "samples": 3
+      }
+    },
+    "lilt-meta": {
+      "version": "Lilt 0.1.0 \u00b7 C engine",
+      "results": [
+        {
+          "name": "plain",
+          "expected": "0110",
+          "bits": "0110",
+          "pixels": [
+            0,
+            2880,
+            2880,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "closed",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "self",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "external",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "element",
+          "expected": "0100",
+          "bits": "0100",
+          "pixels": [
+            0,
+            2880,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "attribute",
+          "expected": "0010",
+          "bits": "0010",
+          "pixels": [
+            0,
+            0,
+            2880,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "image",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "elem-priority",
+          "expected": "0010",
+          "bits": "0010",
+          "pixels": [
+            0,
+            0,
+            2880,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "attr-priority",
+          "expected": "0100",
+          "bits": "0100",
+          "pixels": [
+            0,
+            2880,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "nonce",
+          "expected": "0100",
+          "bits": "0100",
+          "pixels": [
+            0,
+            2880,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "hash256",
+          "expected": "0100",
+          "bits": "0100",
+          "pixels": [
+            0,
+            2880,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "hash512",
+          "expected": "0100",
+          "bits": "0100",
+          "pixels": [
+            0,
+            2880,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "attribute-hash",
+          "expected": "0010",
+          "bits": "0010",
+          "pixels": [
+            0,
+            0,
+            2880,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "attribute-hash-alone",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "hash-pair",
+          "expected": "0110",
+          "bits": "0110",
+          "pixels": [
+            0,
+            2880,
+            2880,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "combined",
+          "expected": "0100",
+          "bits": "0100",
+          "pixels": [
+            0,
+            2880,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "multiple-fields",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "meta",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "meta-hash",
+          "expected": "0100",
+          "bits": "0100",
+          "pixels": [
+            0,
+            2880,
+            0,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "meta-only",
+          "expected": "0010",
+          "bits": "0010",
+          "pixels": [
+            0,
+            0,
+            2880,
+            0
+          ],
+          "ink": 286,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "inline-style-allowed",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 286,
+          "expect_blue": true,
+          "blue_pixels": 479397,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "inline-style-blocked",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 286,
+          "expect_blue": false,
+          "blue_pixels": 0,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "inline-style-attribute-allowed",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 286,
+          "expect_blue": true,
+          "blue_pixels": 479397,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "inline-style-attribute-blocked",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 286,
+          "expect_blue": false,
+          "blue_pixels": 0,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "requests": {},
+      "passed": 24,
+      "resources": {
+        "wall_seconds": 2.779,
+        "child_cpu_s": 3.303,
+        "max_individual_RSS_native": 39168,
+        "peak_sampled_PSS_MiB": 23.29,
+        "child_block_writes_MiB": 0.426,
+        "artifacts_delta_MiB": 0.166,
+        "flags": [],
+        "disk_MiB": [
+          1007450.08,
+          1007450.08
+        ],
+        "samples": 3
+      }
+    },
+    "chrome-meta": {
+      "version": "Google Chrome for Testing 156.0.8078.47",
+      "results": [
+        {
+          "name": "plain",
+          "expected": "0110",
+          "bits": "0110",
+          "pixels": [
+            0,
+            2880,
+            2880,
+            0
+          ],
+          "ink": 262,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "closed",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 262,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "self",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 262,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "external",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 262,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "element",
+          "expected": "0100",
+          "bits": "0100",
+          "pixels": [
+            0,
+            2880,
+            0,
+            0
+          ],
+          "ink": 262,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "attribute",
+          "expected": "0010",
+          "bits": "0010",
+          "pixels": [
+            0,
+            0,
+            2880,
+            0
+          ],
+          "ink": 262,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "image",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 262,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "elem-priority",
+          "expected": "0010",
+          "bits": "0010",
+          "pixels": [
+            0,
+            0,
+            2880,
+            0
+          ],
+          "ink": 262,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "attr-priority",
+          "expected": "0100",
+          "bits": "0100",
+          "pixels": [
+            0,
+            2880,
+            0,
+            0
+          ],
+          "ink": 262,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "nonce",
+          "expected": "0100",
+          "bits": "0100",
+          "pixels": [
+            0,
+            2880,
+            0,
+            0
+          ],
+          "ink": 262,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "hash256",
+          "expected": "0100",
+          "bits": "0100",
+          "pixels": [
+            0,
+            2880,
+            0,
+            0
+          ],
+          "ink": 262,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "hash512",
+          "expected": "0100",
+          "bits": "0100",
+          "pixels": [
+            0,
+            2880,
+            0,
+            0
+          ],
+          "ink": 262,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "attribute-hash",
+          "expected": "0010",
+          "bits": "0010",
+          "pixels": [
+            0,
+            0,
+            2880,
+            0
+          ],
+          "ink": 262,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "attribute-hash-alone",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 262,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "hash-pair",
+          "expected": "0110",
+          "bits": "0110",
+          "pixels": [
+            0,
+            2880,
+            2880,
+            0
+          ],
+          "ink": 262,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "combined",
+          "expected": "0100",
+          "bits": "0100",
+          "pixels": [
+            0,
+            2880,
+            0,
+            0
+          ],
+          "ink": 262,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "multiple-fields",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 262,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "meta",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 262,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "meta-hash",
+          "expected": "0100",
+          "bits": "0100",
+          "pixels": [
+            0,
+            2880,
+            0,
+            0
+          ],
+          "ink": 262,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "meta-only",
+          "expected": "0010",
+          "bits": "0010",
+          "pixels": [
+            0,
+            0,
+            2880,
+            0
+          ],
+          "ink": 262,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "inline-style-allowed",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 262,
+          "expect_blue": true,
+          "blue_pixels": 479392,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "inline-style-blocked",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 262,
+          "expect_blue": false,
+          "blue_pixels": 0,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "inline-style-attribute-allowed",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 262,
+          "expect_blue": true,
+          "blue_pixels": 479392,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "name": "inline-style-attribute-blocked",
+          "expected": "0000",
+          "bits": "0000",
+          "pixels": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ink": 262,
+          "expect_blue": false,
+          "blue_pixels": 0,
+          "gets": [
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "requests": {},
+      "passed": 24,
+      "resources": {
+        "wall_seconds": 8.292,
+        "child_cpu_s": 21.701,
+        "max_individual_RSS_native": 206676,
+        "peak_sampled_PSS_MiB": 423.57,
+        "child_block_writes_MiB": 135.312,
+        "artifacts_delta_MiB": 6.249,
+        "flags": [],
+        "disk_MiB": [
+          1007450.08,
+          1007446.8
+        ],
+        "samples": 9
+      }
+    }
+  }
+}

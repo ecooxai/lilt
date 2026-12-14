@@ -7,6 +7,21 @@
 #include "controls.h"
 #include <string.h>
 
+/* Only the test-only, two-origin loader can use this. Authorization of
+ * an individual inline body is still enforced by the document policy. */
+static gboolean classic_digest(const char *value){
+    static const char *const prefixes[]={"'nonce-","'sha256-","'sha384-","'sha512-"};
+    for(guint i=0;i<G_N_ELEMENTS(prefixes);i++){
+        const char *p=value+MIN(strlen(value),strlen(prefixes[i]));
+        if(g_ascii_strncasecmp(value,prefixes[i],strlen(prefixes[i])))continue;
+        if(!g_ascii_isalnum(*p)&&!(*p&&strchr("-+/_",*p)))return FALSE;
+        while(g_ascii_isalnum(*p)||(*p&&strchr("-+/_",*p)))p++;
+        if(*p=='=')p++;
+        if(*p=='=')p++;
+        return *p=='\''&&!p[1];
+    }
+    return FALSE;
+}
 static gboolean classic_policy(const char *header){
     if(!header||!*header||strchr(header,','))return FALSE;
     int choice[3]={0};gboolean valid=TRUE;
@@ -21,7 +36,9 @@ static gboolean classic_policy(const char *header){
         else if(g_ascii_strcasecmp(name,"base-uri")&&g_ascii_strcasecmp(name,"object-src")&&
                 g_ascii_strcasecmp(name,"connect-src")&&g_ascii_strcasecmp(name,"media-src")&&
                 g_ascii_strcasecmp(name,"style-src"))valid=FALSE;
+        int protected=0;
         for(int j=1;parts[j];j++)if(*parts[j]){
+            if(at>0&&classic_digest(parts[j])){protected++;continue;}
             if(token)valid=FALSE;
             token=parts[j];
         }
@@ -34,6 +51,10 @@ static gboolean classic_policy(const char *header){
         }
         if(!mode&&token&&!g_ascii_strcasecmp(name,"media-src")&&!g_ascii_strcasecmp(token,"blob:"))mode=3;
         if(!mode&&token&&!g_ascii_strcasecmp(name,"style-src")&&!g_ascii_strcasecmp(token,"'unsafe-inline'"))mode=3;
+        if(protected){
+            if(token&&mode!=1)valid=FALSE;
+            if(!token)mode=1;
+        }
         if(!mode)valid=FALSE;
         if(at>=0){if(choice[at])valid=FALSE;choice[at]=mode;}
         g_strfreev(parts);
@@ -88,6 +109,17 @@ static gboolean classic_document(const Document *d,const Response *r){
            !classic_policy(attr(n,"content")))return FALSE;
     }
     return TRUE;
+}
+static char *inline_source(const Document *d,const Response *r,const Node *n,gsize remaining){
+    if(!n->raw_length||n->raw_length>=remaining||!n->raw_offset||
+       field_has(n,"src")||field_has(n,"integrity")||d->truncated||d->policy_incomplete||
+       g_ascii_strcasecmp(r->mime,"text/html"))return NULL;
+    gsize size=0;
+    const char *body=g_bytes_get_data(r->body,&size);
+    if(n->raw_offset>size||n->raw_length>size-n->raw_offset)return NULL;
+    char *text=g_strndup(body+n->raw_offset,n->raw_length);
+    if(policy_inline(d,CSP_SCRIPT_ELEM,n,text))return text;
+    g_free(text);return NULL;
 }
 static gboolean classic_source(const Document *d,Node *n,Response *r,gsize remaining){
     if(!r||r->status!=200||!classic_mime(r->mime)||!origin_allows(&d->origin,r->url))return FALSE;

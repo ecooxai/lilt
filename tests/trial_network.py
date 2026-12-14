@@ -60,6 +60,20 @@ def form(n,other):
     if n=="invalid-hash":code=signed(sri("sha256",b"not this text"))
     if n=="multiple-hashes":code=signed(sri("sha256",b"old"),sri("sha512",START))
     if n=="strongest":code=signed(sri("sha256",START),sri("sha512",b"new"))
+    if n.startswith("inline-"):
+        snippet='globalThis.ready=42;document.title="inline ready";'
+        digest=sri('sha384',snippet.encode())
+        token="'nonce-T3N0MTIz'" if n in ('inline-nonce','inline-wrong','inline-override','inline-sequence','inline-compiler') else "'"+digest+"'"
+        header=POLICY.replace("script-src 'self'","script-src 'self' "+token)
+        if n=="inline-override":header+="; script-src-elem 'self'"
+        if n=="inline-mismatch":snippet+=" "
+        if n=="inline-compiler":snippet="""try{Function("return 1")}catch(e){document.title=e.name}"""
+        if n=="inline-unchecked":header="default-src 'none'; script-src 'unsafe-inline'"
+        nonce='B4D' if n=='inline-wrong' else 'T3N0MTIz'
+        note=f' nonce="{nonce}"' if token.startswith("'nonce-") else ''
+        code=f"<script{note}>{snippet}</script>"
+        if n=="inline-sequence":code+='<script src="/after-inline.js"></script>'
+        if n=="inline-meta":code="""<meta http-equiv="Content-Security-Policy" content="script-src 'self'">"""+code
     if n=="inline":code='<script>document.title="not allowed"</script>'
     if n=="nonclassic":code='<script type="importmap" src="/other.js"></script><script nomodule src="/other.js"></script>'
     if n in ("denied-media","fresh-a","fresh-b","same"):code=f'<script src="/{n}.js"></script>'
@@ -131,7 +145,8 @@ class Handler(BaseHTTPRequestHandler):
         name=self.path[1:]
         host=f"{self.server.scheme}://127.0.0.1:{self.server.server_port}"
         other=f"{self.server.scheme}://127.0.0.1:{self.server.other}"
-        code={"string-policy.js":STRINGS,"exact.js":EXACT,"first.js":b'document.title="first";',
+        code={"after-inline.js":b'if(globalThis.ready===42)document.title+=" + external";',
+              "string-policy.js":STRINGS,"exact.js":EXACT,"first.js":b'document.title="first";',
               "main.mjs":b'import {x} from "./dep.mjs";document.title=[document.readyState,x,import.meta.url===origin+"/main.mjs"].join(":")',
               "dep.mjs":b'export const x=await Promise.resolve(42);',
               "probe.mjs":b'import("./wrong.js").catch(e=>document.title=e.name);',
@@ -370,7 +385,8 @@ def exercise(scheme):
                     assert primary.requests.count(path)==int(case in allowed),(path,primary.requests.count(path))
             assert '/stop.mp4' not in primary.requests and '/submit' not in primary.requests
             counts.append(out.stdout.count('trial '))
-            if counts[-1]==91:
+            assert primary.requests.count("/after-inline.js")==1
+            if counts[-1]==100:
                 for fmt,tracks in TRACKS.items():
                     expect=' '.join(k+'='+hashlib.sha256(v).hexdigest() for k,v in tracks.items())+' ok'
                     assert out.stdout.count(expect)==1
@@ -379,7 +395,7 @@ def exercise(scheme):
                 for fmt,payload in SAMPLES.items():
                     assert out.stdout.count('sha256='+hashlib.sha256(payload).hexdigest()+' ok')==1
                     for i in range(4):assert primary.requests.count(f'/media-{fmt}-{i}')==1
-            else:assert counts[-1]==87
+            else:assert counts[-1]==96
             assert primary.requests.count("/dep.mjs")==1 and primary.requests.count("/main.mjs")==2
             assert "/denied.mjs" not in primary.requests and "/foreign.mjs" not in primary.requests
             allowed="exact star omit not-found follow final absent mismatch opaque duplicate list redirect-deny redirect-leave".split()

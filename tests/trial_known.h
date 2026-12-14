@@ -13,14 +13,23 @@ static int acquire_for(Document *d,const Response *r,SoupSession *session,GCance
     budget_start(&budget,parent,duration,131072,32);
     Node *fetched[24]={0};
     guint requested=0,approved=0,accepted=0;
-    for(guint i=0;i<d->nodes->len&&requested<24&&budget_open(&budget);i++){
+    for(guint i=0;i<d->nodes->len&&requested<24&&approved<G_N_ELEMENTS(fetched)&&budget_open(&budget);i++){
         Node *n=g_ptr_array_index(d->nodes,i);
         gboolean hint=tag(n,"link")&&!g_ascii_strcasecmp(attr(n,"rel"),"modulepreload");
         gboolean module=!g_ascii_strcasecmp(attr(n,"type"),"module");
         const char *src=attr(n,hint?"href":"src");
-        if((!tag(n,"script")&&!hint)||n->script||!*src||field_has(n,"crossorigin")||
-           (field_has(n,"nomodule")&&!module)||field_has(n,"nonce"))continue;
+        if((!tag(n,"script")&&!hint)||n->script||field_has(n,"crossorigin")||
+           (field_has(n,"nomodule")&&!module))continue;
         if(*attr(n,"type")&&!module&&!classic_mime(attr(n,"type")))continue;
+        if(!hint&&!field_has(n,"src")){
+            char *text=inline_source(d,r,n,budget.left);
+            if(text){
+                n->script=text;fetched[approved++]=n;accepted++;
+                budget.left-=n->raw_length+1;
+            }
+            continue;
+        }
+        if(!*src)continue;
         char *url=resolve_url(d->url,src);
         if(!url||!origin_allows(&d->origin,url)||!policy_url(d,CSP_SCRIPT_ELEM,url)){g_free(url);continue;}
         requested++;

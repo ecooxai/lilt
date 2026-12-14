@@ -7,6 +7,15 @@
 typedef struct {const char *path,*title; int scripts;} Expect;
 static const Expect checks[]={
     {"valid","accepted",1},
+    {"inline-nonce","inline ready",1},
+    {"inline-hash","inline ready",1},
+    {"inline-wrong","initial",0},
+    {"inline-mismatch","initial",0},
+    {"inline-override","initial",0},
+    {"inline-unchecked","initial",0},
+    {"inline-meta","initial",0},
+    {"inline-sequence","inline ready + external",2},
+    {"inline-compiler","EvalError",1},
     {"classics","first:second:last",3},
     {"external","initial",0},
     {"redirect","accepted",1},

@@ -160,7 +160,7 @@ static void append_node(Node *parent,Node *n){
 }
 static gboolean allowed_name(const char *s){
     if(!strcmp(s,"#text"))return TRUE;
-    static const char *names[]={"a","article","aside","b","blockquote","br","code","dd","div","dl","dt","em",
+    static const char *names[]={"a","article","aside","b","blockquote","br","button","code","dd","div","dl","dt","em",
         "footer","h1","h2","h3","h4","h5","h6","header","hr","i","li","main","nav","ol","p","pre","section",
         "style","small","span","strong","sub","sup","table","tbody","td","th","tr","u","ul",NULL};
     for(int i=0;names[i];i++)if(!strcmp(s,names[i]))return TRUE;
@@ -218,7 +218,10 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
                 n->checked!=before->checked||memcmp(n->initial,before->initial,sizeof n->initial))return FALSE;
             if(!published[i])return FALSE;
             nodes[i]=published[i];
-        }else if(n->index!=ORIGINAL_ROOT||!allowed_name(n->name))return FALSE;
+        }else{
+            if(n->index!=ORIGINAL_ROOT||!allowed_name(n->name)||n->checked||*n->initial)return FALSE;
+            if(n->field!=(!strcmp(n->name,"button")?SCRIPT_CLICK:0))return FALSE;
+        }
         if(i>=page->count||strcmp(n->text,before->text))bytes+=strlen(n->text);
         if(bytes>LILT_MAX_TEXT)return FALSE;
         if(n->parent==ORIGINAL_ROOT&&(i>=page->count||before->parent!=ORIGINAL_ROOT))return FALSE;
@@ -255,6 +258,7 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
         const JNode *before=&page->nodes[i],*changed=&result->nodes[i];Node *target=nodes[i];
         if(!target){
             nodes[i]=target=g_new0(Node,1);target->name=g_strdup(changed->name);g_ptr_array_add(doc->nodes,target);
+            if(tag(target,"button"))set_attr(target,"type","button");
         }
         published[i]=target;target->virtual_frame=changed->virtual_frame;
         if(tag(target,"#text")){
@@ -542,6 +546,11 @@ gboolean scripts_finish(Document *d,GAsyncResult *res){
        click->frame->hidden!=hidden||!apply_page(d,s->before,click->frame,s->published,click->video,click->audio)){
         scripts_close(d);return FALSE;
     }
+    for(guint i=s->before->count;i<click->frame->count;i++){
+        Node *node=s->published[i];
+        node->scriptable=native_control(node)!=0;
+        if(node->scriptable)s->has_controls=TRUE;
+    }
     d->script_hidden=(gboolean)hidden;d->media_action=request;d->media_seek_us=seek;
     g_free(s->before);s->before=g_steal_pointer(&click->frame);
     d->action_limit=s->sequence>=SCRIPT_ACTIONS;
@@ -594,6 +603,8 @@ static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
     if(!interactive)ok=g_subprocess_wait_check(proc,NULL,NULL)&&ok;
     if(ok&&result->hidden==p->hidden&&!result->media_action&&!result->media_seek_us&&apply_page(doc,p,result,published,video,audio)){
         doc->script_status=active+!!*p->onload;
+        if(gui)for(guint i=p->count;i<result->count;i++)
+            if(native_control(published[i]))has_controls=TRUE;
         if(interactive&&(has_controls||result->timer_ms||result->visibility_listener)){
             ScriptSession *s=doc->session=g_new0(ScriptSession,1);
             s->has_controls=has_controls;

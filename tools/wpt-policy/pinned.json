@@ -1,0 +1,37 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "sources": {
+    "inline-style-allowed": {
+      "path": "content-security-policy/style-src/inline-style-allowed.sub.html",
+      "sha256": "3de6fc8699c49025aa6045e942144f4554f20aba9af3286ec1fa71e69a92e3b6",
+      "meta": "<meta http-equiv=\"Content-Security-Policy\" content=\"style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-inline'; connect-src 'self';\">",
+      "style": "<style>\n        .target {\n            background-color: blue;\n        }\n\n    </style>",
+      "body": "<body class=\"target\">",
+      "blue": true
+    },
+    "inline-style-blocked": {
+      "path": "content-security-policy/style-src/inline-style-blocked.sub.html",
+      "sha256": "67ea81d0fed37ab7b7232ce15aa5a00c9e83bcbb14b15a609a5f5c2dee761d2d",
+      "meta": "<meta http-equiv=\"Content-Security-Policy\" content=\"style-src 'none'; script-src 'self' 'unsafe-inline'\">",
+      "style": "<style>\n        .target {\n            background-color: blue;\n        }\n    </style>",
+      "body": "<body>",
+      "blue": false
+    },
+    "inline-style-attribute-allowed": {
+      "path": "content-security-policy/style-src/inline-style-attribute-allowed.sub.html",
+      "sha256": "3f4aa3cea5183a7065647beff9ce8fe0e1da791c1d9819d33f4e2cad4cf9b370",
+      "meta": "<meta http-equiv=\"Content-Security-Policy\" content=\"style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-inline'; connect-src 'self';\">",
+      "style": "",
+      "body": "<body style=\"background-color: blue;\">",
+      "blue": true
+    },
+    "inline-style-attribute-blocked": {
+      "path": "content-security-policy/style-src/inline-style-attribute-blocked.sub.html",
+      "sha256": "bf9c090cbc284b9da621a302968551dbc38e38528adc32af2c47f159c3173cb9",
+      "meta": "<meta http-equiv=\"Content-Security-Policy\" content=\"style-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-inline'; connect-src 'self';\">",
+      "style": "",
+      "body": "<body style=\"background-color: blue;\">",
+      "blue": false
+    }
+  }
+}

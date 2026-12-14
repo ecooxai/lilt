@@ -76,7 +76,13 @@ static gboolean drive(gpointer unused){
     Document *d=t->doc;
 #ifdef LILT_TRIAL_GTK
     if(phase==0||phase==6){
-        g_assert_cmpint(d->script_status,==,1);
+        g_assert_cmpint(d->script_status,==,2);
+        g_assert_cmpint(d->script_errors,==,0);
+        g_assert_cmpuint(d->controls->len,==,2);
+        Node *generated=g_ptr_array_index(d->controls,1);
+        g_assert_true(tag(generated,"button")&&generated->scriptable);
+        g_assert_cmpstr(attr(generated,"type"),==,"button");
+        g_assert_cmpstr(attr(generated,"id"),==,"start");
         g_assert_cmpuint(d->synthetic_sources,==,0);
         g_assert_true(g_str_has_prefix(d->url,"https://127.0.0.1:"));
         g_assert_nonnull(d->session);
