@@ -61,7 +61,7 @@ def shutdown(p,boxes,ids,expected):
     # subreaper can inherit that exact PID. All identities must be gone.
     for pid in ids:host.gone(pid)
     return dict(processes=len(ids),subreaped=reaped,already_gone=len(ids)-2*boxes-reaped)
-def test(name,buf,count=0,errors=0,refuse=0,check=None,*,still=False):
+def test(name,buf,count=0,errors=0,refuse=0,check=None,*,still=False,selection=None):
     require(not alive(),'leftover surface')
     env={x:os.environ[x] for x in ('DISPLAY','XAUTHORITY')}
     start=host.now()
@@ -73,11 +73,16 @@ def test(name,buf,count=0,errors=0,refuse=0,check=None,*,still=False):
             captures=[];metadata={}
             ids=pids(p,'GUEST') if refuse!=3 else []
             if not refuse:
+                if selection is not None:
+                    require(not still and count>0 and selection[1]==count and len(selection)==4,
+                            'incompatible source modes')
+                    require(line(p)=='SOURCES '+' '.join(map(str,selection)),'admission summary')
                 info=line(p)
                 require(re.fullmatch(r'COMMITTED( [0-9]+){8}',info),(name,'commit',info))
                 a,b,c,d,n,entries,videos,links=map(int,info.split()[1:])
                 require((a,b,c,n)==(count,count,errors,2 if count else 1),(name,'counts',info))
                 metadata=dict(scripts=a,attempted=b,errors=c,changed=d,entries=entries,links=links,videos=videos)
+                if selection is not None:metadata['selection']=selection
                 for pid in ids:host.gone(pid)
                 viewer=pids(p,'VIEWER')
                 require(not set(viewer)&set(ids),'unexpected identity reuse')
@@ -92,6 +97,7 @@ def test(name,buf,count=0,errors=0,refuse=0,check=None,*,still=False):
                     img,meta=picture(name,xid,i)
                     if still:
                         require(info=='COMMITTED 0 0 0 0 1 0 0 0','unexpected still state')
+                    if still or selection is not None:
                         require(line(p)=='RGB '+meta['rgb'],'native RGB readback differs from sealed frame')
                         meta['matched_source_rgb']=True
                     if check:check(img,i,meta,metadata)

@@ -110,6 +110,9 @@ static unsigned document_issue(Document *d,const Response *r){
 #include "catalog.h"
 #endif
 #endif
+#ifdef LILT_PARTIAL_SURFACE
+#include "screen/offline/selection.h"
+#endif
 #ifdef LILT_SCAN_FRAME
 /* No QuickJS linked into this discovery process. Return at most seven
  * after-open-tag offsets, never a URL from a worker-owned string. Each
@@ -350,7 +353,13 @@ done:
 done:
     if(d)admission_finish(d,out);
 #else
-#ifdef LILT_OFFLINE_SURFACE
+#ifdef LILT_PARTIAL_SURFACE
+    /* Only the separate controlled partial-source profile may select
+     * independently admitted siblings. It cannot turn errors parsing
+     * a supplied asset into a missing resource or skip an extra record. */
+    if(!selection_complete(d,out,states,&r,policy)||!run_page(d,out,states))
+        out->status=OBS_REJECTED;
+#elif defined(LILT_OFFLINE_SURFACE)
     /* Never show a partial acquisition as an accepted document. Keep
      * static pages, committed JS changes and script faults distinguishable. */
     if(out->missing||out->denied||out->candidates!=out->accepted)out->status=OBS_REJECTED;

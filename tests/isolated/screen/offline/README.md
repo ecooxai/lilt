@@ -207,3 +207,31 @@ Xvfb; it never shares the normal desktop.
   and verify fail-closed denial with no window. Reports in `tmp/still94`
   contain synthetic window proofs only. Do not feed site data, query
   parameters or source text into a log.
+
+### Selectively unavailable script sources (synthetic only)
+
+After building the above targets, also include `-f tests/isolated/screen/offline/partial.mk`.
+Use `lilt-partial lilt-present` as targets. Run
+`/usr/bin/python3 -B -O tests/isolated/screen/offline/partial.py` via the monitor.
+It launches only a fresh private Xvfb. It does **not** enable a site,
+a different VM or any HTTP transport.
+
+This separate instance accepts the existing `https://lilt.invalid/manual`
+label only. It still requires a complete v5 transcript, styles and current
+intersection policy. It can commit a page with an unavailable trailing asset or
+independently refused script node, provided at least one authorized classic
+script remains. Inert data blocks retain text. Unavailable nodes receive no
+source bytes and are omitted by the worker collector; this is not a complete
+`document.scripts` implementation. Mismatched or extra supplied bodies,
+incorrect integrity or MIME, invalid document state or policy, and transport
+errors abort the document. No second fetch, substitution or coercion occurs.
+
+The disconnected guest rechecks target and raw source authorization before
+dispatch. Numeric source dispositions must conserve the total; the parent
+requires exactly two complete RGB frames and clean guest teardown before
+mapping the viewer. The test compares actual mapped pixels to host digests.
+The independent 48-candidate demonstration uses tiny invented source bodies,
+including seven ordered external records, one refused script and a separate
+inert state block. It is **not** a real-site scale test. Both an early
+ordinary script error and a denied source are distinguished from total
+failure. The original all-or-nothing presenter is also checked.

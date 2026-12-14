@@ -9,7 +9,19 @@
 #include "tests/observer/observe.h"
 #include <glib.h>
 #include <string.h>
-enum { COUNTS=56, PHASES, REFUSED, DISPLAY_DUE_US=275000 };
+enum { COUNTS=56, PHASES, REFUSED, SOURCES, DISPLAY_DUE_US=275000 };
+#ifdef LILT_PARTIAL_SURFACE
+#if !defined(LILT_OFFLINE_SURFACE) || !defined(LILT_ENTRY_FRAME) || !defined(LILT_BUNDLE_FRAME) || \
+    defined(LILT_SEALED_STILL) || defined(LILT_WATCH_METADATA) || defined(LILT_ADMISSION_ONLY) || \
+    defined(LILT_LAYOUT_PROOF) || defined(LILT_TEST_NETWORK) || defined(LILT_V8_OBSERVER) || \
+    defined(LILT_LOCAL_WEBGPU) || defined(LILT_MEDIA_ISOLATED)
+#error partial source controls are restricted to the offline synthetic consumer
+#endif
+static inline int source_counts(unsigned total,unsigned allowed,unsigned absent,unsigned denied){
+    return total&&total<=SCRIPT_LIMIT&&allowed&&allowed<=total&&
+           absent<=total&&denied<=total&&total==allowed+absent+denied;
+}
+#endif
 #if defined(LILT_SEALED_STILL)
 #if !defined(LILT_OFFLINE_SURFACE) || !defined(LILT_ENTRY_FRAME) || !defined(LILT_BUNDLE_FRAME) || \
     defined(LILT_WATCH_METADATA) || defined(LILT_ADMISSION_ONLY) || defined(LILT_LAYOUT_PROOF) || \

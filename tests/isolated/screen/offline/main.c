@@ -53,6 +53,11 @@ static int one_document(Presentation *s){
         CHECK(finish(g,4));
         s->refused=1;return 1;
     }
+#ifdef LILT_PARTIAL_SURFACE
+    Record plan=info;
+    CHECK(match(plan,key,SOURCES,0)&&source_counts(plan.a,plan.b,plan.c,plan.d));
+    CHECK(take(g,&info,sizeof info)&&info.a==plan.b);
+#endif
     CHECK(match(info,key,COUNTS,0)&&take(g,&phase,sizeof phase)&&match(phase,key,PHASES,0));
     CHECK(aggregate_bounds(info.a,info.b,info.c,info.d,phase.a,phase.b,phase.c,phase.d));
     for(unsigned i=0;i<phase.a;i++){
@@ -62,6 +67,9 @@ static int one_document(Presentation *s){
     }
     CHECK(expect(g,rec(key,DONE,phase.a,0,0,0,0))&&finish(g,0));
     s->count=phase.a;
+#ifdef LILT_PARTIAL_SURFACE
+    printf("SOURCES %u %u %u %u\n",plan.a,plan.b,plan.c,plan.d);
+#endif
     printf("COMMITTED %u %u %u %u %u %u %u %u\n",info.a,info.b,info.c,info.d,phase.a,phase.b,phase.c,phase.d);
     return 1;
 }
@@ -76,7 +84,7 @@ static int paint(Presentation *s){
         CHECK(header(v,rec(id,FRAME,i,SW,SH,SS,SN))&&offer(v,s->frames[i],SN));
         CHECK(expect(v,rec(id,PAINTED,i,SW,SH,SS,SN)));
         printf("PAINT %u %u\n",m.a,i);
-#ifdef LILT_SEALED_STILL
+#if defined(LILT_SEALED_STILL) || defined(LILT_PARTIAL_SURFACE)
         /* Host-computed commitment to the painted RGB for a private
          * readback comparison, never a digest of the response envelope. */
         g_autofree char *rgb=g_compute_checksum_for_data(G_CHECKSUM_SHA256,s->frames[i],SN);

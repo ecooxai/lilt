@@ -143,7 +143,7 @@ static Document *parse_mode(const char *url,const char *source,size_t size,gbool
         buf[length]=0;d->policy_incomplete=TRUE;
     }
     Markup markup={0};
-#ifdef LILT_SEALED_STILL
+#if defined(LILT_SEALED_STILL) || defined(LILT_PARTIAL_SURFACE)
     /* In the one-shot static process we already run behind confinement.
      * Never compile a second-parser launch into this image. */
     (void)markup_remote;
@@ -209,7 +209,7 @@ static Document *parse_mode(const char *url,const char *source,size_t size,gbool
                 if(policy_inline(d,CSP_SCRIPT_ELEM,n,text))n->script=text;
                 else g_free(text);
             }
-#ifdef LILT_SEALED_STILL
+#if defined(LILT_SEALED_STILL) || defined(LILT_PARTIAL_SURFACE)
             if(!inert&&tag(n,"style")&&e-p>262144)d->truncated=TRUE;
 #endif
             if(tag(n,"style") && e-p<=262144){

@@ -19,7 +19,9 @@
 
 typedef struct {const char *file,*digest;} Image;
 #ifdef LILT_OFFLINE_SURFACE
-#ifdef LILT_SEALED_STILL
+#ifdef LILT_PARTIAL_SURFACE
+#include "build/isolated/screen/partial.h"
+#elif defined(LILT_SEALED_STILL)
 #include "build/isolated/screen/still.h"
 #else
 #include "build/isolated/screen/presenter.h"

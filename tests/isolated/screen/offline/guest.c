@@ -23,13 +23,22 @@ int main(int argc,char **argv){
     observe_transcript(buf,&h,&r);
     g_clear_pointer(&buf,g_free);
     unsigned frames=r.accepted?2:1;
-    if(r.magic!=OBS_DONE||r.status!=OBS_OK||r.denied||r.missing||r.commit_stage||
-       r.candidates!=r.accepted||!aggregate_bounds(r.accepted,r.attempted,r.faults,
+#ifdef LILT_PARTIAL_SURFACE
+    int complete=source_counts(r.candidates,r.accepted,r.missing,r.denied);
+#else
+    int complete=!r.denied&&!r.missing&&r.candidates==r.accepted;
+#endif
+    if(r.magic!=OBS_DONE||r.status!=OBS_OK||!complete||r.commit_stage||
+       !aggregate_bounds(r.accepted,r.attempted,r.faults,
            r.mutations,frames,r.entry_nodes,r.video_nodes,r.link_nodes)||
        !composed[0]||!!composed[1]!=!!r.accepted||(r.accepted&&(r.marker&7)!=7)){
         Record refused=rec(boot,REFUSED,0,0,0,0,0);
         return transfer(&refused,sizeof refused,1)?5:4;
     }
+#ifdef LILT_PARTIAL_SURFACE
+    Record sources=rec(boot,SOURCES,0,r.candidates,r.accepted,r.missing,r.denied);
+    if(transfer(&sources,sizeof sources,1))return 5;
+#endif
     Record info=rec(boot,COUNTS,0,r.accepted,r.attempted,r.faults,r.mutations);
     Record state=rec(boot,PHASES,0,frames,r.entry_nodes,r.video_nodes,r.link_nodes);
     if(transfer(&info,sizeof info,1)||transfer(&state,sizeof state,1))return 5;
