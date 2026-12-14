@@ -3,6 +3,7 @@
 #include <gtk/gtk.h>
 #include "origin.h"
 #include "script_action.h"
+#include "media_query.h"
 
 #define LILT_VERSION "0.1.0"
 #define LILT_MAX_BODY (4u * 1024u * 1024u)
@@ -109,6 +110,7 @@ struct Document {
     Node *root,*body, *html;
     char *title,*url,*base;
     int viewport_w,viewport_h,height;
+    unsigned viewport_scale;
     gboolean truncated,policy_incomplete;
     size_t text_bytes,work,pseudo_count,generated_bytes;
     int image_count, script_status;
@@ -118,8 +120,15 @@ struct Document {
     guint source_hops_left,source_slots_left;
     guint script_errors;
     ScriptLog log;
-    gboolean script_hidden;
+    gboolean script_hidden,script_capable;
 };
+static inline MediaViewport document_viewport(const Document *doc){
+    return (MediaViewport){
+        doc->viewport_w>0?(unsigned)doc->viewport_w:800,
+        doc->viewport_h>0?(unsigned)doc->viewport_h:600,
+        doc->viewport_scale?doc->viewport_scale:1000,!!doc->script_capable
+    };
+}
 void find_start(Document *d,const char *text);
 void find_clear(Document *d);
 void find_matches(Document *d,PangoLayout *layout,double y);
@@ -167,6 +176,7 @@ void run_gui_scripts(Document *doc,GCancellable *cancel);
 GSubprocess *scripts_worker(const Document *doc);
 void scripts_close(Document *doc);
 guint scripts_wait_ms(const Document *doc);
+gboolean scripts_need_resize(const Document *doc);
 gboolean scripts_control(Document *d,Node *which,unsigned event,const char *value,
                          GCancellable *cancel,GAsyncReadyCallback cb,gpointer data);
 gboolean scripts_playback(Document *d,Node *video,const ScriptPlayback *state,

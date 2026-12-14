@@ -19,12 +19,13 @@ static inline int script_presentation(const char *tag,const char *key){
            (!strcmp(key,"width")||!strcmp(key,"height")||!strcmp(key,"controls")||!strcmp(key,"playsinline")));
 }
 #include "script_action.h"
+#include "media_query.h"
 #include "capture_constants.h"
 #ifdef LILT_LOCAL_WEBGPU
 #include "../gpu/web_wire.h"
-#define SCRIPT_ABI 0x4c475003U
+#define SCRIPT_ABI 0x4c475004U
 #else
-#define SCRIPT_ABI 0x4c4c001fU
+#define SCRIPT_ABI 0x4c4c0020U
 #endif
 /* No data-driven policy relaxation: this feature is absent in the
  * network fixtures, remote observers, and GPU lab, independent of input. */
@@ -44,7 +45,7 @@ typedef struct {
     uint32_t bytes,count,node,pieces[SCRIPT_CLIP_PARTS];
     char mime[256];
 } ScriptClip;
-typedef struct {uint64_t document_id;uint32_t abi,sequence,target,event,sources;ScriptPlayback playback;char value[SCRIPT_VALUE];} ScriptAction;
+typedef struct {uint64_t document_id;uint32_t abi,sequence,target,event,sources;MediaViewport viewport;ScriptPlayback playback;char value[SCRIPT_VALUE];} ScriptAction;
 #define ORIGINAL_ROOT UINT32_MAX
 #define DETACHED (UINT32_MAX-1)
 /* Limits, not reservations. Source bytes and descriptors never appear
@@ -100,7 +101,8 @@ typedef struct {
     char origin[320],address[8193];
     uint32_t abi,frame_kind,frame_sequence,frame_bytes;
     uint32_t count,scripts,timer_ms,mse_allowed;
-    uint32_t hidden,visibility_listener,faults;
+    uint32_t hidden,visibility_listener,resize_listener,faults;
+    MediaViewport viewport;
     uint32_t capture_allowed,capture_all,local_inputs,local_inline;
     uint32_t media_action,progressive,prefix_offset,prefix_bytes,audio_offset,audio_bytes;
     int64_t media_seek_us;
@@ -137,7 +139,7 @@ static inline int ready_match(const ScriptReady *r,int interactive){
     return r->magic==wanted.magic&&r->abi==wanted.abi&&r->mode==wanted.mode&&r->capacity==wanted.capacity;
 }
 static inline size_t wire_size(const ScriptPage *p,uint32_t kind){
-    if(p->count>WIRE_NODES||p->scripts>SCRIPT_LIMIT||p->offsets[0]!=0)return 0;
+    if(!viewport_valid(p->viewport)||p->count>WIRE_NODES||p->scripts>SCRIPT_LIMIT||p->offsets[0]!=0)return 0;
     for(uint32_t i=0;i<p->scripts;i++)
         if(p->offsets[i+1]<=p->offsets[i]||p->offsets[i+1]>PROGRAM)return 0;
     size_t n=SCRIPT_HEADER+(size_t)p->count*sizeof(JNode);

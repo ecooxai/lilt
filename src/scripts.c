@@ -83,6 +83,11 @@ static gboolean mixed_light(const Node *n){
 }
 static gboolean collect_page(Document *doc,ScriptPage *p,ProgramSet *set){
     p->abi=SCRIPT_ABI;p->hidden=!!doc->script_hidden;
+    /* Only authorized execution paths call collect_page. CSS observes the
+     * capability, not whether a particular source executed successfully. */
+    doc->script_capable=TRUE;
+    p->viewport=document_viewport(doc);
+    if(!viewport_valid(p->viewport))return FALSE;
     p->local_inputs=!!g_str_has_prefix(doc->url,"file:///");
 #if LILT_FILE_CLASSIC
     p->local_inline=p->local_inputs&&enable_local_scripts&&!doc->policy&&!doc->policy_incomplete&&!doc->truncated;
@@ -235,7 +240,8 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
        !valid(result->address,sizeof result->address)||
        strcmp(result->address,g_str_has_prefix(doc->url,"file:///")?"file:///index.html":doc->url)||
        !valid(result->origin,sizeof result->origin)||strcmp(result->origin,origin_string(&doc->origin)))return FALSE;
-    if(result->hidden>1||result->visibility_listener>1||result->faults>SCRIPT_ERRORS||
+    if(result->hidden>1||result->visibility_listener>1||result->resize_listener>1||
+       !viewport_valid(result->viewport)||result->faults>SCRIPT_ERRORS||
        result->faults<page->faults)return FALSE;
     if(result->abi!=SCRIPT_ABI||result->timer_ms>SCRIPT_MAX_WAIT||result->count<page->count||result->count>WIRE_NODES||!valid(result->title,TITLE))return FALSE;
 #ifdef LILT_ENTRY_FRAME
@@ -623,6 +629,11 @@ void scripts_close(Document *d){
     g_subprocess_force_exit(s->proc);g_object_unref(s->proc);
     g_free(s->before);g_free(s);
 }
+gboolean scripts_need_resize(const Document *d){
+    if(!d||!d->session||d->script_hidden)return FALSE;
+    MediaViewport current=document_viewport(d);
+    return viewport_valid(current)&&!viewport_same(current,d->session->before->viewport);
+}
 guint scripts_wait_ms(const Document *d){
     return d&&d->session?d->session->before->timer_ms:0;
 }
@@ -632,7 +643,9 @@ static gboolean scripts_send(Document *d,Node *which,unsigned event,const char *
     if((event==SCRIPT_PLAYBACK)!=!!playback||(playback&&(value||!s||!s->before->mse_allowed)))return FALSE;
     if(!s||s->sequence>=SCRIPT_ACTIONS||(!s->before->local_inputs&&d->synthetic_sources))return FALSE;
     guint at=UINT32_MAX;unsigned native=0;
-    if(event==SCRIPT_HIDE||event==SCRIPT_SHOW){
+    if(event==SCRIPT_RESIZE){
+        if(which||value||!scripts_need_resize(d))return FALSE;
+    }else if(event==SCRIPT_HIDE||event==SCRIPT_SHOW){
         if(which||value||(event==SCRIPT_HIDE)==!!d->script_hidden)return FALSE;
     }else if(event==SCRIPT_TIMER||event==SCRIPT_SOURCES){
         if(which||value||(event==SCRIPT_TIMER&&(d->script_hidden||!s->before->timer_ms)))return FALSE;
@@ -648,7 +661,7 @@ static gboolean scripts_send(Document *d,Node *which,unsigned event,const char *
     GTask *task=g_task_new(s->proc,cancel,cb,data);
     ClickState *click=g_new0(ClickState,1);
     click->action=(ScriptAction){.document_id=d->origin.document_id,.abi=SCRIPT_ABI,.sequence=++s->sequence,.target=at,.event=event,
-        .sources=d->synthetic_sources};
+        .sources=d->synthetic_sources,.viewport=event==SCRIPT_RESIZE?document_viewport(d):s->before->viewport};
     if(playback)click->action.playback=*playback;
     if(value&&native!=SCRIPT_CLICK)store_string(click->action.value,SCRIPT_VALUE,value);
     click->frame=g_new0(ScriptPage,1);
@@ -674,6 +687,7 @@ gboolean scripts_finish(Document *d,GAsyncResult *res){
        request>MEDIA_SEEK||(request&&(!s->before->mse_allowed||(!d->buffered_clip&&!d->feed)||!d->buffered_video))||
        (request==MEDIA_START&&click->action.event!=SCRIPT_CLICK)||
        s->sequence!=click->action.sequence||!g_task_propagate_boolean(G_TASK(res),NULL)||
+       !viewport_same(click->frame->viewport,click->action.viewport)||
        click->frame->hidden!=hidden||!apply_page(d,s->before,click->frame,s->published,click->video,click->audio)){
         scripts_close(d);return FALSE;
     }
@@ -686,7 +700,7 @@ gboolean scripts_finish(Document *d,GAsyncResult *res){
     d->script_hidden=(gboolean)hidden;d->media_action=request;d->media_seek_us=seek;
     g_free(s->before);s->before=g_steal_pointer(&click->frame);
     d->action_limit=s->sequence>=SCRIPT_ACTIONS;
-    if(d->action_limit||(!s->has_controls&&!s->before->timer_ms&&!s->before->visibility_listener))scripts_close(d);
+    if(d->action_limit||(!s->has_controls&&!s->before->timer_ms&&!s->before->visibility_listener&&!s->before->resize_listener))scripts_close(d);
     return TRUE;
 }
 static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
@@ -725,12 +739,12 @@ static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
     if(ok)ok=receive(proc,result,p->document_id,0,interactive,cancel,&video,&audio);
     if(ok&&!interactive)ok=g_subprocess_wait_check(proc,cancel,NULL);
     ok=turn_end(&turn,proc,ok);
-    if(ok&&result->hidden==p->hidden&&!result->media_action&&!result->media_seek_us&&apply_page(doc,p,result,published,video,audio)){
+    if(ok&&viewport_same(result->viewport,p->viewport)&&result->hidden==p->hidden&&!result->media_action&&!result->media_seek_us&&apply_page(doc,p,result,published,video,audio)){
         doc->script_status=active+!!*p->onload;
         has_controls=FALSE;
         if(gui)for(guint i=0;i<result->count;i++)
             if(live_control(doc,published[i]))has_controls=TRUE;
-        if(interactive&&(has_controls||result->timer_ms||result->visibility_listener)){
+        if(interactive&&(has_controls||result->timer_ms||result->visibility_listener||result->resize_listener)){
             ScriptSession *s=doc->session=g_new0(ScriptSession,1);
             s->has_controls=has_controls;
             s->proc=g_object_ref(proc);s->before=g_steal_pointer(&result);

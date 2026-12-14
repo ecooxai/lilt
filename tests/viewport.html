@@ -1,0 +1,38 @@
+<!doctype html>
+<html><head><title>Initial viewport</title>
+<style>
+body { margin:0; padding:0 }
+div { width: 128px; height:32px }
+#width { background:blue }
+#scale { background:red }
+@media screen and (min-width: 1000px) { #width { background:lime } }
+@media (min-resolution: 1.05dppx) { #scale { background:yellow } }
+</style></head><body>
+<div id="width"></div><div id="scale"></div>
+<script>
+const widthList=matchMedia('(min-width: 1000px)'), scaleList=matchMedia('(min-resolution: 1.05dppx)');
+let resizes=0,thresholds=0,scales=0;
+function verify(b){if(!b)throw Error("viewport event mismatch")}
+function refresh(){
+  verify(innerWidth===document.documentElement.clientWidth);
+  verify(innerHeight===document.documentElement.clientHeight);
+  verify(widthList.matches===(innerWidth>=1000));
+  verify(scaleList.matches===(devicePixelRatio>=1.05));
+  document.title=['V',innerWidth,innerHeight,Math.round(devicePixelRatio*1000),
+    Number(widthList.matches),resizes,thresholds,scales].join(' ');
+}
+window.onresize=event=>{
+  verify(event.target===window && event.isTrusted && !event.bubbles);
+  resizes++;refresh();
+};
+function observed(event){
+  verify(event instanceof MediaQueryListEvent && event.isTrusted && !event.bubbles && !event.cancelable);
+  verify(event.target===this && this.media===event.media && this.matches===event.matches);
+  if(this===widthList)thresholds++;else scales++;
+  refresh();
+}
+widthList.addListener(observed);
+scaleList.onchange=observed;
+refresh();
+</script>
+</body></html>

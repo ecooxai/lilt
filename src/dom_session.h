@@ -112,7 +112,11 @@ static int run_local_events(JSContext *c,JSRuntime *rt,JSValue doc,unsigned orig
         if(clock_gettime(CLOCK_MONOTONIC,&start))return -1;
         page.media_action=MEDIA_NONE;page.media_seek_us=0;
         if(act.sources>SOURCE_ALL||media_set_flags(c,(int)act.sources))return -1;
-        if(act.event==SCRIPT_SOURCES){
+        if(act.viewport.scripting!=page.viewport.scripting)return -1;
+        if(act.event!=SCRIPT_RESIZE&&!viewport_same(act.viewport,page.viewport))return -1;
+        if(act.event==SCRIPT_RESIZE){
+            if(act.target!=UINT32_MAX||*act.value||page.hidden||viewport_update(c,act.viewport))return -1;
+        }else if(act.event==SCRIPT_SOURCES){
             if(act.target!=UINT32_MAX||*act.value)return -1;
         }else if(act.event==SCRIPT_HIDE||act.event==SCRIPT_SHOW){
             unsigned hidden=act.event==SCRIPT_HIDE;

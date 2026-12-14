@@ -117,6 +117,7 @@ static void dynamic_inert(unsigned id);
 #include "dom_tree.h"
 #include "dom_custom.h"
 #include "dom_shadow.h"
+#include "dom_view.h"
 static JSValue child_access(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
     (void)argc;(void)argv;
     int id=node_id(self);
@@ -236,7 +237,11 @@ static int init_node(JSContext *c,unsigned i){
     if(kind==9)document_hooks(c,o,0);
     const char *metrics[]={"offsetLeft","offsetTop","offsetWidth","offsetHeight","clientWidth","clientHeight"};
     const double sizes[]={n->x,n->y,n->w,n->h,n->cw,n->ch};
-    for(unsigned i=0;i<6;i++)JS_DefinePropertyValueStr(c,o,metrics[i],JS_NewFloat64(c,round(sizes[i])),JS_PROP_ENUMERABLE);
+    for(unsigned k=0;k<6;k++){
+        if(k>=4&&n->parent==ORIGINAL_ROOT&&!strcmp(n->name,"html")){
+            if(shadow_property(c,o,metrics[k],viewport_read,(int)k-4,-1))return -1;
+        }else JS_DefinePropertyValueStr(c,o,metrics[k],JS_NewFloat64(c,round(sizes[k])),JS_PROP_ENUMERABLE);
+    }
     return 0;
 }
 static JSValue create_element(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
@@ -318,6 +323,8 @@ static int default_click_only(unsigned index){
 static int collect(JSContext *c,JSValue doc){
     int visible=visibility_listeners(c);if(visible<0)return -1;
     page.visibility_listener=(uint32_t)visible;
+    int resizing=viewport_listening(c);if(resizing<0)return -1;
+    page.resize_listener=(uint32_t)resizing;
     if(property(c,doc,"title",page.title,TITLE)<0)return -1;
     for(unsigned i=0;i<page.count;i++){
         JNode *n=&page.nodes[i];JSValue o=elements[i];
@@ -404,7 +411,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     JS_SetPropertyStr(c,global,"navigator",JS_DupValue(c,navigator));
     setstr(c,doc,"title",page.title);setstr(c,doc,"readyState","loading");
     unsigned original=page.count;
-    int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||mo_begin(c,global)||ce_begin(c,global)||visibility_begin(c,doc)||aborts_begin(c,global)||requests_begin(c,global,doc)||xhr_begin(c,global)||tokens_start(c,global)||tree_start(c,global,doc)||shadow_begin(c,global)||timers_begin(c,global)||input_init(c,global,navigator)||permissions_init(c,global,doc,navigator)||mse_begin(c,global);
+    int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||mo_begin(c,global)||ce_begin(c,global)||visibility_begin(c,doc)||viewport_begin(c,global)||aborts_begin(c,global)||requests_begin(c,global,doc)||xhr_begin(c,global)||tokens_start(c,global)||tree_start(c,global,doc)||shadow_begin(c,global)||timers_begin(c,global)||input_init(c,global,navigator)||permissions_init(c,global,doc,navigator)||mse_begin(c,global);
 #ifdef LILT_LOCAL_WEBGPU
     if(!status)status=lg_web_begin(c,global,navigator);
 #endif
@@ -446,7 +453,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     lg_web_end(c);
 #endif
     JS_FreeValue(c,script_list);
-    xhr_end(c);mse_stop(c);shadow_end(c);ce_end(c);mo_end(c);byte_streams_end(c);blob_end(c);codecs_end(c);urls_end(c);params_end(c);permissions_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
+    viewport_end(c);xhr_end(c);mse_stop(c);shadow_end(c);ce_end(c);mo_end(c);byte_streams_end(c);blob_end(c);codecs_end(c);urls_end(c);params_end(c);permissions_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
     for(unsigned i=0;i<page.count;i++){JS_FreeValue(c,token_lists[i]);JS_FreeValue(c,elements[i]);}
     attr_finish(c); /* Release detached styles before the wire count shrinks. */
     if(!interactive&&!status)compact_output(original);
@@ -489,7 +496,8 @@ int main(int argc,char **argv){
                            strcmp(page.address,"file:///index.html")))return 2;
     if(page.local_inputs>1||page.capture_allowed>DEVICE_ALL||(page.capture_all&~page.capture_allowed)||
        page.local_inputs!=(!strcmp(page.address,"file:///index.html"))||
-       page.log.count||page.faults||page.hidden>1||page.visibility_listener||page.progressive>1||(page.progressive&&(!interactive||!page.mse_allowed))||page.prefix_offset||page.prefix_bytes||page.audio_offset||page.audio_bytes||
+       page.log.count||page.faults||page.hidden>1||page.visibility_listener||page.resize_listener||!viewport_valid(page.viewport)||
+       page.progressive>1||(page.progressive&&(!interactive||!page.mse_allowed))||page.prefix_offset||page.prefix_bytes||page.audio_offset||page.audio_bytes||
        page.mse_allowed>1||page.clip.bytes||page.clip.count||page.audio.bytes||page.audio.count||page.media_action||page.media_seek_us)return 2;
 #ifdef LILT_LOCAL_WEBGPU
     static const LgWebFrame blank;

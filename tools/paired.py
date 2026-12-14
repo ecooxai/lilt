@@ -124,12 +124,47 @@ def images(suite, count, folder, left, right, rows):
     SUMMARY[suite]["chrome"] = c.get("version") or c.get("version_or_sha256")
 
 
+def paired_script_cohort(name, count, runtime):
+    """Require both explicitly chosen JS workers and same source digests."""
+    expected = {k:digest(ROOT / "build" / k) for k in
+                ("lilt", "lilt-js", "lilt-js-v8", "lilt-js-v8.required", "lilt-markup", "lilt-raster")}
+    folder = ROOT / "tools" / ("wpt-" + name) / ".work"
+    by_worker = {}
+    for path in folder.glob("*/report.json"):
+        if path.stat().st_mtime < EPOCH:
+            continue
+        result = load(path)
+        check(result.get("sha256") == expected, f"{name}: incomplete or changed binary set")
+        wk = result["js_worker"]
+        check(isinstance(wk,dict) and len(wk)==1, f"{name}: expected a worker fingerprint")
+        key = next(iter(wk))
+        check(key in ("lilt-js","lilt-js-v8") and expected[key]==wk[key] and key not in by_worker,
+              f"{name}: duplicate or inconsistent worker identity")
+        check(result.get("resources") and all(
+            not v.get("flags") and v.get("samples",0)>0 for v in result["resources"].values()),
+              f"{name}: invalid or flagged monitor")
+        by_worker[key] = result
+    check(len(by_worker)==2, f"{name}: missing comparison worker")
+    current = by_worker[runtime]
+    for entry in by_worker.values():
+        for field in ("revision", "chrome", "tests", "overall"):
+            check(current[field]==entry[field], f"{name}: workers diverged at {field}")
+    records = [row for row in current["tests"] if row["group"]!="project"]
+    script(name,count,records,current["revision"])
+    check(SUMMARY[name]["strict_shared"]==current["overall"]["strict"].get("pass",0),
+          f"{name}: assertion accounting mismatch")
+    SUMMARY[name]["chrome"] = current["chrome"]
+    SUMMARY[name]["worker_sha256"] = {k:expected[k] for k in by_worker}
+    SUMMARY[name]["project_controls"] = current.get("by_api",{}).get("project")
+
+
 def main():
     global EPOCH
     ap = argparse.ArgumentParser()
     ap.add_argument("gate",help="Prefix of an already completed series of monitor outputs in tmp/")
     ap.add_argument("out",type=P)
     ap.add_argument("--walk",action="store_true",help="Require the local 61-case traversal comparison from this gate")
+    ap.add_argument("--view",action="store_true",help="Require matched CSSOM View and script-element data for both workers")
     args = ap.parse_args()
     check(re.fullmatch(r"[a-zA-Z0-9_-]+",args.gate), "invalid gate name")
     stem = ROOT / "tmp" / args.gate
@@ -168,6 +203,9 @@ def main():
         check(SUMMARY["walk"]["strict_shared"] == r["overall"]["strict"]["pass"],
               "walk: assertion accounting mismatch")
         SUMMARY["walk"]["chrome"] = r["chrome"]
+    if args.view:
+        paired_script_cohort("script",35,worker)
+        paired_script_cohort("view",50,worker)
     r = newest("wpt-origin")
     for name,sha in r["lilt_sources"].items():
         check(sha==digest(ROOT / name),f"{name}: source mismatch")

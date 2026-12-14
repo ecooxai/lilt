@@ -66,10 +66,10 @@ typedef struct {
 #endif
     gboolean closed,hot,worker_ended;
     int refs,opening;
-    guint refresh_hook,redirects,script_timer;
+    guint refresh_hook,redirects,script_timer,resize_timer;
     char *automatic_target;
 } Tab;
-typedef struct {char *url,*automatic_target;guint delay;gboolean add,initially_hidden;Document *doc;int status,width,height;} Job;
+typedef struct {char *url,*automatic_target;guint delay;gboolean add,initially_hidden;Document *doc;int status,width,height;unsigned scale;} Job;
 static Tab *current(App *a){
     int i=gtk_notebook_get_current_page(GTK_NOTEBOOK(a->book));
     GtkWidget *panel=gtk_notebook_get_nth_page(GTK_NOTEBOOK(a->book),i);
@@ -103,6 +103,9 @@ static void stop_refresh(Tab *t){
     t->refresh_hook=0;g_clear_pointer(&t->automatic_target,g_free);
 }
 static void schedule_script(Tab *t);
+static void cancel_resize_timer(Tab *t){
+    if(t->resize_timer){guint id=t->resize_timer;t->resize_timer=0;g_source_remove(id);}
+}
 static void cancel_script_timer(Tab *t){
     if(t->script_timer){guint id=t->script_timer;t->script_timer=0;g_source_remove(id);}
 }
@@ -115,7 +118,7 @@ static void cancel_tab(Tab *t){
     lilt_grant_revoke(&t->grant);t->doc_id=0;
 #endif
     stop_refresh(t);
-    cancel_script_timer(t);
+    cancel_resize_timer(t);cancel_script_timer(t);
     if(t->script_io)g_cancellable_cancel(t->script_io);
     g_clear_object(&t->script_io);clear_actions(t);
     scripts_close(t->doc);
@@ -129,7 +132,7 @@ static void status(Tab *t,const char *msg){
         gtk_label_set_text(GTK_LABEL(t->app->status),msg?msg:"");
 }
 static void end_page_actions(Tab *t){
-    cancel_script_timer(t);clear_actions(t);
+    cancel_resize_timer(t);cancel_script_timer(t);clear_actions(t);
     scripts_close(t->doc);
     if(t->doc){
         t->doc->media_action=0;t->doc->media_seek_us=0;
@@ -322,7 +325,7 @@ static void run_job(GTask *task,gpointer origin,gpointer data,GCancellable *canc
         if(j->doc&&!g_cancellable_is_cancelled(cancel)){
             if(r->status==200)j->automatic_target=document_refresh(j->doc,r->refresh,&j->delay);
             if(!j->automatic_target||j->delay>0)page_resources(&page,j->doc,cancel);
-            j->doc->viewport_w=j->width;j->doc->viewport_h=j->height;
+            j->doc->viewport_w=j->width;j->doc->viewport_h=j->height;j->doc->viewport_scale=j->scale;
             j->doc->script_hidden=j->initially_hidden;
             if(!g_cancellable_is_cancelled(cancel))page_scripts(&page,j->doc,cancel);
         }
@@ -395,6 +398,9 @@ static void finish_job(GObject *src,GAsyncResult *res,gpointer data){
     }
     unref_tab(t);
 }
+static unsigned viewport_scale(const Tab *t){
+    return (unsigned)CLAMP(lround(t->zoom*gtk_widget_get_scale_factor(t->view)*1000),100,32000);
+}
 static void navigate(Tab *t,const char *url,gboolean add){
     if(!t||!url||!*url)return;
     Job *j=g_new0(Job,1);j->url=g_strdup(url);j->add=add;
@@ -402,8 +408,9 @@ static void navigate(Tab *t,const char *url,gboolean add){
     if(add)save_scroll(t);
     if(t->findbar&&gtk_widget_get_visible(t->findbar))find_toggle(t,FALSE);
     int width=gtk_widget_get_allocated_width(t->view),height=gtk_widget_get_allocated_height(t->view);
-    j->width=width>1?(int)floor(width/t->zoom):1106;
-    j->height=height>1?(int)floor(height/t->zoom):702;
+    j->width=width>1?MAX(1,(int)floor(width/t->zoom)):1106;
+    j->height=height>1?MAX(1,(int)floor(height/t->zoom)):702;
+    j->scale=viewport_scale(t);
     dismiss_field(t);t->focused=NULL;
     cancel_tab(t);t->opening=t->app->opening;t->redirects=0;
     t->cancel=g_cancellable_new();
@@ -429,7 +436,10 @@ static void page_draw(Tab *t,cairo_t *cr,int width,int height){
     cairo_set_source_rgb(cr,1,1,1);cairo_paint(cr);
     if(!t->doc)return;
     int w=MAX(1,(int)floor(width/t->zoom)),h=MAX(1,(int)floor(height/t->zoom));
-    if(w!=t->w||h!=t->h){t->w=w;t->h=h;invalidate(t);}
+    unsigned scale=viewport_scale(t);
+    if(w!=t->w||h!=t->h||scale!=t->doc->viewport_scale){
+        t->w=w;t->h=h;t->doc->viewport_scale=scale;invalidate(t);
+    }
     if(!t->cache){
         cairo_rectangle_t rect={0,0,w,LILT_MAX_HEIGHT};
         t->cache=cairo_recording_surface_create(CAIRO_CONTENT_COLOR_ALPHA,&rect);
@@ -442,6 +452,7 @@ static void page_draw(Tab *t,cairo_t *cr,int width,int height){
         t->restore_scroll=FALSE;
         gtk_adjustment_configure(t->scroll,initial,0,MAX(h,t->doc->height),36,h*.9,h);
         find_rendered(t);
+        if(scripts_need_resize(t->doc))schedule_script(t);
     }
     cairo_save(cr);cairo_scale(cr,t->zoom,t->zoom);
     cairo_set_source_surface(cr,t->cache,0,-gtk_adjustment_get_value(t->scroll));
@@ -768,18 +779,32 @@ static gboolean script_tick(gpointer data){
         send_action(t,NULL,SCRIPT_TIMER,NULL);
     return G_SOURCE_REMOVE;
 }
+/* Coalesce native configure/scale notifications. A single trailing update
+ * uses the latest committed layout, never an in-flight document or raw event. */
+static gboolean resize_tick(gpointer data){
+    Tab *t=data;t->resize_timer=0;
+    if(!t->closed&&t->app->alive&&!t->app->minimized&&current(t->app)==t&&
+       !t->cancel&&!t->script_io&&scripts_need_resize(t->doc))
+        send_action(t,NULL,SCRIPT_RESIZE,NULL);
+    return G_SOURCE_REMOVE;
+}
 static void timer_unref(gpointer data){unref_tab(data);}
 static void schedule_script(Tab *t){
     if(t->closed||t->cancel||!t->app->alive)return;
     gboolean hidden=t->app->minimized||current(t->app)!=t;
-    if(hidden)cancel_script_timer(t);
+    if(hidden){cancel_resize_timer(t);cancel_script_timer(t);}
     /* While a frame is in flight the displayed tab can change several times.
      * Reconcile to the latest state only once the previous reply is accepted. */
     if(t->script_io||!t->doc||!t->doc->session)return;
     if(hidden!=t->doc->script_hidden){
         send_action(t,NULL,hidden?SCRIPT_HIDE:SCRIPT_SHOW,NULL);return;
     }
-    if(hidden||t->script_timer)return;
+    if(hidden)return;
+    if(!t->resize_timer&&scripts_need_resize(t->doc)){
+        t->refs++;
+        t->resize_timer=g_timeout_add_full(G_PRIORITY_DEFAULT,75,resize_tick,t,timer_unref);
+    }
+    if(t->script_timer)return;
     guint delay=scripts_wait_ms(t->doc);if(!delay)return;
     t->refs++;
     t->script_timer=g_timeout_add_full(G_PRIORITY_DEFAULT,MAX(4u,delay),script_tick,t,timer_unref);
@@ -840,7 +865,7 @@ static void send_action(Tab *t,Node *n,unsigned event,const char *value){
 static void send_payload(Tab *t,Node *n,unsigned event,const char *value,const ScriptPlayback *media){
     if((event==SCRIPT_PLAYBACK)!=!!media)return;
     if(!t->doc||!t->doc->session||t->closed||t->cancel)return;
-    if(event==SCRIPT_TIMER||event==SCRIPT_SOURCES||event==SCRIPT_HIDE||event==SCRIPT_SHOW){
+    if(event==SCRIPT_TIMER||event==SCRIPT_SOURCES||event==SCRIPT_HIDE||event==SCRIPT_SHOW||event==SCRIPT_RESIZE){
         if(n||value||t->script_io||(event==SCRIPT_TIMER&&!scripts_wait_ms(t->doc)))return;
     }else if(!n||!n->scriptable)return;
     if(value&&strlen(value)>=SCRIPT_VALUE){

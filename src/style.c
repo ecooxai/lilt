@@ -46,48 +46,8 @@ static guint layer_id(Document *d,const char *name){
     }
     return id;
 }
-static gboolean media_one(Document *d,char *q){
-    q=g_strstrip(q);
-    if(!strcmp(q,"not print"))return TRUE;
-    if(g_str_has_prefix(q,"only "))q=(char *)skip(q+5);
-    if(!strcmp(q,"all")||!strcmp(q,"screen"))return TRUE;
-    if(g_str_has_prefix(q,"screen and "))q=(char *)skip(q+11);
-    if(g_str_has_prefix(q,"all and "))q=(char *)skip(q+8);
-    if(*q!='(')return FALSE;
-    for(int i=0;i<8;i++){
-        if(*q!='(')return FALSE;
-        char *close=strchr(q+1,')');if(!close)return FALSE;*close=0;
-        char *colon=strchr(q+1,':');if(!colon)return FALSE;*colon++=0;
-        char *name=g_strstrip(q+1),*v=g_strstrip(colon);
-        if(!strcmp(name,"orientation")){
-            if(strcmp(v,d->viewport_w>d->viewport_h?"landscape":"portrait"))return FALSE;
-        }else if(!strcmp(name,"prefers-color-scheme")){
-            if(strcmp(v,"light"))return FALSE;
-        }else{
-            gboolean min=g_str_has_prefix(name,"min-"),max=g_str_has_prefix(name,"max-");
-            if(min||max)name+=4;
-            if(strcmp(name,"width")&&strcmp(name,"height"))return FALSE;
-            int ref=!strcmp(name,"width")?d->viewport_w:d->viewport_h;
-            char *end;double value=g_ascii_strtod(v,&end);
-            if(!isfinite(value)||end==v||value<0)return FALSE;
-            if(!strcmp(end,"em")||!strcmp(end,"rem"))value*=16;
-            else if(strcmp(end,"px")&&(*end||value))return FALSE;
-            if(min?ref<value:max?ref>value:ref!=value)return FALSE;
-        }
-        q=(char *)skip(close+1);if(!*q)return TRUE;
-        if(strncmp(q,"and ",4))return FALSE;
-        q=(char *)skip(q+4);
-    }
-    return FALSE;
-}
 static gboolean media_enabled(Document *d,const char *query){
-    if(!query||!*query)return TRUE;
-    if(strlen(query)>1024)return FALSE;
-    char *lower=g_ascii_strdown(query,-1);
-    char **parts=g_strsplit(lower,",",16);
-    gboolean match=FALSE;
-    for(int i=0;parts[i]&&!match;i++)match=media_one(d,parts[i]);
-    g_strfreev(parts);g_free(lower);return match;
+    return media_query(document_viewport(d),query);
 }
 static void add_group(Document *d,const char *text,guint layer,const char *media,guint depth){
     if(depth>8||d->rules->len>=LILT_MAX_RULES)return;

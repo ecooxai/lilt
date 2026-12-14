@@ -1,0 +1,821 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "sha256": {
+    "lilt": "d163135f15f8cebc1b7651a377ebe48d5df13360f15e4aa5084326e69ac68cff",
+    "lilt-js": "aa3f8670feae239f91cd2c38f71b5a18d549d608f84202409ace9d37218118a8",
+    "lilt-js-v8": "b23ed2dce0bd2e663623a74dabf2a4aaab37292ef5e1e7be8ca18d8cf14fb640",
+    "lilt-js-v8.required": "8260e407ae8e0e29db823a3603eeab154fbae1ae8bfb138f869c1bb031eb6aac",
+    "lilt-markup": "d904786b5bc8c330a5a1950d308563fd8443742ebbf02cf918cfb332eae1e981",
+    "lilt-raster": "d69717587d99534e824b148d79db25f2730a1860533c59d3a93fe042161900b4"
+  },
+  "js_worker": {
+    "lilt-js": "aa3f8670feae239f91cd2c38f71b5a18d549d608f84202409ace9d37218118a8"
+  },
+  "jobs": 2,
+  "chrome": "Chrome/156.0.8078.47",
+  "controls": "DOM-28c251b1-P1.F1.F1.R0.P0.P1.F1",
+  "guard": "DOM-818c867e-P1.P1.P1.P1.P1",
+  "overall": {
+    "total": 50,
+    "chrome_original": 50,
+    "chrome_positive_assertions": 49,
+    "lilt_returned": 50,
+    "strict": {
+      "pass": 49,
+      "inconclusive": 1
+    }
+  },
+  "local_sha256": "be17ac9f734da1b1f3b9ff9c85dc49ab680ee5c6bdb76c8036bb93fcbafe8bfa",
+  "by_api": {
+    "MediaQueryListEvent": {
+      "total": 3,
+      "chrome_original": 3,
+      "chrome_positive_assertions": 3,
+      "lilt_returned": 3,
+      "strict": {
+        "pass": 3
+      }
+    },
+    "aspect": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    },
+    "dispatch": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    },
+    "interop": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    },
+    "legacy": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 0,
+      "lilt_returned": 1,
+      "strict": {
+        "inconclusive": 1
+      }
+    },
+    "matchMedia": {
+      "total": 5,
+      "chrome_original": 5,
+      "chrome_positive_assertions": 5,
+      "lilt_returned": 5,
+      "strict": {
+        "pass": 5
+      }
+    },
+    "motion": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    },
+    "parse": {
+      "total": 34,
+      "chrome_original": 34,
+      "chrome_positive_assertions": 34,
+      "lilt_returned": 34,
+      "strict": {
+        "pass": 34
+      }
+    },
+    "project": {
+      "total": 12,
+      "chrome_original": 12,
+      "chrome_positive_assertions": 12,
+      "lilt_returned": 12,
+      "strict": {
+        "pass": 12
+      }
+    },
+    "scheme": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    },
+    "scripting": {
+      "total": 2,
+      "chrome_original": 2,
+      "chrome_positive_assertions": 2,
+      "lilt_returned": 2,
+      "strict": {
+        "pass": 2
+      }
+    }
+  },
+  "resources": {
+    "chrome": {
+      "wall_seconds": 1.056,
+      "child_cpu_s": 1.478,
+      "max_individual_RSS_native": 205404,
+      "peak_sampled_PSS_MiB": 131.84,
+      "child_block_writes_MiB": 8.098,
+      "artifacts_delta_MiB": 3.358,
+      "flags": [],
+      "disk_MiB": [
+        998983.47,
+        998983.47
+      ],
+      "samples": 2
+    },
+    "lilt": {
+      "wall_seconds": 0.286,
+      "child_cpu_s": 0.386,
+      "max_individual_RSS_native": 19200,
+      "peak_sampled_PSS_MiB": 3.93,
+      "child_block_writes_MiB": 0.062,
+      "artifacts_delta_MiB": 0.003,
+      "flags": [],
+      "disk_MiB": [
+        998983.47,
+        998983.47
+      ],
+      "samples": 1
+    }
+  },
+  "tests": [
+    {
+      "file": "matchMedia",
+      "index": 1,
+      "name": "window.matchMedia is a function",
+      "group": "matchMedia",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "matchMedia",
+      "index": 2,
+      "name": "window.matchMedia(\"all\") matches",
+      "group": "matchMedia",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "matchMedia",
+      "index": 3,
+      "name": "window.matchMedia(\"\") matches",
+      "group": "matchMedia",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "matchMedia",
+      "index": 4,
+      "name": "window.matchMedia(\"(min-width: 1px)\") matches",
+      "group": "matchMedia",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "matchMedia",
+      "index": 5,
+      "name": "media query with syntax error is serialized as \"not all\"",
+      "group": "matchMedia",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "MediaQueryListEvent",
+      "index": 1,
+      "name": "type can be different from \"change\"",
+      "group": "MediaQueryListEvent",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "MediaQueryListEvent",
+      "index": 2,
+      "name": "init dictionary default values",
+      "group": "MediaQueryListEvent",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "MediaQueryListEvent",
+      "index": 3,
+      "name": "init dictionary overrides",
+      "group": "MediaQueryListEvent",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "dispatch",
+      "index": 1,
+      "name": "dispatchEvent works as expected",
+      "group": "dispatch",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "interop",
+      "index": 1,
+      "name": "dispatchEvent triggers listener added with addListener",
+      "group": "interop",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "legacy",
+      "index": 1,
+      "name": "EventListener parameter is optional",
+      "group": "legacy",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "parse",
+      "index": 1,
+      "name": "Test parsing '' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 2,
+      "name": "Test parsing ' ' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 3,
+      "name": "Test parsing 'all' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 4,
+      "name": "Test parsing ' all' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 5,
+      "name": "Test parsing '   all   ' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 6,
+      "name": "Test parsing 'all,all' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 7,
+      "name": "Test parsing ' all , all ' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 8,
+      "name": "Test parsing '(color)' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 9,
+      "name": "Test parsing '(color' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 10,
+      "name": "Test parsing ' (color)' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 11,
+      "name": "Test parsing ' ( color  )  ' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 12,
+      "name": "Test parsing ' ( color   ' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 13,
+      "name": "Test parsing 'color)' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 14,
+      "name": "Test parsing '  color)' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 15,
+      "name": "Test parsing '  color ), ( color' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 16,
+      "name": "Test parsing ' foo ' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 17,
+      "name": "Test parsing ',' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 18,
+      "name": "Test parsing ' , ' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 19,
+      "name": "Test parsing ',,' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 20,
+      "name": "Test parsing '  ,  ,  ' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 21,
+      "name": "Test parsing ' foo,' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 22,
+      "name": "Test parsing '(min-resolution: 1x)' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 23,
+      "name": "Test parsing '(min-resolution: calc(1x))' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 24,
+      "name": "Test parsing '(resolution: 2x)' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 25,
+      "name": "Test parsing '(resolution: calc(2x))' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 26,
+      "name": "Test parsing '(max-resolution: 7x)' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 27,
+      "name": "Test parsing '(max-resolution: calc(7x))' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 28,
+      "name": "Test parsing '(resolution: 2dppx)' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 29,
+      "name": "Test parsing '(resolution: 600dpi)' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 30,
+      "name": "Test parsing '(resolution: 77dpcm)' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 31,
+      "name": "Test parsing '(resolution: calc(1x + 2x))' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 32,
+      "name": "Test parsing '(resolution: calc(5x - 2x))' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 33,
+      "name": "Test parsing '(resolution: calc(1x * 3))' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "parse",
+      "index": 34,
+      "name": "Test parsing '(resolution: calc(6x / 2))' with matchMedia",
+      "group": "parse",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "aspect",
+      "index": 1,
+      "name": "<ratio> serializes with spaces around the integer.",
+      "group": "aspect",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "scheme",
+      "index": 1,
+      "name": "Check that prefer-color-scheme evaluates to true in the boolean context",
+      "group": "scheme",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "motion",
+      "index": 1,
+      "name": "Check that no-preference evaluates to false in the boolean context",
+      "group": "motion",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "scripting",
+      "index": 1,
+      "name": "Check that scripting currently matches 'enabled'",
+      "group": "scripting",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "scripting",
+      "index": 2,
+      "name": "Check that scripting currently evaluates to true in the boolean context",
+      "group": "scripting",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 1,
+      "name": "viewport in CSS pixels",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 2,
+      "name": "DPR",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 3,
+      "name": "screen vs print",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 4,
+      "name": "width equality",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 5,
+      "name": "height equality",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 6,
+      "name": "inclusive max-width",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 7,
+      "name": "inclusive min-height",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 8,
+      "name": "orientation",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 9,
+      "name": "resolution",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 10,
+      "name": "aspect ratio",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 11,
+      "name": "range syntax",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "project",
+      "index": 12,
+      "name": "alternatives vs negation",
+      "group": "project",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    }
+  ],
+  "cohorts": {
+    "CSSOM view": {
+      "total": 11,
+      "chrome_original": 11,
+      "chrome_positive_assertions": 10,
+      "lilt_returned": 11,
+      "strict": {
+        "pass": 10,
+        "inconclusive": 1
+      }
+    },
+    "Media query serialization": {
+      "total": 35,
+      "chrome_original": 35,
+      "chrome_positive_assertions": 35,
+      "lilt_returned": 35,
+      "strict": {
+        "pass": 35
+      }
+    },
+    "Feature booleans": {
+      "total": 4,
+      "chrome_original": 4,
+      "chrome_positive_assertions": 4,
+      "lilt_returned": 4,
+      "strict": {
+        "pass": 4
+      }
+    },
+    "Project controls": {
+      "total": 12,
+      "chrome_original": 12,
+      "chrome_positive_assertions": 12,
+      "lilt_returned": 12,
+      "strict": {
+        "pass": 12
+      }
+    }
+  }
+}
