@@ -4,6 +4,7 @@
 #include "trial_known.h"
 static const char *pages[2];
 static char *receiving;
+static gboolean progressive=FALSE;
 static GTlsDatabase *authority;
 typedef struct { SoupSession *session;const Response *response; } Pending;
 static void pending_free(gpointer data){
@@ -47,7 +48,8 @@ static void trial_run(Document *d,GCancellable *cancel){
 
 int main(int argc,char **argv){
     if((argc!=4&&argc!=5)||!g_path_is_absolute(argv[3]))return 2;
-    if(argc==5){
+    if(argc==5&&!strcmp(argv[4],"progressive"))progressive=TRUE;
+    else if(argc==5){
         if(strcmp(argv[4],"events"))return 2;
         char *folder=g_path_get_dirname(argv[3]);receiving=g_build_filename(folder,"receiving",NULL);g_free(folder);
     }

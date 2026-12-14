@@ -1,4 +1,5 @@
 #include "lilt.h"
+#include "media_feed.h"
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
@@ -36,6 +37,7 @@ void free_document(Document *d){
     scripts_close(d);find_clear(d);
     g_clear_pointer(&d->buffered_clip,g_bytes_unref);g_free(d->buffered_type);
     g_clear_pointer(&d->buffered_audio,g_bytes_unref);
+    g_clear_pointer(&d->feed,feed_release);
     g_free(d->url);g_free(d->base);g_free(d->title);
     g_ptr_array_unref(d->nodes);g_ptr_array_unref(d->rules);g_ptr_array_unref(d->controls);
     g_array_unref(d->links);g_clear_pointer(&d->layers,g_hash_table_unref);g_free(d);

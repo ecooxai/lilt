@@ -622,7 +622,24 @@ static void clip_ready(GObject *source,GAsyncResult *result,gpointer ptr){
     unref_tab(t);
 }
 static void play_clip(Tab *t,Node *n,gboolean popup){
-    if(!popup&&t->stream&&n==t->movie){stream_toggle(t->stream);return;}
+    if(!popup&&t->stream&&n==t->movie){
+        gboolean replay=stream_is_progressive(t->stream)&&t->doc->buffered_clip&&
+            !!(stream_snapshot(t->stream).flags&(PLAY_ENDED|PLAY_ERROR));
+        if(!replay){stream_toggle(t->stream);return;}
+    }
+    if(t->doc->feed&&t->doc->buffered_video==n&&!t->doc->buffered_clip){
+        if(popup){status(t,"Wait for all segments before opening the player");return;}
+        clear_playback(t);cancel_clip(t);
+        GError *e=NULL;
+        t->stream=stream_progressive(t->doc->feed,stream_changed,t,&e);
+        if(t->stream){t->movie=n;status(t,"Buffering inline video…");}
+        else{
+            ScriptPlayback failed=stream_snapshot(NULL);failed.flags|=PLAY_ERROR;
+            publish_playback(t,n,failed);
+            status(t,e?e->message:"Cannot start progressive playback");g_clear_error(&e);
+        }
+        return;
+    }
     gboolean buffered=t->doc->buffered_video==n&&t->doc->buffered_clip;
     GError *error=NULL;char *url=buffered?NULL:video_target(t->doc,n,&error);
     if(!url&&!buffered){status(t,error?error->message:"No source.");g_clear_error(&error);return;}
@@ -818,7 +835,7 @@ static gboolean click(GtkWidget *view,GdkEventButton *e,gpointer ptr){
             if(control->virtual_frame){status(t,"Virtual video · Stop using the toolbar");return TRUE;}
             gboolean popout=e->button==2||(e->state&GDK_SHIFT_MASK);
             if(popout){play_clip(t,control,TRUE);return TRUE;}
-            if(t->stream&&t->movie==control&&control->w>230&&control->h>=55&&stream_duration(t->stream)>0){
+            if(t->stream&&!stream_is_progressive(t->stream)&&t->movie==control&&control->w>230&&control->h>=55&&stream_duration(t->stream)>0){
                 double dx=e->x/t->zoom-control->x;
                 double dy=e->y/t->zoom+gtk_adjustment_get_value(t->scroll)-control->y;
                 if(dx>control->w-65&&dy>=control->h-32){

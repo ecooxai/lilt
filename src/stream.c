@@ -1,4 +1,8 @@
 #include "stream.h"
+#include "media_feed.h"
+#ifdef LILT_MEDIA_ISOLATED
+#include "media/incremental/presenter.h"
+#endif
 #include "media/speaker.h"
 #include <math.h>
 #include <string.h>
@@ -8,6 +12,14 @@
  * growing queues and there is no GTK/future-frame data race. */
 struct Stream {
     LiltVideo *decoder;
+    LiltFeed *feed;
+#ifdef LILT_MEDIA_ISOLATED
+    LiltPresenter *live;
+    LiltPresentationState live_state;
+    guint part,live_frames;
+    gsize part_offset;
+    gboolean source_end;
+#endif
     StreamChange changed;
     gpointer user;
     cairo_surface_t *front,*back;
@@ -32,6 +44,7 @@ static void silence(Stream *s){
 gboolean stream_muted(const Stream *s){return !s||s->device==0;}
 void stream_set_muted(Stream *s,gboolean muted){
     if(!s||s->ended||s->stopped||stream_muted(s)==!!muted)return;
+    if(s->feed){s->changed(s->user,"Progressive preview is muted");return;}
     if(muted)silence(s);
     else{
         s->device=lilt_speaker_open();
@@ -45,7 +58,11 @@ void stream_set_muted(Stream *s,gboolean muted){
 static void discard(Stream *s){
     if(s->front)cairo_surface_destroy(s->front);
     if(s->back)cairo_surface_destroy(s->back);
-    lilt_video_free(s->decoder);
+    if(s->decoder)lilt_video_free(s->decoder);
+#ifdef LILT_MEDIA_ISOLATED
+    if(s->live)lilt_presenter_free(s->live);
+    feed_release(s->feed);
+#endif
     g_free(s);
 }
 static void stop_timer(Stream *s){
@@ -54,7 +71,7 @@ static void stop_timer(Stream *s){
 void stream_close(Stream *s){
     if(!s)return;
     s->stopped=TRUE;s->changed=NULL;s->user=NULL;
-    silence(s);
+    if(!s->feed)silence(s);
     stop_timer(s);
     if(s->busy)lilt_video_cancel(s->decoder);
     else discard(s);
@@ -166,6 +183,7 @@ Stream *stream_new(LiltVideo *decoder,StreamChange notify,gpointer user){
     s->duration=lilt_video_duration_us(decoder);s->seek_to=-1;
     pump(s);return s;
 }
+#include "stream_prefix.h"
 gboolean stream_playing(const Stream *s){return s&&!s->paused&&!s->ended&&!s->stopped;}
 gint64 stream_position(const Stream *s){return s?s->pos:0;}
 gint64 stream_duration(const Stream *s){return s?s->duration:-1;}
@@ -187,12 +205,16 @@ ScriptPlayback stream_snapshot(const Stream *s){
 void stream_pause(Stream *s){
     if(!stream_playing(s))return;
     s->paused=TRUE;stop_timer(s);
+#ifdef LILT_MEDIA_ISOLATED
+    if(s->live)lilt_presenter_pause(s->live,TRUE);
+#endif
     if(s->device)output.PauseAudioDevice(s->device,1);
     s->audio_wait=0;
     s->changed(s->user,"Paused · click to resume");
 }
 void stream_seek(Stream *s,gint64 t){
     if(!s||s->stopped)return;
+    if(s->feed){s->changed(s->user,"Seeking is unavailable while streaming");return;}
     stop_timer(s);
     if(s->device){
         output.PauseAudioDevice(s->device,1);
@@ -209,6 +231,12 @@ void stream_toggle(Stream *s){
     if(s->ended){stream_seek(s,0);return;}
     if(!s->paused){stream_pause(s);return;}
     s->paused=FALSE;s->base=g_get_monotonic_time()-s->pos;
+#ifdef LILT_MEDIA_ISOLATED
+    if(s->live){
+        lilt_presenter_pause(s->live,FALSE);s->timer=g_timeout_add(16,prefix_tick,s);
+        s->changed(s->user,"Playing as segments arrive · muted");return;
+    }
+#endif
     if(s->device&&output.GetQueuedAudioSize(s->device))output.PauseAudioDevice(s->device,0);
     s->changed(s->user,stream_muted(s)?"Playing inline · muted":"Playing inline · sound on");pump(s);
 }
@@ -239,7 +267,7 @@ void stream_paint(Stream *s,cairo_t *cr,double x,double y,double w,double h){
         g_snprintf(both,sizeof both,"%s / %s",cur,s->duration>0?end:"--:--");
         cairo_select_font_face(cr,"Sans",CAIRO_FONT_SLANT_NORMAL,CAIRO_FONT_WEIGHT_NORMAL);
         cairo_set_font_size(cr,12);cairo_move_to(cr,30,h-11);cairo_show_text(cr,both);
-        if(w>230&&s->duration>0){
+        if(w>230&&s->duration>0&&!s->feed){
             cairo_set_source_rgba(cr,1,1,1,.32);cairo_rectangle(cr,130,h-18,w-195,4);cairo_fill(cr);
             cairo_set_source_rgb(cr,.4,.94,.77);
             cairo_rectangle(cr,130,h-18,(w-195)*CLAMP((double)s->pos/s->duration,0,1),4);cairo_fill(cr);

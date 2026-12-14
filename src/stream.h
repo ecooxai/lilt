@@ -9,6 +9,10 @@
 typedef struct Stream Stream;
 typedef void (*StreamChange)(gpointer user,const char *message);
 Stream *stream_new(LiltVideo *decoder,StreamChange notify,gpointer user);
+typedef struct LiltFeed LiltFeed;
+Stream *stream_progressive(LiltFeed *q,StreamChange notify,gpointer user,GError **err);
+gboolean stream_is_progressive(const Stream *s);
+gboolean stream_starved(const Stream *s);
 void stream_close(Stream *s);
 void stream_toggle(Stream *s);
 /* Muted by default; only call with FALSE on explicit native user action.

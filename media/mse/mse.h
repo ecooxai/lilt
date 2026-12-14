@@ -16,4 +16,6 @@ void lilt_mse_free(LiltMse *b);
 const char *lilt_mse_mime(const LiltMse *b);
 gsize lilt_mse_size(const LiltMse *b);
 guint lilt_mse_segments(const LiltMse *b);
+/* Borrowed validated prefix until the next append, reset or end. */
+const guint8 *lilt_mse_prefix(const LiltMse *b,gsize *available);
 #endif

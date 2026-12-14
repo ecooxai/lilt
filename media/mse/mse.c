@@ -254,6 +254,12 @@ gboolean lilt_mse_append(LiltMse *b,const guint8 *bytes,gsize n,GError **err) {
     return TRUE;
 }
 
+const guint8 *lilt_mse_prefix(const LiltMse *b,gsize *available) {
+    if (!available) return NULL;
+    *available=b&&!b->failed&&!b->sealed?b->size:0;
+    return *available?b->data:NULL;
+}
+
 GBytes *lilt_mse_end(LiltMse *b,GError **err) {
     if (!b || b->failed || b->sealed) {
         fail(err,G_IO_ERROR_CLOSED,"Source buffer needs a reset.");

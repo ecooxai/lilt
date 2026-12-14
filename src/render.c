@@ -524,6 +524,9 @@ static void paint_control(cairo_t *cr,Node *n,double x,double y,double w,double 
     int text_h=0;pango_layout_get_pixel_size(layout,NULL,&text_h);
     if(muted||((kind==FIELD_TEXT||kind==FIELD_AREA)&&!*field_value(n)))cairo_set_source_rgb(cr,.42,.46,.49);
     else if(accent&&!s->bg.alpha)cairo_set_source_rgb(cr,1,1,1);
+    /* FieldText belongs to a native light surface. A display:contents node
+     * has no such surface; its descendants keep ordinary CSS inheritance. */
+    else if(!n->own_color&&!s->bg.alpha)cairo_set_source_rgb(cr,.09,.16,.18);
     else gdk_cairo_set_source_rgba(cr,&s->color);
     cairo_move_to(cr,x+9,kind==FIELD_AREA?y+6:y+(h-text_h)/2);pango_cairo_show_layout(cr,layout);
     g_object_unref(layout);g_free(label);

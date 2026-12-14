@@ -7,6 +7,10 @@ CFLAGS ?= -std=c11 -O2 -g -Wall -Wextra -Wpedantic
 LDLIBS += $(SYS_LIBS) -lm -pthread
 ENGINE = src/origin.c src/stream.c src/record.c src/controls.c src/identity.c src/compositor.c src/scripts.c src/dom.c src/net.c src/navigation.c src/find.c src/color.c src/style.c src/render.c src/home.c
 MEDIA = $(wildcard media/*.c) media/mse/mse.c media/dual/dual.c
+ISOLATION_READY := $(shell test -r media/decoder/build.sh && sh media/decoder/build.sh --available && echo yes)
+ifeq ($(ISOLATION_READY),yes)
+MEDIA += media/incremental/progress.c media/incremental/presenter.c
+endif
 ifneq ($(MEDIA),)
 CPPFLAGS += -DLILT_MEDIA
 endif
@@ -106,9 +110,9 @@ TEST_BINS := build/mse-gui build/trial-gtk build/trial-loader build/live-test bu
 # is performed by this dependency probe. Fallback builds retain the existing
 # bounded, local-only FFmpeg path; never emit the worker in a web document.
 MEDIA_ISOLATION :=
-ifeq ($(shell test -r media/decoder/build.sh && sh media/decoder/build.sh --available && echo yes),yes)
+ifeq ($(ISOLATION_READY),yes)
 MEDIA_ISOLATION := -DLILT_MEDIA_ISOLATED
-build/media/inline_video.o build/media/player.o build/src/scripts.o build/trial-scripts.o: CPPFLAGS += $(MEDIA_ISOLATION)
+build/media/inline_video.o build/media/player.o build/src/stream.o build/src/scripts.o build/trial-scripts.o: CPPFLAGS += $(MEDIA_ISOLATION)
 build/trial-loader build/trial-gtk: private CPPFLAGS += $(MEDIA_ISOLATION)
 build/lilt-media: media/decoder/main.c media/decoder/isolate.h media/decoder/build.sh
 	@mkdir -p build
@@ -116,7 +120,10 @@ build/lilt-media: media/decoder/main.c media/decoder/isolate.h media/decoder/bui
 build/lilt-dual: media/dual/worker.c media/dual/build.sh media/decoder/isolate.h media/decoder/build.sh
 	@mkdir -p build
 	sh media/dual/build.sh $@
-$(TEST_BINS) build/lilt: | build/lilt-media build/lilt-dual
+build/lilt-progress: media/incremental/worker.c media/incremental/wire.h media/incremental/build.sh media/decoder/isolate.h media/decoder/build.sh
+	@mkdir -p build
+	sh media/incremental/build.sh $@
+$(TEST_BINS) build/lilt: | build/lilt-media build/lilt-dual build/lilt-progress
 endif
 
 .PHONY: FORCE_MEDIA
@@ -124,7 +131,7 @@ FORCE_MEDIA:
 build/.media-mode: FORCE_MEDIA
 	@mkdir -p build
 	@printf '%s\n' '$(MEDIA_ISOLATION)' | cmp -s - $@ || printf '%s\n' '$(MEDIA_ISOLATION)' > $@
-build/media/inline_video.o build/media/player.o build/src/scripts.o build/trial-scripts.o: build/.media-mode
+build/media/inline_video.o build/media/player.o build/src/stream.o build/src/scripts.o build/trial-scripts.o: build/.media-mode
 
 .PHONY: test-build smoke
 test-build: all scripts $(TEST_BINS)
@@ -151,8 +158,12 @@ ifneq ($(MEDIA_ISOLATION),)
 	sh media/mse/check.sh
 	sh media/dual/check.sh
 	sh media/dual/timing.sh
+	sh media/incremental/check.sh
+	sh media/incremental/presenter.sh
 	/usr/bin/python3 tests/mse.py --gui
 	/usr/bin/python3 tests/trial_gtk.py
+	/usr/bin/python3 tests/trial_prefix.py
+	LILT_ISOLATED_SMOKE=1 /usr/bin/python3 tests/local_prefix.py
 else
 	sh media/tests/inline-video.sh
 	sh media/tests/stream-audio.sh

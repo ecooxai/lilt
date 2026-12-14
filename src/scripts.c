@@ -9,6 +9,7 @@
 #include "controls.h"
 #include "script_wire.h"
 #include "media/mse/mse.h"
+#include "media_feed.h"
 #include <string.h>
 
 /* Explicit opt-in. This first experimental JS realm is local files only. */
@@ -157,11 +158,13 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
     if(result->document_id!=doc->origin.document_id||!result->document_id||
        !valid(result->origin,sizeof result->origin)||strcmp(result->origin,origin_string(&doc->origin)))return FALSE;
     if(result->abi!=SCRIPT_ABI||result->timer_ms>SCRIPT_MAX_WAIT||result->count<page->count||result->count>NODES||!valid(result->title,TITLE))return FALSE;
-    if(result->mse_allowed!=page->mse_allowed||!!video!=!!result->clip.bytes||
+    if(result->mse_allowed!=page->mse_allowed||result->progressive!=page->progressive||
+       !!video!=!!result->clip.bytes||
        !!audio!=!!result->audio.bytes||(audio&&(!video||g_bytes_get_size(audio)!=result->audio.bytes)))return FALSE;
     Node *buffered=NULL;
     if(video){
-        if(!page->mse_allowed||doc->buffered_clip||g_bytes_get_size(video)!=result->clip.bytes||
+        guint size=result->prefix_bytes?result->prefix_bytes:result->clip.bytes;
+        if(!page->mse_allowed||doc->buffered_clip||g_bytes_get_size(video)!=size||
            result->clip.node>=doc->nodes->len)return FALSE;
         buffered=g_ptr_array_index(doc->nodes,result->clip.node);
         if(!tag(buffered,"video"))return FALSE;
@@ -210,6 +213,13 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
         }
     }
     if(doc->nodes->len+result->count*2>LILT_MAX_NODES)return FALSE;
+    if(video&&(result->prefix_bytes||doc->feed)){
+        int muxed=0,kind=lilt_mse_track_kind(result->clip.mime,&muxed);
+        if(!page->progressive||!muxed||kind<=0||audio||
+           (doc->feed&&(doc->buffered_video!=buffered||doc->feed->family!=(unsigned)kind)))return FALSE;
+        if(!doc->feed)doc->feed=feed_new((guint)kind);
+        if(!doc->feed||!feed_apply(doc->feed,video,result->prefix_offset,!result->prefix_bytes))return FALSE;
+    }
     for(guint i=0;i<result->count;i++){
         const JNode *before=&page->nodes[i],*changed=&result->nodes[i];Node *target=nodes[i];
         if(!target){
@@ -263,9 +273,10 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
         g_string_free(css,TRUE);
     }
     if(video){
-        doc->buffered_video=buffered;doc->buffered_clip=g_bytes_ref(video);
+        doc->buffered_video=buffered;
+        if(!result->prefix_bytes)doc->buffered_clip=g_bytes_ref(video);
         if(audio)doc->buffered_audio=g_bytes_ref(audio);
-        doc->buffered_type=g_strdup(lilt_mse_type_kind(result->clip.mime)==1?"video/mp4":"video/webm");
+        if(!doc->buffered_type)doc->buffered_type=g_strdup(lilt_mse_type_kind(result->clip.mime)==1?"video/mp4":"video/webm");
     }
     doc->text_bytes=bytes;
     g_free(doc->title);doc->title=g_strdup(result->title);return TRUE;
@@ -368,13 +379,30 @@ static gboolean receive_track(GInputStream *in,const ScriptClip *m,const char *c
 }
 static gboolean receive_clips(GInputStream *in,const ScriptPage *frame,GBytes **video,GBytes **audio,GCancellable *cancel){
     const ScriptClip *v=&frame->clip,*a=&frame->audio;
-    if(!v->bytes)return !v->count&&!a->bytes&&!a->count;
+    if(frame->progressive>1||(!frame->prefix_bytes&&frame->prefix_offset))return FALSE;
+    if(!v->bytes)return !v->count&&!a->bytes&&!a->count&&!frame->prefix_bytes;
     if(!frame->mse_allowed||!valid(v->mime,sizeof v->mime)||!valid(a->mime,sizeof a->mime)||
        v->bytes>SCRIPT_CLIP_MAX||a->bytes>SCRIPT_CLIP_MAX-v->bytes||
        v->count>SCRIPT_CLIP_PARTS||a->count>SCRIPT_CLIP_PARTS-v->count)return FALSE;
     int muxed=0,kind=lilt_mse_track_kind(v->mime,&muxed);
     if(kind<1||(!a->bytes&&a->count))return FALSE;
     if(a->bytes&&(muxed||a->node!=v->node||lilt_mse_track_kind(a->mime,NULL)!=-kind))return FALSE;
+    if(frame->prefix_bytes){
+        if(!frame->progressive||!muxed||a->bytes||!v->count||frame->prefix_offset>=v->bytes||
+           frame->prefix_bytes!=v->bytes-frame->prefix_offset)return FALSE;
+        guint total=0;
+        for(guint i=0;i<v->count;i++){
+            if(!v->pieces[i]||v->pieces[i]>v->bytes-total)return FALSE;
+            total+=v->pieces[i];
+        }
+        if(total!=v->bytes)return FALSE;
+        guint8 *part=g_try_malloc(frame->prefix_bytes);gsize got=0;
+        if(!part)return FALSE;
+        if(!g_input_stream_read_all(in,part,frame->prefix_bytes,&got,cancel,NULL)||got!=frame->prefix_bytes){
+            g_free(part);return FALSE;
+        }
+        *video=g_bytes_new_take(part,got);return TRUE;
+    }
     const char *container=lilt_mse_container(kind);
     return receive_track(in,v,container,video,cancel)&&
         (!a->bytes||receive_track(in,a,container,audio,cancel));
@@ -409,6 +437,7 @@ static void send_click(GTask *task,gpointer source,gpointer data,GCancellable *c
 }
 void scripts_close(Document *d){
     if(!d||!d->session)return;
+    if(d->feed&&!d->feed->finished)d->feed->failed=TRUE;
     ScriptSession *s=g_steal_pointer(&d->session);
     for(guint i=0;i<s->before->count;i++){
         s->published[i]->scriptable=FALSE;s->published[i]->virtual_frame=0;
@@ -460,7 +489,7 @@ gboolean scripts_finish(Document *d,GAsyncResult *res){
     if(!s||!g_task_is_valid(res,s->proc))return FALSE;
     ClickState *click=g_task_get_task_data(G_TASK(res));
     unsigned request=click->frame->media_action;
-    if(request>MEDIA_PAUSE||(request&&(!s->before->mse_allowed||!d->buffered_clip||!d->buffered_video))||
+    if(request>MEDIA_PAUSE||(request&&(!s->before->mse_allowed||(!d->buffered_clip&&!d->feed)||!d->buffered_video))||
        (request==MEDIA_START&&click->action.event!=SCRIPT_CLICK)||
        s->sequence!=click->action.sequence||!g_task_propagate_boolean(G_TASK(res),NULL)||
        !apply_page(d,s->before,click->frame,s->published,click->video,click->audio)){
@@ -477,6 +506,9 @@ static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
     if(!collect_page(doc,p)){doc->script_status=-1;g_free(p);return;}
     if(!p->scripts&&!*p->onload){g_free(p);return;}
     doc->script_status=-1;
+#ifdef LILT_MEDIA_ISOLATED
+    p->progressive=gui&&p->mse_allowed;
+#endif
     save_geometry(doc,p);
     Node *published[NODES]={0};gboolean interactive=gui,has_controls=FALSE;
     for(guint i=0;i<p->count;i++){

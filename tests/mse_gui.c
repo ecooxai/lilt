@@ -46,6 +46,7 @@ static void capture(App *a,const char *file){
 }
 #ifdef LILT_TRIAL_GTK
 #include "trial_actions.h"
+#include "trial_prefix.h"
 #endif
 static gboolean drive(gpointer unused){
     (void)unused;
@@ -69,6 +70,7 @@ static gboolean drive(gpointer unused){
     Tab *t=current(a);
 #ifdef LILT_TRIAL_GTK
     if(receiving)return drive_actions(a,t);
+    if(progressive)return drive_prefix(a,t);
 #endif
     if(!t||t->cancel||!t->cache||!t->doc||t->script_io)return G_SOURCE_CONTINUE;
     Document *d=t->doc;

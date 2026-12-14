@@ -1,0 +1,115 @@
+#!/usr/bin/python3
+"""Verify real visible playback before the last network response on both containers."""
+from pathlib import Path
+from contextlib import ExitStack
+from threading import Thread
+from http.server import ThreadingHTTPServer
+import os,subprocess,tempfile,time
+from trial_gtk import Sender,test_context,sri
+
+def pieces(data,fmt):
+    # Test sources are our deterministic FFmpeg container fixtures only.
+    unit=b'moof' if fmt=='mp4' else b'\x1f\x43\xb6\x75'
+    at=0;found=[]
+    while True:
+        at=data.find(unit,at)
+        if at<0:break
+        found.append(at);at+=4
+    assert len(found)>=4,found
+    ends=[0]+[j+16 for j in found[1:4]]+[len(data)]
+    out=[data[i:j] for i,j in zip(ends,ends[1:])]
+    assert all(16<len(x)<=16384 for x in out)
+    return out
+
+def site(folder,fmt):
+    data=(folder/('segments.'+fmt)).read_bytes()
+    parts=pieces(data,fmt)
+    mime='video/mp4; codecs="avc1.42E01E,mp4a.40.2"' if fmt=='mp4' else 'video/webm; codecs="vp9,opus"'
+    script="""
+    const display=document.getElementById('screen'),button=document.getElementById('play');
+    const source=new MediaSource();
+    let sb,loaded=0,canPlay=false,goal=1,settled=0;
+    function show(label) {
+      const time=Math.round(display.currentTime*1000);
+      document.title=[label,loaded,settled,time].join(':');
+      document.getElementById('status').textContent=label+'   /   '+loaded+' of 4 pieces   /   '+time+' ms';
+    }
+    async function read(){
+      try{
+        const reply=await fetch('/piece/'+loaded);
+        if(!reply.ok)throw Error('failed');
+        const input=reply.body.getReader(),chunks=[];
+        for(;;){const x=await input.read();if(x.done)break;chunks.push(x.value)}
+        const bytes=await new Blob(chunks).arrayBuffer();
+        sb.appendBuffer(bytes);
+      }catch(e){document.title='read-error:'+e.name}
+    }
+    source.onsourceopen=()=>{
+      sb=source.addSourceBuffer('TYPE');
+      sb.onupdateend=()=>{
+        loaded++;
+        if(loaded<goal){read();return}
+        if(loaded===4){source.endOfStream();button.textContent='All pieces received'}
+        if(loaded===1){canPlay=true;button.textContent='Play the first piece'}
+        if(loaded===3)button.textContent='Retrieve the final piece';
+        show(loaded===1?'Ready':'Streaming');
+      };
+      read();
+    };
+    display.onplaying=()=>show('Playing');
+    display.ontimeupdate=()=>{if(!display.ended)show(display.paused?'Paused':'Playing')};
+    display.onpause=()=>show('Paused');
+    display.onended=()=>show('Ended');
+    display.onerror=()=>show('Error');
+    display.src=URL.createObjectURL(source);
+    button.onclick=()=>{
+      if(canPlay){
+        canPlay=false;button.textContent='Request two more pieces';
+        display.play().then(()=>{settled++;show('Playing')},()=>show('Denied'));return;
+      }
+      if(loaded===1||loaded===3){goal=loaded===1?3:4;read()}
+    };
+    """.replace('TYPE',mime).encode()
+    page="""<!doctype html><meta charset=utf-8><title>Opening</title>
+    <style>body{background:#101a29;color:#e6f0ff;margin:40px;font-family:Sans}
+    h1{font-size:29px;margin:14px 0 8px} p{font-size:16px;margin:10px 0}
+    .label{color:#62dec5;font-size:14px}video{display:block;width:560px;height:315px;}
+    #status{color:#9cd7ed}</style><body>
+    <p class=label>LILT  /  MEDIA LAB  /  FORMAT</p>
+    <h1>Playback before the last byte</h1>
+    <p>Private HTTPS fixture. The first piece is red. The third turns blue.</p>
+    <video id=screen width=560 height=315 controls></video>
+    <p id=status>Preparing the stream…</p><button id=play type=button>Loading…</button>
+    <script src="/app.js" integrity="HASH"></script>
+    """.replace("FORMAT",fmt.upper()).replace("HASH",sri('sha256',script)).encode()
+    print('Synthetic',fmt,'part sizes',list(map(len,parts)),flush=True)
+    return {'/'+fmt:('text/html',page),'/app.js':('text/javascript',script),
+            **{'/piece/'+str(i):('video/'+fmt,b) for i,b in enumerate(parts)}}
+
+def main():
+    start=time.monotonic()
+    with ExitStack() as stack:
+        folder=Path(stack.enter_context(tempfile.TemporaryDirectory(prefix='mse-prefix-',dir='tmp')))
+        subprocess.run(['sh','media/mse/fixtures.sh',str(folder)],check=True,timeout=18)
+        tls=test_context(folder.resolve());ports=[];servers=[]
+        for fmt in ('mp4','webm'):
+            server=stack.enter_context(ThreadingHTTPServer(('127.0.0.1',0),Sender))
+            server.files=site(folder,fmt);server.paths=[]
+            server.socket=tls.wrap_socket(server.socket,server_side=True)
+            Thread(target=server.serve_forever,args=(.05,),daemon=True).start()
+            stack.callback(server.shutdown)
+            servers.append(server);ports.append(str(server.server_port))
+        env={**os.environ,'no_proxy':'127.0.0.1','NO_PROXY':'127.0.0.1',
+             'NO_AT_BRIDGE':'1','SDL_AUDIODRIVER':'dummy','XDG_CONFIG_HOME':str(folder.resolve())}
+        p=subprocess.run(['./build/trial-gtk',*ports,str((folder/'root.pem').resolve()),'progressive'],
+                         timeout=23,env=env,stdout=subprocess.PIPE,text=True)
+        print(p.stdout,flush=True)
+        for server in servers:print('Requested',server.paths,flush=True)
+        p.check_returncode()
+        for server in servers:assert server.paths==list(server.files)
+        assert p.stdout.count('Prefix visible before final:')==4
+        assert p.stdout.count('Prefix clock held:')==2
+        assert p.stdout.count('Prefix ended:')==2
+    print(f'Private progressive GTK: 12 requests, 8 pieces, 4 pre-EOF frames, 2 holds, 2 endings, {time.monotonic()-start:.3f}s')
+
+if __name__=='__main__':main()
