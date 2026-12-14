@@ -196,5 +196,17 @@
     22,
     "Scoped DOM matching and attributes",
     "54 script bridge checks. Strict DOM 108/123 vs Chrome 120, including 61/61 selector and 8/8 attribute cases. 39.235 s smoke, 218.2 MiB harness peak PSS. [Detailed results](../tools/wpt-dom/results/6a3b039ec6.json)."
+  ],
+  [
+    "6a3f017",
+    23,
+    "Detached document trees, fragments and clones",
+    "63 bridge checks, 42.844 s smoke. Strict synchronous DOM 120/123, all of Chrome’s 120 passes; two inconclusive cases and one unsupported port. [Report](../tools/wpt-dom/results/d867d8deaf.json)."
+  ],
+  [
+    "dd88165",
+    25,
+    "Persistent local button interaction",
+    "11 real GTK states, including rapid clicks, keyboard, navigation and a timed-out handler. 1.440 s GUI check, 46.447 s smoke. Browser and worker hashes recorded in [DOM check](../tools/wpt-dom/results/e432b3f2ed.json). Safe local gallery below."
   ]
 ]

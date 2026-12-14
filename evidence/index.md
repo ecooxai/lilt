@@ -58,6 +58,8 @@ Timestamps are exact Git commit records, not claims about first frame or exact t
 | 2026-12-14 10:36:00 | 2026-12-14 02:36:00 | 01:33:53 | 89aca640 | 20/100 | **Native Find and navigation**. Find in page, explicit search, scroll restoration and bounded Refresh. 3.287 s build, 6.247 s focused controls, 35.145 s smoke. Google search reached a JavaScript-required page, not results. |
 | 2026-12-14 10:44:12 | 2026-12-14 02:44:12 | 01:42:05 | 77c8e486 | 21/100 | **Inline audio and DOM events**. Muted by default, SDL dummy output tested. 46.660 s smoke, 37 bridge checks and 19 GUI control states. Synchronous DOM 42/123 strict vs 120/123 Chrome on the adapter. [Method](../tools/wpt-dom/README.md). |
 | 2026-12-14 10:49:21 | 2026-12-14 02:49:21 | 01:47:14 | ce2bf669 | 22/100 | **Scoped DOM matching and attributes**. 54 script bridge checks. Strict DOM 108/123 vs Chrome 120, including 61/61 selector and 8/8 attribute cases. 39.235 s smoke, 218.2 MiB harness peak PSS. [Detailed results](../tools/wpt-dom/results/6a3b039ec6.json). |
+| 2026-12-14 10:53:53 | 2026-12-14 02:53:53 | 01:51:46 | 6a3f0177 | 23/100 | **Detached document trees, fragments and clones**. 63 bridge checks, 42.844 s smoke. Strict synchronous DOM 120/123, all of Chrome’s 120 passes; two inconclusive cases and one unsupported port. [Report](../tools/wpt-dom/results/d867d8deaf.json). |
+| 2026-12-14 10:59:03 | 2026-12-14 02:59:03 | 01:56:56 | dd881652 | 25/100 | **Persistent local button interaction**. 11 real GTK states, including rapid clicks, keyboard, navigation and a timed-out handler. 1.440 s GUI check, 46.447 s smoke. Browser and worker hashes recorded in [DOM check](../tools/wpt-dom/results/e432b3f2ed.json). Safe local gallery below. |
 
 ## Original safe visuals
 
@@ -67,5 +69,8 @@ Approximate capture times for archived images are original file modification tim
 - [Native form rendering](visuals/forms.png) · Synthetic local form fixture · 2026-12-14 09:41:52 UTC / 2026-12-14 01:41:52 PST · +00:39:45 · related 7ed8445
 - [User-Agent settings](visuals/ua-controls.png) · Reproduced during later synthetic GTK smoke testing; actual capture time recorded below · 2026-12-14 09:57:39 UTC / 2026-12-14 01:57:39 PST · +00:55:32 · related accbf42
 - [Playing inside the page](visuals/inline-video.png) · Original local GTK smoke using synthetic media. Captured page surface, not an online player. · 2026-12-14 10:12:27 UTC / 2026-12-14 02:12:27 PST · +01:10:20 · related 1bef94f
+- [Field Atlas · Tidal pools](visuals/field-atlas-1.png) · Synthetic local GTK test on private Xvfb, pre-commit build. Initial local page with listener registration. · 2026-12-14 10:56:48 UTC / 2026-12-14 02:56:48 PST · +01:54:41 · related dd88165
+- [Field Atlas · Redwood groves](visuals/field-atlas-2.png) · Synthetic local GTK test on private Xvfb, pre-commit build. After saving the first stop and clicking Next habitat. · 2026-12-14 10:56:49 UTC / 2026-12-14 02:56:49 PST · +01:54:42 · related dd88165
+- [Field Atlas · High desert](visuals/field-atlas-3.png) · Synthetic local GTK test on private Xvfb, pre-commit build. Two saved stops after rapid sequential clicks. · 2026-12-14 10:56:49 UTC / 2026-12-14 02:56:49 PST · +01:54:42 · related dd88165
 
 Full hashes, UTC timestamps and proofs: [timeline.json](timeline.json). Refresh after review with `/usr/bin/python3 tools/timeline.py`.

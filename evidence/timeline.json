@@ -363,6 +363,28 @@
       "pacific": "2026-12-14 02:49:21 PST",
       "elapsed_seconds": 6434,
       "elapsed": "01:47:14"
+    },
+    {
+      "commit": "6a3f0177cef4f2e7252bb0b2c586dc9fb254c7d6",
+      "score": 23,
+      "title": "Detached document trees, fragments and clones",
+      "proof": "63 bridge checks, 42.844 s smoke. Strict synchronous DOM 120/123, all of Chrome’s 120 passes; two inconclusive cases and one unsupported port. [Report](../tools/wpt-dom/results/d867d8deaf.json).",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 10:53:53 UTC",
+      "pacific": "2026-12-14 02:53:53 PST",
+      "elapsed_seconds": 6706,
+      "elapsed": "01:51:46"
+    },
+    {
+      "commit": "dd88165293b0699e1869fcfadb7e76b58379a9df",
+      "score": 25,
+      "title": "Persistent local button interaction",
+      "proof": "11 real GTK states, including rapid clicks, keyboard, navigation and a timed-out handler. 1.440 s GUI check, 46.447 s smoke. Browser and worker hashes recorded in [DOM check](../tools/wpt-dom/results/e432b3f2ed.json). Safe local gallery below.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 10:59:03 UTC",
+      "pacific": "2026-12-14 02:59:03 PST",
+      "elapsed_seconds": 7016,
+      "elapsed": "01:56:56"
     }
   ],
   "visuals": [
@@ -413,6 +435,42 @@
       "elapsed_seconds": 4220,
       "elapsed": "01:10:20",
       "sha256": "db2d3633b2cde7d9c69eefd43dd40a0f391b56811ab42007593b17067de5a92a"
+    },
+    {
+      "title": "Field Atlas · Tidal pools",
+      "description": "Synthetic local GTK test on private Xvfb, pre-commit build. Initial local page with listener registration.",
+      "file": "visuals/field-atlas-1.png",
+      "checkpoint": "dd88165",
+      "captured": "2026-12-14T10:56:48.896365+00:00",
+      "utc": "2026-12-14 10:56:48 UTC",
+      "pacific": "2026-12-14 02:56:48 PST",
+      "elapsed_seconds": 6881,
+      "elapsed": "01:54:41",
+      "sha256": "976b2a0e352168753369547b408d1275501822b8af06ea5b749fb642f33e9f6c"
+    },
+    {
+      "title": "Field Atlas · Redwood groves",
+      "description": "Synthetic local GTK test on private Xvfb, pre-commit build. After saving the first stop and clicking Next habitat.",
+      "file": "visuals/field-atlas-2.png",
+      "checkpoint": "dd88165",
+      "captured": "2026-12-14T10:56:49.071365+00:00",
+      "utc": "2026-12-14 10:56:49 UTC",
+      "pacific": "2026-12-14 02:56:49 PST",
+      "elapsed_seconds": 6882,
+      "elapsed": "01:54:42",
+      "sha256": "add3973c127c2685e4e9170e6682ce8f7a6ca8f9c7ae810e3bb4515901c5f9a2"
+    },
+    {
+      "title": "Field Atlas · High desert",
+      "description": "Synthetic local GTK test on private Xvfb, pre-commit build. Two saved stops after rapid sequential clicks.",
+      "file": "visuals/field-atlas-3.png",
+      "checkpoint": "dd88165",
+      "captured": "2026-12-14T10:56:49.160366+00:00",
+      "utc": "2026-12-14 10:56:49 UTC",
+      "pacific": "2026-12-14 02:56:49 PST",
+      "elapsed_seconds": 6882,
+      "elapsed": "01:54:42",
+      "sha256": "20f15313bbb555ae63decbbe70fcaecc3e0b1d6b63ad94113f502a719b29bdac"
     }
   ],
   "firsts": {

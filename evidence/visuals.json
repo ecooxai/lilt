@@ -26,5 +26,26 @@
     "checkpoint": "1bef94f",
     "file": "visuals/inline-video.png",
     "captured": "2026-12-14T10:12:27.213701+00:00"
+  },
+  {
+    "title": "Field Atlas · Tidal pools",
+    "description": "Synthetic local GTK test on private Xvfb, pre-commit build. Initial local page with listener registration.",
+    "file": "visuals/field-atlas-1.png",
+    "checkpoint": "dd88165",
+    "captured": "2026-12-14T10:56:48.896365+00:00"
+  },
+  {
+    "title": "Field Atlas · Redwood groves",
+    "description": "Synthetic local GTK test on private Xvfb, pre-commit build. After saving the first stop and clicking Next habitat.",
+    "file": "visuals/field-atlas-2.png",
+    "checkpoint": "dd88165",
+    "captured": "2026-12-14T10:56:49.071365+00:00"
+  },
+  {
+    "title": "Field Atlas · High desert",
+    "description": "Synthetic local GTK test on private Xvfb, pre-commit build. Two saved stops after rapid sequential clicks.",
+    "file": "visuals/field-atlas-3.png",
+    "checkpoint": "dd88165",
+    "captured": "2026-12-14T10:56:49.160366+00:00"
   }
 ]
