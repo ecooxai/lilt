@@ -1,0 +1,241 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "pairs": [
+    [
+      "css/CSS2/selectors/class-selector-001.xht",
+      "css/CSS2/reference/no-red-filler-text-ref.xht"
+    ],
+    [
+      "css/CSS2/selectors/class-selector-002.xht",
+      "css/CSS2/reference/filler-text-below-green.xht"
+    ],
+    [
+      "css/CSS2/selectors/class-selector-003.xht",
+      "css/CSS2/reference/filler-text-below-green.xht"
+    ],
+    [
+      "css/CSS2/selectors/id-selector-001.xht",
+      "css/CSS2/reference/filler-text-below-green.xht"
+    ],
+    [
+      "css/CSS2/selectors/id-selector-002.xht",
+      "css/CSS2/reference/filler-text-below-green.xht"
+    ],
+    [
+      "css/CSS2/selectors/id-selector-004.xht",
+      "css/CSS2/reference/no-red-filler-text-ref.xht"
+    ],
+    [
+      "css/CSS2/selectors/child-selector-001.xht",
+      "css/CSS2/selectors/child-selector-001-ref.xht"
+    ],
+    [
+      "css/CSS2/selectors/child-selector-002.xht",
+      "css/CSS2/selectors/child-selector-002-ref.xht"
+    ],
+    [
+      "css/CSS2/selectors/child-selector-003.xht",
+      "css/CSS2/selectors/child-selector-003-ref.xht"
+    ],
+    [
+      "css/CSS2/selectors/universal-selector-003.xht",
+      "css/CSS2/reference/filler-text-below-green.xht"
+    ],
+    [
+      "css/CSS2/selectors/type-selector-001.xht",
+      "css/CSS2/selectors/type-selector-001-ref.xht"
+    ],
+    [
+      "css/CSS2/selectors/attribute-selector-001.xht",
+      "css/CSS2/reference/no-red-filler-text-ref.xht"
+    ],
+    [
+      "css/CSS2/selectors/attribute-selector-002.xht",
+      "css/CSS2/reference/filler-text-below-green.xht"
+    ],
+    [
+      "css/CSS2/selectors/first-child-selector-001.xht",
+      "css/CSS2/selectors/first-child-selector-001-ref.html"
+    ],
+    [
+      "css/CSS2/selectors/first-child-selector-002.xht",
+      "css/CSS2/selectors/first-child-selector-002-ref.html"
+    ],
+    [
+      "css/CSS2/selectors/first-child-selector-003.xht",
+      "css/CSS2/reference/ref-this-text-should-be-green.xht"
+    ],
+    [
+      "css/CSS2/borders/border-top-color-174.xht",
+      "css/CSS2/reference/ref-filled-green-100px-square.xht"
+    ],
+    [
+      "css/CSS2/borders/border-top-color-175.xht",
+      "css/CSS2/reference/ref-filled-green-100px-square.xht"
+    ],
+    [
+      "css/CSS2/borders/border-width-001.xht",
+      "css/CSS2/borders/border-left-width-006-ref.xht"
+    ],
+    [
+      "css/CSS2/borders/border-width-002.xht",
+      "css/CSS2/borders/border-width-002-ref.xht"
+    ],
+    [
+      "css/CSS2/borders/border-width-003.xht",
+      "css/CSS2/borders/border-width-003-ref.xht"
+    ],
+    [
+      "css/CSS2/margin-padding-clear/margin-001.xht",
+      "css/CSS2/margin-padding-clear/margin-001-ref.xht"
+    ],
+    [
+      "css/CSS2/margin-padding-clear/margin-002.xht",
+      "css/CSS2/margin-padding-clear/margin-002-ref.xht"
+    ],
+    [
+      "css/CSS2/margin-padding-clear/margin-003.xht",
+      "css/CSS2/margin-padding-clear/margin-003-ref.xht"
+    ],
+    [
+      "css/CSS2/margin-padding-clear/margin-left-004.xht",
+      "css/CSS2/margin-padding-clear/margin-left-004-ref.xht"
+    ],
+    [
+      "css/CSS2/margin-padding-clear/margin-left-005.xht",
+      "css/CSS2/margin-padding-clear/margin-left-004-ref.xht"
+    ],
+    [
+      "css/CSS2/margin-padding-clear/margin-left-006.xht",
+      "css/CSS2/margin-padding-clear/margin-left-004-ref.xht"
+    ],
+    [
+      "css/CSS2/margin-padding-clear/padding-001.xht",
+      "css/CSS2/margin-padding-clear/margin-001-ref.xht"
+    ],
+    [
+      "css/CSS2/margin-padding-clear/padding-002.xht",
+      "css/CSS2/margin-padding-clear/margin-002-ref.xht"
+    ],
+    [
+      "css/CSS2/margin-padding-clear/padding-003.xht",
+      "css/CSS2/margin-padding-clear/margin-003-ref.xht"
+    ],
+    [
+      "css/CSS2/margin-padding-clear/padding-top-001.xht",
+      "css/CSS2/reference/ref-no-vert-space-between.xht"
+    ],
+    [
+      "css/CSS2/margin-padding-clear/padding-top-002.xht",
+      "css/CSS2/reference/ref-no-vert-space-between.xht"
+    ],
+    [
+      "css/CSS2/margin-padding-clear/padding-top-003.xht",
+      "css/CSS2/margin-padding-clear/margin-top-007-ref.xht"
+    ],
+    [
+      "css/CSS2/margin-padding-clear/padding-left-001.xht",
+      "css/CSS2/margin-padding-clear/margin-left-004-ref.xht"
+    ],
+    [
+      "css/CSS2/margin-padding-clear/padding-left-002.xht",
+      "css/CSS2/margin-padding-clear/margin-left-004-ref.xht"
+    ],
+    [
+      "css/CSS2/margin-padding-clear/padding-left-003.xht",
+      "css/CSS2/margin-padding-clear/margin-left-007-ref.xht"
+    ],
+    [
+      "css/CSS2/normal-flow/height-001.xht",
+      "css/CSS2/normal-flow/height-001-ref.xht"
+    ],
+    [
+      "css/CSS2/normal-flow/height-002.xht",
+      "css/CSS2/normal-flow/height-001-ref.xht"
+    ],
+    [
+      "css/CSS2/normal-flow/width-001.xht",
+      "css/CSS2/reference/ref-if-there-is-no-red.xht"
+    ],
+    [
+      "css/CSS2/normal-flow/width-002.xht",
+      "css/CSS2/reference/ref-if-there-is-no-red.xht"
+    ],
+    [
+      "css/CSS2/colors/color-175.xht",
+      "css/CSS2/colors/color-175-ref.xht"
+    ],
+    [
+      "css/css-color/named-001.html",
+      "css/css-color/rebeccapurple-ref.html"
+    ]
+  ],
+  "sha256": {
+    "css/CSS2/selectors/class-selector-001.xht": "cc2d262b95bd57b0300a8e6b39c88ddf28c5302ba4b92e554d7798f749cf7e95",
+    "css/CSS2/reference/no-red-filler-text-ref.xht": "14571a0577f7f8419963fc75ec597b7d77d5c07687929c36816e1ba75b812798",
+    "css/CSS2/selectors/class-selector-002.xht": "7eee286706fc8da1a6def46c3e6cb7afde3550d6fdb6922e04ef50c334aad3ce",
+    "css/CSS2/reference/filler-text-below-green.xht": "c3763b3724b4b38af8d3b46302e5b9163eb26c04446b917f28907fbcfb8c683a",
+    "css/CSS2/selectors/class-selector-003.xht": "97a6641900d1eb077700f58cfd6ea1945b3231a7e7f2b96d31ceaa5d57939f25",
+    "css/CSS2/selectors/id-selector-001.xht": "4d25dd3c97ab3c8a6427c54cb8b2e0c572937c0ba5aa5f71fb9f276c747fc7a2",
+    "css/CSS2/selectors/id-selector-002.xht": "e84853ea52d3c5c1c92c93171fee2c3528b2731711af786503b59dcac9b9548b",
+    "css/CSS2/selectors/id-selector-004.xht": "85af07871e831d8a4e76280a21e30c7314b2fcb8af7fd8b2a51654ee59c050f4",
+    "css/CSS2/selectors/child-selector-001.xht": "86a308f6f44018223e92c76af6b65094ae2c51bc2cf45bb1658872b568d1214e",
+    "css/CSS2/selectors/child-selector-001-ref.xht": "00ae4c802a4d4ea1ec35e12b850973654be4fa3f7c826b72e7b1f9095c129f3b",
+    "css/CSS2/selectors/child-selector-002.xht": "c0e4851cb3eece01e68e3fd15cdeabf87cfba652636500f73fb955a54411af40",
+    "css/CSS2/selectors/child-selector-002-ref.xht": "05c8194cf4f4c4f5b27175d0dc00a68cecec2eadcd21afa8925fe6d28067ed31",
+    "css/CSS2/selectors/child-selector-003.xht": "2cd2cf00c7586bfa3570ec5fc1d7a2b33e1f292d1b82c09febc033b70c1ed14b",
+    "css/CSS2/selectors/child-selector-003-ref.xht": "51da4bdffa86d9e574ba118d88431778db101129efc33ef0f947d6406f2ff264",
+    "css/CSS2/selectors/universal-selector-003.xht": "f9f11bc3bfa106ba3d0b6c74169b9ad95e55a6b65c14ffbdd6b9d40be4876a01",
+    "css/CSS2/selectors/type-selector-001.xht": "35c86a59e42701d698e295bc4778851a520724cbf7c6faf91c0221904f1fb788",
+    "css/CSS2/selectors/type-selector-001-ref.xht": "9faac8c056dbcfe8f7d868bee19ffd40aa94c08ca39b7f71c270eebfb36f676e",
+    "css/CSS2/selectors/attribute-selector-001.xht": "dfb755e66f931d15ce154996491a095bddb3b2ab3bc4944ce5489d13f2879f2b",
+    "css/CSS2/selectors/attribute-selector-002.xht": "96b0f8ea095e52a5185e811e9b0c2c80ec2ecdaf5353d8f3c32c4984f82e429d",
+    "css/CSS2/selectors/first-child-selector-001.xht": "7ef5fd046925cf3e41689441915e05cc8bc67fccd1670d3da0aca7d0be2fac1c",
+    "css/CSS2/selectors/first-child-selector-001-ref.html": "f77d344cf2c81878d4e641c121713059b0d7ddd1b004a2a7d10510dcdb42c487",
+    "css/CSS2/selectors/first-child-selector-002.xht": "35e3ea56909851cd3ce353018958b847899146c1073c7ccddc63b86429c6c586",
+    "css/CSS2/selectors/first-child-selector-002-ref.html": "d5af739d18b50abacfa0366913a3af242339d0759e399492fc3c38b9ced26dcd",
+    "css/CSS2/selectors/first-child-selector-003.xht": "971c3a65627edbc038ea8cff9d2e1ed3a1244f990de8b96ae4d3ac17564b4051",
+    "css/CSS2/reference/ref-this-text-should-be-green.xht": "584427d94a84853f026af97c03893373e2eac48e9f24c66491764c326047642a",
+    "css/CSS2/borders/border-top-color-174.xht": "696939129a33e2b4aec34fe2087c22ae1113ee34117bc8913040f903e2ae5cad",
+    "css/CSS2/reference/ref-filled-green-100px-square.xht": "b7d98bb3f8b7b70e8f76f0b7e99566bc09ca5e5cbae1cef571d7843be87da4f0",
+    "css/CSS2/borders/border-top-color-175.xht": "2d313367b8e2c3bf994ac979d69fc27ede590311d1bd796f83d4a1008987fa27",
+    "css/CSS2/borders/border-width-001.xht": "d6d9aabbe46ed7362640f890545eca927298faaf8fad5f4aa4d1b8bcc494c1dd",
+    "css/CSS2/borders/border-left-width-006-ref.xht": "9eea0d634f18e441d6fa9270d2382359b71b2f6d854061a720673238bc960903",
+    "css/CSS2/borders/border-width-002.xht": "d27466e7ad0dfbdac47491b70582492f21bb3f6682448c0d656dc9f3d368e0ae",
+    "css/CSS2/borders/border-width-002-ref.xht": "b7f94ae289e40bfdc7b4ddcac95e0c0036094b70c4a057c7c4bd1a6921edae14",
+    "css/CSS2/borders/border-width-003.xht": "a9aaa3633256446e0ec526b826004f38c90bb8822cde3d253722a201bbd0a07a",
+    "css/CSS2/borders/border-width-003-ref.xht": "6f3593902ad91cc01aa15a514fd0a44334bb47c0d2c6a6dbe0ea3f1e26ae80af",
+    "css/CSS2/margin-padding-clear/margin-001.xht": "5d7a4c3e10f254e45c1ae0fcd91e2c8506b92f8862b01bca669f1e444e0c21ab",
+    "css/CSS2/margin-padding-clear/margin-001-ref.xht": "96f2cdeea6ad5902b1f1c0bd28b80ef1d13975e31880f539c5a978455db92b6f",
+    "css/CSS2/margin-padding-clear/margin-002.xht": "9759420a95bc2da0952ef82bc0733933d7ca4673246c03ce4c8dc3b966381ec4",
+    "css/CSS2/margin-padding-clear/margin-002-ref.xht": "e079415f77afc2803470922c1c79b6ecbc9157b8060929a1dcf0c2520cc3dc0e",
+    "css/CSS2/margin-padding-clear/margin-003.xht": "4704ca6fb186b68764e2fc74e593d3d0d326fcaa2e30b6677641e23a7501f264",
+    "css/CSS2/margin-padding-clear/margin-003-ref.xht": "af117331030d12d762e9733afa977e6535204f2dcb00a053ee1e0270ac91e151",
+    "css/CSS2/margin-padding-clear/margin-left-004.xht": "67ff5ae7a98919cfb9650c4e00f67872fa50fcc05abbed262412587546df5b24",
+    "css/CSS2/margin-padding-clear/margin-left-004-ref.xht": "1bbebc2ceeb11388a1111934082381ce4950204090f1a71627322cdb8f148f8c",
+    "css/CSS2/margin-padding-clear/margin-left-005.xht": "d66b601d7890b1eb7390d8765a89601c2d9b9eee75a1921beb9e240074985b0b",
+    "css/CSS2/margin-padding-clear/margin-left-006.xht": "c6edde4005e6e0cf6d33622f98e9ef6bb515373a7896f0f40bf7a6064b295bff",
+    "css/CSS2/margin-padding-clear/padding-001.xht": "c0266a2fde6bba214758ef108b7707dbed9499d35ab39287a6b97c03e6f8a96e",
+    "css/CSS2/margin-padding-clear/padding-002.xht": "36b8f528628a6f31e815b077c5e53a3c9ac0fcf7dc0735451c841a9bb7ac0a84",
+    "css/CSS2/margin-padding-clear/padding-003.xht": "7360ab9189001e509fbf47c1ba2b357113b0bc7020b1678e2a5d44c397e4eaf8",
+    "css/CSS2/margin-padding-clear/padding-top-001.xht": "83ea858f5a91e6385b030767f583552542d81ed0948a4b373c6fd778ed923495",
+    "css/CSS2/reference/ref-no-vert-space-between.xht": "d9716b6d9a3cc340fae99c957f529dea8fe5ad733dc665f6933bb6965542d117",
+    "css/CSS2/margin-padding-clear/padding-top-002.xht": "f72cc1a788713ef27acc426b41dfea9a2f24292b756bd384665e832c515d9a09",
+    "css/CSS2/margin-padding-clear/padding-top-003.xht": "9d7575b357ccd18a8d486336ec011b91b655738abfbc4347cc8db6060972a415",
+    "css/CSS2/margin-padding-clear/margin-top-007-ref.xht": "87b30e28d1d29b60c325755dae91ed18194c4d5fc3e4f3b250401737b00a7efb",
+    "css/CSS2/margin-padding-clear/padding-left-001.xht": "91423420dc8c85b2ecc2f5e266425587f4fd766271824363b989bc373b011ae7",
+    "css/CSS2/margin-padding-clear/padding-left-002.xht": "77876cf633bc75c991458b199fcf679302aca49badd7a3b8dd5cf1491c5cce98",
+    "css/CSS2/margin-padding-clear/padding-left-003.xht": "6801493b5432366d9633548f4ed99e2433ddb2d65136db9d771c35f0c58394c5",
+    "css/CSS2/margin-padding-clear/margin-left-007-ref.xht": "4891d3cba451c80838883eafcce45ce886e1bd3cca304ae1aef1d80097462975",
+    "css/CSS2/normal-flow/height-001.xht": "2f962cf046d80ccfbc14cad7b1e1f0212f6fd8d476e2b9aa1e2e7285849b01ad",
+    "css/CSS2/normal-flow/height-001-ref.xht": "9e71e7f72972afa93fd4bb9a9d9b08477d3c54eba35016956f81f9bc6bb922b0",
+    "css/CSS2/normal-flow/height-002.xht": "c7023b2e4b9e8e298ac54f29d592092d0f58ae0f336eea7f910f0f8a4cabfa9e",
+    "css/CSS2/normal-flow/width-001.xht": "847f4b6f22c5c3a92496d1b0558ddc7e69f1596a743ffef775a11ee6d217499f",
+    "css/CSS2/reference/ref-if-there-is-no-red.xht": "ceb49218754d1072a8f989d0566cc63eb0e048660c658f632d821780940cf655",
+    "css/CSS2/normal-flow/width-002.xht": "d4c143edaf14b578c70414c6ee67ff5da1e682cf256be706f511fcac3e931c5d",
+    "css/CSS2/colors/color-175.xht": "e1bc93a8039e289526590af1892d46049c9896f5dcaaba08697f22c5bd7b990e",
+    "css/CSS2/colors/color-175-ref.xht": "d6c188076b41bbe87bc824dfcebebd97e5d4fc876aa4c2455dd05ef4c1701dd4",
+    "css/css-color/named-001.html": "a885eedce1c56a30bb821e8d8eabc2ac49b7edb864aff33444091d27d2d7de47",
+    "css/css-color/rebeccapurple-ref.html": "ffac5857bbe0ca4d47a58d1cfa8a5745f647e756779a9f46fcab82ba2fd18d37"
+  }
+}
