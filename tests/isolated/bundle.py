@@ -64,9 +64,9 @@ def explain(diagnostic):
         items.append([step,why,words[api],('no frame','inline','external','label only')[frame]])
     return items
 
-def tests(cmd,scmd,fixed):
+def tests(cmd,scmd,fixed,binary=BINARY):
     check(scmd,fixed[SCAN.name])
-    raw=checks(BINARY,cmd,fixed[BINARY.name],version=5)
+    raw=checks(binary,cmd,fixed[binary.name],version=5)
     script=b"document.getElementById('marker').textContent='Ready';document.title='Rendered';"
     sri=b'sha256-'+base64.b64encode(hashlib.sha256(script).digest())
     main=SCRIPT.replace(b'defer',b'integrity="'+sri+b'"')
@@ -77,7 +77,7 @@ def tests(cmd,scmd,fixed):
     good=record(expected,script)
     cases={}
     def case(name,doc,items,works,entry_denied=False):
-        out=probe(BINARY,cmd,fixed[BINARY.name],final(doc,items))
+        out=probe(binary,cmd,fixed[binary.name],final(doc,items))
         if entry_denied:
             require(out[:8]==(3,0,0,0,0,0,9,0) and not any(out[8:]),(name,out))
         elif works:
@@ -99,7 +99,7 @@ def tests(cmd,scmd,fixed):
     case('wrong strict nonce',example(main,"script-src 'nonce-Qmx1ZQ==', script-src 'strict-dynamic' 'nonce-eA==' https:"),[good],False)
     inline=b'<script nonce="Qmx1ZQ==">\nlet sample={};\nsample.getBoundingClientRect();\n</script>'
     sample=example(inline+SCRIPT,policy="script-src 'strict-dynamic' 'nonce-Qmx1ZQ=='")
-    out=probe(BINARY,cmd,fixed[BINARY.name],final(sample,[record(expected,b"let control={}; control.querySelector();")]))
+    out=probe(binary,cmd,fixed[binary.name],final(sample,[record(expected,b"let control={}; control.querySelector();")]))
     hints=explain(out[15:])
     require(out[:6]==(0,2,2,0,0,2) and hints==[[1,24,'getBoundingClientRect','inline'],
             [2,24,'querySelector','external']],('synthetic diagnosis',out[:7],hints))

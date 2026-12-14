@@ -1,6 +1,10 @@
 #ifndef LILT_DIAGNOSTIC_REPORT_H
 #define LILT_DIAGNOSTIC_REPORT_H
+#ifdef LILT_V8_OBSERVER
+#include "src/v8/runtime.h"
+#else
 #include "quickjs.h"
+#endif
 #include <glib.h>
 /* Non-authoritative debugging hints only. The table is compile-time,
  * consists exclusively of web-platform API names, and is NEVER extended
@@ -32,6 +36,46 @@ static unsigned near_api(const char *s,size_t n,size_t cursor){
     }
     return best;
 }
+#ifdef LILT_V8_OBSERVER
+/* A V8 Error.stack may be a lazy accessor. Only the native error's V8
+ * source coordinates are needed. Do not read Error.stack or call a JS
+ * formatter. The only output is still the fixed numeric API vocabulary. */
+extern bool v8__Value__IsNativeError(V);
+extern V v8__Exception__CreateMessage(V,V);
+extern V v8__Message__GetScriptResourceName(V);
+extern int v8__Message__GetStartPosition(V);
+static unsigned frame_slot(JSContext *c,JSValueConst exception,const ScriptPage *doc,
+                           const ProgramInfo *info,const char *body,unsigned *kind){
+    if(!JS_IsObject(exception)||!v8__Value__IsNativeError(exception)||
+       trial_current_program>=doc->scripts)return 0;
+    V8_SCOPE;
+    V msg=v8__Exception__CreateMessage(V8ISO,exception);
+    V resource=msg?v8__Message__GetScriptResourceName(msg):NULL;
+    int pos=msg?v8__Message__GetStartPosition(msg):-1;
+    unsigned index=trial_current_program,found=0;
+    if(pos>=0&&resource&&v8__Value__IsString(resource)){
+        for(unsigned j=0;j<doc->scripts;j++){
+            if(!*info[j].url)continue;
+            V name=v8_key(info[j].url);
+            if(name&&v8__Value__StrictEquals(resource,name)){index=j;found=2;break;}
+        }
+        if(!found&&!*info[index].url){
+            V name=v8_key(doc->address);
+            if(name&&v8__Value__StrictEquals(resource,name))found=1;
+        }
+    }
+    if(v8_done(&vs)){JS_FreeValue(c,JS_GetException(c));return 0;}
+    if(!found)return 0;
+    const char *src=body+doc->offsets[index],*end=body+doc->offsets[index+1]-1,*cur=src;
+    while(cur<end&&pos>0){
+        pos-=(unsigned char)*cur>=0xf0?2:1;
+        cur=g_utf8_next_char(cur);
+    }
+    if(pos||cur>end)return 0;
+    *kind=found;
+    return near_api(src,(size_t)(end-src),(size_t)(cur-src));
+}
+#else
 static unsigned coordinate(const char **p){
     unsigned n=0;
     while(g_ascii_isdigit(**p)){
@@ -98,6 +142,7 @@ static unsigned frame_slot(JSContext *c,JSValueConst exception,const ScriptPage 
     JS_FreeValue(c,d.value);JS_FreeValue(c,d.getter);JS_FreeValue(c,d.setter);
     return slot;
 }
+#endif
 static void entry_report(JSContext *c,JSValueConst exception,const char *message,
                          const ScriptPage *doc,const ProgramInfo *info,const char *body){
     unsigned slot=0;
@@ -105,6 +150,12 @@ static void entry_report(JSContext *c,JSValueConst exception,const char *message
     if(slot>=G_N_ELEMENTS(trial_metrics->reports))return;
     unsigned frame=0,code=entry_family(message);
     unsigned api=frame_slot(c,exception,doc,info,body,&frame);
+#ifdef LILT_V8_OBSERVER
+    /* V8 names the getter as part of its "is not a function" TypeError;
+     * the structured family and separately inferred API belong in distinct fields. */
+    if(g_str_has_prefix(message,"TypeError: ")&&g_str_has_suffix(message," is not a function"))
+        code=entry_family("not a function");
+#endif
     /* For an absent global or property, prefer an exact quoted, recognized
      * identifier from the standard day-to-day API vocabulary. Never export
      * unrecognized identifiers, snippets, exception values or positions. */

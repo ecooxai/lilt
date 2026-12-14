@@ -22,6 +22,7 @@ int run_realm(const ScriptPage *input,const ProgramInfo *info,const char *const 
         memcpy(source_bytes+off,programs[i],n);
     }
     JSRuntime *rt=JS_NewRuntime();if(!rt)return 0;
+#ifndef LILT_V8_OBSERVER
     JS_SetCanBlock(rt,0);
 #ifdef LILT_BUNDLE_FRAME
     JS_SetMemoryLimit(rt,64u*1024*1024);
@@ -29,6 +30,7 @@ int run_realm(const ScriptPage *input,const ProgramInfo *info,const char *const 
     JS_SetMemoryLimit(rt,16u*1024*1024);
 #endif
     JS_SetMaxStackSize(rt,384u*1024);
+#endif
     JSContext *c=JS_NewContext(rt);if(!c)return 0;
     if(clock_gettime(CLOCK_MONOTONIC,&start))return 0;
     JS_SetInterruptHandler(rt,interrupt,NULL);
@@ -39,3 +41,10 @@ int run_realm(const ScriptPage *input,const ProgramInfo *info,const char *const 
     *returned=&page;
     return 1;
 }
+
+#ifdef LILT_V8_OBSERVER
+#if !defined(LILT_ISOLATED_ENTRY) || !defined(LILT_ENTRY_FRAME) || defined(LILT_TEST_NETWORK)
+#error Isolated V8 is restricted to the disconnected entry worker.
+#endif
+int isolated_v8_start(void){return !v8_before_input();}
+#endif
