@@ -5,7 +5,7 @@ SYS_LIBS := $(shell pkg-config --libs $(PKGS))
 CPPFLAGS += -I. $(SYS_CFLAGS)
 CFLAGS ?= -std=c11 -O2 -g -Wall -Wextra -Wpedantic
 LDLIBS += $(SYS_LIBS) -lm -pthread
-ENGINE = src/stream.c src/record.c src/controls.c src/identity.c src/compositor.c src/scripts.c src/dom.c src/net.c src/navigation.c src/find.c src/color.c src/style.c src/render.c src/home.c
+ENGINE = src/origin.c src/stream.c src/record.c src/controls.c src/identity.c src/compositor.c src/scripts.c src/dom.c src/net.c src/navigation.c src/find.c src/color.c src/style.c src/render.c src/home.c
 MEDIA = $(wildcard media/*.c)
 ifneq ($(MEDIA),)
 CPPFLAGS += -DLILT_MEDIA
@@ -79,7 +79,17 @@ record-check: build/record-gui
 build/live-test: tests/live.c tests/live_grant.h src/browser.c src/tab_input.h $(APP_SUPPORT) src/lilt.h
 	@mkdir -p build
 	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< $(APP_SUPPORT) $(LDLIBS) -o $@
-TEST_BINS := build/live-test build/preview-test build/check build/gui-test build/gl-test build/ua-test build/controls build/controls-gui build/record-gui
+# Test-only C executable and loader. No general URL command or opt-in
+# switch can add this executable path to the browser.
+TRIAL_SUPPORT := $(filter-out build/src/net.o build/src/scripts.o,$(APP_SUPPORT))
+build/trial-scripts.o: src/scripts.c src/script_wire.h src/lilt.h
+	@mkdir -p build
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DLILT_TEST_NETWORK -MMD -MP -c $< -o $@
+build/trial-loader: tests/trial_loader.c src/net.c src/classic_policy.h build/trial-scripts.o $(TRIAL_SUPPORT)
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< build/trial-scripts.o $(TRIAL_SUPPORT) $(LDLIBS) -o $@
+-include build/trial-scripts.d build/trial-loader.d
+
+TEST_BINS := build/trial-loader build/live-test build/preview-test build/check build/gui-test build/gl-test build/ua-test build/controls build/controls-gui build/record-gui
 -include $(TEST_BINS:=.d)
 # Optional process-isolated HTML media path. No network or package installation
 # is performed by this dependency probe. Fallback builds retain the existing
@@ -112,6 +122,7 @@ smoke: test-build
 	/usr/bin/python3 tests/check_ua.py
 	sh tests/script.sh
 	/usr/bin/python3 tests/dom_script.py
+	/usr/bin/python3 tests/trial_network.py
 	./build/live-test
 	./build/controls
 	/usr/bin/python3 tests/record_page.py

@@ -71,7 +71,9 @@ static unsigned native_control(const Node *n){
 }
 static gboolean collect_page(Document *doc,ScriptPage *p){
     p->abi=SCRIPT_ABI;
-    if(doc->body&&!store_string(p->onload,sizeof p->onload,attr(doc->body,"onload")))return FALSE;
+    p->document_id=doc->origin.document_id;
+    if(!p->document_id||!store_string(p->origin,sizeof p->origin,origin_string(&doc->origin)))return FALSE;
+    if(g_str_has_prefix(doc->url,"file:///")&&doc->body&&!store_string(p->onload,sizeof p->onload,attr(doc->body,"onload")))return FALSE;
     if(!store_string(p->title,TITLE,doc->title)||!store_string(p->agent,sizeof p->agent,ua_current()))return FALSE;
     /* Non-async classic scripts in source order, then deferred external
      * scripts before DOMContentLoaded. The tree already exists in this mode. */
@@ -142,6 +144,8 @@ static gboolean allowed_name(const char *s){
     return FALSE;
 }
 static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage *result,Node **published){
+    if(result->document_id!=doc->origin.document_id||!result->document_id||
+       !valid(result->origin,sizeof result->origin)||strcmp(result->origin,origin_string(&doc->origin)))return FALSE;
     if(result->abi!=SCRIPT_ABI||result->timer_ms>SCRIPT_MAX_WAIT||result->count<page->count||result->count>NODES||!valid(result->title,TITLE))return FALSE;
     Node *nodes[NODES]={NULL};
     guint order[NODES]={0},pending=0;
@@ -336,7 +340,7 @@ gboolean scripts_control(Document *d,Node *which,unsigned event,const char *valu
     if(value&&(strlen(value)>=SCRIPT_VALUE||!g_utf8_validate(value,-1,NULL)))return FALSE;
     GTask *task=g_task_new(s->proc,cancel,cb,data);
     ClickState *click=g_new0(ClickState,1);
-    click->action=(ScriptAction){.abi=SCRIPT_ABI,.sequence=++s->sequence,.target=at,.event=event,
+    click->action=(ScriptAction){.document_id=d->origin.document_id,.abi=SCRIPT_ABI,.sequence=++s->sequence,.target=at,.event=event,
         .sources=d->synthetic_sources};
     if(value&&native!=SCRIPT_CLICK)store_string(click->action.value,SCRIPT_VALUE,value);
     click->frame=g_new0(ScriptPage,1);
@@ -356,8 +360,7 @@ gboolean scripts_finish(Document *d,GAsyncResult *res){
     if(d->action_limit||(!s->has_controls&&!s->before->timer_ms))scripts_close(d);
     return TRUE;
 }
-static void run_with_mode(Document *doc,GCancellable *cancel,gboolean gui){
-    if(!enable_local_scripts||!g_str_has_prefix(doc->url,"file:///"))return;
+static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
     ScriptPage *p=g_new0(ScriptPage,1);
     if(!collect_page(doc,p)){doc->script_status=-1;g_free(p);return;}
     if(!p->scripts&&!*p->onload){g_free(p);return;}
@@ -399,5 +402,19 @@ static void run_with_mode(Document *doc,GCancellable *cancel,gboolean gui){
     }else if(interactive)g_subprocess_force_exit(proc);
     g_free(result);g_object_unref(proc);g_free(p);
 }
+static void run_with_mode(Document *doc,GCancellable *cancel,gboolean gui){
+    if(!enable_local_scripts||!g_str_has_prefix(doc->url,"file:///"))return;
+    run_isolated(doc,cancel,gui);
+}
 void run_scripts(Document *doc,GCancellable *cancel){run_with_mode(doc,cancel,FALSE);}
 void run_gui_scripts(Document *doc,GCancellable *cancel){run_with_mode(doc,cancel,TRUE);}
+#ifdef LILT_TEST_NETWORK
+/* Defined only in the private test binary. A separate host loader already
+ * checked the exact ephemeral origin, headers, MIME, redirects and integrity. */
+void run_fixture_scripts(Document *doc){
+    const char *site=origin_string(&doc->origin);
+    if(!(g_str_has_prefix(site,"http://127.0.0.1:")||g_str_has_prefix(site,"https://127.0.0.1:"))||
+       !origin_allows(&doc->origin,doc->url))return;
+    run_isolated(doc,NULL,FALSE);
+}
+#endif

@@ -20,6 +20,5 @@ char *form_target(Document *doc,Node *which,GError **error);
 char *video_target(Document *doc,Node *which,GError **error);
 Response *fetch_clip(const char *owner,const char *url,GCancellable *cancel,GError **error);
 gboolean clip_source_allowed(const char *url);
-gboolean same_origin(const char *a,const char *b);
 gboolean safe_child(const char *owner,const char *child);
 #endif

@@ -321,6 +321,32 @@ static void flex_constraints(void){
     s=paint(d);g_assert_cmpfloat(by(d,"g")->h,==,64);g_assert_cmpfloat(by(d,"f")->h,==,64);
     cairo_surface_destroy(s);free_document(d);
 }
+static void site_policy(void){
+    LiltOrigin first,second,local,another,opaque={0};
+    origin_init(&first,"HTTPS://ExAmPlE.org:443/test?query#hash");
+    origin_init(&second,"https://example.org/path");
+    g_assert_cmpstr(origin_string(&first),==,"https://example.org");
+    g_assert_true(origin_same(&first,&second));
+    g_assert_true(first.document_id!=second.document_id);
+    g_assert_false(origin_allows(&first,"http://example.org/"));
+    g_assert_false(origin_allows(&first,"https://example.org:444/"));
+    g_assert_false(origin_allows(&first,"https://example.org./"));
+    g_assert_false(origin_allows(&first,"https://user@example.org/"));
+    g_assert_true(same_origin("https://[0:0:0:0:0:0:0:1]:443/a","https://[::1]/b"));
+    g_assert_true(same_origin("https://bücher.example/","https://xn--bcher-kva.example/"));
+    g_assert_false(same_origin("https://example.org","https://example.org.example/"));
+    g_assert_false(same_origin("file:///tmp/a","file:///tmp/a"));
+    origin_init(&local,"file:///tmp/a");origin_init(&another,"file:///tmp/a");
+    g_assert_false(origin_same(&local,&another));
+    g_assert_true(origin_same(&local,&local));
+    g_assert_false(origin_same(&opaque,&opaque));
+    g_assert_cmpstr(origin_string(&local),==,"null");
+    g_assert_false(origin_allows(&local,"file:///tmp/a"));
+    Document *d=from("<base href='https://offsite.example/'><p>ok");
+    g_assert_true(d->origin.document_id!=another.document_id);
+    g_assert_cmpstr(d->base,==,"https://offsite.example/");
+    g_assert_false(origin_allows(&d->origin,d->base));free_document(d);
+}
 static void limits(void){
     GString *s=g_string_new(NULL);
     for(int i=0;i<1500;i++)g_string_append(s,"<div>");
@@ -366,6 +392,7 @@ int main(int argc,char **argv){
     g_test_add_func("/lilt/table-grid",table_grid);g_test_add_func("/lilt/display-contents",display_contents);
     g_test_add_func("/lilt/font-and-axes",font_and_axes);
     g_test_add_func("/lilt/xml-and-intrinsic",xml_and_intrinsic);
+    g_test_add_func("/lilt/site-policy",site_policy);
     g_test_add_func("/lilt/flex",flex_layout_boxes);
     g_test_add_func("/lilt/flex-constraints",flex_constraints);
     g_test_add_func("/lilt/limits",limits);g_test_add_func("/lilt/malformed",malformed);

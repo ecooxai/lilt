@@ -5,6 +5,7 @@ from pathlib import Path
 from subprocess import run
 import time,re
 cases=[
+("opaque local origin",'<script>document.title=window.origin</script>',"null"),
 ("no virtual access",'<script>navigator.mediaDevices.getUserMedia({audio:true,video:true}).catch(e=>document.title=e.name)</script>',"NotAllowedError"),
 ("no screen access",'<script>navigator.mediaDevices.getDisplayMedia({video:true}).catch(e=>document.title=e.name)</script>',"NotAllowedError"),
 ("no hidden sources",'<script>navigator.mediaDevices.enumerateDevices().then(d=>document.title=String(d.length))</script>',"0"),

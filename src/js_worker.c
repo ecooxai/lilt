@@ -320,6 +320,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     JS_SetPropertyStr(c,global,"document",JS_DupValue(c,doc));
     JS_SetPropertyStr(c,global,"window",JS_DupValue(c,global));
     JS_SetPropertyStr(c,global,"self",JS_DupValue(c,global));
+    JS_DefinePropertyValueStr(c,global,"origin",JS_NewString(c,page.origin),JS_PROP_ENUMERABLE);
     JSValue navigator=JS_NewObject(c);
     JS_DefinePropertyValueStr(c,navigator,"userAgent",JS_NewString(c,page.agent),JS_PROP_ENUMERABLE);
     JS_SetPropertyStr(c,global,"navigator",JS_DupValue(c,navigator));
@@ -362,6 +363,7 @@ int main(int argc,char **argv){
     if(transfer(&page,sizeof page,0)||page.abi!=SCRIPT_ABI||page.timer_ms!=0||page.count>NODES||page.scripts>SCRIPT_LIMIT||page.offsets[0]!=0)return 2;
     for(unsigned i=0;i<page.scripts;i++)if(page.offsets[i+1]<=page.offsets[i]||page.offsets[i+1]>PROGRAM||
         page.code[page.offsets[i+1]-1]!=0)return 2;
+    if(!page.document_id||!memchr(page.origin,0,sizeof page.origin))return 2;
     if(page.title[TITLE-1]||page.agent[512]||page.onload[1023])return 2;
     for(unsigned i=0;i<page.count;i++){
         JNode *n=&page.nodes[i];

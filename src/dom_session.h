@@ -57,7 +57,7 @@ static int run_local_events(JSContext *c,JSRuntime *rt,JSValue doc,unsigned orig
     for(unsigned step=1;step<=SCRIPT_ACTIONS;step++){
         ScriptAction act;
         if(transfer(&act,sizeof act,0))return 0;
-        if(act.abi!=SCRIPT_ABI||act.sequence!=step||!memchr(act.value,0,sizeof act.value))return -1;
+        if(act.document_id!=page.document_id||act.abi!=SCRIPT_ABI||act.sequence!=step||!memchr(act.value,0,sizeof act.value))return -1;
         if(clock_gettime(CLOCK_MONOTONIC,&start))return -1;
         if(act.sources>SOURCE_ALL||media_set_flags(c,(int)act.sources))return -1;
         if(act.event==SCRIPT_SOURCES){

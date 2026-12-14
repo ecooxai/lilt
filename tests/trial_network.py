@@ -1,0 +1,126 @@
+#!/usr/bin/python3
+"""Test-only synthetic HTTP: bind two fresh loopback ports and no other interfaces."""
+from contextlib import ExitStack
+from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+from threading import Thread
+import base64,hashlib,os,subprocess,tempfile,time,ssl
+from pathlib import Path
+
+POLICY="default-src 'none'; script-src 'self'; object-src 'none'; base-uri 'none'"
+START=b'document.title="accepted";'
+BASE=b'<title>initial</title><body onload="document.title=\'ignored\'">'
+GOOD='<script src="/code.js"></script>'
+def sri(kind,content):
+    digest=hashlib.new(kind,content).digest()
+    return kind+"-"+base64.b64encode(digest).decode()
+def signed(*tokens):
+    return '<script integrity="'+" ".join(tokens)+'" src="/code.js"></script>'
+def form(n,other):
+    header=POLICY
+    code=GOOD
+    mime="text/html"
+    if n=="classics":
+        code='<script defer src="/last.js"></script><script src="/first.js"></script><script src="/second.js"></script>'
+    if n=="external":code=f'<script src="{other}/foreign.js"></script>'
+    if n=="redirect":code='<script src="/redirect.js"></script>'
+    if n=="outside":code='<script src="/outside.js"></script>'
+    if n=="mislabelled":code='<script src="/wrong.js"></script>'
+    if n=="not-found":code='<script src="/missing.js"></script>'
+    if n=="missing-header":header=None
+    if n=="no-script":header="default-src 'self'; script-src 'none'"
+    if n=="no-elements":header="script-src 'self'; script-src-elem 'none'"
+    if n=="unknown-policy":header="sandbox; script-src 'self'"
+    if n=="meta-restricted":code="""<meta http-equiv="Content-Security-Policy" content="script-src 'none'">"""+GOOD
+    if n=="unsupported-base":code=f'<base href="{other}/">'+GOOD
+    if n=="signed":code=signed(sri("sha256",START))
+    if n=="invalid-hash":code=signed(sri("sha256",b"not this text"))
+    if n=="multiple-hashes":code=signed(sri("sha256",b"old"),sri("sha512",START))
+    if n=="strongest":code=signed(sri("sha256",START),sri("sha512",b"new"))
+    if n=="inline":code='<script>document.title="not allowed"</script>'
+    if n=="nonclassic":code='<script type="module" src="/other.js"></script><script async src="/other.js"></script>'
+    if n in ("denied-media","fresh-a","fresh-b","same"):code=f'<script src="/{n}.js"></script>'
+    if n=="wrong-document":mime="application/xhtml+xml"
+    return BASE+code.encode()+b"</body>",mime,header
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self,*args):pass
+    def do_GET(self):
+        self.server.requests.append(self.path)
+        status=200;mime="text/javascript";header=None;where=None
+        name=self.path[1:]
+        host=f"{self.server.scheme}://127.0.0.1:{self.server.server_port}"
+        other=f"{self.server.scheme}://127.0.0.1:{self.server.other}"
+        code={"first.js":b'document.title="first";',
+              "second.js":b'document.title+=":second";',
+              "last.js":b'document.title+=":last";',
+              "fresh-a.js":b'globalThis.privateFixture=42;document.title="sets global";',
+              "fresh-b.js":b'document.title=typeof globalThis.privateFixture;',
+              "same.js":('if(window.origin==="'+host+'")document.title="correct origin";').encode(),
+              "denied-media.js":b'navigator.mediaDevices.getUserMedia({video:true}).catch(e=>document.title=e.name);'}
+        if name in code:body=code[name]
+        elif name in ("redirect.js","outside.js"):
+            status=302;body=b"";where="/code.js" if name=="redirect.js" else other+"/redirected.js"
+        elif name=="missing.js":status=404;body=START
+        elif name=="wrong.js":body=START;mime="text/plain"
+        elif name.endswith(".js"):body=START
+        else:body,mime,header=form(name,other)
+        self.send_response(status)
+        self.send_header("Content-Length",str(len(body)))
+        self.send_header("Content-Type",mime+"; charset=utf-8")
+        self.send_header("X-Content-Type-Options","nosniff")
+        if header:self.send_header("Content-Security-Policy",header)
+        if where:self.send_header("Location",where)
+        self.end_headers();self.wfile.write(body)
+
+def test_context(path):
+    def openssl(*cmd):
+        subprocess.run(["openssl",*cmd],cwd=path,check=True,timeout=10,
+                       stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+    openssl("req","-x509","-newkey","ec","-pkeyopt","ec_paramgen_curve:P-256","-nodes",
+            "-days","1","-subj","/CN=Lilt isolated test CA","-keyout","root.key","-out","root.pem",
+            "-addext","basicConstraints=critical,CA:TRUE","-addext","keyUsage=critical,keyCertSign")
+    openssl("req","-new","-newkey","ec","-pkeyopt","ec_paramgen_curve:P-256","-nodes",
+            "-subj","/CN=Lilt loopback QA","-keyout","host.key","-out","host.req")
+    (path/"leaf.cfg").write_text("basicConstraints=critical,CA:FALSE\n"
+             "subjectAltName=IP:127.0.0.1\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=serverAuth\n")
+    openssl("x509","-req","-in","host.req","-CA","root.pem","-CAkey","root.key",
+            "-CAcreateserial","-days","1","-extfile","leaf.cfg","-out","host.pem")
+    context=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(path/"host.pem",path/"host.key")
+    return context
+
+def exercise(scheme):
+    with ExitStack() as stack:
+        work=Path(stack.enter_context(tempfile.TemporaryDirectory(dir="tmp"))).resolve()
+        tls=test_context(work) if scheme=="https" else None
+        a,b=[stack.enter_context(ThreadingHTTPServer(("127.0.0.1",0),Handler)) for _ in range(2)]
+        for primary,secondary in ((a,b),(b,a)):
+            primary.scheme=scheme;primary.requests=[];primary.other=secondary.server_port
+            if tls:primary.socket=tls.wrap_socket(primary.socket,server_side=True)
+            Thread(target=primary.serve_forever,args=(.05,),daemon=True).start()
+            stack.callback(primary.shutdown)
+        env={**os.environ,"no_proxy":"127.0.0.1","NO_PROXY":"127.0.0.1","NO_AT_BRIDGE":"1"}
+        # Even an explicit file-script flag does not activate the real CLI
+        # on a network document that a test-only loader would accept.
+        result=subprocess.run(["./build/lilt","--enable-local-scripts","--dump","--screenshot",
+            str(work/"page.png"),f"{scheme}://127.0.0.1:{a.server_port}/valid"],
+            text=True,timeout=8,env=env,capture_output=True)
+        if tls:
+            assert result.returncode!=0 and not a.requests and not b.requests
+        else:
+            assert result.returncode==0 and 'title="initial"' in result.stdout and 'scripts=0' in result.stdout
+            assert a.requests==["/valid"] and not b.requests
+        for primary,secondary in ((a,b),(b,a)):
+            before=len(secondary.requests)
+            cmd=["./build/trial-loader",str(primary.server_port)]
+            if tls:cmd.append(str(work/"root.pem"))
+            subprocess.run(cmd,env=env,timeout=18,check=True)
+            assert len(secondary.requests)==before,"cross-origin server received a request"
+            assert "/other.js" not in primary.requests
+            assert primary.requests.count("/code.js")==6,primary.requests
+            assert primary.requests.count("/redirect.js")==1 and primary.requests.count("/outside.js")==1
+
+start=time.monotonic()
+exercise("http")
+exercise("https")
+print(f"96 isolated trial documents + production HTTP and TLS negative controls passed in {time.monotonic()-start:.3f}s")

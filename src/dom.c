@@ -127,6 +127,7 @@ static char *raw_text(const char *start,const char *end,gboolean xml){
 }
 static Document *parse_mode(const char *url,const char *source,size_t size,gboolean xml){
     Document *d=g_new0(Document,1);
+    origin_init(&d->origin,url);
     d->nodes=g_ptr_array_new_with_free_func(drop_node);
     d->rules=g_ptr_array_new_with_free_func(drop_rule);
     d->controls=g_ptr_array_new();

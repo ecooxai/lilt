@@ -1,6 +1,7 @@
 #ifndef LILT_H
 #define LILT_H
 #include <gtk/gtk.h>
+#include "origin.h"
 
 #define LILT_VERSION "0.1.0"
 #define LILT_MAX_BODY (4u * 1024u * 1024u)
@@ -16,7 +17,7 @@ typedef struct Document Document;
 typedef struct ScriptSession ScriptSession;
 typedef enum { FLEX_AUTO,FLEX_START,FLEX_END,FLEX_CENTER,FLEX_STRETCH,FLEX_BETWEEN,FLEX_AROUND,FLEX_EVEN } FlexAlign;
 typedef struct {
-    char *url, *mime, *refresh;
+    char *url, *mime, *refresh, *csp;
     GBytes *body;
     long status;
 } Response;
@@ -80,6 +81,7 @@ static inline Node *box_child(Node *parent,Node *after){
 typedef struct { char *selector,*body,*media; unsigned priority,order,pseudo,layer; Node *owner; gboolean enabled,expired; } Rule;
 typedef struct { double x,y,w,h; const char *href; } Link;
 struct Document {
+    LiltOrigin origin;
     ScriptSession *session;
     gboolean action_limit;
     guint synthetic_sources;

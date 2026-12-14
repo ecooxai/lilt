@@ -21,7 +21,6 @@ typedef struct {
     Recorder *recording;
 #ifdef LILT_MEDIA
     GtkWidget *virtual_badge;
-    guint64 next_doc;
 #endif
     gboolean alive;
     int opening;
@@ -240,7 +239,7 @@ static void finish_job(GObject *src,GAsyncResult *res,gpointer data){
         if(ok&&j->doc){
             t->doc=j->doc;j->doc=NULL;
 #ifdef LILT_MEDIA
-            t->doc_id=++t->app->next_doc;
+            t->doc_id=t->doc->origin.document_id;
 #endif
             g_free(t->url);t->url=g_strdup(t->doc->url);
             t->message=g_strdup_printf("%s%d  ·  %u nodes  ·  %d images%s",

@@ -41,30 +41,21 @@ char *navigation_url(const char *base,const char *uri){
 }
 void free_response(Response *r){
     if(!r)return;
-    g_free(r->url);g_free(r->mime);g_free(r->refresh);g_clear_pointer(&r->body,g_bytes_unref);g_free(r);
+    g_free(r->url);g_free(r->mime);g_free(r->refresh);g_free(r->csp);g_clear_pointer(&r->body,g_bytes_unref);g_free(r);
 }
 static GBytes *read_bounded(GInputStream *stream,gsize limit,GCancellable *c,GError **err){
     GByteArray *b=g_byte_array_sized_new(8192);
     guint8 buf[16384];gssize n;
     while((n=g_input_stream_read(stream,buf,sizeof buf,c,err))>0){
         if(b->len+(gsize)n>limit){
-            g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_NO_SPACE,limit==LILT_MAX_BODY?"Document exceeds the 4 MiB limit":"Clip exceeds the 16 MiB limit");
+            g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_NO_SPACE,limit==LILT_MAX_BODY?"Document exceeds the 4 MiB limit":
+                limit==16u*1024u*1024u?"Clip exceeds the 16 MiB limit":"Resource exceeds its byte budget");
             g_byte_array_unref(b);return NULL;
         }
         g_byte_array_append(b,buf,(guint)n);
     }
     if(n<0){g_byte_array_unref(b);return NULL;}
     return g_byte_array_free_to_bytes(b);
-}
-gboolean same_origin(const char *a,const char *b){
-    GUri *x=g_uri_parse(a,G_URI_FLAGS_SCHEME_NORMALIZE|G_URI_FLAGS_ENCODED,NULL);
-    GUri *y=g_uri_parse(b,G_URI_FLAGS_SCHEME_NORMALIZE|G_URI_FLAGS_ENCODED,NULL);
-    gboolean ok=x&&y && g_uri_get_host(x) && g_uri_get_host(y) &&
-        !g_ascii_strcasecmp(g_uri_get_scheme(x),g_uri_get_scheme(y)) &&
-        !g_ascii_strcasecmp(g_uri_get_host(x),g_uri_get_host(y)) && g_uri_get_port(x)==g_uri_get_port(y);
-    if(x)g_uri_unref(x);
-    if(y)g_uri_unref(y);
-    return ok;
 }
 gboolean safe_child(const char *base,const char *url){
     if(web(base))return web(url)&&same_origin(base,url);
@@ -81,6 +72,10 @@ gboolean safe_child(const char *base,const char *url){
     return ok;
 }
 static Response *request(const char *uri,const char *resource_owner,gsize limit,SoupSession *session,GCancellable *c,GError **err){
+    if(resource_owner&&!safe_child(resource_owner,uri)){
+        g_set_error_literal(err,G_IO_ERROR,G_IO_ERROR_PERMISSION_DENIED,"Resource outside its document origin");
+        return NULL;
+    }
     Response *r=g_new0(Response,1);r->url=g_strdup(uri);r->status=200;
     if(!strcmp(uri,"about:home")||!strcmp(uri,"about:blank")){
         const char *p=!strcmp(uri,"about:home")?start_page:"<body></body>";
@@ -129,6 +124,8 @@ static Response *request(const char *uri,const char *resource_owner,gsize limit,
         }
         const char *mime=soup_message_headers_get_content_type(headers,NULL);
         r->mime=g_strdup(mime?mime:"text/plain");
+        const char *policy=soup_message_headers_get_list(headers,"Content-Security-Policy");
+        if(policy)r->csp=g_strdup(strlen(policy)<=4096?policy:"unsupported");
         const char *refresh=soup_message_headers_get_one(headers,"Refresh");
         if(!resource_owner&&refresh&&strlen(refresh)<=LILT_MAX_URI)r->refresh=g_strdup(refresh);
         r->body=read_bounded(is,limit,c,err);g_object_unref(is);g_object_unref(msg);
@@ -192,7 +189,9 @@ void load_resources(Document *doc,GCancellable *c){
         const char *rel=attr(n,sheet?"href":video?"poster":"src");
         if(!*rel)continue;
         char *url=resolve_url(doc->base,rel);
-        if(!url||!safe_child(doc->url,url)){g_free(url);continue;}
+        if(!url||!(web(doc->url)?origin_allows(&doc->origin,url):safe_child(doc->url,url))){
+            g_free(url);continue;
+        }
         count++;
         Response *r=request(url,doc->url,LILT_MAX_BODY,session,c,NULL);g_free(url);
         if(!r)continue;
