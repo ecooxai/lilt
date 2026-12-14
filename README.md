@@ -206,6 +206,18 @@ licensing depends on the installed build and codecs. Check package licenses
 before distribution. SDL2 (zlib license) is dynamically loaded for optional sound. This project's production source is C only; the Python,
 Node and shell files are external testing, fixture and build tools.
 
+### Network and website milestones
+
+The [network roadmap](docs/REMOTE_JS_GATES.md) prioritizes shared browser
+capabilities for YouTube, ChatGPT, Google, TikTok and X, in that order.
+These are **pending interactions**, not claims of support. The normal app
+does not run remote JavaScript. Its [URL comparison](tools/wpt-origin/README.md)
+covers selected normalized origin and serialized HTTP(S) URL values; this
+is distinct from website compatibility. Private test-only builds can run
+classic scripts and short same-origin fetch trials against two synthetic
+loopback origins. The worker never controls network sockets, and these
+fixtures install neither a system certificate nor a public listener.
+
 ## Verification
 
     mkdir -p tmp

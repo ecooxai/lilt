@@ -484,6 +484,28 @@
       "pacific": "2026-12-14 03:39:45 PST",
       "elapsed_seconds": 9458,
       "elapsed": "02:37:38"
+    },
+    {
+      "commit": "8edd2eabcf744340fe89e2f06f99e7ba946151b0",
+      "score": 35,
+      "title": "Origin-bound program loader trial",
+      "proof": "22 native checks, 79 script checks. Two synthetic HTTP and HTTPS loopback origins; 96 trial documents plus production controls. Same-origin classic script order, redirects, CSP subset, MIME, integrity and trust validation. No live remote scripts. Build 2.454 s, smoke 55.343 s, 53.5% mean CPU, 221.7 MiB sampled peak PSS, 29.95 MiB writes, +0.97 MiB artifacts, no alerts.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 11:46:54 UTC",
+      "pacific": "2026-12-14 03:46:54 PST",
+      "elapsed_seconds": 9887,
+      "elapsed": "02:44:47"
+    },
+    {
+      "commit": "872ea7b39ff48c1a600bfde20d483a95399b1a26",
+      "score": 36,
+      "title": "URL serialization and isolated fetch trial",
+      "proof": "Selected WPT URL vectors: C href 47→70/70; origin unchanged at 70/70, as in Chrome. Same-origin synthetic fetch and actual HTTP request spelling, including fragmented inputs, tested with 144 scripted HTTP/TLS documents, two production controls and 80 script checks. Public preview remains script-free. Gate build 1.963 s, smoke 54.335 s, 28.64 CPU s, 221.8 MiB sampled peak PSS, 31.23 MiB writes, +0.99 MiB project files and no alerts.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 11:55:34 UTC",
+      "pacific": "2026-12-14 03:55:34 PST",
+      "elapsed_seconds": 10407,
+      "elapsed": "02:53:27"
     }
   ],
   "visuals": [

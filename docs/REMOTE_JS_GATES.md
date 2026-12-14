@@ -46,20 +46,46 @@ for these checks. Keep the ordinary :100 preview script-free during development.
    flags, or substitute a scraped or alternate player for the requested site.
    Stop at sign-in or service challenges. Ordinary preview defaults stay separate.
 
-## Real-site milestones (still pending)
+## Implemented foundations, not a production grant
+
+* **8edd2ea:** each document has a new generation and an immutable HTTP(S)
+  tuple or opaque local origin. Policy and integrity checks are exercised
+  on two transient loopback origins under HTTP and HTTPS. A test-only TLS
+  trust anchor is attached to a private session only after confirming the
+  normal trust store rejects the temporary certificate. No global changes.
+* **872ea7b:** 144 synthetic single-page trials and two production negative
+  controls. In this separate test build, external classic scripts may issue
+  at most eight credential-free same-origin GETs after policy checks. Only
+  small JSON or text responses are available, with a 16 KiB limit per reply.
+  The worker has no socket access and the parent checks every request and
+  redirect. Public GUI/CLI do not contain this test service. A matching
+  URL corpus and raw HTTP echo verify path/query spelling, not all WHATWG
+  URL behavior. This is not yet CORS, general CSP, modules, response streams,
+  a browser fetch implementation or cross-realm isolation certification.
+* **Next:** advance reusable URL and form-data interfaces, media elements,
+  binary buffers, task execution and policy-enforced resource loaders using
+  controlled fixtures. Keep WPT and visual regressions in the same work
+  cycle. Complete independent containment and permission reviews before any
+  real remote script trial. Never patch around a site's requirements.
+
+## Real-site milestones (priority order, all pending)
 
 - **YouTube:** in addition to the above, working script loading, media element and
   event APIs, buffering, independent demux/decode, synchronized audio and video,
   seek, and streaming/MSE where used. Start with an ordinary public, non-DRM
   video. The same real player must show visible advancing frames and playhead.
-- **Google:** the browser must receive real results after a user-visible query
-  entered and submitted on Google, not merely display an HTTP response,
-  re-enable prompt or intermediary page.
 - **ChatGPT:** only public guest use if offered. Verify a harmless synthetic
   message and a genuine response in the same thread. If a sign-in is needed,
   arrange user takeover; do not collect credentials or attempt a workaround.
+- **Google:** the browser must receive real results after a user-visible query
+  entered and submitted on Google, not merely display an HTTP response,
+  re-enable prompt or intermediary page.
+- **TikTok:** normal public feed interaction and actual media playback
+  after the preceding milestones. Stop at access or login requirements.
+- **X:** ordinary public content and navigation without borrowing any
+  session. Account-required actions are not part of this test.
 
-For each first success, preserve three distinct safe **application-window**
+For each first YouTube, ChatGPT and Google success, preserve three distinct safe **application-window**
 frames, exact UTC/Pacific timestamps, elapsed from the original request, commit,
 conditions, and verification in evidence/firsts.json. Exclude sensitive content,
 other windows and credentials. See evidence/index.md.

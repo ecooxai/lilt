@@ -199,15 +199,31 @@ The user's daily browser target is at least 99/100 relative to Chromium at
   table width regression without losing any other flex matches: 52 matching,
   45 failing, 3 uniform on the 100-example screen. Other samples unchanged.
 
+- 8edd2ea 35/100: normalized HTTP(S) or opaque per-document origins with
+  worker generation checking. Test-only loader for two synthetic loopback
+  origins: 96 HTTP/TLS trials plus production controls. 22 C and 79 script
+  checks. Build 2.454 s, smoke 55.343 s, 221.7 MiB sampled PSS, 29.95 MiB
+  writes, +0.97 MiB artifact growth; no alerts.
+- 872ea7b 36/100: browser URL normalization and on-wire path/query spelling;
+  all 70 selected WPT origins and 70 hrefs now match expectations (previously
+  47 hrefs). See tools/wpt-origin. Test-only credential-free fetch broker,
+  synthetic script loading, 144 HTTP/TLS documents and two production controls.
+  80 script checks; selected rendering and DOM counts unchanged. Incremental
+  gate build 1.963 s, smoke 54.335 s, 28.64 CPU s, 221.8 MiB peak sampled
+  PSS, 31.23 MiB writes, +0.99 MiB project files. Zero flags. Preview refreshed
+  on :100 with three static site titles and zero scripts.
+
 ## Next priorities
 
-1. Establish immutable per-document origins, clear on navigation, then an
-   explicitly bounded network fixture broker. See docs/REMOTE_JS_GATES.md.
-   The shared preview must never use a fixture or script flag.
-2. Verify before expanding selected WPT/Blink samples. Compare real performance
-   only after equivalent content and process lifecycles are established.
-3. Maintain local input revocation tests. Never enable real input or file
-   sharing in automated tests. Keep network media separate from local clips.
-4. Run native macOS when connected and repeat Linux on every change. Android
-   and daily-site workflows remain open. Do not mistake HTTP status or basic
-   static equality for YouTube, security or standards parity.
+1. Prioritize reusable browser capabilities that enable real YouTube playback,
+   then ChatGPT exchange, Google search, TikTok, and X in that order. Track
+   WPT along the way. See docs/REMOTE_JS_GATES.md; static titles are not
+   interactivity. No scraping, bypassing access gates, or credential import.
+2. Add URLSearchParams and URL bindings to the isolated C worker and evaluate
+   with upstream tests. Continue towards app-facing media APIs and bounded
+   Media Source buffers, before enabling network media.
+3. Extend networking and script policy coverage with isolated tests. No
+   public remote script flag. Maintain input revocation and resource checks.
+4. Preserve originals and three separate safe Lilt captures for each verified
+   real workflow. Mac runtime still offline, Android unverified. Continue on
+   WTDLA with Linux :100 preview, all interaction tests in private displays.
