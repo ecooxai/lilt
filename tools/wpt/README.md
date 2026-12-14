@@ -75,3 +75,29 @@ a memory metric accounting for sharing.
   rasterization and some layout, e.g. blockquote indentation. This is **not**
   pixel parity with Chrome. Each engine matched its own reference.
 
+
+### Independent Chromium Blink cohort
+
+Use `LILT_TEST_SUITE=blink` before either file-mode command to switch
+from WPT to 16 Chromium-specific static fast/ test and -expected.html
+pairs (upstream revision a24da0874d7908cf5c45098960b407fb94e9f308).
+The set is a fixed small selection from successfully downloaded static
+pairs, not a random sample or a full Blink run; some candidate downloads
+were unavailable/rate-limited before the set was fixed.
+The Blink results and WPT results must **not** be combined.
+
+Chrome 156 matched 16/16 (6.299 s). Lilt binary af82c20… matched
+4/16 nonblank pairs (3.520 s); three of the 16 involved uniform output
+and are counted against it. One of the uniform pairs had zero pixel
+difference because both were blank; it is **not** a pass. Cross-engine
+visual review showed incorrect line stacking in
+inline-block-tricky-baselines and an overly wide outline in
+outline-small-visual-overflow despite same-engine equality. Only
+display-no-show-hide and font-family-initial looked plausible after
+manual review; default styling may itself obscure unsupported properties.
+Two visually plausible pairs out of 16 is **not** proof of CSS support.
+
+Set `LILT_JOBS=30` for concurrent **correctness only** runs of Lilt in
+file mode. It defaults to one worker, capped at 30, CPU affinity and
+detected quota. Chrome intentionally uses only one private profile and
+job. Run performance measurements separately.

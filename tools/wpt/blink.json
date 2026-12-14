@@ -1,0 +1,103 @@
+{
+  "revision": "a24da0874d7908cf5c45098960b407fb94e9f308",
+  "pairs": [
+    [
+      "third_party/blink/web_tests/fast/backgrounds/background-position-repeat-rendering-2.html",
+      "third_party/blink/web_tests/fast/backgrounds/background-position-repeat-rendering-2-expected.html"
+    ],
+    [
+      "third_party/blink/web_tests/fast/backgrounds/background-position-repeat-rendering.html",
+      "third_party/blink/web_tests/fast/backgrounds/background-position-repeat-rendering-expected.html"
+    ],
+    [
+      "third_party/blink/web_tests/fast/backgrounds/background-repeat-space-zero-tile-size.html",
+      "third_party/blink/web_tests/fast/backgrounds/background-repeat-space-zero-tile-size-expected.html"
+    ],
+    [
+      "third_party/blink/web_tests/fast/block/inline-block-vertical-align-with-trailing-space.html",
+      "third_party/blink/web_tests/fast/block/inline-block-vertical-align-with-trailing-space-expected.html"
+    ],
+    [
+      "third_party/blink/web_tests/fast/css/center-align-absolute-position-inline-block.html",
+      "third_party/blink/web_tests/fast/css/center-align-absolute-position-inline-block-expected.html"
+    ],
+    [
+      "third_party/blink/web_tests/fast/css/center-align-absolute-position.html",
+      "third_party/blink/web_tests/fast/css/center-align-absolute-position-expected.html"
+    ],
+    [
+      "third_party/blink/web_tests/fast/css/display-no-show-hide.html",
+      "third_party/blink/web_tests/fast/css/display-no-show-hide-expected.html"
+    ],
+    [
+      "third_party/blink/web_tests/fast/css/font-face-fallback.html",
+      "third_party/blink/web_tests/fast/css/font-face-fallback-expected.html"
+    ],
+    [
+      "third_party/blink/web_tests/fast/css/font-family-initial.html",
+      "third_party/blink/web_tests/fast/css/font-family-initial-expected.html"
+    ],
+    [
+      "third_party/blink/web_tests/fast/css/inline-block-small-height-baseline.html",
+      "third_party/blink/web_tests/fast/css/inline-block-small-height-baseline-expected.html"
+    ],
+    [
+      "third_party/blink/web_tests/fast/css/inline-block-tricky-baselines.html",
+      "third_party/blink/web_tests/fast/css/inline-block-tricky-baselines-expected.html"
+    ],
+    [
+      "third_party/blink/web_tests/fast/css/margin-collapse-013-reduction.html",
+      "third_party/blink/web_tests/fast/css/margin-collapse-013-reduction-expected.html"
+    ],
+    [
+      "third_party/blink/web_tests/fast/css/margin-collapse-top-margin-clearance-with-sibling.html",
+      "third_party/blink/web_tests/fast/css/margin-collapse-top-margin-clearance-with-sibling-expected.html"
+    ],
+    [
+      "third_party/blink/web_tests/fast/css/margin-collapse-top-margin-clearance.html",
+      "third_party/blink/web_tests/fast/css/margin-collapse-top-margin-clearance-expected.html"
+    ],
+    [
+      "third_party/blink/web_tests/fast/css/outline-small-visual-overflow.html",
+      "third_party/blink/web_tests/fast/css/outline-small-visual-overflow-expected.html"
+    ],
+    [
+      "third_party/blink/web_tests/fast/css/relative-positioned-block-with-inline-parent.html",
+      "third_party/blink/web_tests/fast/css/relative-positioned-block-with-inline-parent-expected.html"
+    ]
+  ],
+  "sha256": {
+    "third_party/blink/web_tests/fast/backgrounds/background-position-repeat-rendering-2.html": "fef029f024a467dfaa2f3f80ac028d3f51792d42aed87b0d5bdb11593cd168aa",
+    "third_party/blink/web_tests/fast/backgrounds/background-position-repeat-rendering-2-expected.html": "db04e063966c5e64ec4597aa74939edf86c04614143937efab283bd848b57655",
+    "third_party/blink/web_tests/fast/backgrounds/background-position-repeat-rendering.html": "536efd1f9c56c1364e687c8a1595169ac6cb6a25400b9f75ec783085f6ce2409",
+    "third_party/blink/web_tests/fast/backgrounds/background-position-repeat-rendering-expected.html": "a3fc6f215dd07382447442225f1d89709ec0c84d3bec56e5ce9713a59fe80257",
+    "third_party/blink/web_tests/fast/backgrounds/background-repeat-space-zero-tile-size.html": "d90cd2b5f29a4ccb59276ae0c3af5eecc73a95a8645c057a70b41d7552fa70de",
+    "third_party/blink/web_tests/fast/backgrounds/background-repeat-space-zero-tile-size-expected.html": "5f93c928a67611aaeaf7daaa41806dd561e8d79b2abc8a2f1f81269887157ca3",
+    "third_party/blink/web_tests/fast/block/inline-block-vertical-align-with-trailing-space.html": "aabd9f1bf2baece4552cf317ccc19219a1ea8c7ad709715ac5d8b7b85ec13ea7",
+    "third_party/blink/web_tests/fast/block/inline-block-vertical-align-with-trailing-space-expected.html": "5a70031a0cf55862215891d4d238e336999fa1857883ee117573cfdc2783a74d",
+    "third_party/blink/web_tests/fast/css/center-align-absolute-position-inline-block.html": "49c795e513ac2ed9c63a7bf93a2657da9a086953cdd3598a19fb5f0b2d1ae402",
+    "third_party/blink/web_tests/fast/css/center-align-absolute-position-inline-block-expected.html": "c3762cf1a3fb21149a778eb0388b6a117482153404f23bb28db38d6b98eb6e33",
+    "third_party/blink/web_tests/fast/css/center-align-absolute-position.html": "e60d783814637acfa7a1cc95c98ed97c38a67bcaabe0db6013915f8365729d6a",
+    "third_party/blink/web_tests/fast/css/center-align-absolute-position-expected.html": "c3762cf1a3fb21149a778eb0388b6a117482153404f23bb28db38d6b98eb6e33",
+    "third_party/blink/web_tests/fast/css/display-no-show-hide.html": "031daf4684a5b2a53e1527e8370bc0689f550621898b9a40e35f7c7292a45cb8",
+    "third_party/blink/web_tests/fast/css/display-no-show-hide-expected.html": "bd7bb6e6c8beccc05bbc3606d7e501ec5ea677beeb745c0940612df8240677b7",
+    "third_party/blink/web_tests/fast/css/font-face-fallback.html": "53db5da76fa521b38513af13e0856babd453a077447e3000f081f80c808cd4ca",
+    "third_party/blink/web_tests/fast/css/font-face-fallback-expected.html": "098a7887e5a0eba7411567411c079bed144af98f5e75df57e98441880b80401e",
+    "third_party/blink/web_tests/fast/css/font-family-initial.html": "d99ec154e41d8e98b272489fd2f12d83de9f15ab01fe97337354dc3d5ebbc087",
+    "third_party/blink/web_tests/fast/css/font-family-initial-expected.html": "c85d291abe3e510f5bf632e94c42f0db93fc5930957e99bbeda893bf7906a9bb",
+    "third_party/blink/web_tests/fast/css/inline-block-small-height-baseline.html": "6cd6147f24375e9a58b8ca033c0f52d349c9373add7402df63c73f3df87e1193",
+    "third_party/blink/web_tests/fast/css/inline-block-small-height-baseline-expected.html": "dbe2ca97309cdd380e4960c2bb1e9d1ae6a56de354a3b2d11e20fbc1cd69153f",
+    "third_party/blink/web_tests/fast/css/inline-block-tricky-baselines.html": "a137dcdb9be02a9e3f8d54f1188731acee5d9dc5cbeed1e1a772add5a5b7ef23",
+    "third_party/blink/web_tests/fast/css/inline-block-tricky-baselines-expected.html": "b3d9bdde55c9ee57fb178bfcb921e0b428136153dcff2889a470a04893e033e8",
+    "third_party/blink/web_tests/fast/css/margin-collapse-013-reduction.html": "27f0149dcb22ad31d66ae658df4c8d09778eb41a6926384b78c26fd18de2a6e4",
+    "third_party/blink/web_tests/fast/css/margin-collapse-013-reduction-expected.html": "e4b9c076e7caa79e25daa0633a6cc46ece877150b48937ecdcb04fbfe0f81624",
+    "third_party/blink/web_tests/fast/css/margin-collapse-top-margin-clearance-with-sibling.html": "74c6fbec457dd14911d5fb40f07026ad59a1f7262f9e6105d3595ea1db5e14b7",
+    "third_party/blink/web_tests/fast/css/margin-collapse-top-margin-clearance-with-sibling-expected.html": "eab79dde22ae26fe7d262c1a5cc8d15c9a974e28813b9cc8fdf1af1539218bce",
+    "third_party/blink/web_tests/fast/css/margin-collapse-top-margin-clearance.html": "7bd20845ebd29714b5dbf932648b6ab4302835cff3a2393190ae59cb1f254fe2",
+    "third_party/blink/web_tests/fast/css/margin-collapse-top-margin-clearance-expected.html": "6914064ffab79e37f783163ee61a37607c9cdd5add8caf0f43938589f7aaf623",
+    "third_party/blink/web_tests/fast/css/outline-small-visual-overflow.html": "666b2d1218176ce1d0230eed0602e1ef194317190b4753feae2f1211ac8dd331",
+    "third_party/blink/web_tests/fast/css/outline-small-visual-overflow-expected.html": "910ebcd1cb96b17d954aaa5237947843a7c2b62ec626ad05a367a1643599fa97",
+    "third_party/blink/web_tests/fast/css/relative-positioned-block-with-inline-parent.html": "2d1fa5278ddf3e6a546ab14c735943a9b88ef33c02fa2e3c608bab11002f1792",
+    "third_party/blink/web_tests/fast/css/relative-positioned-block-with-inline-parent-expected.html": "582ce62c7b5bc93a4289045d548ec97a6472d6ba1a7e74d4287239510e656cd4"
+  }
+}
