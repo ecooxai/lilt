@@ -342,6 +342,31 @@ static gboolean gradient(Document *doc,Style *s,char *v){
     s->background_kind=radial?2:1;
     return TRUE;
 }
+static void display_mode(Node *n,const char *v){
+    Style *s=&n->style;
+    if(!strcmp(v,"inherit")&&n->parent){
+        Style *p=&n->parent->style;
+        s->display=p->display;s->contents=p->contents;s->inline_box=p->inline_box;
+        s->table_part=p->table_part;s->flow_root=p->flow_root;return;
+    }
+    int role=TABLE_NONE;
+    if(!strcmp(v,"table")||!strcmp(v,"inline-table"))role=TABLE_BOX;
+    else if(!strcmp(v,"table-column-group"))role=TABLE_COLUMNS;
+    else if(!strcmp(v,"table-column"))role=TABLE_COLUMN;
+    else if(word("table-row-group table-header-group table-footer-group",v))role=TABLE_GROUP;
+    else if(!strcmp(v,"table-row"))role=TABLE_ROW;
+    else if(!strcmp(v,"table-cell"))role=TABLE_CELL;
+    else if(!strcmp(v,"table-caption"))role=TABLE_CAPTION;
+    if(!strcmp(v,"none"))s->display=HIDDEN;
+    else if(word("inline contents initial unset",v))s->display=INLINE;
+    else if(word(v,"list-item"))s->display=LIST;
+    else if(role||word("block flow-root flex grid inline-flex inline-grid inline-block",v))s->display=BLOCK;
+    else return;
+    s->table_part=role;s->contents=!strcmp(v,"contents");
+    s->inline_box=word("inline-block inline-table inline-flex inline-grid",v);
+    s->flow_root=role!=TABLE_NONE||word(v,"flow-root")||s->inline_box||word("flex grid",v);
+}
+#include "font.h"
 static void apply(Document *d,Node *n,char *key,char *v,double ref){
     Style *s=&n->style;
     if(!strcmp(key,"color")){
@@ -369,6 +394,16 @@ static void apply(Document *d,Node *n,char *key,char *v,double ref){
     if(!strcmp(key,"letter-spacing")){
         s->letter_spacing=!strcmp(v,"normal")?0:CLAMP(length(v,s->font,ref,d,s->letter_spacing),-48.,256.);
         return;
+    }
+    if(!strcmp(key,"font")){font_shorthand(d,n,v);return;}
+    if(!strcmp(key,"font-kerning")){s->kerning_off=!strcmp(v,"none");return;}
+    if(!strcmp(key,"font-feature-settings")&&strstr(v,"kern")){
+        s->kerning_off=strstr(v,"off")||strstr(v," 0");return;
+    }
+    if(!strcmp(key,"list-style")||!strcmp(key,"list-style-type")){s->suppress_marker=word(v,"none");return;}
+    if(!strcmp(key,"writing-mode")){
+        s->vertical=word("vertical-rl vertical-lr",v);
+        s->vertical_ltr=!strcmp(v,"vertical-lr");return;
     }
     if(!strcmp(key,"font-variant")||!strcmp(key,"font-variant-caps")){
         if(!strcmp(v,"small-caps"))s->smallcaps=TRUE;
@@ -427,22 +462,19 @@ static void apply(Document *d,Node *n,char *key,char *v,double ref){
         return;
     }
     if(!strcmp(key,"display")){
-        if(!strcmp(v,"none"))s->display=HIDDEN;
-        else if(!strcmp(v,"inline")||!strcmp(v,"contents"))s->display=INLINE;
-        else if(!strcmp(v,"list-item"))s->display=LIST;
-        else if(word("block flow-root flex grid table inline-block",v))s->display=BLOCK;
-        s->inline_box=!strcmp(v,"inline-block");
-        s->flow_root=word("flow-root flex grid table inline-flex inline-grid inline-block",v);
+        display_mode(n,v);
+    }else if(!strcmp(key,"border-collapse")){
+        s->border_collapse=!strcmp(v,"collapse");
     }else if(!strcmp(key,"outline")){
         Style temp={.font=s->font,.color=s->color};
         border(d,&temp,v,-1);s->outline=temp.border[T];s->outline_color=temp.edge[T];
     }else if(!strcmp(key,"float"))s->floated=word("left right",v);
     else if(!strcmp(key,"clear"))s->clear=word("left right both",v);
     else if(!strcmp(key,"visibility"))s->invisible=!strcmp(v,"hidden");
-    else if(!strcmp(key,"overflow")){s->clip_only=!strcmp(v,"clip");s->clip=!strcmp(v,"hidden")||s->clip_only;}
+    else if(!strcmp(key,"overflow")){s->clip_only=!strcmp(v,"clip");s->clip=word("hidden auto scroll clip",v);}
     else if(!strcmp(key,"box-sizing"))s->border_box=!strcmp(v,"border-box");
-    else if(!strcmp(key,"width")||!strcmp(key,"height")){
-        gboolean wide=*key=='w';
+    else if(word("width height inline-size block-size",key)){
+        gboolean wide=*key=='w'||(*key=='i'&&!s->vertical)||(*key=='b'&&s->vertical);
         double basis=wide?ref:(n->parent&&n->parent->style.height>=0?n->parent->style.height:d->viewport_h);
         double size=length(v,s->font,basis,d,-1);
         if(size>=0||!strcmp(v,"auto")){if(wide)s->width=size;else s->height=size;}
@@ -466,28 +498,13 @@ static void apply(Document *d,Node *n,char *key,char *v,double ref){
     else if(!strcmp(key,"max-height"))s->maxheight=length(v,s->font,d->viewport_h,d,LILT_MAX_HEIGHT);
     else if(!strcmp(key,"border-radius"))s->radius=length(v,s->font,ref,d,0);
     else if(!strcmp(key,"font-size")){
-        double sz=length(v,s->font,s->font,d,s->font);
-        if(!strcmp(v,"larger"))sz=s->font*1.2;
-        if(!strcmp(v,"smaller"))sz=s->font/1.2;
-        s->font=CLAMP(sz,0,256);
+        double sz=font_size(d,n,v);if(sz>=0)s->font=MIN(sz,256);
     }else if(!strcmp(key,"font-weight"))s->bold=word("bold bolder 600 700 800 900",v);
     else if(!strcmp(key,"font-style"))s->italic=!strcmp(v,"italic")||!strcmp(v,"oblique");
     else if(!strcmp(key,"line-height")){
-        char *end;double v0=g_ascii_strtod(v,&end);
-        s->line=CLAMP(*end?length(v,s->font,s->font,d,0):isfinite(v0)?v0*s->font:0,0,10000);
+        double line=font_line(d,v,s->font);if(line>=0){s->line=line;s->zero_line=!line&&strcmp(v,"normal");}
     }else if(!strcmp(key,"font-family")){
-        char **families=g_strsplit(v,",",8);
-        GString *names=g_string_new(NULL);
-        for(int k=0;families[k];k++){
-            char *name=g_strstrip(g_strdelimit(families[k],"\"'",' '));
-            if(!strcmp(name,"sans-serif")||!strcmp(name,"system-ui"))name="sans";
-            if(!strcmp(name,"serif")||!strcmp(name,"initial"))name="Liberation Serif";
-            if(!strcmp(name,"inherit")||!*name)continue;
-            if(names->len)g_string_append_c(names,',');
-            g_string_append(names,name);
-        }
-        if(names->len&&names->len<sizeof s->family)g_strlcpy(s->family,names->str,sizeof s->family);
-        g_string_free(names,TRUE);g_strfreev(families);
+        font_family(s,v);
     }else if(!strcmp(key,"text-align"))s->center=!strcmp(v,"center");
     else if(!strcmp(key,"text-decoration"))s->underline=word(v,"underline");
     else if(!strcmp(key,"white-space")){
@@ -495,13 +512,22 @@ static void apply(Document *d,Node *n,char *key,char *v,double ref){
     }else if(!strcmp(key,"margin"))box(d,s,s->margin,v,ref,-1);
     else if(!strcmp(key,"padding"))box(d,s,s->padding,v,ref,-1);
     else if(!strcmp(key,"border"))border(d,s,v,-1);
-    else if(!strcmp(key,"border-width"))box(d,s,s->border,v,ref,-1);
+    else if(!strcmp(key,"border-width")){
+        if(n->parent&&!strcmp(v,"inherit"))memcpy(s->border,n->parent->style.border,sizeof s->border);
+        else box(d,s,s->border,v,ref,-1);
+    }
     else if(!strcmp(key,"border-color")){
         char *cols[4];int count=split(v,cols,4);if(!count)return;
         int idx[]={0,count>1?1:0,count>2?2:0,count>3?3:count>1?1:0};
         for(int i=0;i<4;i++)color(cols[idx[i]],&s->edge[i]);
     }else if(!strcmp(key,"border-style")){
-        for(int i=0;i<4;i++)s->border[i]=!strcmp(v,"none")?0:(s->border[i]?s->border[i]:3);
+        char *tokens[4];int count=split(v,tokens,4);if(!count)return;
+        int at[]={0,count>1?1:0,count>2?2:0,count>3?3:count>1?1:0};
+        for(int i=0;i<4;i++){
+            const char *st=tokens[at[i]];
+            gboolean off=word("none hidden",st)||(!strcmp(st,"inherit")&&n->parent&&!n->parent->style.border[i]);
+            s->border[i]=off?0:(s->border[i]?s->border[i]:3);
+        }
     }else if(g_str_has_prefix(key,"margin-")||g_str_has_prefix(key,"padding-")||g_str_has_prefix(key,"border-")){
         char *p=strchr(key,'-')+1;
         for(int i=0;i<4;i++){
@@ -515,7 +541,7 @@ static void apply(Document *d,Node *n,char *key,char *v,double ref){
                 else if(!strcmp(v,"currentcolor"))s->edge[i]=s->color;
                 else color(v,&s->edge[i]);
             }
-            else if(!strcmp(p+len,"-style"))s->border[i]=!strcmp(v,"none")?0:(s->border[i]?s->border[i]:3);
+            else if(!strcmp(p+len,"-style"))s->border[i]=word("none hidden",v)?0:(s->border[i]?s->border[i]:3);
             break;
         }
     }
@@ -626,7 +652,8 @@ static void defaults(Document *d,Node *n,double ref){
         s->color=p->color;s->font=p->font;s->line=p->line;s->bold=p->bold;s->italic=p->italic;s->underline=p->underline;
         s->center=p->center;s->pre=p->pre;s->nowrap=p->nowrap;s->invisible=p->invisible;
         s->smallcaps=p->smallcaps;s->indent=p->indent;s->letter_spacing=p->letter_spacing;
-        s->transform_text=p->transform_text;
+        s->transform_text=p->transform_text;s->kerning_off=p->kerning_off;s->zero_line=p->zero_line;
+        s->vertical=p->vertical;s->vertical_ltr=p->vertical_ltr;s->suppress_marker=p->suppress_marker;
         memcpy(s->family,p->family,sizeof s->family);
     }
     if(n->text)return;
@@ -634,11 +661,17 @@ static void defaults(Document *d,Node *n,double ref){
     if(word("#document html body address section article aside blockquote div dl dd dt fieldset figure figcaption footer form header main nav ol p pre table tr ul summary details h1 h2 h3 h4 h5 h6 center",n->name))s->display=BLOCK;
     if(word("script style title meta link head template source track base object embed iframe svg canvas",n->name))s->display=HIDDEN;
     if(tag(n,"table")){
+        display_mode(n,"table");
         double gap=length(attr(n,"cellspacing"),s->font,ref,d,2);
         s->spacing_x=s->spacing_y=MAX(gap,0);
     }
+    if(tag(n,"tr"))display_mode(n,"table-row");
+    if(tag(n,"thead")||tag(n,"tbody")||tag(n,"tfoot"))display_mode(n,"table-row-group");
+    if(tag(n,"col"))display_mode(n,"table-column");
+    if(tag(n,"colgroup"))display_mode(n,"table-column-group");
+    if(tag(n,"caption"))display_mode(n,"table-caption");
     if(tag(n,"td")||tag(n,"th")){
-        s->display=BLOCK;
+        display_mode(n,"table-cell");
         Node *ancestor=n->parent;while(ancestor&&!tag(ancestor,"table"))ancestor=ancestor->parent;
         double pad=length(attr(ancestor,"cellpadding"),s->font,ref,d,1);fill(s->padding,MAX(pad,0));
     }
@@ -740,6 +773,8 @@ static void make_content(Document *d,Node *host,guint index,double ref){
     }else s->display=HIDDEN;
     g_string_free(buf,TRUE);g_free(literal);
 }
+#include "table.h"
+#include "text.h"
 void compute_styles(Document *d,int width,int height){
     d->pseudo_count=0;d->generated_bytes=0;
     d->viewport_w=width;d->viewport_h=height;d->work=0;
@@ -778,6 +813,19 @@ void compute_styles(Document *d,int width,int height){
             }
         }
         if(d->work>=3000000)d->truncated=TRUE;
+        s->measure_text=(n->parent&&n->parent->style.measure_text)||s->table_part==TABLE_BOX||s->inline_box||s->floated;
+        s->inline_ink=s->display==INLINE&&(n->own_color||(n->parent&&n->parent->style.inline_ink));
+        if(s->contents){
+            s->position=STATIC_BOX;s->floated=s->clip=s->clear=FALSE;s->bg.alpha=0;s->background_kind=0;
+            s->width=-1;s->height=-1;s->minwidth=0;s->maxwidth=50000;
+            fill(s->margin,0);fill(s->padding,0);fill(s->border,0);
+        }
+        if(s->table_part==TABLE_COLUMN||s->table_part==TABLE_COLUMNS||
+           s->table_part==TABLE_ROW||s->table_part==TABLE_GROUP){
+            fill(s->margin,0);fill(s->padding,0);
+        }
+        if(s->table_part==TABLE_CELL)fill(s->margin,0);
+        if(s->table_part==TABLE_BOX&&s->border_collapse)s->spacing_x=s->spacing_y=0;
         if((s->position>=ABSOLUTE_BOX||s->floated)&&s->display==INLINE)s->display=BLOCK;
         double edge=s->padding[L]+s->padding[R]+s->border[L]+s->border[R];
         double w=s->width<0?ref-s->margin[L]-s->margin[R]-edge:s->width;
@@ -786,6 +834,9 @@ void compute_styles(Document *d,int width,int height){
         n->w=CLAMP(w,0,50000);
         for(guint k=0;k<G_N_ELEMENTS(n->pseudo);k++)if(n->pseudo[k])make_content(d,n,k,n->w);
     }
+    /* Shape only shrink-to-fit runs, with a per-layout cap on font work. */
+    PangoLayout *measurement=NULL;
+    size_t measured_runs=0,measured_bytes=0;
     /* Determine preferred sizes bottom-up for shrink-to-fit boxes and tables. */
     for(guint i=d->nodes->len;i>0;i--){
         Node *n=g_ptr_array_index(d->nodes,i-1);Style *s=&n->style;
@@ -793,24 +844,58 @@ void compute_styles(Document *d,int width,int height){
         double inner=0;
         if(n->text){
             const char *p=skip(n->text);
-            if(*p)inner=MIN(50000,(double)g_utf8_strlen(p,-1)*s->font*.53);
+            if(*p&&s->measure_text&&measured_runs<512&&(measured_bytes+=strlen(p))<=65536){
+                ++measured_runs;
+                if(!measurement){
+                    PangoContext *ctx=pango_font_map_create_context(pango_cairo_font_map_get_default());
+                    measurement=pango_layout_new(ctx);g_object_unref(ctx);
+                }
+                PangoFontDescription *font=layout_font(s);
+                pango_layout_set_font_description(measurement,font);
+                pango_font_description_free(font);
+                PangoAttrList *attrs=pango_attr_list_new();
+                if(s->kerning_off)pango_attr_list_insert(attrs,pango_attr_font_features_new("kern=0"));
+                if(s->letter_spacing)pango_attr_list_insert(attrs,pango_attr_letter_spacing_new((int)round(s->letter_spacing*PANGO_SCALE)));
+                pango_layout_set_attributes(measurement,attrs);
+                pango_attr_list_unref(attrs);
+                char *value=transformed(p,s,TRUE);
+                pango_layout_set_text(measurement,value?value:p,-1);g_free(value);
+                int pixels=0;pango_layout_get_pixel_size(measurement,&pixels,NULL);
+                inner=MIN(50000,pixels);
+            }else if(*p)inner=MIN(50000,(double)g_utf8_strlen(p,-1)*s->font*.53);
         }
-        gboolean row=tag(n,"tr"),table=tag(n,"table");
+        gboolean row=s->table_part==TABLE_ROW,table=s->table_part==TABLE_BOX;
         if(table){
             s->padding[T]+=s->spacing_y;s->padding[B]+=s->spacing_y;
             s->padding[L]+=s->spacing_x;s->padding[R]+=s->spacing_x;
         }
         int cells=0;
+        double line=0,extent=0,band=0,inline_preferred=s->display==INLINE?0:s->indent;
+        gboolean seen_inline=FALSE;
+        double cross=s->height>=0?s->height:(n->parent?n->parent->style.height:-1);
         for(Node *k=n->first;k;k=k->next){
             if(k->style.position>=ABSOLUTE_BOX)continue;
-            if(row&&(tag(k,"td")||tag(k,"th"))){
+            if(k->style.display==HIDDEN)continue;
+            if(s->vertical&&k->style.inline_box){
+                double h=MAX(0,k->style.height)+k->style.margin[T]+k->style.margin[B];
+                if(cross>0&&line>0&&line+h>cross){extent+=band;line=band=0;}
+                band=MAX(band,k->intrinsic);line+=h;inner=MAX(inner,extent+band);
+            }else if(row&&k->style.contents)inner+=k->intrinsic;
+            else if(row&&k->style.table_part==TABLE_CELL){
                 if(cells++&&n->parent)inner+=n->parent->style.spacing_x;
                 inner+=k->intrinsic;
-            }else inner=MAX(inner,k->intrinsic);
+            }else if(s->measure_text&&(k->style.display==INLINE||k->style.inline_box)){
+                if(k->text&&s->pre&&strchr(k->text,'\n'))inline_preferred=0;
+                if(k->style.inline_box&&seen_inline)inner=MAX(inner,k->intrinsic);
+                if(k->style.inline_box||k->intrinsic>0)seen_inline=TRUE;
+                inline_preferred+=k->intrinsic;inner=MAX(inner,inline_preferred);
+            }else{inline_preferred=0;inner=MAX(inner,k->intrinsic);}
         }
-        if(s->width<0&&(table||row||tag(n,"td")||tag(n,"th")||s->position>=ABSOLUTE_BOX||s->inline_box||s->floated))
+        if(s->width<0&&(table||row||s->table_part==TABLE_CELL||s->position>=ABSOLUTE_BOX||s->inline_box||s->floated))
             n->w=CLAMP(inner,s->minwidth,s->maxwidth);
-        n->intrinsic=(s->width>=0?n->w:inner)+s->margin[L]+s->margin[R]+s->padding[L]+s->padding[R]+s->border[L]+s->border[R];
+        n->intrinsic=MAX(s->minwidth,s->width>=0?n->w:inner)+s->margin[L]+s->margin[R]+s->padding[L]+s->padding[R]+s->border[L]+s->border[R];
+        if(table)measure_grid(n);
     }
+    g_clear_object(&measurement);
 }
 

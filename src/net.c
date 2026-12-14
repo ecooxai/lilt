@@ -97,8 +97,11 @@ static Response *request(const char *uri,const char *resource_owner,gsize limit,
         if(is){r->body=read_bounded(G_INPUT_STREAM(is),limit,c,err);g_object_unref(is);}
         char *kind=g_content_type_guess(filename,NULL,0,NULL);
         r->mime=g_content_type_get_mime_type(kind);g_free(kind);
-        if(g_str_has_suffix(filename,".html")||g_str_has_suffix(filename,".htm")||g_str_has_suffix(filename,".xht")
-           ||g_str_has_suffix(filename,".xhtml")){g_free(r->mime);r->mime=g_strdup("text/html");}
+        if(g_str_has_suffix(filename,".html")||g_str_has_suffix(filename,".htm")){
+            g_free(r->mime);r->mime=g_strdup("text/html");
+        }else if(g_str_has_suffix(filename,".xht")||g_str_has_suffix(filename,".xhtml")){
+            g_free(r->mime);r->mime=g_strdup("application/xhtml+xml");
+        }
         g_free(filename);
         if(r->body)return r;
         goto fail;

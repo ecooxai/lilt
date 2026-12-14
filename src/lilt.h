@@ -24,6 +24,8 @@ typedef struct {
     double margin[4], padding[4], border[4];
     double width, height, minwidth, minheight, maxwidth, maxheight, font, line, radius;
     enum { INLINE, BLOCK, HIDDEN, BREAK, IMAGE, RULE, LIST } display;
+    enum { TABLE_NONE, TABLE_BOX, TABLE_COLUMNS, TABLE_COLUMN, TABLE_GROUP, TABLE_ROW, TABLE_CELL, TABLE_CAPTION } table_part;
+    gboolean contents,border_collapse,vertical,vertical_ltr,kerning_off,inline_ink,anonymous_row,suppress_marker,measure_text,zero_line;
     gboolean auto_left, auto_right, border_box, bold, italic, mono, underline, center, pre, nowrap, invisible, clip;
     enum { STATIC_BOX, RELATIVE_BOX, ABSOLUTE_BOX, FIXED_BOX } position;
     double top,left,spacing_x,spacing_y;
@@ -52,6 +54,22 @@ typedef struct Node {
     double x, y, w, h, intrinsic;
     GdkPixbuf *pix;
 } Node;
+/* Traverse the children of the CSS box, including descendants promoted out
+ * of display:contents. The document tree is untouched. */
+static inline Node *box_child(Node *parent,Node *after){
+    Node *n;
+    if(!after)n=parent->first;
+    else{
+        while(after!=parent&&!after->next)after=after->parent;
+        n=after==parent?NULL:after->next;
+    }
+    while(n&&n->style.contents){
+        if(n->first){n=n->first;continue;}
+        while(n!=parent&&!n->next)n=n->parent;
+        n=n==parent?NULL:n->next;
+    }
+    return n;
+}
 typedef struct { char *selector,*body,*media; unsigned priority,order,pseudo,layer; Node *owner; gboolean enabled,expired; } Rule;
 typedef struct { double x,y,w,h; const char *href; } Link;
 struct Document {

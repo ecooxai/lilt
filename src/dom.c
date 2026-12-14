@@ -106,7 +106,26 @@ static void text_node(Document *d,Node *parent,const char *s,size_t count){
     Node *t=child(d,parent,"#text");t->text=unescape(s,count);
     d->text_bytes+=count;
 }
-Document *parse_document(const char *url,const char *source,size_t size){
+/* Element character data is XML text for application/xhtml+xml except
+ * within CDATA sections. HTML script and style are raw-text elements. */
+static char *raw_text(const char *start,const char *end,gboolean xml){
+    if(!xml)return g_strndup(start,end-start);
+    GString *out=g_string_sized_new(end-start);
+    while(start<end){
+        const char *open=g_strstr_len(start,end-start,"<![CDATA[");
+        const char *stop=open?open:end;
+        char *decoded=unescape(start,stop-start);
+        g_string_append(out,decoded);g_free(decoded);
+        if(!open)break;
+        start=open+9;
+        const char *close=g_strstr_len(start,end-start,"]]>");
+        g_string_append_len(out,start,(close?close:end)-start);
+        if(!close)break;
+        start=close+3;
+    }
+    return g_string_free(out,FALSE);
+}
+static Document *parse_mode(const char *url,const char *source,size_t size,gboolean xml){
     Document *d=g_new0(Document,1);
     d->nodes=g_ptr_array_new_with_free_func(drop_node);
     d->rules=g_ptr_array_new_with_free_func(drop_rule);
@@ -202,9 +221,9 @@ Document *parse_document(const char *url,const char *source,size_t size){
             const char *e=raw_end(p,n->name);if(!e)e=p+strlen(p);
             if(tag(n,"script")&&enable_local_scripts&&g_str_has_prefix(url,"file:///")&&!*attr(n,"src")&&e-p<=131072&&
                (!*attr(n,"type")||!g_ascii_strcasecmp(attr(n,"type"),"text/javascript")||!g_ascii_strcasecmp(attr(n,"type"),"application/javascript")))
-                n->script=g_strndup(p,(gsize)(e-p));
+                n->script=raw_text(p,e,xml);
             if(tag(n,"style") && e-p<=262144){
-                char *css=g_strndup(p,(gsize)(e-p));add_sheet(d,n,css);
+                char *css=raw_text(p,e,xml);add_sheet(d,n,css);
                 if(enable_local_scripts&&g_str_has_prefix(url,"file:///")&&e-p<2048)n->script=css;
                 else g_free(css);
             }
@@ -218,11 +237,14 @@ Document *parse_document(const char *url,const char *source,size_t size){
     }
     g_free(buf);return d;
 }
+Document *parse_document(const char *url,const char *source,size_t size){
+    return parse_mode(url,source,size,FALSE);
+}
 Document *document_from_response(Response *r,GError **err){
     gsize n=0;const char *p=g_bytes_get_data(r->body,&n);
     if(!p)p="";
     if(!g_ascii_strcasecmp(r->mime,"text/html") || !g_ascii_strcasecmp(r->mime,"application/xhtml+xml"))
-        return parse_document(r->url,p,n);
+        return parse_mode(r->url,p,n,!g_ascii_strcasecmp(r->mime,"application/xhtml+xml"));
     if(g_str_has_prefix(r->mime,"text/") || !strcmp(r->mime,"application/json")){
         char *valid=g_utf8_make_valid(p,MIN(n,LILT_MAX_TEXT/6));
         char *escaped=g_markup_escape_text(valid,-1);char *body=g_strdup_printf("<body><pre>%s</pre></body>",escaped);

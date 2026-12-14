@@ -194,6 +194,75 @@ static void links(void){
     g_assert_cmpstr(link_at(d,l.x+l.w*.5,l.y+l.h*.5),==,"/page");
     g_assert_null(link_at(d,555,410));cairo_surface_destroy(s);free_document(d);
 }
+static void table_grid(void){
+    Document *d=from("<style>table{border-spacing:4px 3px;width:130px}td{height:15px;padding:0}"
+                     "#a{width:34px;background:green}#d{height:31px}</style>"
+                     "<table id=t><tbody><tr><td id=a></td><td id=b></td></tr>"
+                     "<tr><td id=c></td><td id=d></td></tr>"
+                     "<tr><td id=e colspan=2></td></tr></tbody></table>");
+    cairo_surface_t *p=paint(d);
+    Node *a=by(d,"a"),*b=by(d,"b"),*c=by(d,"c"),*last=by(d,"d");
+    g_assert_cmpfloat(a->x,==,c->x);g_assert_cmpfloat(a->w,==,34);
+    g_assert_cmpfloat(b->x,==,last->x);g_assert_cmpfloat(b->x,==,a->x+38);
+    g_assert_cmpfloat(c->h,==,last->h);g_assert_cmpfloat(c->h,==,31);
+    g_assert_cmpfloat(c->y,==,a->y+18);
+    g_assert_cmpfloat(by(d,"e")->w,==,130);
+    g_assert_cmpuint(px(p,a->x+2,a->y+2),==,0x008000);
+    cairo_surface_destroy(p);free_document(d);
+    d=from("<style>#grid{display:table}#col{display:table-column;min-width:92px}"
+           "#row{display:table-row}.cell{display:table-cell;height:25px}"
+           "#first{background:black}#second{width:80px}</style>"
+           "<div id=grid><div id=col></div><div id=row><div class=cell id=first></div><div class=cell id=second></div></div></div>");
+    p=paint(d);
+    g_assert_cmpfloat(by(d,"first")->w,==,92);
+    g_assert_cmpfloat(by(d,"second")->x,==,by(d,"first")->x+92);
+    g_assert_cmpfloat(by(d,"grid")->w,==,172);
+    g_assert_cmpfloat(by(d,"grid")->h,==,25);
+    cairo_surface_destroy(p);free_document(d);
+}
+static void display_contents(void){
+    Document *d=from("<style>button{display:contents;position:fixed;padding:30px;background:red}</style>"
+                     "<div>Start<button id=x>Next</button>End</div>");
+    cairo_surface_t *s=paint(d);Node *e=by(d,"x");
+    g_assert_true(e->style.contents);g_assert_cmpuint(d->controls->len,==,0);
+    g_assert_cmpfloat(e->style.bg.alpha,==,0);g_assert_cmpint(e->style.position,==,STATIC_BOX);
+    cairo_surface_destroy(s);free_document(d);
+}
+static void font_and_axes(void){
+    Document *d=from("<style>#a{font:italic small-caps bold 18px/1.5 sans-serif;font-kerning:none}"
+          "#b{display:inline-block;height:25px;background:blue}"
+          "#v{writing-mode:vertical-rl;height:35px;width:50px}"
+          "#v span{display:inline-block;inline-size:35px;block-size:25px;background:green}</style>"
+          "<div id=a>Letters<div id=b>Sample</div></div>"
+          "<div id=v><span id=i></span><span id=j></span></div>");
+    cairo_surface_t *p=paint(d);Style *t=&by(d,"a")->style;
+    g_assert_true(t->bold&&t->italic&&t->smallcaps&&t->kerning_off);
+    g_assert_cmpfloat(t->font,==,18);g_assert_cmpfloat(t->line,==,27);
+    g_assert_cmpstr(t->family,==,"sans");
+    g_assert_true(by(d,"b")->style.kerning_off);
+    Node *a=by(d,"i"),*b=by(d,"j");
+    g_assert_cmpfloat(a->w,==,25);g_assert_cmpfloat(a->h,==,35);
+    g_assert_cmpfloat(a->x,==,b->x+25);
+    g_assert_cmpfloat(a->y,==,b->y);
+    cairo_surface_destroy(p);free_document(d);
+}
+static void xml_and_intrinsic(void){
+    const char *markup="<html><head><style>body &gt; div{float:left;font-size:12px;text-indent:3em}"
+        "<![CDATA[body>div>span{display:inline-block;width:2em;height:10px}]]></style></head>"
+        "<body><div id='p'><span id='x'></span></div></body></html>";
+    Response r={.url="https://example.test/title.xhtml",.mime="application/xhtml+xml",
+                .body=g_bytes_new_static(markup,strlen(markup)),.status=200};
+    Document *d=document_from_response(&r,NULL);g_bytes_unref(r.body);
+    cairo_surface_t *s=paint(d);Node *p=by(d,"p"),*x=by(d,"x");
+    g_assert_true(p->style.floated);g_assert_cmpfloat(p->w,==,60);
+    g_assert_cmpfloat(x->w,==,24);g_assert_cmpfloat(x->x-p->x,==,36);
+    cairo_surface_destroy(s);free_document(d);
+    d=from("<table style='text-transform:capitalize'><tr><td id=left>filler text</td>"
+           "<td id=right>Filler Text</td></tr></table><div style='line-height:0' id=z>Sample</div>");
+    s=paint(d);g_assert_cmpfloat(by(d,"left")->w,==,by(d,"right")->w);
+    g_assert_cmpfloat(by(d,"z")->h,==,0);
+    cairo_surface_destroy(s);free_document(d);
+}
 static void limits(void){
     GString *s=g_string_new(NULL);
     for(int i=0;i<1500;i++)g_string_append(s,"<div>");
@@ -236,6 +305,9 @@ int main(int argc,char **argv){
     g_test_add_func("/lilt/generated-content",css_generated);
     g_test_add_func("/lilt/implicit-document",implicit_document);
     g_test_add_func("/lilt/layout",layout);g_test_add_func("/lilt/links",links);
+    g_test_add_func("/lilt/table-grid",table_grid);g_test_add_func("/lilt/display-contents",display_contents);
+    g_test_add_func("/lilt/font-and-axes",font_and_axes);
+    g_test_add_func("/lilt/xml-and-intrinsic",xml_and_intrinsic);
     g_test_add_func("/lilt/limits",limits);g_test_add_func("/lilt/malformed",malformed);
     g_test_add_func("/lilt/deterministic-inputs",many);
     return g_test_run();

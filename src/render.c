@@ -1,5 +1,6 @@
 #include "lilt.h"
 #include "controls.h"
+#include "text.h"
 #include <math.h>
 #include <string.h>
 
@@ -7,6 +8,7 @@ enum { T, R, B, L };
 typedef enum { PAINT_BOX, PAINT_TEXT, PAINT_IMAGE, PAINT_CLIP, END_CLIP, PAINT_DOT, PAINT_CONTROL, ISOLATE, COMPOSITE } Kind;
 typedef struct { Kind kind; Node *n; PangoLayout *layout; double x,y,w,h; } Item;
 typedef struct { int start,end;const char *href; } Span;
+typedef struct { int start,end;GdkRGBA color; } InkRange;
 typedef struct {
     Document *doc;
     cairo_t *cr;
@@ -24,6 +26,7 @@ typedef struct {
     double x,y,w,pending;
     double line_x,line_h,float_bottom;
     Node *adjoined;
+    GArray *ink;
 } Flow;
 static Item *emit(Frame *f,Kind kind,Node *n,double x,double y,double w,double h){
     Item it={kind,n,NULL,x,y,w,h};
@@ -34,18 +37,18 @@ static void insert(PangoAttrList *attrs,PangoAttribute *v,int start,int end){
 }
 static void style_text(Flow *f,Style *s,int a,int b,const char *href){
     if(b<=a)return;
-    PangoFontDescription *fd=pango_font_description_new();
-    pango_font_description_set_family(fd,s->family);
-    pango_font_description_set_absolute_size(fd,s->font*PANGO_SCALE);
-    if(s->bold)pango_font_description_set_weight(fd,PANGO_WEIGHT_BOLD);
-    if(s->smallcaps)pango_font_description_set_variant(fd,PANGO_VARIANT_SMALL_CAPS);
+    PangoFontDescription *fd=layout_font(s);
+    if(s->kerning_off)insert(f->attrs,pango_attr_font_features_new("kern=0"),a,b);
     if(s->letter_spacing)insert(f->attrs,pango_attr_letter_spacing_new((int)round(s->letter_spacing*PANGO_SCALE)),a,b);
-    if(s->italic)pango_font_description_set_style(fd,PANGO_STYLE_ITALIC);
     insert(f->attrs,pango_attr_font_desc_new(fd),a,b);
     pango_font_description_free(fd);
     GdkRGBA c=s->color;double alpha=s->display==INLINE?s->opacity:1;
     c.alpha*=alpha;
     insert(f->attrs,pango_attr_foreground_new(c.red*65535,c.green*65535,c.blue*65535),a,b);
+    if(s->inline_ink&&f->parent->pseudo[3]&&!f->parent->line_used){
+        if(!f->ink)f->ink=g_array_new(FALSE,FALSE,sizeof(InkRange));
+        InkRange range={a,b,c};g_array_append_val(f->ink,range);
+    }
     if(s->invisible||c.alpha<1)
         insert(f->attrs,pango_attr_foreground_alpha_new(s->invisible?1:MAX(1,c.alpha*65535)),a,b);
     if(s->bg.alpha>0 && s->display==INLINE){
@@ -66,20 +69,6 @@ static gboolean around_initial(gunichar c){
     case G_UNICODE_OTHER_PUNCTUATION:return TRUE;
     default:return FALSE;
     }
-}
-static char *transformed(const char *text,Style *s,gboolean boundary){
-    if(s->transform_text==TEXT_UPPER)return g_utf8_strup(text,-1);
-    if(s->transform_text==TEXT_LOWER)return g_utf8_strdown(text,-1);
-    if(s->transform_text!=TEXT_TITLE)return NULL;
-    GString *result=g_string_new(NULL);
-    for(const char *p=text;*p;p=g_utf8_next_char(p)){
-        gunichar c=g_utf8_get_char(p);
-        if(boundary&&g_unichar_isalpha(c))c=g_unichar_totitle(c);
-        if(g_unichar_isalnum(c))boundary=FALSE;
-        else if(g_unichar_isspace(c)||c=='-')boundary=TRUE;
-        g_string_append_unichar(result,c);
-    }
-    return g_string_free(result,FALSE);
 }
 static void inline_text(Flow *f,Style *s,const char *text,const char *href){
     if(!text||!s->font)return;
@@ -160,17 +149,26 @@ static void flush(Flow *f){
             attr->start_index=0;attr->end_index=first->length;
             PangoAttrList *copy=pango_attr_list_copy(f->attrs);
             pango_attr_list_change(copy,attr);
+            for(guint i=0;f->ink&&i<f->ink->len;i++){
+                InkRange r=g_array_index(f->ink,InkRange,i);if(r.start>=first->length)break;
+                GdkRGBA v=r.color;
+                attr=pango_attr_foreground_new(v.red*65535,v.green*65535,v.blue*65535);
+                attr->start_index=r.start;attr->end_index=MIN(r.end,first->length);
+                pango_attr_list_change(copy,attr);
+            }
             pango_layout_set_attributes(layout,copy);pango_attr_list_unref(copy);
         }
     }
+    g_clear_pointer(&f->ink,g_array_unref);
     f->parent->line_used=TRUE;
     if(f->parent->style.nowrap)shift=indent;
     int width,height;pango_layout_get_pixel_size(layout,&width,&height);
-    Item *op=emit(f->frame,PAINT_TEXT,f->parent,f->x+shift,f->y,width,height);
+    double ty=f->parent->style.zero_line?f->y-height*.5:f->y;
+    Item *op=emit(f->frame,PAINT_TEXT,f->parent,f->x+shift,ty,width,height);
     op->layout=layout;
-    record_links(f,layout,f->x+shift,f->y);
-    if(!f->parent->style.invisible)find_matches(f->frame->doc,layout,f->y);
-    f->y+=height;
+    record_links(f,layout,f->x+shift,ty);
+    if(!f->parent->style.invisible)find_matches(f->frame->doc,layout,ty);
+    if(!f->parent->style.zero_line)f->y+=height;
     g_string_truncate(f->text,0);
     g_array_set_size(f->spans,0);
     pango_attr_list_unref(f->attrs);f->attrs=pango_attr_list_new();
@@ -224,25 +222,57 @@ static void block(Flow *outer,Node *n,const char *href){
     guint slot=fr->ops->len;
     emit(fr,PAINT_BOX,n,x,y,total,0);
     if(s->clip)emit(fr,PAINT_CLIP,n,x,y,total,0);
-    if(s->display==LIST)emit(fr,PAINT_DOT,n,x-11,y+s->font*.6,2,2);
+    if(s->display==LIST&&!s->suppress_marker)emit(fr,PAINT_DOT,n,x-11,y+s->font*.6,2,2);
     double top=y+s->border[T]+s->padding[T];
     Flow child={fr,n,g_string_new(NULL),pango_attr_list_new(),g_array_new(FALSE,FALSE,sizeof(Span)),FALSE,
-                x+s->border[L]+s->padding[L],top,w,0,0,0,0,adjoining_child(n)};
+                x+s->border[L]+s->padding[L],top,w,0,0,0,0,adjoining_child(n),NULL};
     if(tag(n,"body")&&!s->border[T]&&!s->padding[T]) {
         child.pending=MAX(0,s->margin[T]);child.y-=child.pending;
     }
     if(n->pseudo[0])visit(&child,n->pseudo[0],href);
-    if(tag(n,"tr")){
-        double bottom=top,gap=n->parent?n->parent->style.spacing_x:0;
-        for(Node *k=n->first;k;k=k->next)if(tag(k,"td")||tag(k,"th")){
+    if(s->table_part==TABLE_ROW||s->anonymous_row){
+        double bottom=top,gap=s->spacing_x;
+        guint begin=fr->ops->len;
+        for(Node *k=s->anonymous_row?box_child(n,NULL):n->first;k;k=s->anonymous_row?box_child(n,k):k->next){
+            if(k->style.display==HIDDEN||k->text)continue;
+            if(k->style.contents){visit(&child,k,href);continue;}
+            if(k->style.table_part!=TABLE_CELL)continue;
             child.y=top;child.pending=0;child.w=k->intrinsic;
             visit(&child,k,href);bottom=MAX(bottom,child.y);child.x+=k->intrinsic+gap;
+        }
+        child.y=MAX(bottom,top+MAX(0,s->height));
+        for(guint i=begin;i<fr->ops->len;i++){
+            Item *item=&g_array_index(fr->ops,Item,i);
+            if((item->kind==PAINT_BOX||item->kind==PAINT_CLIP)&&item->n->parent==n&&item->n->style.table_part==TABLE_CELL){
+                item->n->h=item->h=MAX(item->h,child.y-top);
+            }
+        }
+    }else if(s->vertical&&n->first){
+        double cross=s->height>=0?s->height:(n->parent?n->parent->style.height:-1);
+        double used=0,band=0,extent=0,bottom=top;
+        for(Node *k=n->first;k;k=k->next){
+            if(k->style.display==HIDDEN)continue;
+            if(k->text&&!k->text[strspn(k->text," \n\t\r\f")])continue;
+            if(!k->style.inline_box){visit(&child,k,href);bottom=MAX(bottom,child.y);continue;}
+            flush(&child);
+            double h=MAX(0,k->style.height)+k->style.margin[T]+k->style.margin[B];
+            if(cross>0&&used>0&&used+h>cross){extent+=band;used=band=0;}
+            Flow line=child;
+            line.x+=s->vertical_ltr?extent:MAX(0,w-extent-k->intrinsic);
+            line.y=top+used;line.w=k->intrinsic;
+            block(&line,k,href);band=MAX(band,k->intrinsic);
+            used+=k->h+k->style.margin[T]+k->style.margin[B];
+            bottom=MAX(bottom,top+used);
         }
         child.y=bottom;
     }else{
         gboolean had_row=FALSE;
         for(Node *k=n->first;k;k=k->next){
-            if(tag(n,"table")&&tag(k,"tr")){if(had_row)child.y+=s->spacing_y;had_row=TRUE;}
+            if((s->table_part==TABLE_BOX||s->table_part==TABLE_GROUP)&&
+               (k->style.table_part==TABLE_ROW||k->style.table_part==TABLE_GROUP)&&k->style.display!=HIDDEN){
+                if(had_row)child.y+=s->spacing_y;
+                had_row=TRUE;
+            }
             visit(&child,k,href);
         }
     }
@@ -306,6 +336,13 @@ static void field_box(Flow *f,Node *n,Field kind){
     f->line_h=MAX(f->line_h,MAX(0.,h+s->margin[T]+s->margin[B]));
     if(movie||s->display==BLOCK)flush(f);
 }
+static void inline_space(Flow *f,double width){
+    if(width<=0)return;
+    int start=f->text->len;
+    g_string_append_unichar(f->text,0xfffc);
+    PangoRectangle ink={0,0,0,0},logical={0,0,(int)round(width*PANGO_SCALE),0};
+    insert(f->attrs,pango_attr_shape_new(&ink,&logical),start,f->text->len);
+}
 static void visit(Flow *f,Node *n,const char *href){
     if(f->y>LILT_MAX_HEIGHT||f->frame->paint_count++>LILT_MAX_NODES*2){f->frame->doc->truncated=TRUE;return;}
     Style *s=&n->style;
@@ -317,8 +354,9 @@ static void visit(Flow *f,Node *n,const char *href){
         }
         inline_text(f,&n->parent->style,n->text,href);return;
     }
+    if(s->table_part==TABLE_COLUMN||s->table_part==TABLE_COLUMNS)return;
     Field kind=field_kind(n);
-    if(kind!=FIELD_NONE){field_box(f,n,kind);return;}
+    if(kind!=FIELD_NONE&&!s->contents){field_box(f,n,kind);return;}
     if(tag(n,"a")&&*attr(n,"href"))href=attr(n,"href");
     if(s->display==BREAK){g_string_append_c(f->text,'\n');f->space=FALSE;return;}
     if(s->display==IMAGE){
@@ -348,10 +386,13 @@ static void visit(Flow *f,Node *n,const char *href){
         f->float_bottom=MAX(f->float_bottom,f->y);f->y=y;f->pending=pending;return;
     }
     if(s->inline_box&&s->position<ABSOLUTE_BOX){
-        gboolean plain=s->width<0&&!s->clip&&!s->bg.alpha&&!s->padding[L]&&!s->padding[R]&&!s->border[L]&&!s->border[R];
+        gboolean plain=s->table_part==TABLE_NONE&&s->width<0&&!s->clip&&!s->bg.alpha&&!s->padding[L]&&!s->padding[R]&&!s->border[L]&&!s->border[R];
         for(Node *k=n->first;k&&plain;k=k->next)if(!k->text&&!k->style.floated&&k->style.display!=INLINE)plain=FALSE;
         if(plain){for(Node *k=n->first;k;k=k->next)visit(f,k,href);return;}
         if(f->text->len)flush(f);
+        if(!f->parent->line_used&&!f->line_x){
+            f->line_x=f->parent->style.indent;f->parent->line_used=TRUE;
+        }
         double gap=f->space?f->parent->style.font*.25:0;
         if(f->line_x>0&&f->line_x+gap+n->intrinsic>f->w){flush(f);gap=0;}
         f->y+=f->pending;f->pending=0;f->space=FALSE;
@@ -364,9 +405,11 @@ static void visit(Flow *f,Node *n,const char *href){
     }
     if(s->display==BLOCK||s->display==RULE||s->display==LIST){block(f,n,href);return;}
     if(s->position==RELATIVE_BOX){flush(f);f->x+=s->left;f->y+=s->top;}
+    inline_space(f,s->margin[L]);
     if(n->pseudo[0])visit(f,n->pseudo[0],href);
     for(Node *k=n->first;k;k=k->next)visit(f,k,href);
     if(n->pseudo[1])visit(f,n->pseudo[1],href);
+    inline_space(f,s->margin[R]);
     if(s->position==RELATIVE_BOX){flush(f);f->x-=s->left;f->y-=s->top;}
 }
 
@@ -544,7 +587,7 @@ void render(Document *d,cairo_t *cr,int width,int height){
         area=MAX(1.,(double)width*height);
     Frame frame={.doc=d,.cr=cr,.ops=g_array_new(FALSE,FALSE,sizeof(Item)),
                  .max_layers=(guint)MIN(8.,16777216./area)};
-    Flow outer={&frame,d->root,g_string_new(NULL),pango_attr_list_new(),g_array_new(FALSE,FALSE,sizeof(Span)),FALSE,0,0,width,0,0,0,0,NULL};
+    Flow outer={&frame,d->root,g_string_new(NULL),pango_attr_list_new(),g_array_new(FALSE,FALSE,sizeof(Span)),FALSE,0,0,width,0,0,0,0,NULL,NULL};
     block(&outer,d->root,NULL);
     d->height=CLAMP(ceil(outer.y+outer.pending),height,LILT_MAX_HEIGHT);
     for(guint i=0;i<frame.ops->len;i++)paint(&frame,&g_array_index(frame.ops,Item,i));
