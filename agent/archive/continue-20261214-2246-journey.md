@@ -1,0 +1,100 @@
+# Lilt handoff · 2026-12-14 UTC
+
+Primary checkout ~/project/lilt (symlink under ~/repos), branch
+gpt-6.3-astra/lilt. C11 only, no embedded web engine. No remote push.
+Read AGENTS.md, inspect git status and worktrees first; preserve other work.
+The user's daily browser target is at least 99/100 relative to Chromium at
+100. This record is a development checkpoint, **not completion**.
+
+## Verified
+- 22:16 UTC · 8580e1e **68/100**, Linux x86-64. Strictly synthetic
+  [pre-EOF A/V](../evidence/diagnostics/20261214-screen-stream/report.json) and
+  [monitor/acceptance history](../evidence/diagnostics/20261214-screen-stream/checks.json).
+  One GTK tap, 4/6 CORS GETs at first paint, 7 pictures and 6,128
+  muted samples before the final seal, 24 and 24,064 at EOF. Held
+  fifth response interrupted by F5, GTK surface blanked, same XID
+  session rekeyed and played the exact same bytes. 11/11 stream
+  cases, 11/11 sealed, 14/14 JSON, 11 smoke lanes, no resource flags.
+  The only production helper change recognizes one AAC block ending
+  exactly at t=0. Desktop and public script flags unchanged. No
+  public success. Next: move the trusted finite per-session routing
+  out of test instrumentation into a separate C-owned local runner.
+  Preserve the two pinned authorities, private X server, identities,
+  containment and explicit cancellation. Do not widen network scope.
+  [Previous handoff](archive/continue-20261214-2216-stream.md).
+
+
+- 21:58 UTC · 8149ec9 **68/100**. Synthetic-only Linux evidence:
+  [private MediaSource](../evidence/diagnostics/20261214-screen-movie/report.json),
+  [private two-origin app](../evidence/diagnostics/20261214-screen-https/report.json)
+  and [separate clip](../evidence/diagnostics/20261214-screen-clip/report.json).
+  11/11 ordered media controls and 14/14 JSON controls. Received six
+  validated CORS GETs, sealed one video SourceBuffer, hit-tested an actual
+  native video tap, checked four decoded RGB samples at 0/250/500/750 ms
+  plus EOF. Interrupt tests cover a held GET and playback. This is a silent
+  clip with no pre-EOF playback. See tests/isolated/screen/README.md for
+  the exact scope. The incremental follow-up is covered above.
+  Do not increase network authority, run public scripts or use :100 for
+  tests. No promotion, no new real site success. Dedicated :100 uses the
+  last accepted production code (f11ab68); recheck identity before restart.
+
+- 21:34 UTC · eb0f38e **68/100**, private synthetic test only.
+  [Isolated session](../evidence/diagnostics/20261214-offline-session/report.json)
+  and [actual GTK handoff](../evidence/diagnostics/20261214-visible-session/report.json).
+  A native checkbox and two page visibility controls produce 12 verified
+  window captures across two fresh runs. Only a single predeclared input and
+  approved surfaces are accepted. The sailboat is CSS, not decoded media.
+  Do not point this at a public page or allow an unrestricted framebuffer.
+  Next: one short encoded clip integration check, then prioritize reusable
+  constrained transport and controlled two-origin HTTPS request validation.
+
+- 21:22 UTC · 5be30e3 **68/100**, diagnostic only. First site milestones
+  still pending. [79](../evidence/diagnostics/20261214-isolated-entry/lineage79-quickjs.json):
+  watch and search first receiver both opaque at dispatch 7. No safe claim
+  about a particular missing browser API, script order or live-site cause.
+  No further rechecks authorized. Do not run site diagnostics, including
+  with either V8 or QuickJS, without a new explicit go-ahead.
+- [81](../evidence/diagnostics/20261214-isolated-entry/operand81-quickjs.json)
+  28 generated minified controls; 27 coarse Chrome 156 outcome matches;
+  the exception is an absent HTMLAreaElement interface in Lilt. An opaque
+  lexical result can mask several distinct runtime families even in these
+  fixtures. The observer is not shipped. Next: keep a disconnected page
+  alive across actual DOM control events and verified re-paint, entirely
+  synthetic; no new network, media, permission or UI channels.
+
+- 21:08 UTC · Linux desktop f11ab68 **68/100**. Compact GTK
+  header/menu and Settings with version. Actual page allocation before
+  first script. A first merged run caught a stale viewport; the revised
+  56-stage gate took 328s, peak sampled job PSS 516.39 MiB, no flags.
+  [Paired gate](../evidence/standards/shell80s.json).
+- Script startup is still a disposable, disconnected experiment.
+  Watch and search both had their first undefined prototype receiver
+  at dispatch seven. No media or verified results. Do not widen script
+  authority or rerun a live case without separate explicit approval.
+- [Previous handoff](archive/continue-20261214-2134-display.md).
+
+- de55308 68/100: Locate the first failing syntax category without exporting source.
+- 3bc3c40 68/100: Check an allowlisted browser vocabulary without executing site code.
+- 87c604d 68/100: Condense the toolbar and move the wordmark into Settings.
+- aee9237 68/100: Measure the native viewport before scripts compute observer margins.
+- f11ab68 68/100: Refresh the dedicated preview after the full shell gate.
+
+## Next priorities
+
+1. YouTube first. Anonymous entry/BOM diagnostics are explicitly opt-in,
+   in a disconnected namespace. Only an allowlisted HTTPS acquisition
+   broker fetches documents and eligible resources. No full application,
+   search, Play, network media, or rendered public player yet. Resolve the
+   initial browser API faults before widening any transport. Preserve CSP
+   and the disposable boundary. No login or access-control bypass.
+2. Keep both JS backends covered by equivalent private GTK, WebGPU,
+   isolation and paired acceptance. Keep CPU
+   startup even with no adapter. GPU fixtures are restricted laboratory
+   draw checks, not general WebGPU. WebGL2 follows WebGPU.
+3. Track ordinary ChatGPT chat, Google search, TikTok and X after YouTube.
+   Preserve UTC/Pacific timestamps plus three safe original Lilt captures
+   for each first successful YouTube, ChatGPT and Google workflow.
+4. Current regular preview is the dedicated display :100, no remote scripts.
+   Never replace it before a monitored clean gate. Test interactions only in
+   fresh private displays. Current implementation verified on Linux x86-64;
+   Mac runtime remains offline, Android unverified. No public push.

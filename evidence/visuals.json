@@ -495,5 +495,61 @@
     "title": "Synthetic streaming · 1000 ms",
     "captured": "2026-12-14T22:15:31.251167+00:00",
     "description": "Private Xvfb GTK window only. Two temporary HTTPS ports and a generated H.264/AAC source. Sampled state, not public playback."
+  },
+  {
+    "file": "diagnostics/20261214-browser-capsule/stream-2.png",
+    "checkpoint": "8065bba",
+    "captured": "2026-12-14T22:28:51.234256+00:00",
+    "title": "C capsule at 250 ms",
+    "description": "Controlled HTTPS, muted synthetic clip, private Xvfb"
+  },
+  {
+    "file": "diagnostics/20261214-search-watch/search-1-0.png",
+    "checkpoint": "5614773",
+    "captured": "2026-12-14T22:42:46.699685+00:00",
+    "title": "Private search · catalog",
+    "description": "Controlled three-document workflow, synthetic content only"
+  },
+  {
+    "file": "diagnostics/20261214-search-watch/search-1-8.png",
+    "checkpoint": "5614773",
+    "captured": "2026-12-14T22:42:47.000058+00:00",
+    "title": "Private search · input",
+    "description": "Controlled three-document workflow, synthetic content only"
+  },
+  {
+    "file": "diagnostics/20261214-search-watch/search-2-0.png",
+    "checkpoint": "5614773",
+    "captured": "2026-12-14T22:42:47.237687+00:00",
+    "title": "Private search · results",
+    "description": "Controlled three-document workflow, synthetic content only"
+  },
+  {
+    "file": "diagnostics/20261214-search-watch/search-3-0.png",
+    "checkpoint": "5614773",
+    "captured": "2026-12-14T22:42:47.504849+00:00",
+    "title": "Private search · ready",
+    "description": "Controlled three-document workflow, synthetic content only"
+  },
+  {
+    "file": "diagnostics/20261214-search-watch/search-3-1.png",
+    "checkpoint": "5614773",
+    "captured": "2026-12-14T22:42:47.663278+00:00",
+    "title": "Private search · playing at 0 ms",
+    "description": "Controlled three-document workflow, synthetic content only"
+  },
+  {
+    "file": "diagnostics/20261214-search-watch/search-3-3.png",
+    "checkpoint": "5614773",
+    "captured": "2026-12-14T22:42:48.130510+00:00",
+    "title": "Private search · playing at 500 ms",
+    "description": "Controlled three-document workflow, synthetic content only"
+  },
+  {
+    "file": "diagnostics/20261214-search-watch/search-3-4.png",
+    "checkpoint": "5614773",
+    "captured": "2026-12-14T22:42:48.382920+00:00",
+    "title": "Private search · playing at 750 ms",
+    "description": "Controlled three-document workflow, synthetic content only"
   }
 ]

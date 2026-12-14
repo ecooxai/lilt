@@ -832,5 +832,17 @@
     68,
     "Play the first verified image before fetching the final two private HTTPS media segments.",
     "Synthetic Lilt stream: 11/11 controls. Native F5 interrupts pending GET 5 and resets the same GTK window. Full decoded sample/pixel reference comparison; not a site result."
+  ],
+  [
+    "8065bba",
+    68,
+    "Run a relocated C-only private browser capsule",
+    "diagnostics/20261214-browser-capsule/checks.json"
+  ],
+  [
+    "5614773",
+    68,
+    "Navigate from native search input to an advancing private player",
+    "diagnostics/20261214-search-watch/checks.json"
   ]
 ]

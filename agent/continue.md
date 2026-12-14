@@ -7,6 +7,15 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 100. This record is a development checkpoint, **not completion**.
 
 ## Verified
+- 22:46 UTC · 5614773 **68/100**. [Standalone C package](../evidence/diagnostics/20261214-browser-capsule/checks.json)
+  and [native form → results → watch](../evidence/diagnostics/20261214-search-watch/checks.json).
+  Eight local scenarios, 45 readbacks; relocated repeat 5/5 plus six launch
+  refusals. Private smoke passed in 58s. Controlled TLS and content only;
+  not a public browser session. [Archive](archive/continue-20261214-2246-journey.md).
+  Next: pass bounded offline response bundles to a disposable renderer
+  and a separate raw-pixel-only GTK surface. No public URL or provider
+  trial, no changes to :100 or expanded runtime authority.
+
 - 22:16 UTC · 8580e1e **68/100**, Linux x86-64. Strictly synthetic
   [pre-EOF A/V](../evidence/diagnostics/20261214-screen-stream/report.json) and
   [monitor/acceptance history](../evidence/diagnostics/20261214-screen-stream/checks.json).

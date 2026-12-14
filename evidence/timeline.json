@@ -1529,6 +1529,28 @@
       "pacific": "2026-12-14 14:16:48 PST",
       "elapsed_seconds": 47681,
       "elapsed": "13:14:41"
+    },
+    {
+      "commit": "8065bba70071ec3e3024ba47b0181d89d2128daa",
+      "score": 68,
+      "title": "Run a relocated C-only private browser capsule",
+      "proof": "diagnostics/20261214-browser-capsule/checks.json",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 22:31:45 UTC",
+      "pacific": "2026-12-14 14:31:45 PST",
+      "elapsed_seconds": 48578,
+      "elapsed": "13:29:38"
+    },
+    {
+      "commit": "5614773905f845ae49391dac9269fde7810bbbbd",
+      "score": 68,
+      "title": "Navigate from native search input to an advancing private player",
+      "proof": "diagnostics/20261214-search-watch/checks.json",
+      "time_source": "Git commit time",
+      "utc": "2026-12-14 22:46:34 UTC",
+      "pacific": "2026-12-14 14:46:34 PST",
+      "elapsed_seconds": 49467,
+      "elapsed": "13:44:27"
     }
   ],
   "visuals": [
@@ -2383,6 +2405,102 @@
       "elapsed_seconds": 47604,
       "elapsed": "13:13:24",
       "sha256": "d4436ed9d647b77e08a1645a0537c51594e56f12ec228618d0eee32d08ce7048"
+    },
+    {
+      "file": "diagnostics/20261214-browser-capsule/stream-2.png",
+      "checkpoint": "8065bba",
+      "captured": "2026-12-14T22:28:51.234256+00:00",
+      "title": "C capsule at 250 ms",
+      "description": "Controlled HTTPS, muted synthetic clip, private Xvfb",
+      "utc": "2026-12-14 22:28:51 UTC",
+      "pacific": "2026-12-14 14:28:51 PST",
+      "elapsed_seconds": 48404,
+      "elapsed": "13:26:44",
+      "sha256": "e74023eb3368fb34f334f00d70d055709e1c2aad19bab8fb777da3b1ca18ea72"
+    },
+    {
+      "file": "diagnostics/20261214-search-watch/search-1-0.png",
+      "checkpoint": "5614773",
+      "captured": "2026-12-14T22:42:46.699685+00:00",
+      "title": "Private search · catalog",
+      "description": "Controlled three-document workflow, synthetic content only",
+      "utc": "2026-12-14 22:42:46 UTC",
+      "pacific": "2026-12-14 14:42:46 PST",
+      "elapsed_seconds": 49239,
+      "elapsed": "13:40:39",
+      "sha256": "9c241af5a7e14679bcf600ee6e07d526e1cd5b8d7c293d4a7c81fdf022a79582"
+    },
+    {
+      "file": "diagnostics/20261214-search-watch/search-1-8.png",
+      "checkpoint": "5614773",
+      "captured": "2026-12-14T22:42:47.000058+00:00",
+      "title": "Private search · input",
+      "description": "Controlled three-document workflow, synthetic content only",
+      "utc": "2026-12-14 22:42:47 UTC",
+      "pacific": "2026-12-14 14:42:47 PST",
+      "elapsed_seconds": 49240,
+      "elapsed": "13:40:40",
+      "sha256": "c647b65f1e60ea2a06fefe5c3e7bbb3dfccf6b074dd55d6c6fc9284475553a5c"
+    },
+    {
+      "file": "diagnostics/20261214-search-watch/search-2-0.png",
+      "checkpoint": "5614773",
+      "captured": "2026-12-14T22:42:47.237687+00:00",
+      "title": "Private search · results",
+      "description": "Controlled three-document workflow, synthetic content only",
+      "utc": "2026-12-14 22:42:47 UTC",
+      "pacific": "2026-12-14 14:42:47 PST",
+      "elapsed_seconds": 49240,
+      "elapsed": "13:40:40",
+      "sha256": "4bcafd06fe49f305d731383270b12244cb0964388257cb30d550eceae3cd0592"
+    },
+    {
+      "file": "diagnostics/20261214-search-watch/search-3-0.png",
+      "checkpoint": "5614773",
+      "captured": "2026-12-14T22:42:47.504849+00:00",
+      "title": "Private search · ready",
+      "description": "Controlled three-document workflow, synthetic content only",
+      "utc": "2026-12-14 22:42:47 UTC",
+      "pacific": "2026-12-14 14:42:47 PST",
+      "elapsed_seconds": 49240,
+      "elapsed": "13:40:40",
+      "sha256": "89b89fba16e0447edec240694750ad9202b946ad7f3937990566162719539a7c"
+    },
+    {
+      "file": "diagnostics/20261214-search-watch/search-3-1.png",
+      "checkpoint": "5614773",
+      "captured": "2026-12-14T22:42:47.663278+00:00",
+      "title": "Private search · playing at 0 ms",
+      "description": "Controlled three-document workflow, synthetic content only",
+      "utc": "2026-12-14 22:42:47 UTC",
+      "pacific": "2026-12-14 14:42:47 PST",
+      "elapsed_seconds": 49240,
+      "elapsed": "13:40:40",
+      "sha256": "481c25fe1bcccca561f2d6824436cd2408a479698bdd08c68f18440e66ce682f"
+    },
+    {
+      "file": "diagnostics/20261214-search-watch/search-3-3.png",
+      "checkpoint": "5614773",
+      "captured": "2026-12-14T22:42:48.130510+00:00",
+      "title": "Private search · playing at 500 ms",
+      "description": "Controlled three-document workflow, synthetic content only",
+      "utc": "2026-12-14 22:42:48 UTC",
+      "pacific": "2026-12-14 14:42:48 PST",
+      "elapsed_seconds": 49241,
+      "elapsed": "13:40:41",
+      "sha256": "80518a04b4a04f73f4229390fbfe2ce3baa498241975b033cc998b8ece158aa3"
+    },
+    {
+      "file": "diagnostics/20261214-search-watch/search-3-4.png",
+      "checkpoint": "5614773",
+      "captured": "2026-12-14T22:42:48.382920+00:00",
+      "title": "Private search · playing at 750 ms",
+      "description": "Controlled three-document workflow, synthetic content only",
+      "utc": "2026-12-14 22:42:48 UTC",
+      "pacific": "2026-12-14 14:42:48 PST",
+      "elapsed_seconds": 49241,
+      "elapsed": "13:40:41",
+      "sha256": "45fa58f5dc25671d52e54fe502d8ae58f044e20f34730763899952c9648e50c9"
     }
   ],
   "firsts": {
