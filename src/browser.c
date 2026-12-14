@@ -22,6 +22,7 @@
 typedef struct {
     GtkWidget *window,*address,*back,*next,*book,*status,*spinner,*zoomlabel,*device;
     GtkCssProvider *theme;
+    GtkWidget *more_button,*first_action,*record_action;
     GtkWidget *record_button,*console_bar,*console_text,*console_count;
     Recorder *recording;
 #ifdef LILT_MEDIA
@@ -488,6 +489,7 @@ static void saved_recording(gpointer ptr,guint frames,guint skipped,const char *
     t->record=NULL;a->recording=NULL;
     if(a->alive){
         gtk_widget_set_sensitive(a->record_button,TRUE);
+        gtk_widget_hide(a->record_button);gtk_widget_set_sensitive(a->record_action,TRUE);
         gtk_button_set_label(GTK_BUTTON(a->record_button),"Record");
         gtk_widget_set_tooltip_text(a->record_button,"Record only this page · no microphone or desktop");
         gtk_widget_set_name(a->record_button,"record");
@@ -511,6 +513,7 @@ static gboolean begin_recording(Tab *t,const char *filename,GError **err){
     gtk_widget_set_name(t->app->record_button,"stop-recording");
     gtk_button_set_label(GTK_BUTTON(t->app->record_button),"● Stop");
     gtk_widget_set_tooltip_text(t->app->record_button,"Finish and save this page recording");
+    gtk_widget_show(t->app->record_button);gtk_widget_set_sensitive(t->app->record_action,FALSE);
     status(t,"Recording this page only · no audio, camera or desktop · 5 min maximum");
     return TRUE;
 }
@@ -916,7 +919,7 @@ static void activate_field(Tab *t,Node *n){
     case FIELD_RESET:field_reset(t->doc,n);break;
 #ifdef LILT_MEDIA
     case FIELD_VIDEO:
-        if(n->virtual_frame){status(t,"Virtual video · Stop using the toolbar");return;}
+        if(n->virtual_frame){status(t,"Virtual video · Select Stop below");return;}
         play_clip(t,n,FALSE);return;
 #endif
     default:return;
@@ -970,7 +973,7 @@ static gboolean click(GtkWidget *view,GdkEventButton *e,gpointer ptr){
     if(control){
 #ifdef LILT_MEDIA
         if(field_kind(control)==FIELD_VIDEO&&!field_disabled(control)){
-            if(control->virtual_frame){status(t,"Virtual video · Stop using the toolbar");return TRUE;}
+            if(control->virtual_frame){status(t,"Virtual video · Select Stop below");return TRUE;}
             gboolean popout=e->button==2||(e->state&GDK_SHIFT_MASK);
             if(popout){play_clip(t,control,TRUE);return TRUE;}
             if(t->stream&&t->movie==control&&control->w>230&&control->h>=55&&stream_extent(t->stream)>0){
@@ -1099,9 +1102,9 @@ static void new_tab(App *a,const char *url){
     gtk_box_pack_start(GTK_BOX(p),row,TRUE,TRUE,0);
     GtkWidget *spacer=gtk_label_new(NULL);gtk_box_pack_start(GTK_BOX(t->findbar),spacer,TRUE,TRUE,0);
     t->findbox=gtk_entry_new();gtk_entry_set_max_length(GTK_ENTRY(t->findbox),256);
-    gtk_entry_set_width_chars(GTK_ENTRY(t->findbox),26);
+    gtk_entry_set_width_chars(GTK_ENTRY(t->findbox),6);gtk_entry_set_max_width_chars(GTK_ENTRY(t->findbox),26);
     gtk_entry_set_placeholder_text(GTK_ENTRY(t->findbox),"Find in page");
-    gtk_box_pack_start(GTK_BOX(t->findbar),t->findbox,FALSE,FALSE,0);
+    gtk_box_pack_start(GTK_BOX(t->findbar),t->findbox,TRUE,TRUE,0);
     t->tally=gtk_label_new("");gtk_widget_set_size_request(t->tally,86,-1);
     gtk_box_pack_start(GTK_BOX(t->findbar),t->tally,FALSE,FALSE,0);
     button(t->findbar,"go-up-symbolic","Previous match (Shift + Enter)",G_CALLBACK(find_prev_button),t);
@@ -1113,6 +1116,7 @@ static void new_tab(App *a,const char *url){
     g_object_set_data(G_OBJECT(p),"tab",t);
     GtkWidget *tab=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,4);
     t->caption=gtk_label_new("New tab");gtk_label_set_ellipsize(GTK_LABEL(t->caption),PANGO_ELLIPSIZE_END);
+    gtk_label_set_width_chars(GTK_LABEL(t->caption),11);
     gtk_label_set_max_width_chars(GTK_LABEL(t->caption),22);gtk_box_pack_start(GTK_BOX(tab),t->caption,TRUE,TRUE,2);
     button(tab,"window-close-symbolic","Close tab",G_CALLBACK(close_tab),t);
     t->overlay=gtk_overlay_new();gtk_box_pack_start(GTK_BOX(row),t->overlay,TRUE,TRUE,0);
@@ -1210,27 +1214,44 @@ static void limit_ua(GtkEditable *entry,gchar *value,gint n,gint *pos,gpointer d
         g_signal_stop_emission_by_name(entry,"insert-text");
     }else gtk_label_set_text(GTK_LABEL(data),"");
 }
+#include "toolbar_theme.h"
 static void settings(GtkWidget *button,gpointer data){
     (void)button;App *a=data;
     GtkWidget *dialog=gtk_dialog_new_with_buttons("Lilt settings",GTK_WINDOW(a->window),
         GTK_DIALOG_MODAL|GTK_DIALOG_DESTROY_WITH_PARENT,"Cancel",GTK_RESPONSE_CANCEL,"Save",GTK_RESPONSE_ACCEPT,NULL);
-    PangoLayout *ua_width=gtk_widget_create_pango_layout(dialog,ua_default());int ideal=0;
-    pango_layout_get_pixel_size(ua_width,&ideal,NULL);g_object_unref(ua_width);
+    gtk_widget_set_name(dialog,"lilt-settings");
+    int w=gtk_widget_get_allocated_width(a->window);
     GdkMonitor *monitor=gdk_display_get_monitor_at_window(gtk_widget_get_display(a->window),gtk_widget_get_window(a->window));
     GdkRectangle area={0,0,1024,768};if(monitor)gdk_monitor_get_workarea(monitor,&area);
-    gtk_window_set_default_size(GTK_WINDOW(dialog),MIN(MAX(520,area.width-80),MAX(580,ideal+84)),-1);
+    int width=MIN(604,MAX(300,MIN(area.width,w>280?w:area.width)-20));
+    gtk_window_set_default_size(GTK_WINDOW(dialog),width,MIN(width<440?560:492,area.height-36));
+    gtk_window_set_position(GTK_WINDOW(dialog),GTK_WIN_POS_CENTER_ON_PARENT);
     gtk_dialog_set_default_response(GTK_DIALOG(dialog),GTK_RESPONSE_ACCEPT);
-    GtkWidget *box=gtk_dialog_get_content_area(GTK_DIALOG(dialog));
-    gtk_container_set_border_width(GTK_CONTAINER(box),20);gtk_box_set_spacing(GTK_BOX(box),10);
+    GtkWidget *save=gtk_dialog_get_widget_for_response(GTK_DIALOG(dialog),GTK_RESPONSE_ACCEPT);
+    gtk_style_context_add_class(gtk_widget_get_style_context(save),GTK_STYLE_CLASS_SUGGESTED_ACTION);
+    GtkWidget *content=gtk_dialog_get_content_area(GTK_DIALOG(dialog));
+    gtk_container_set_border_width(GTK_CONTAINER(content),12);
+    GtkWidget *scroll=gtk_scrolled_window_new(NULL,NULL);
+    /* A native scrollbar also keeps GTK's offscreen window snapshots stable. */
+    gtk_scrolled_window_set_overlay_scrolling(GTK_SCROLLED_WINDOW(scroll),FALSE);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll),GTK_POLICY_NEVER,GTK_POLICY_AUTOMATIC);
+    gtk_box_pack_start(GTK_BOX(content),scroll,TRUE,TRUE,0);
+    GtkWidget *groups=gtk_box_new(GTK_ORIENTATION_VERTICAL,10);
+    gtk_container_add(GTK_CONTAINER(scroll),groups);
+    setting_header(groups);
+    GtkWidget *box=setting_group(groups);
     GtkWidget *heading=gtk_label_new(NULL);
     gtk_label_set_markup(GTK_LABEL(heading),"<big><b>User-Agent</b></big>");
     gtk_label_set_xalign(GTK_LABEL(heading),0);gtk_box_pack_start(GTK_BOX(box),heading,FALSE,FALSE,0);
-    GtkWidget *note=gtk_label_new("Chrome compatibility string for testing. This does not add Chrome features.\nApplies to new page loads. Reload existing tabs to use it.");
+    GtkWidget *note=gtk_label_new("Chrome compatibility string for testing only. Reload tabs to apply.");
     gtk_label_set_xalign(GTK_LABEL(note),0);gtk_label_set_line_wrap(GTK_LABEL(note),TRUE);
+    gtk_style_context_add_class(gtk_widget_get_style_context(note),"subtle");
     gtk_box_pack_start(GTK_BOX(box),note,FALSE,FALSE,0);
     GtkWidget *entry=gtk_entry_new(),*warning=gtk_label_new("");
     gtk_entry_set_max_length(GTK_ENTRY(entry),LILT_UA_LENGTH);gtk_entry_set_activates_default(GTK_ENTRY(entry),TRUE);
     gtk_widget_set_name(entry,"lilt-user-agent");gtk_label_set_xalign(GTK_LABEL(warning),0);
+    gtk_label_set_line_wrap(GTK_LABEL(warning),TRUE);gtk_label_set_max_width_chars(GTK_LABEL(warning),42);
+    gtk_label_set_line_wrap_mode(GTK_LABEL(warning),PANGO_WRAP_WORD_CHAR);
     g_object_set_data(G_OBJECT(dialog),"user-agent",entry);
     char *initial=ua_read();gtk_entry_set_text(GTK_ENTRY(entry),initial);g_free(initial);
     gtk_editable_set_position(GTK_EDITABLE(entry),0);
@@ -1242,9 +1263,10 @@ static void settings(GtkWidget *button,gpointer data){
     g_signal_connect(reset,"clicked",G_CALLBACK(restore_ua),entry);
     gtk_box_pack_start(GTK_BOX(box),reset,FALSE,FALSE,0);
     gtk_box_pack_start(GTK_BOX(box),warning,FALSE,FALSE,0);
-    gtk_box_pack_start(GTK_BOX(box),gtk_separator_new(GTK_ORIENTATION_HORIZONTAL),FALSE,FALSE,0);
-    GtkWidget *row=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,12);
+    box=setting_group(groups);
+    GtkWidget *row=gtk_box_new(width<440?GTK_ORIENTATION_VERTICAL:GTK_ORIENTATION_HORIZONTAL,8);
     GtkWidget *label=gtk_label_new_with_mnemonic("_JavaScript engine");
+    gtk_label_set_xalign(GTK_LABEL(label),0);
     GtkWidget *choice=gtk_combo_box_text_new();
     ScriptEngine before=engine_read();
     gtk_widget_set_name(choice,"lilt-js-engine");
@@ -1263,9 +1285,10 @@ static void settings(GtkWidget *button,gpointer data){
         engine_overridden()?"Command-line selection is active. Saved choice applies on the next normal launch.":
         "Applies on reload. Site permissions do not change.");
     gtk_label_set_xalign(GTK_LABEL(hint),0);gtk_label_set_line_wrap(GTK_LABEL(hint),TRUE);
+    gtk_style_context_add_class(gtk_widget_get_style_context(hint),"subtle");
     gtk_box_pack_start(GTK_BOX(box),hint,FALSE,FALSE,0);
 #ifdef LILT_MEDIA
-    gtk_box_pack_start(GTK_BOX(box),gtk_separator_new(GTK_ORIENTATION_HORIZONTAL),FALSE,FALSE,0);
+    box=setting_group(groups);
     GtkWidget *media=gtk_button_new_with_label("Virtual camera and microphone…");
     gtk_widget_set_halign(media,GTK_ALIGN_START);
     g_signal_connect_swapped(media,"clicked",G_CALLBACK(lilt_media_show),dialog);
@@ -1281,6 +1304,7 @@ static void settings(GtkWidget *button,gpointer data){
     }
 #endif
     gtk_widget_show_all(dialog);
+    gtk_widget_grab_focus(entry);gtk_editable_set_position(GTK_EDITABLE(entry),0);
     while(gtk_dialog_run(GTK_DIALOG(dialog))==GTK_RESPONSE_ACCEPT){
         GError *err=NULL;
         ScriptEngine selected=engine_parse(gtk_combo_box_get_active_id(GTK_COMBO_BOX(choice)));
@@ -1312,11 +1336,38 @@ static void choose_file(App *a){
     }
     g_object_unref(d);
 }
+#include "toolbar.h"
 static gboolean keys(GtkWidget *widget,GdkEventKey *e,gpointer data){
     (void)widget;App *a=data;Tab *t=current(a);if(!t)return FALSE;
     guint k=gdk_keyval_to_lower(e->keyval);
+    GtkPopover *menu=a->more_button?gtk_menu_button_get_popover(GTK_MENU_BUTTON(a->more_button)):NULL;
+    gboolean opened=menu&&gtk_widget_get_visible(GTK_WIDGET(menu));
+    if(menu&&(k==GDK_KEY_F10||((e->state&GDK_MOD1_MASK)&&k==GDK_KEY_f)||(opened&&k==GDK_KEY_Escape))){
+        gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(a->more_button),!opened);
+        gtk_widget_grab_focus(opened?a->more_button:a->first_action);
+        return TRUE;
+    }
+    if(opened)return FALSE;
+    if(k==GDK_KEY_F6){
+        GtkWidget *order[]={a->address,a->more_button,a->record_button,
+#ifdef LILT_MEDIA
+            a->virtual_badge,
+#endif
+            t->view};
+        int n=(int)G_N_ELEMENTS(order),dir=e->state&GDK_SHIFT_MASK?-1:1;
+        int i=n-1;
+        for(int j=0;j<n;j++)if(gtk_window_get_focus(GTK_WINDOW(a->window))==order[j])i=j;
+        for(int j=0;j<n;j++){
+            i=(i+dir+n)%n;
+            if(gtk_widget_get_mapped(order[i])&&gtk_widget_is_sensitive(order[i])){
+                gtk_widget_grab_focus(order[i]);break;
+            }
+        }
+        return TRUE;
+    }
     if(e->state&(GDK_CONTROL_MASK|GDK_META_MASK)){
         switch(k){
+        case GDK_KEY_comma:settings(NULL,a);return TRUE;
         case GDK_KEY_j:if(e->state&GDK_SHIFT_MASK){toggle_console(t);return TRUE;}return FALSE;
         case GDK_KEY_f:find_toggle(t,TRUE);return TRUE;
         case GDK_KEY_g:find_step(t,(e->state&GDK_SHIFT_MASK)?-1:1);return TRUE;
@@ -1365,6 +1416,10 @@ static gboolean keys(GtkWidget *widget,GdkEventKey *e,gpointer data){
         sync_tab(t);gtk_widget_grab_focus(t->view);return TRUE;
     }
     if(gtk_widget_has_focus(a->address))return FALSE;
+    if(gtk_widget_has_focus(a->more_button)||gtk_widget_has_focus(a->record_button))return FALSE;
+#ifdef LILT_MEDIA
+    if(gtk_widget_has_focus(a->virtual_badge))return FALSE;
+#endif
     if(k==GDK_KEY_Tab||k==GDK_KEY_ISO_Left_Tab)return focus_next(t,(e->state&GDK_SHIFT_MASK)?-1:1);
     if(t->editor){
         if(t->editing&&field_kind(t->editing)==FIELD_AREA&&(k==GDK_KEY_Return||k==GDK_KEY_KP_Enter)&&
@@ -1406,61 +1461,30 @@ static int browser_tabs(int argc,char **argv,const char *const *urls,int count,g
     if(!gtk_init_check(&argc,&argv)){g_printerr("No display available. Use --screenshot PATH for offscreen rendering.\n");return 2;}
     App base={.alive=TRUE};App *a=&base;
     a->window=gtk_window_new(GTK_WINDOW_TOPLEVEL);
-    gtk_window_set_default_size(GTK_WINDOW(a->window),1120,780);
+    GdkMonitor *monitor=gdk_display_get_primary_monitor(gtk_widget_get_display(a->window));
+    GdkRectangle area={0,0,1120,780};if(monitor)gdk_monitor_get_workarea(monitor,&area);
+    gtk_window_set_default_size(GTK_WINDOW(a->window),MIN(1120,area.width),MIN(780,area.height));
     gtk_window_set_position(GTK_WINDOW(a->window),GTK_WIN_POS_CENTER);
     gtk_window_set_title(GTK_WINDOW(a->window),"Lilt");
     a->theme=gtk_css_provider_new();
-    gtk_css_provider_load_from_data(a->theme,
-        "#bar {background:#eef1ed;padding:8px 10px;} #bar button {border:0;box-shadow:none;background:none;border-radius:10px;color:#24443d;min-height:28px;min-width:25px;}"
-        "#bar button:disabled {color:#a3afa8;} #bar button:hover {background:#dae3dc;}"
-        "#bar #stop-recording {background:#a52027;color:white;font-weight:bold;padding:0 10px;} #bar #record {font-weight:500;padding:0 8px;}"
-        "#find {background:#f4f6f3;padding:6px 12px;border-bottom:1px solid #d7e0d9;color:#295348;}"
-        "#find entry {border:1px solid #92b7a8;border-radius:8px;box-shadow:none;}"
-        "#brand {color:#0c5647;font-size:18px;font-weight:bold;padding:0 12px 0 6px;}"
-        "#url {color:#1c3933;background:white;border:1px solid #d7e0d9;border-radius:18px;padding:2px 14px;box-shadow:none;font-size:14px;}"
-        "#url:focus {border-color:#337c6c;} #info {padding:4px 14px;background:#eef1ed;color:#506762;font-size:12px;}"
-        "notebook {border:0;} notebook header {background:#eef1ed;} notebook tab {min-height:26px;}",-1,NULL);
+    gtk_css_provider_load_from_data(a->theme,lilt_shell_style,-1,NULL);
     gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),GTK_STYLE_PROVIDER(a->theme),GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
     GtkWidget *box=gtk_box_new(GTK_ORIENTATION_VERTICAL,0);gtk_container_add(GTK_CONTAINER(a->window),box);
-    GtkWidget *bar=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,3);gtk_widget_set_name(bar,"bar");
-    gtk_box_pack_start(GTK_BOX(box),bar,FALSE,FALSE,0);
-    GtkWidget *brand=gtk_label_new("Lilt");gtk_widget_set_name(brand,"brand");gtk_box_pack_start(GTK_BOX(bar),brand,FALSE,FALSE,0);
-    a->back=button(bar,"go-previous-symbolic","Back (Alt + Left)",G_CALLBACK(back),a);
-    a->next=button(bar,"go-next-symbolic","Forward (Alt + Right)",G_CALLBACK(next_page),a);
-    button(bar,"view-refresh-symbolic","Reload (Ctrl + R)",G_CALLBACK(reload),a);
-    button(bar,"go-home-symbolic","Start (Alt + Home)",G_CALLBACK(home),a);
-    a->address=gtk_entry_new();gtk_widget_set_name(a->address,"url");
-    gtk_entry_set_placeholder_text(GTK_ENTRY(a->address),"Open an address or local file  ·  Ctrl + K to search");
-    gtk_entry_set_max_length(GTK_ENTRY(a->address),LILT_MAX_URI);
-    gtk_box_pack_start(GTK_BOX(bar),a->address,TRUE,TRUE,6);
-    g_signal_connect(a->address,"activate",G_CALLBACK(address_go),a);
-    button(bar,"edit-find-symbolic","Find in page (Ctrl + F)",G_CALLBACK(find_toolbar),a);
-    button(bar,"list-add-symbolic","New tab (Ctrl + T)",G_CALLBACK(more),a);
-    a->record_button=gtk_button_new_with_label("Record");
-    gtk_widget_set_name(a->record_button,"record");
-    gtk_widget_set_can_focus(a->record_button,FALSE);
-    gtk_widget_set_tooltip_text(a->record_button,"Record only this page · no microphone or desktop");
-    gtk_box_pack_start(GTK_BOX(bar),a->record_button,FALSE,FALSE,0);
-    g_signal_connect(a->record_button,"clicked",G_CALLBACK(toggle_record),a);
-#ifdef LILT_MEDIA
-    a->virtual_badge=gtk_button_new_with_label("Virtual input · Stop");
-    gtk_widget_set_no_show_all(a->virtual_badge,TRUE);
-    gtk_widget_set_tooltip_text(a->virtual_badge,"Revoke access to solid colors or silence for this page");
-    gtk_box_pack_start(GTK_BOX(bar),a->virtual_badge,FALSE,FALSE,0);
-    g_signal_connect(a->virtual_badge,"clicked",G_CALLBACK(badge_click),a);
-#endif
-    button(bar,"preferences-system-symbolic","Settings · JavaScript, User-Agent and media",G_CALLBACK(settings),a);
+    toolbar(a,box);
     a->book=gtk_notebook_new();gtk_notebook_set_scrollable(GTK_NOTEBOOK(a->book),TRUE);
+    gtk_widget_set_name(a->book,"lilt-tabs");
     gtk_box_pack_start(GTK_BOX(box),a->book,TRUE,TRUE,0);
     g_signal_connect_after(a->book,"switch-page",G_CALLBACK(switched),a);
     build_console(a,box);
     GtkWidget *info=gtk_box_new(GTK_ORIENTATION_HORIZONTAL,10);gtk_widget_set_name(info,"info");
+    capture_actions(a,info);
     a->spinner=gtk_spinner_new();gtk_box_pack_start(GTK_BOX(info),a->spinner,FALSE,FALSE,0);
     a->status=gtk_label_new("Ready");gtk_label_set_xalign(GTK_LABEL(a->status),0);
     gtk_label_set_ellipsize(GTK_LABEL(a->status),PANGO_ELLIPSIZE_END);
     gtk_box_pack_start(GTK_BOX(info),a->status,TRUE,TRUE,0);
     a->zoomlabel=gtk_label_new("100%");gtk_box_pack_end(GTK_BOX(info),a->zoomlabel,FALSE,FALSE,0);
     a->device=gtk_label_new("CPU  ·  Cairo");gtk_box_pack_end(GTK_BOX(info),a->device,FALSE,FALSE,4);
+    gtk_label_set_ellipsize(GTK_LABEL(a->device),PANGO_ELLIPSIZE_END);
     gtk_box_pack_end(GTK_BOX(box),info,FALSE,FALSE,0);
     g_signal_connect(a->window,"destroy",G_CALLBACK(quit_app),a);
     g_signal_connect(a->window,"key-press-event",G_CALLBACK(keys),a);
