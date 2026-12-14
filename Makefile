@@ -76,7 +76,7 @@ record-check: build/record-gui
 	@mkdir -p tmp
 	/usr/bin/python3 tests/record_page.py
 
-TEST_BINS := build/check build/gui-test build/gl-test build/ua-test build/controls build/controls-gui build/record-gui
+TEST_BINS := build/preview-test build/check build/gui-test build/gl-test build/ua-test build/controls build/controls-gui build/record-gui
 -include $(TEST_BINS:=.d)
 .PHONY: test-build smoke
 test-build: all scripts $(TEST_BINS)
@@ -84,6 +84,7 @@ smoke: test-build
 	@mkdir -p tmp
 	./build/check
 	./build/gui-test
+	./build/preview-test
 	./build/gl-test
 	/usr/bin/python3 tests/check_ua.py
 	sh tests/script.sh

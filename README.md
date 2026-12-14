@@ -29,6 +29,22 @@ status bar shows the active backend. Layout, text shaping, rasterization and GTK
 controls remain CPU-side. This is **not** a GPU-accelerated rendering pipeline
 throughout. Offscreen screenshots use the same page engine with a CPU surface.
 
+The dedicated preview, **not normal startup**, opens the three requested
+sites in order using --preview-sites: YouTube, ChatGPT and Google. Their
+static responses are not working web applications. On WTDLA, after a
+verified build, manage that single preview with:
+
+    /usr/bin/python3 tools/preview.py start
+    /usr/bin/python3 tools/preview.py status
+    /usr/bin/python3 tools/preview.py restart
+
+The helper requires X11 on :100, xwininfo, xprop, xdpyinfo and libX11.
+It marks one process under private ignored tmp/preview/, checks its PID,
+start time, executable, launch token and mapped X11 owner, and only asks a
+matching previous build to close gracefully. It neither installs autostart
+nor manages an unrelated browser. A restart uses a new executable hash.
+Preview startup never enables page scripts.
+
 - Ctrl+L focuses the address bar. Ctrl+O opens a document or trusted local
   MP4/WebM file. Ctrl+T opens a tab; middle-click opens a link in a new tab.
 - Ctrl+Tab switches tabs; Ctrl+W closes the current one. Alt+Left/Right goes
