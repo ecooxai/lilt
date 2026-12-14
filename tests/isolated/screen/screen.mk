@@ -34,3 +34,8 @@ build/lilt-screen-player: $(SCREEN_SRC)/player.c $(SCREEN_SRC)/film.h $(SCREEN_S
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Werror -DLILT_MEDIA_ISOLATED $< media/inline_video.c -o $@ $(LDLIBS)
 .PHONY: screen-movie
 screen-movie: screen-https build/lilt-screen-player
+
+build/lilt-screen-clock: $(SCREEN_SRC)/clock.c $(SCREEN_SRC)/film.h $(SCREEN_SRC)/wire.h media/incremental/progress.c media/incremental/progress.h media/incremental/wire.h media/incremental/track_internal.h media/mse/mse.c media/mse/mse.h media/mse/types.h build/lilt-progress
+	$(CC) $(CPPFLAGS) $(CFLAGS) -Werror $< media/incremental/progress.c media/mse/mse.c -o $@ $(LDLIBS)
+.PHONY: screen-stream
+screen-stream: screen-movie build/lilt-screen-clock

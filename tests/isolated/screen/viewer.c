@@ -11,11 +11,13 @@
 #include <sys/resource.h>
 #include "wire.h"
 
+/* Host-only actions never go to a document worker or a network peer. */
+enum { RELOAD_SURFACE=4,STOP_SURFACE=5 };
 typedef struct {
     GtkWidget *window;
     GdkPixbuf *surface;
     Record id;
-    unsigned phase,drawn,waiting,acted,broken,hidden;
+    unsigned phase,drawn,waiting,acted,broken,hidden,reset,rotations;
 } View;
 static int io(void *buf,size_t left,int out){
     unsigned char *p=buf;
@@ -43,7 +45,10 @@ static gboolean paint(GtkWidget *w,cairo_t *cr,gpointer data){
 static gboolean send_action(View *s,unsigned kind,unsigned x,unsigned y){
     if(!s->waiting||s->acted||!s->drawn||s->broken)return TRUE;
     Record event=rec(s->id,ACTION,s->phase,kind,x,y,0);
-    if(!valid_input(event,s->id,s->phase,s->hidden))return TRUE;
+    if(kind==RELOAD_SURFACE||kind==STOP_SURFACE){
+        if(s->hidden||s->reset||x||y||(kind==RELOAD_SURFACE&&s->rotations))return TRUE;
+        s->reset=kind;
+    }else if(!valid_input(event,s->id,s->phase,s->hidden))return TRUE;
     if(kind==HIDE||kind==SHOW)s->hidden=kind==HIDE;
     if(!message(event))s->broken=1;
     s->acted=1;return TRUE;
@@ -56,6 +61,8 @@ static gboolean click(GtkWidget *w,GdkEventButton *event,gpointer data){
 static gboolean key(GtkWidget *w,GdkEventKey *event,gpointer data){
     (void)w;
     if(event->type!=GDK_KEY_PRESS)return TRUE;
+    if(event->keyval==GDK_KEY_F5)return send_action(data,RELOAD_SURFACE,0,0);
+    if(event->keyval==GDK_KEY_Escape)return send_action(data,STOP_SURFACE,0,0);
     if(event->keyval==GDK_KEY_F7)return send_action(data,HIDE,0,0);
     if(event->keyval==GDK_KEY_F8)return send_action(data,SHOW,0,0);
     return TRUE;
@@ -63,13 +70,15 @@ static gboolean key(GtkWidget *w,GdkEventKey *event,gpointer data){
 static gboolean stop(GtkWidget *w,GdkEvent *event,gpointer data){
     (void)w;(void)event;((View *)data)->broken=1;return TRUE;
 }
-static int show(View *s,Record frame){
+static int show(View *s,Record frame,int blank){
     if(!match(frame,s->id,FRAME,s->phase)||!geometry(frame))return 0;
     if(!s->surface)s->surface=gdk_pixbuf_new(GDK_COLORSPACE_RGB,FALSE,8,SW,SH);
     if(!s->surface||gdk_pixbuf_get_rowstride(s->surface)!=SS||
        gdk_pixbuf_get_byte_length(s->surface)!=SN)return 0;
     guint8 *pixels=gdk_pixbuf_get_pixels(s->surface);
-    if(!pixels||!io(pixels,SN,0))return 0;
+    if(!pixels)return 0;
+    if(blank)memset(pixels,0,SN);
+    else if(!io(pixels,SN,0))return 0;
     s->drawn=s->acted=s->waiting=0;
     gtk_widget_queue_draw(s->window);
     while(!s->drawn&&!s->broken)gtk_main_iteration_do(TRUE);
@@ -125,13 +134,26 @@ int main(int argc,char **argv){
     for(;;){
         Record cmd;
         if(!io(&cmd,sizeof cmd,0))return 6;
+        if(state.reset==RELOAD_SURFACE){
+            /* Tear down and explicitly blank the previous surface before the
+             * next page is admitted. All three identifiers must change. */
+            uint32_t generation=boot.generation==UINT32_MAX?1:boot.generation+1;
+            if(!match(cmd,cmd,INIT,0)||!geometry(cmd)||cmd.generation!=generation||
+               cmd.doc==boot.doc||cmd.key==boot.key||state.rotations)return 6;
+            boot=state.id=cmd;
+            state.rotations=1;state.phase=state.reset=state.hidden=0;
+            if(!show(&state,rec(boot,FRAME,0,SW,SH,SS,SN),1)||
+               !message(rec(boot,MAPPED,0,(unsigned)xid,SW,SH,MAX_FRAMES)))return 6;
+            continue;
+        }
         if(match(cmd,boot,END,state.phase)&&empty(cmd)&&state.phase)break;
+        if(state.reset)return 6;
         if(state.phase>=MAX_FRAMES)return 6;
         if(match(cmd,boot,PROMPT,state.phase)&&empty(cmd)&&state.phase&&!state.acted){
             if(!next_input(&state))return 6;
             continue;
         }
-        if(!show(&state,cmd))return 6;
+        if(!show(&state,cmd,0))return 6;
         state.phase++;
     }
     unsigned char extra;

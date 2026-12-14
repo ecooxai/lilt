@@ -16,7 +16,7 @@ CMD=struct.Struct('=QQ8I')
 VERSION,MAX=0x10002,10
 GEOMETRY=(800,600,2400,1440000)
 INIT,MAPPED,FRAME,PAINTED,PROMPT,ARMED,ACTION,END,TIMING,FETCH,RESPONSE,DONE=range(1,13)
-TAP,HIDE,SHOW=1,2,3
+TAP,HIDE,SHOW,RELOAD,STOP=1,2,3,4,5
 
 def run_private(file,main):
     if len(sys.argv)==1:
@@ -97,6 +97,9 @@ class Surface:
         if kind==TAP:
             require(not self.hidden and 0<=x<800 and 0<=y<600,'invalid tap')
             self.tap(x,y)
+        elif kind in (RELOAD,STOP):
+            require(not self.hidden and not (x or y),'inactive view')
+            host.xcmd('key','--delay','2','F5' if kind==RELOAD else 'Escape')
         else:
             require(kind==(SHOW if self.hidden else HIDE) and not (x or y),'lifecycle')
             host.xcmd('key','--delay','2','F7' if kind==HIDE else 'F8')
@@ -106,6 +109,21 @@ class Surface:
         self.sent=True
         self.inputs.append(dict(step=n,kind=kind,x=x,y=y))
         return event
+
+    def reload(self):
+        require(self.p.poll() is None and self.inputs and self.inputs[-1]['kind']==RELOAD,
+                'only the native reload action can rekey this surface')
+        old=(self.key,self.doc)
+        self.key,self.doc=secrets.randbits(64),secrets.randbits(64)
+        require(old[0]!=self.key and old[1]!=self.doc and self.key and self.doc,'identity reuse')
+        self.generation=(self.generation%0xffffffff)+1
+        self.frames=[];self.inputs=[]
+        self.sent=self.hidden=False
+        self.due=time.monotonic()+5
+        put(self.p,self.rec(INIT,0,*GEOMETRY),self.due)
+        require(get(self.p,CMD.size,self.due)==self.rec(PAINTED,0,*GEOMETRY),'old pixels retained')
+        require(get(self.p,CMD.size,self.due)==self.rec(MAPPED,0,self.xid,800,600,MAX),'window changed')
+        require(self.uid==host.worker(self.p.pid,UI),'viewer process replaced')
 
     def finish(self,rc=0):
         if not rc:put(self.p,self.rec(END,len(self.frames)),self.due)

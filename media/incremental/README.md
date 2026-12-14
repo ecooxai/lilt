@@ -102,3 +102,17 @@ to a one-append decode of the same clip. The two-second examples produced
 24 red and 24 blue frames each, 48,640 AAC-derived samples and 48,000
 Opus-derived samples in the first Linux run. The muted larger case delivered
 all 48 pictures after backpressure and no PCM.
+
+### Encoder lead-in regression
+
+The incremental AAC path recognizes one complete decoded priming block
+at the very start of a track **only if its exact rational end is zero**.
+Drop that block before initializing the resampler. Do not move later
+track offsets or relax negative-PTS checks; this is not a general edit
+list implementation. The existing sub-millisecond timestamp tolerance is
+unchanged. A private, locally generated H.264 + AAC fMP4 with 1,024
+lead-in samples at 48 kHz verifies the resulting colors, every presentation
+timestamp and all 24,064 mono samples at 24 kHz against a separate FFmpeg
+reference pass trimmed at time zero. The 64-sample tail is encoded padding,
+not proof of a gapless end. The no-audio run also verifies zero PCM and the
+same 24 frames. These checks run under `check.sh` without output devices.

@@ -1,0 +1,697 @@
+{
+  "utc": "2026-12-14T22:15:35.300232+00:00",
+  "cases": [
+    {
+      "case": "play",
+      "bytes_before_play": 54912,
+      "prefix": "d879a0028284408def6b5f6977c4765901ee6f229d456c4507b50c8addde3edf",
+      "first_acked": "2026-12-14T22:15:28.448842+00:00",
+      "parts_at_first_readback": 4,
+      "sealed_at": "2026-12-14T22:15:28.672967+00:00",
+      "decoded": 24,
+      "decoded_before_seal": 7,
+      "pcm_before_seal": 6128,
+      "muted_samples_24k": 24064,
+      "nonzero_samples": 24059,
+      "reaped": true,
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T22:15:28.370771+00:00",
+          "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b",
+          "state": "ready",
+          "progress": 0
+        },
+        {
+          "phase": 1,
+          "acknowledged": "2026-12-14T22:15:28.444274+00:00",
+          "rgb": "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a",
+          "state": "playing",
+          "progress": 8,
+          "video_rgb": "654d7faf331c7dad01304323f94959a70e71a20ce9fbdeee52f85822badbbec6",
+          "pts_us": 0,
+          "index": 0,
+          "elapsed_us": 54949,
+          "before_seal": true
+        },
+        {
+          "phase": 2,
+          "acknowledged": "2026-12-14T22:15:28.687548+00:00",
+          "rgb": "9057ff69020e11d6c4a58f13186d2f0f6f5dbf8e807114f8015fefdde109ee7b",
+          "state": "playing",
+          "progress": 114,
+          "video_rgb": "34fe97bbca1a100488d7d34272a9e966966696a5293d08090f03ae89f7a8d5d0",
+          "pts_us": 250000,
+          "index": 6,
+          "elapsed_us": 299037,
+          "before_seal": false
+        },
+        {
+          "phase": 3,
+          "acknowledged": "2026-12-14T22:15:28.912441+00:00",
+          "rgb": "e8056e32cd7ed255e83ac317d18941125d960950d1eddd25d6973c5bd357a94c",
+          "state": "playing",
+          "progress": 228,
+          "video_rgb": "4c494ac346e10d16eb0014fe1709e05ae2c1d3eaed47ea83f72c5bf9814c8ebb",
+          "pts_us": 500000,
+          "index": 12,
+          "elapsed_us": 523120,
+          "before_seal": false
+        },
+        {
+          "phase": 4,
+          "acknowledged": "2026-12-14T22:15:29.161959+00:00",
+          "rgb": "94809e8177cd68efee0e2a3e26a0134e76eb3c933e5a35c2a951b841d4c99c65",
+          "state": "playing",
+          "progress": 342,
+          "video_rgb": "32f39a47c0ecf9d11ee95e8b3991922461358f04272ae13039845c4da0feac3f",
+          "pts_us": 750000,
+          "index": 18,
+          "elapsed_us": 772643,
+          "before_seal": false
+        },
+        {
+          "phase": 5,
+          "acknowledged": "2026-12-14T22:15:29.411007+00:00",
+          "rgb": "c5270902dd5cdbdb9eea26a1a1ce954699fad4bef1fe9193ae89675e3c059e87",
+          "state": "ended",
+          "progress": 456,
+          "video_rgb": "32f39a47c0ecf9d11ee95e8b3991922461358f04272ae13039845c4da0feac3f",
+          "pts_us": 1000000,
+          "elapsed_us": 1021694
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 400,
+          "y": 276
+        }
+      ],
+      "presented": 6,
+      "requests": [
+        2,
+        6
+      ],
+      "direction": "A->B"
+    },
+    {
+      "case": "cancel",
+      "bytes_before_play": 54912,
+      "prefix": "d879a0028284408def6b5f6977c4765901ee6f229d456c4507b50c8addde3edf",
+      "first_acked": "2026-12-14T22:15:29.708190+00:00",
+      "parts_at_first_readback": 4,
+      "event_ms": 6.18,
+      "cancel_ms": 3.5,
+      "reaped": true,
+      "closed_before_reply": true,
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T22:15:29.630994+00:00",
+          "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b",
+          "state": "ready",
+          "progress": 0
+        },
+        {
+          "phase": 1,
+          "acknowledged": "2026-12-14T22:15:29.703452+00:00",
+          "rgb": "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a",
+          "state": "playing",
+          "progress": 8,
+          "video_rgb": "654d7faf331c7dad01304323f94959a70e71a20ce9fbdeee52f85822badbbec6",
+          "pts_us": 0,
+          "index": 0,
+          "elapsed_us": 53992,
+          "before_seal": true
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 400,
+          "y": 276
+        },
+        {
+          "step": 2,
+          "kind": 4,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "presented": 2,
+      "requests": [
+        2,
+        5
+      ],
+      "direction": "B->A"
+    },
+    {
+      "case": "reload",
+      "bytes_before_play": 54912,
+      "prefix": "d879a0028284408def6b5f6977c4765901ee6f229d456c4507b50c8addde3edf",
+      "first_acked": "2026-12-14T22:15:30.365349+00:00",
+      "parts_at_first_readback": 4,
+      "sealed_at": "2026-12-14T22:15:30.500438+00:00",
+      "decoded": 24,
+      "decoded_before_seal": 7,
+      "pcm_before_seal": 6128,
+      "muted_samples_24k": 24064,
+      "nonzero_samples": 24059,
+      "reaped": true,
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T22:15:30.075490+00:00",
+          "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b",
+          "captured": "2026-12-14T22:15:30.088009+00:00",
+          "file": "stream-ready.png",
+          "png": "89b89fba16e0447edec240694750ad9202b946ad7f3937990566162719539a7c",
+          "state": "ready",
+          "progress": 0
+        },
+        {
+          "phase": 1,
+          "acknowledged": "2026-12-14T22:15:30.272325+00:00",
+          "rgb": "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a",
+          "captured": "2026-12-14T22:15:30.284400+00:00",
+          "file": "stream-0.png",
+          "png": "481c25fe1bcccca561f2d6824436cd2408a479698bdd08c68f18440e66ce682f",
+          "state": "playing",
+          "progress": 8,
+          "video_rgb": "654d7faf331c7dad01304323f94959a70e71a20ce9fbdeee52f85822badbbec6",
+          "pts_us": 0,
+          "index": 0,
+          "elapsed_us": 143090,
+          "before_seal": true
+        },
+        {
+          "phase": 2,
+          "acknowledged": "2026-12-14T22:15:30.514061+00:00",
+          "rgb": "9057ff69020e11d6c4a58f13186d2f0f6f5dbf8e807114f8015fefdde109ee7b",
+          "captured": "2026-12-14T22:15:30.524880+00:00",
+          "file": "stream-6.png",
+          "png": "e74023eb3368fb34f334f00d70d055709e1c2aad19bab8fb777da3b1ca18ea72",
+          "state": "playing",
+          "progress": 114,
+          "video_rgb": "34fe97bbca1a100488d7d34272a9e966966696a5293d08090f03ae89f7a8d5d0",
+          "pts_us": 250000,
+          "index": 6,
+          "elapsed_us": 385479,
+          "before_seal": false
+        },
+        {
+          "phase": 3,
+          "acknowledged": "2026-12-14T22:15:30.741498+00:00",
+          "rgb": "e8056e32cd7ed255e83ac317d18941125d960950d1eddd25d6973c5bd357a94c",
+          "captured": "2026-12-14T22:15:30.752688+00:00",
+          "file": "stream-12.png",
+          "png": "80518a04b4a04f73f4229390fbfe2ce3baa498241975b033cc998b8ece158aa3",
+          "state": "playing",
+          "progress": 228,
+          "video_rgb": "4c494ac346e10d16eb0014fe1709e05ae2c1d3eaed47ea83f72c5bf9814c8ebb",
+          "pts_us": 500000,
+          "index": 12,
+          "elapsed_us": 614999,
+          "before_seal": false
+        },
+        {
+          "phase": 4,
+          "acknowledged": "2026-12-14T22:15:30.989574+00:00",
+          "rgb": "94809e8177cd68efee0e2a3e26a0134e76eb3c933e5a35c2a951b841d4c99c65",
+          "captured": "2026-12-14T22:15:31.000889+00:00",
+          "file": "stream-18.png",
+          "png": "45fa58f5dc25671d52e54fe502d8ae58f044e20f34730763899952c9648e50c9",
+          "state": "playing",
+          "progress": 342,
+          "video_rgb": "32f39a47c0ecf9d11ee95e8b3991922461358f04272ae13039845c4da0feac3f",
+          "pts_us": 750000,
+          "index": 18,
+          "elapsed_us": 860634,
+          "before_seal": false
+        },
+        {
+          "phase": 5,
+          "acknowledged": "2026-12-14T22:15:31.240085+00:00",
+          "rgb": "c5270902dd5cdbdb9eea26a1a1ce954699fad4bef1fe9193ae89675e3c059e87",
+          "captured": "2026-12-14T22:15:31.251167+00:00",
+          "file": "stream-end.png",
+          "png": "d4436ed9d647b77e08a1645a0537c51594e56f12ec228618d0eee32d08ce7048",
+          "state": "ended",
+          "progress": 456,
+          "video_rgb": "32f39a47c0ecf9d11ee95e8b3991922461358f04272ae13039845c4da0feac3f",
+          "pts_us": 1000000,
+          "elapsed_us": 1108321
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 400,
+          "y": 276
+        }
+      ],
+      "presented": 6,
+      "requests": [
+        2,
+        6
+      ],
+      "same_process_window": true,
+      "old_surface_blanked": true,
+      "direction": "B->A"
+    },
+    {
+      "case": "rotate",
+      "bytes_before_play": 54912,
+      "prefix": "d879a0028284408def6b5f6977c4765901ee6f229d456c4507b50c8addde3edf",
+      "first_acked": "2026-12-14T22:15:31.622566+00:00",
+      "parts_at_first_readback": 4,
+      "cancel_ms": 3.65,
+      "reaped": true,
+      "closed_before_reply": false,
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T22:15:31.546696+00:00",
+          "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b",
+          "state": "ready",
+          "progress": 0
+        },
+        {
+          "phase": 1,
+          "acknowledged": "2026-12-14T22:15:31.618013+00:00",
+          "rgb": "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a",
+          "state": "playing",
+          "progress": 8,
+          "video_rgb": "654d7faf331c7dad01304323f94959a70e71a20ce9fbdeee52f85822badbbec6",
+          "pts_us": 0,
+          "index": 0,
+          "elapsed_us": 52101,
+          "before_seal": true
+        },
+        {
+          "phase": 2,
+          "acknowledged": "2026-12-14T22:15:31.848975+00:00",
+          "rgb": "e3ccb4332ae666f6c4ead8b6b107082791fbb4c096b329a6b2e8c7d9aed9aa06",
+          "state": "blocked",
+          "progress": 0,
+          "video_rgb": "34fe97bbca1a100488d7d34272a9e966966696a5293d08090f03ae89f7a8d5d0"
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 400,
+          "y": 276
+        }
+      ],
+      "presented": 3,
+      "requests": [
+        2,
+        5
+      ],
+      "direction": "A->B"
+    },
+    {
+      "case": "no-cors",
+      "bytes_before_play": 54912,
+      "prefix": "d879a0028284408def6b5f6977c4765901ee6f229d456c4507b50c8addde3edf",
+      "first_acked": "2026-12-14T22:15:32.147635+00:00",
+      "parts_at_first_readback": 4,
+      "cancel_ms": 3.76,
+      "reaped": true,
+      "closed_before_reply": false,
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T22:15:32.071787+00:00",
+          "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b",
+          "state": "ready",
+          "progress": 0
+        },
+        {
+          "phase": 1,
+          "acknowledged": "2026-12-14T22:15:32.143064+00:00",
+          "rgb": "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a",
+          "state": "playing",
+          "progress": 8,
+          "video_rgb": "654d7faf331c7dad01304323f94959a70e71a20ce9fbdeee52f85822badbbec6",
+          "pts_us": 0,
+          "index": 0,
+          "elapsed_us": 52573,
+          "before_seal": true
+        },
+        {
+          "phase": 2,
+          "acknowledged": "2026-12-14T22:15:32.373472+00:00",
+          "rgb": "e3ccb4332ae666f6c4ead8b6b107082791fbb4c096b329a6b2e8c7d9aed9aa06",
+          "state": "blocked",
+          "progress": 0,
+          "video_rgb": "34fe97bbca1a100488d7d34272a9e966966696a5293d08090f03ae89f7a8d5d0"
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 400,
+          "y": 276
+        }
+      ],
+      "presented": 3,
+      "requests": [
+        2,
+        5
+      ],
+      "direction": "B->A"
+    },
+    {
+      "case": "changed",
+      "bytes_before_play": 54912,
+      "prefix": "d879a0028284408def6b5f6977c4765901ee6f229d456c4507b50c8addde3edf",
+      "first_acked": "2026-12-14T22:15:32.676882+00:00",
+      "parts_at_first_readback": 4,
+      "cancel_ms": 4.24,
+      "reaped": true,
+      "closed_before_reply": false,
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T22:15:32.600510+00:00",
+          "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b",
+          "state": "ready",
+          "progress": 0
+        },
+        {
+          "phase": 1,
+          "acknowledged": "2026-12-14T22:15:32.672265+00:00",
+          "rgb": "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a",
+          "state": "playing",
+          "progress": 8,
+          "video_rgb": "654d7faf331c7dad01304323f94959a70e71a20ce9fbdeee52f85822badbbec6",
+          "pts_us": 0,
+          "index": 0,
+          "elapsed_us": 52950,
+          "before_seal": true
+        },
+        {
+          "phase": 2,
+          "acknowledged": "2026-12-14T22:15:32.903643+00:00",
+          "rgb": "e3ccb4332ae666f6c4ead8b6b107082791fbb4c096b329a6b2e8c7d9aed9aa06",
+          "state": "blocked",
+          "progress": 0,
+          "video_rgb": "34fe97bbca1a100488d7d34272a9e966966696a5293d08090f03ae89f7a8d5d0"
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 400,
+          "y": 276
+        }
+      ],
+      "presented": 3,
+      "requests": [
+        2,
+        5
+      ],
+      "direction": "A->B"
+    },
+    {
+      "case": "truncated",
+      "bytes_before_play": 54912,
+      "prefix": "d879a0028284408def6b5f6977c4765901ee6f229d456c4507b50c8addde3edf",
+      "first_acked": "2026-12-14T22:15:33.204312+00:00",
+      "parts_at_first_readback": 4,
+      "cancel_ms": 4.7,
+      "reaped": true,
+      "closed_before_reply": false,
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T22:15:33.128892+00:00",
+          "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b",
+          "state": "ready",
+          "progress": 0
+        },
+        {
+          "phase": 1,
+          "acknowledged": "2026-12-14T22:15:33.199749+00:00",
+          "rgb": "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a",
+          "state": "playing",
+          "progress": 8,
+          "video_rgb": "654d7faf331c7dad01304323f94959a70e71a20ce9fbdeee52f85822badbbec6",
+          "pts_us": 0,
+          "index": 0,
+          "elapsed_us": 52081,
+          "before_seal": true
+        },
+        {
+          "phase": 2,
+          "acknowledged": "2026-12-14T22:15:33.433096+00:00",
+          "rgb": "e3ccb4332ae666f6c4ead8b6b107082791fbb4c096b329a6b2e8c7d9aed9aa06",
+          "state": "blocked",
+          "progress": 0,
+          "video_rgb": "34fe97bbca1a100488d7d34272a9e966966696a5293d08090f03ae89f7a8d5d0"
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 400,
+          "y": 276
+        }
+      ],
+      "presented": 3,
+      "requests": [
+        2,
+        5
+      ],
+      "direction": "B->A"
+    },
+    {
+      "case": "escape",
+      "bytes_before_play": 54912,
+      "prefix": "d879a0028284408def6b5f6977c4765901ee6f229d456c4507b50c8addde3edf",
+      "first_acked": "2026-12-14T22:15:33.738082+00:00",
+      "parts_at_first_readback": 4,
+      "event_ms": 6.42,
+      "cancel_ms": 3.3,
+      "reaped": true,
+      "closed_before_reply": false,
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T22:15:33.663034+00:00",
+          "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b",
+          "state": "ready",
+          "progress": 0
+        },
+        {
+          "phase": 1,
+          "acknowledged": "2026-12-14T22:15:33.733462+00:00",
+          "rgb": "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a",
+          "state": "playing",
+          "progress": 8,
+          "video_rgb": "654d7faf331c7dad01304323f94959a70e71a20ce9fbdeee52f85822badbbec6",
+          "pts_us": 0,
+          "index": 0,
+          "elapsed_us": 51976,
+          "before_seal": true
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 400,
+          "y": 276
+        },
+        {
+          "step": 2,
+          "kind": 5,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "presented": 2,
+      "requests": [
+        2,
+        4
+      ],
+      "direction": "A->B"
+    },
+    {
+      "case": "no-gesture",
+      "bytes_before_play": 54912,
+      "prefix": "d879a0028284408def6b5f6977c4765901ee6f229d456c4507b50c8addde3edf",
+      "first_acked": "2026-12-14T22:15:34.038056+00:00",
+      "parts_at_first_readback": 4,
+      "cancel_ms": 3.47,
+      "reaped": true,
+      "closed_before_reply": false,
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T22:15:33.961247+00:00",
+          "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b",
+          "state": "ready",
+          "progress": 0
+        },
+        {
+          "phase": 1,
+          "acknowledged": "2026-12-14T22:15:34.033452+00:00",
+          "rgb": "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a",
+          "state": "playing",
+          "progress": 8,
+          "video_rgb": "654d7faf331c7dad01304323f94959a70e71a20ce9fbdeee52f85822badbbec6",
+          "pts_us": 0,
+          "index": 0,
+          "elapsed_us": 53819,
+          "before_seal": true
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 400,
+          "y": 276
+        }
+      ],
+      "presented": 2,
+      "requests": [
+        2,
+        4
+      ],
+      "direction": "B->A"
+    },
+    {
+      "case": "wrong-receipt",
+      "bytes_before_play": 54912,
+      "prefix": "d879a0028284408def6b5f6977c4765901ee6f229d456c4507b50c8addde3edf",
+      "first_acked": "2026-12-14T22:15:34.532345+00:00",
+      "parts_at_first_readback": 4,
+      "cancel_ms": 3.33,
+      "reaped": true,
+      "closed_before_reply": false,
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T22:15:34.456274+00:00",
+          "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b",
+          "state": "ready",
+          "progress": 0
+        },
+        {
+          "phase": 1,
+          "acknowledged": "2026-12-14T22:15:34.527790+00:00",
+          "rgb": "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a",
+          "state": "playing",
+          "progress": 8,
+          "video_rgb": "654d7faf331c7dad01304323f94959a70e71a20ce9fbdeee52f85822badbbec6",
+          "pts_us": 0,
+          "index": 0,
+          "elapsed_us": 52776,
+          "before_seal": true
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 400,
+          "y": 276
+        }
+      ],
+      "presented": 2,
+      "requests": [
+        2,
+        4
+      ],
+      "direction": "A->B"
+    },
+    {
+      "case": "stale-response",
+      "bytes_before_play": 54912,
+      "prefix": "d879a0028284408def6b5f6977c4765901ee6f229d456c4507b50c8addde3edf",
+      "first_acked": "2026-12-14T22:15:35.026117+00:00",
+      "parts_at_first_readback": 4,
+      "cancel_ms": 3.46,
+      "reaped": true,
+      "closed_before_reply": false,
+      "xid": "0x200002",
+      "mapped": true,
+      "frames": [
+        {
+          "phase": 0,
+          "acknowledged": "2026-12-14T22:15:34.949838+00:00",
+          "rgb": "6f303f81837ddeef1e35fdf771e8a31e0be914ac56bfe6639af2f5161ccc1d8b",
+          "state": "ready",
+          "progress": 0
+        },
+        {
+          "phase": 1,
+          "acknowledged": "2026-12-14T22:15:35.021566+00:00",
+          "rgb": "3e5fd09c1b7f4f23bcdb1348356c706b5cf3e1a0d0187c7c45fc86d41c3f960a",
+          "state": "playing",
+          "progress": 8,
+          "video_rgb": "654d7faf331c7dad01304323f94959a70e71a20ce9fbdeee52f85822badbbec6",
+          "pts_us": 0,
+          "index": 0,
+          "elapsed_us": 53295,
+          "before_seal": true
+        }
+      ],
+      "inputs": [
+        {
+          "step": 1,
+          "kind": 1,
+          "x": 400,
+          "y": 276
+        }
+      ],
+      "presented": 2,
+      "requests": [
+        2,
+        5
+      ],
+      "direction": "B->A"
+    }
+  ],
+  "images": {
+    "lilt-guest": "e5842755d953855f68c7a804031f1f729a0f5ded7afee990e198a58cd3226213",
+    "lilt-bridge": "e5792ffc754ff89164685f8726dc085e07130ca6a7830e428a025a1c79d92ab0",
+    "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915",
+    "lilt-screen-viewer": "f6836386b7ecda19c69a6559db7c4fce0ece5dde11507dc160173586308879c3",
+    "lilt-screen-clock": "72f7b5e13674d8e4845e0bc8fd5afb6b18ea8f694fa7f51576eab8b3a74ddaf2",
+    "lilt-progress": "442e63be6cd58791c54c15647e581e7ad99c9d7ebc7489fccfbe00b61a5558c3"
+  },
+  "scope": "Ephemeral TLS origins, pinned A/V fixture, host-issued gesture, first frame on four chunks before either remaining request. PCM decoded to counts, never a real output. Four 480x270 samples in 800x600 private GTK. Not site playback or continuous fps."
+}

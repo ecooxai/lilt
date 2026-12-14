@@ -16,7 +16,7 @@ extern int screen_exchange(void *,size_t,int);
 int screen_execute(const ScriptPage *input,const ProgramInfo *program,const char *source){
     (void)transfer;
     if(!input||!program||!source||input->scripts!=1||input->local_inputs||input->local_inline||
-       input->capture_allowed||input->capture_all||input->mse_allowed>1||input->progressive||
+       input->capture_allowed||input->capture_all||input->mse_allowed>1||input->progressive>input->mse_allowed||
        !wire_identify(input,FRAME_DOCUMENT,input->document_id,0)||
        input->offsets[1]!=strlen(source)+1||input->offsets[1]>4096||program->kind!=CLASSIC_DEFER)return 0;
     memcpy(&page,input,SCRIPT_HEADER+input->count*sizeof(JNode));

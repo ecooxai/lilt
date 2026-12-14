@@ -71,10 +71,22 @@ static int accept_page(Live *s,const ScriptPage *p,size_t n,GBytes *movie){
        n<SCRIPT_HEADER||n>sizeof *p||p->frame_bytes!=n||
        !wire_identify(p,s->step?FRAME_ACTION:FRAME_INITIAL,s->plan.boot.doc,s->step)||
        p->count!=s->prior->count||p->scripts!=1||p->faults||p->media_action||p->media_seek_us||
-       p->audio.bytes||!!p->clip.bytes!=!!movie||p->prefix_bytes||p->audio_bytes||p->timer_ms||
-       (!p->visibility_listener&&s->plan.boot.c!=FILM)||p->hidden!=(unsigned)!!s->doc->script_hidden||
+       p->audio.bytes||!!p->clip.bytes!=!!movie||p->audio_bytes||p->timer_ms||
+       (!p->visibility_listener&&!is_movie(s->plan.boot.c))||p->hidden!=(unsigned)!!s->doc->script_hidden||
        !viewport_same(p->viewport,s->prior->viewport))return 0;
     if(!apply_page(s->doc,s->prior,p,s->shown,movie,NULL))return 0;
+    if(movie&&s->plan.boot.c==STREAM){
+        LiltFeed *feed=s->doc->feed;
+        if(!feed||feed->failed||feed->audio||feed->size!=p->clip.bytes||
+           !!feed->finished==!!p->prefix_bytes)return 0;
+        if(feed->finished){
+            gsize length=0;
+            const void *bytes=g_bytes_get_data(s->doc->buffered_clip,&length);
+            if(length!=STREAM_BYTES||!clip_pin(STREAM,bytes,length))return 0;
+            Record sealed=rec(s->plan.boot,STREAM_FULL,s->frames,STREAM_BYTES,STREAM_PREFIX,FILM_PARTS,0);
+            if(transfer(&sealed,sizeof sealed,1)||transfer((void *)bytes,length,1))return 0;
+        }
+    }
     memcpy(s->prior,p,n);
     s->delivered++;s->turn_done=s->armed=0;
     return display_frame(s,1);
@@ -85,16 +97,27 @@ static int accept_page(Live *s,const ScriptPage *p,size_t n,GBytes *movie){
  * Decoder ticks are accepted one at a time after the matching native paint. */
 static int begin_movie(Live *s,Record m){
     Node *v=s->doc->buffered_video;
-    if(!v||!s->doc->buffered_clip||s->started||s->frames!=1||
+    int early=s->plan.boot.c==STREAM;
+    if(!v||s->started||s->frames!=1||
        !valid_input(m,s->plan.boot,1,0)||m.a!=TAP||field_at(s->doc,m.b,m.c)!=v||
        field_kind(v)!=FIELD_VIDEO||field_disabled(v)||!field_has(v,"controls"))return 0;
     unsigned target=0;
     while(target<s->prior->count&&s->shown[target]!=v)target++;
     if(target==s->prior->count)return 0;
-    gsize n;
-    const void *src=g_bytes_get_data(s->doc->buffered_clip,&n);
-    Record start=rec(s->plan.boot,MOVIE_OPEN,1,FILM_BYTES,FILM_WIDTH,FILM_HEIGHT,FILM_FRAMES);
-    if(!complete_movie(src,n)||transfer(&start,sizeof start,1)||transfer((void *)src,n,1))return 0;
+    gsize n=0;
+    const void *src=NULL;
+    if(early){
+        LiltFeed *feed=s->doc->feed;
+        if(!feed||feed->finished||feed->failed||feed->audio||feed->size!=STREAM_PREFIX||
+           s->doc->buffered_clip||s->asked!=STREAM_HEAD)return 0;
+        src=lilt_mse_prefix(feed->gate,&n);
+    }else{
+        if(!s->doc->buffered_clip)return 0;
+        src=g_bytes_get_data(s->doc->buffered_clip,&n);
+    }
+    if(!src||n!=(early?STREAM_PREFIX:FILM_BYTES)||!clip_pin(s->plan.boot.c,src,n))return 0;
+    Record start=rec(s->plan.boot,MOVIE_OPEN,1,(unsigned)n,FILM_WIDTH,FILM_HEIGHT,FILM_FRAMES);
+    if(transfer(&start,sizeof start,1)||transfer((void *)src,n,1))return 0;
     s->started=1;s->movie_target=target;
     return 1;
 }
@@ -111,11 +134,14 @@ static int movie_action(Live *s,Record m,ScriptAction *a){
         if(!s->movie)s->movie=g_malloc(FILM_RGB);
         if(transfer(s->movie,FILM_RGB,0))return 0;
     }
+    int stream=s->plan.boot.c==STREAM;
+    int early=stream&&!s->doc->buffered_clip;
+    if(early&&s->step>=2)return 0;
     *a=(ScriptAction){.abi=SCRIPT_ABI,.document_id=s->plan.boot.doc,
         .target=s->movie_target,.viewport=s->prior->viewport,.sequence=s->step+1,
-        .event=SCRIPT_PLAYBACK,.playback={.pts_us=m.b,.duration_us=1000000,.buffered_us=1000000,
+        .event=SCRIPT_PLAYBACK,.playback={.pts_us=m.b,.duration_us=early?-1:1000000,.buffered_us=early?m.b:1000000,
         .width=FILM_WIDTH,.height=FILM_HEIGHT,
-        .flags=PLAY_FRAME|PLAY_MUTED|(end?PLAY_ENDED|PLAY_PAUSED:0)}};
+        .flags=PLAY_FRAME|PLAY_MUTED|(stream?PLAY_PROGRESSIVE:0)|(end?PLAY_ENDED|PLAY_PAUSED:0)}};
     s->step++;s->finished=end;
     return 1;
 }
@@ -131,7 +157,7 @@ static int input(Live *s,ScriptAction *a){
             if(s->started&&!s->finished)return 0;
             s->ended=1;return 0;
         }
-        if(s->plan.boot.c==FILM){
+        if(is_movie(s->plan.boot.c)){
             if(!s->started&&(!begin_movie(s,m)||transfer(&m,sizeof m,0)))return 0;
             return movie_action(s,m,a);
         }
@@ -167,22 +193,23 @@ static int query(Live *s,const TrialQuery *q){
         if(q->cors||*q->target)return 0;
         s->turn_done=1;return 1;
     }
-    if(s->plan.boot.c==FILM){
-        if(s->step||s->frames||!s->can_get||s->asked>=FILM_PARTS||
+    if(is_movie(s->plan.boot.c)){
+        unsigned step=s->plan.boot.c==STREAM&&s->asked>=STREAM_HEAD?2:0;
+        if(s->step!=step||s->frames!=step||(step&&!s->started)||!s->can_get||s->asked>=FILM_PARTS||
            q->kind!=TRIAL_GET||q->cors!=1||!memchr(q->target,0,sizeof q->target))return 0;
         char target[128];
         g_snprintf(target,sizeof target,"%s%u",s->plan.resource,s->asked);
         if(strcmp(target,q->target))return 0;
         unsigned i=s->asked++;
-        Record request=rec(s->plan.boot,FETCH,0,MOVIE_SLOT,s->asked,0,0),reply;
+        Record request=rec(s->plan.boot,FETCH,step,MOVIE_SLOT,s->asked,step,0),reply;
         if(transfer(&request,sizeof request,1)||transfer(&reply,sizeof reply,0)||
-           !match(reply,s->plan.boot,RESPONSE,0)||reply.a!=MOVIE_SLOT||reply.b!=s->asked||
+           !match(reply,s->plan.boot,RESPONSE,step)||reply.a!=MOVIE_SLOT||reply.b!=s->asked||
            (reply.c!=0&&reply.c!=200)||reply.d>FILM_LIMIT||reply.d>sizeof s->reply.data||
-           reply.d!=(reply.c?part_size(i):0))return 0;
-        s->reply=(TrialResult){.kind=q->kind,.id=q->id,.abi=SCRIPT_ABI,
+           reply.d!=(reply.c?part_size(s->plan.boot.c,i):0))return 0;
+        s->reply=(TrialResult){.kind=q->kind,.id=q->id,.abi=SCRIPT_ABI,.step=step,
                                .document_id=q->document_id,.status=reply.c,.bytes=reply.d};
         if(reply.c){
-            if(transfer(s->reply.data,reply.d,0)||!pinned_part(i,s->reply.data,reply.d))return 0;
+            if(transfer(s->reply.data,reply.d,0)||!pinned_part(s->plan.boot.c,i,s->reply.data,reply.d))return 0;
             s->reply.cors=1;
             g_strlcpy(s->reply.url,target,sizeof s->reply.url);
             g_strlcpy(s->reply.mime,"video/mp4",sizeof s->reply.mime);
@@ -214,7 +241,7 @@ int screen_exchange(void *data,size_t bytes,int output){
     Live *s=current;
     if(!s||!data||s->ended)return -1;
     if(s->pending){
-        if(!output||!complete_movie(data,bytes))return -1;
+        if(!output||bytes!=s->pending->clip.bytes||!clip_pin(s->plan.boot.c,data,bytes))return -1;
         g_autoptr(GBytes) clip=g_bytes_new(data,bytes);
         g_autofree ScriptPage *frame=g_steal_pointer(&s->pending);
         return accept_page(s,frame,frame->frame_bytes,clip)?0:-1;
@@ -233,12 +260,19 @@ int screen_exchange(void *data,size_t bytes,int output){
         const ScriptPage *f=data;
         if(bytes<SCRIPT_HEADER||bytes>sizeof *f||bytes!=f->frame_bytes)return -1;
         if(!f->clip.bytes)return accept_page(s,f,bytes,NULL)?0:-1;
-        if(s->plan.boot.c!=FILM||s->step||s->asked!=FILM_PARTS||!s->turn_done||
-           !wire_identify(f,FRAME_INITIAL,s->plan.boot.doc,0)||!f->mse_allowed||
-           f->clip.bytes!=FILM_BYTES||f->clip.count!=FILM_PARTS||f->clip.node>=f->count||
-           !memchr(f->clip.mime,0,sizeof f->clip.mime)||strcmp(f->clip.mime,FILM_TYPE)||
-           f->audio.bytes||f->prefix_bytes||f->audio_bytes)return -1;
-        for(unsigned i=0;i<FILM_PARTS;i++)if(f->clip.pieces[i]!=part_size(i))return -1;
+        unsigned role=s->plan.boot.c;
+        int early=role==STREAM&&s->step==0;
+        unsigned part_count=early?STREAM_HEAD:FILM_PARTS;
+        unsigned total=early?STREAM_PREFIX:total_bytes(role);
+        if(!is_movie(role)||s->step!=((role==STREAM&&!early)?2u:0u)||
+           s->asked!=part_count||!s->turn_done||
+           !wire_identify(f,s->step?FRAME_ACTION:FRAME_INITIAL,s->plan.boot.doc,s->step)||
+           !f->mse_allowed||f->clip.bytes!=total||f->clip.count!=part_count||f->clip.node>=f->count||
+           !memchr(f->clip.mime,0,sizeof f->clip.mime)||
+           strcmp(f->clip.mime,role==STREAM?STREAM_TYPE:FILM_TYPE)||
+           f->prefix_bytes!=(early?total:0)||f->prefix_offset||
+           f->audio.bytes||f->audio_bytes||f->audio_offset)return -1;
+        for(unsigned i=0;i<part_count;i++)if(f->clip.pieces[i]!=part_size(role,i))return -1;
         s->pending=g_memdup2(f,bytes);
         return 0;
     }
@@ -251,7 +285,7 @@ static int start(Live *s,Response *page,Response *asset){
     if(!classic_document(d,page)||!origin_allows(&d->origin,asset->url)||
        !policy_url(d,CSP_SCRIPT_ELEM,asset->url)||d->capture_allowed||d->capture_all)return 0;
     s->can_get=policy_url(d,CSP_CONNECT,s->plan.resource);
-    int film=s->plan.boot.c==FILM;
+    int film=is_movie(s->plan.boot.c);
     if(s->can_get!=(s->plan.boot.c!=SHARE_NO)||(film&&!policy_url(d,CSP_MEDIA,"blob:")))return 0;
     unsigned scripts=0;
     for(unsigned i=0;i<d->nodes->len;i++){
@@ -271,6 +305,7 @@ static int start(Live *s,Response *page,Response *asset){
     ScriptPage *p=s->prior;
     if(!collect_page(d,p,&set)||p->scripts!=1)return 0;
     p->mse_allowed=film;
+    p->progressive=s->plan.boot.c==STREAM;
     if(!wire_seal(p,FRAME_DOCUMENT,0))return 0;
     for(unsigned i=0;i<p->count;i++)s->shown[i]=g_ptr_array_index(d->nodes,p->nodes[i].index);
     save_geometry(d,p);

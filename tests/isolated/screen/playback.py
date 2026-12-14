@@ -30,18 +30,21 @@ class MovieSite(Server):
                      ('Cookie','Authorization','Proxy-Authorization','Referer','Range')))
         srv.records.append((p,ok,self.connection.version()))
         extra={}
-        article,program,csp=film.article(origin(peer).encode())
+        progressive=getattr(srv,'progressive',False)
+        prefix='/stream/' if progressive else '/part/'
+        fault_at=4 if progressive else 2
+        article,program,csp=film.article(origin(peer).encode(),progressive)
         if srv is site and p=='/film':
             body,mime=article,'text/html'
             extra['Content-Security-Policy']=csp.decode('ascii')
         elif srv is site and p=='/film.js':
             body,mime=program,'text/javascript'
-        elif srv is peer and p in ['/part/'+str(i) for i in range(PIECES)]:
+        elif srv is peer and p in [prefix+str(i) for i in range(PIECES)]:
             i=int(p[-1])
             body,mime=film.part(srv.blob,i),'video/mp4'
             extra['Access-Control-Allow-Origin']=origin(site)
-            extra['ETag']=film.TAG
-            if i==2:
+            extra['ETag']=film.STREAM_TAG if progressive else film.TAG
+            if i==fault_at:
                 if which=='rotate':extra['ETag']='"different-movie"'
                 if which=='truncated':body=body[:-1]
                 if which=='no-cors':extra.pop('Access-Control-Allow-Origin')
@@ -60,18 +63,20 @@ class MovieSite(Server):
             self.wfile.write(body)
         except (BrokenPipeError,ConnectionResetError,ssl.SSLError):pass
         finally:
-            if srv is peer and p=='/part/2' and which=='cancel':srv.completed.set()
+            if srv is peer and p==prefix+str(fault_at) and which=='cancel':srv.completed.set()
 
 def requests(site,peer,count):
     require([p[0] for p in site.records]==['/film','/film.js'],'site order')
-    require([p[0] for p in peer.records]==['/part/'+str(i) for i in range(count)],'media order')
+    prefix='/stream/' if getattr(peer,'progressive',False) else '/part/'
+    require([p[0] for p in peer.records]==[prefix+str(i) for i in range(count)],'media order')
     require(all(ok and tls in ('TLSv1.2','TLSv1.3') for path,ok,tls in site.records+peer.records),
             'credentials, origin or TLS check')
 
 def connect(s,b,site,peer):
-    boot=s.rec(INIT,0,site.server_port,peer.server_port,ROLE)
+    progressive=getattr(peer,'progressive',False)
+    boot=s.rec(INIT,0,site.server_port,peer.server_port,4 if progressive else ROLE)
     put(b,boot,s.due)
-    raw=film.article(origin(peer).encode())
+    raw=film.article(origin(peer).encode(),progressive)
     wanted=s.rec(MANIFEST,0,*map(len,raw),2)
     header=get(b,CMD.size,s.due)
     require(header==wanted,'manifest envelope')

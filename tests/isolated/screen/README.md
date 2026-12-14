@@ -123,3 +123,40 @@ As above, use the exact test image and prior generated probe name.
 The input hash is deliberately fixed: a different encoding build needs
 an independent review, never auto-refresh the pins from a failed run.
 Use clean output folders and preserve prior reports before re-running.
+
+### Stream before the final GETs; interrupt and reload
+
+A second fixed encoding of testsrc2 has an AAC sine track, decoded to
+an anonymous muted counter only; no audio device is opened. Unlike the
+sealed example, the first four chunks are all that exist at the wall
+between playback start and the first frame. Neither of the two remaining
+GETs is authorized before a real video click and the readback of that
+frame. After an advancing timeupdate, the script asks the broker for the
+tail. The broker authenticates origin, ETag and every subsequent chunk.
+The independent MediaSource seal must match the exact original prefix.
+The player feeds only the additional bytes to the same decoder. The
+process never sees the full clip before a real presentation, and it may
+not reopen or switch files.
+
+The test also holds GET five open until a native F5 interrupts TLS,
+the guest and the decoder. The same mapped GTK process must blank its
+old surface, accept a new document and generation, then play a fresh
+load. Escape stops the current playback and requires teardown instead.
+The two host commands never enter page JavaScript, nor can they select
+a URL or authorize a media request. Input is still synthetic, initiated
+by a test harness sending X events on a new private virtual display.
+The bridge supports only the pinned local profiles; no public authority.
+
+```sh
+mkdir -p tmp/live87
+watch_run live87-encode ffmpeg -v error -nostdin -y -f lavfi -i testsrc2=s=480x270:rate=24:duration=1 -f lavfi -i sine=frequency=392:sample_rate=48000:duration=1 -map 0:v:0 -map 1:a:0 -c:a aac -ac 1 -b:a 48k -pix_fmt yuv420p -c:v libx264 -threads 1 -g 6 -keyint_min 6 -sc_threshold 0 -profile:v baseline -level 3.0 -crf 24 -movflags +delay_moov+default_base_moof+frag_keyframe tmp/live87/clock.mp4
+watch_run live87-probe ffprobe -v error -show_entries frame=media_type,best_effort_timestamp_time,nb_samples -of json tmp/live87/clock.mp4
+watch_run live87-build make -s -j1 -f Makefile -f tests/observer/build.mk -f tests/isolated/build.mk -f tests/isolated/paint.mk -f tests/isolated/screen/screen.mk screen-stream
+watch_run live87-ordered /usr/bin/python3 -B -O tests/isolated/screen/playback.py
+watch_run live87-present /usr/bin/python3 -B -O tests/isolated/screen/stream.py
+```
+
+The instrumentation samples four frames per second, validates every
+decoded timestamp and inspects muted PCM counts. This does not measure
+uninterrupted browser playback, audio output, A/V sync or streaming
+through an arbitrary website.

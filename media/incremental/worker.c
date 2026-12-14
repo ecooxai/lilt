@@ -161,6 +161,15 @@ static int sound(Pipeline *p,AVFrame *f) {
         f->sample_rate<8000 || f->sample_rate>192000 ||
         f->nb_samples<=0 || f->nb_samples>8192) return -1;
     if (!p->resample) {
+        /* AAC encoders may lead a presentation with one decoded priming
+         * block. Only an initial whole block ending exactly at t=0 can
+         * be omitted: retain positive track offsets, and never clamp an
+         * arbitrary negative timestamp or shift later presentation time. */
+        if (p->audio_frames==1 && p->decoder[1]->codec_id==AV_CODEC_ID_AAC &&
+            f->best_effort_timestamp!=AV_NOPTS_VALUE && f->best_effort_timestamp<0 &&
+            av_compare_ts(f->best_effort_timestamp,p->stream[1]->time_base,
+                          -f->nb_samples,(AVRational){1,f->sample_rate})==0)
+            return 0;
         p->first_audio=stamp(p,f,1);
         if (p->first_audio<0) return -1;
         p->rate=f->sample_rate; p->channels=f->channels; p->sample_fmt=f->format;

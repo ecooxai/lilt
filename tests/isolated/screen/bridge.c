@@ -1,6 +1,6 @@
 /* Private TLS transaction service, never linked to the UI or the renderer.
  * No command line, resolver, arbitrary target, proxy, cookie or client cert.
- * One fixture-owned CA trust anchor and three predeclared GET slots. */
+ * One fixture-owned CA trust anchor and a finite set of predeclared GET slots. */
 #define _GNU_SOURCE
 #include "src/net.c"
 #include "src/classic_policy.h"
@@ -53,7 +53,7 @@ static void queued(SoupSession *s,SoupMessage *msg,gpointer check){
 typedef struct {
     SoupSession *session;
     GCancellable *cancel;
-    guint slots;
+    guint role,slots;
     gsize left;
     gint64 until;
 } Lane;
@@ -63,7 +63,7 @@ static Response *read_one(Lane *lane,const char *url,const char *owner,const cha
     gint64 wait=MIN(650*G_TIME_SPAN_MILLISECOND,lane->until-g_get_monotonic_time());
     if(wait<=0||!lane->slots||!lane->left)return NULL;
     lane->slots--;
-    Check check={.origin=origin,.mime=mime,.etag=!strcmp(mime,"video/mp4")?FILM_TAG:NULL};
+    Check check={.origin=origin,.mime=mime,.etag=!strcmp(mime,"video/mp4")?(lane->role==STREAM?STREAM_TAG:FILM_TAG):NULL};
     gulong handler=g_signal_connect(lane->session,"request-queued",G_CALLBACK(queued),&check);
     ResourceBudget budget;
     budget_start(&budget,lane->cancel,wait,lane->left,1);
@@ -131,9 +131,18 @@ static int preload(Lane *lane,const Plan *p){
     g_autoptr(GChecksum) actual=g_checksum_new(G_CHECKSUM_SHA256);
     if(!actual)return 7;
     for(unsigned i=0;i<FILM_PARTS;i++){
+        unsigned step=lane->role==STREAM&&i>=STREAM_HEAD?2:0;
+        if(step&&i==STREAM_HEAD){
+            /* Do not acquire the tail before a host-delivered gesture and
+             * a successful readback of the actual first decoded frame. */
+            Record event,ack;
+            if(!io(&event,sizeof event,0)||!valid_input(event,p->boot,1,0)||event.a!=TAP||
+               event.b<160||event.b>=160+FILM_WIDTH||event.c<141||event.c>=141+FILM_HEIGHT||
+               !io(&ack,sizeof ack,0)||!match(ack,p->boot,PAINTED,1)||!geometry(ack))return 6;
+        }
         Record query;
-        if(!io(&query,sizeof query,0)||!match(query,p->boot,FETCH,0)||
-           query.a!=MOVIE_SLOT||query.b!=i+1||query.c||query.d)return 6;
+        if(!io(&query,sizeof query,0)||!match(query,p->boot,FETCH,step)||
+           query.a!=MOVIE_SLOT||query.b!=i+1||query.c!=step||query.d)return 6;
         char url[128];
         g_snprintf(url,sizeof url,"%s%u",p->resource,i);
         int notify[2];
@@ -141,17 +150,17 @@ static int preload(Lane *lane,const Plan *p){
         StopWatch watch={notify[0],lane->cancel};
         GThread *thread=g_thread_try_new("lilt-cancel",monitor_close,&watch,NULL);
         if(!thread){close(notify[0]);close(notify[1]);return 7;}
-        Response *r=read_one(lane,url,p->peer,p->site,"video/mp4",part_size(i));
+        Response *r=read_one(lane,url,p->peer,p->site,"video/mp4",part_size(lane->role,i));
         close(notify[1]);g_thread_join(thread);close(notify[0]);
         if(g_cancellable_is_cancelled(lane->cancel)){free_response(r);return 9;}
         gsize n=0;
         const guint8 *bytes=r?g_bytes_get_data(r->body,&n):NULL;
-        int valid=bytes&&!r->csp&&pinned_part(i,bytes,n);
+        int valid=bytes&&!r->csp&&pinned_part(lane->role,i,bytes,n);
         if(valid){
             g_checksum_update(actual,bytes,n);
-            if(i+1==FILM_PARTS)valid=!strcmp(g_checksum_get_string(actual),FILM_HASH);
+            if(i+1==FILM_PARTS)valid=!strcmp(g_checksum_get_string(actual),lane->role==STREAM?STREAM_HASH:FILM_HASH);
         }
-        Record reply=rec(p->boot,RESPONSE,0,MOVIE_SLOT,i+1,valid?200:0,valid?(unsigned)n:0);
+        Record reply=rec(p->boot,RESPONSE,step,MOVIE_SLOT,i+1,valid?200:0,valid?(unsigned)n:0);
         int ok=io(&reply,sizeof reply,1)&&(!valid||io((void *)bytes,n,1));
         free_response(r);
         if(!ok)return 7;
@@ -178,9 +187,9 @@ int main(int argc,char **argv){
     soup_session_set_tls_database(session,db);
     soup_session_remove_feature_by_type(session,SOUP_TYPE_CONTENT_DECODER);
     g_autoptr(GCancellable) cancel=g_cancellable_new();
-    int movie=boot.c==FILM;
-    Lane lane={session,cancel,2+(movie?FILM_PARTS:1),
-               PAGE_MAX+SCRIPT_MAX_BYTES+(movie?FILM_BYTES:DATA_MAX),g_get_monotonic_time()+4800000};
+    int movie=is_movie(boot.c);
+    Lane lane={session,cancel,boot.c,2+(movie?FILM_PARTS:1),
+               PAGE_MAX+SCRIPT_MAX_BYTES+(movie?total_bytes(boot.c):DATA_MAX),g_get_monotonic_time()+4800000};
     if(!article(&lane,&p))return 5;
     if(movie)return preload(&lane,&p);
     /* Only the trusted host can provide this event. Never accept a URI
