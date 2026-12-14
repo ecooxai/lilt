@@ -111,6 +111,8 @@ static void discover(Document *d,const char *policy,ObserverResult *out){
         out->open_end[out->accepted++]=n->raw_offset;
     }
 }
+#elif defined(LILT_SOURCE_ONLY_FRAME)
+#include "inventory.h"
 #else
 static int run_page(Document *d,ObserverResult *out){
     g_autoptr(GArray) programs=g_array_new(FALSE,TRUE,sizeof(ProgramInfo));
@@ -250,6 +252,11 @@ done:
     if(catalog.left||catalog.remaining){out->status=OBS_REJECTED;goto done;}
 #endif
     out->status=OBS_OK;
+#ifdef LILT_SOURCE_ONLY_FRAME
+    if(!out->accepted||!inventory(d,out))out->status=OBS_REJECTED;
+done:
+    (void)0;
+#else
     if(out->accepted&&!run_page(d,out))out->status=OBS_REJECTED;
 done:
     if(d&&out->status==OBS_OK){
@@ -262,6 +269,7 @@ done:
             if(tag(node,"a")&&*attr(node,"href"))out->link_nodes++;
         }
     }
+#endif
 #endif
     free_document(d);
 }

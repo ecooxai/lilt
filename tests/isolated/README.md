@@ -146,3 +146,33 @@ a hint is not evidence of which web API or dependency actually failed.
 All phase totals and error order must match the unmodified comparator,
 including tests for unrecognized and unrelated keys. The harness takes
 no URL or live parameter. It is not a public rendering path.
+
+### Offline source-only vocabulary
+
+`inventory.mk` is a separate C analyzer built from the trusted parser,
+same policy checks, and the fixed classic-script dispatch ordering.
+It links neither the browser JS workers nor a JavaScript runtime. No code
+from the document or catalog runs. Only external code scheduled through
+the seventh classic entry is classified, with caps on source bytes,
+lexemes and call matching. The selector is a measured compatibility
+checkpoint, not a rule for navigation. The tests accept no URL or live
+argument and use generated input only.
+
+The comparison vocabulary contains the 115 names from interfaces.inc
+that did not have a constructor prototype in our isolated local workers
+on 2026-12-14 (including NodeFilter, correctly an object rather than a
+constructor), plus five ordinary global API labels. Four fixed flags per
+name distinguish reference in an earlier or current source, explicit
+global member syntax, and a short syntactic association with a prototype
+access (assignment, simple alias, direct formal parameter or bare name).
+No application-defined name, raw source, token value or URL is reported.
+These are limited lexical hints, not a JS parser, proof of call execution,
+variable binding or missing API causality. Namespaces, shadowing, regexes,
+templates and computed properties may defeat or confuse the heuristic.
+
+```sh
+/usr/bin/python3 tests/monitor.py inventory-build make -s -j1 \
+  -f Makefile -f tests/observer/build.mk -f tests/isolated/build.mk \
+  -f tests/isolated/inventory.mk isolated-inventory
+/usr/bin/python3 tests/monitor.py inventory-check /usr/bin/python3 -B -O tests/isolated/inventory.py
+```

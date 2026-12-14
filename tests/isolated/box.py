@@ -57,7 +57,8 @@ def probe(binary,cmd,digest,payload,timeout=4.5):
     scan=binary.name=='lilt-scan'
     lookups=binary.name=='lilt-lookup'
     receivers=binary.name=='lilt-receiver'
-    bundle=binary.name=='lilt-bundle' or lookups or receivers
+    source_only=binary.name=='lilt-inventory'
+    bundle=binary.name=='lilt-bundle' or lookups or receivers or source_only
     v2=binary.name=='lilt-page' or scan or bundle
     expected_ready=(iso.READY[0],3 if scan else 2,iso.READY[2],64) if v2 else iso.READY
     if bundle:expected_ready=(iso.READY[0],5,12*1024*1024,96)
@@ -89,6 +90,19 @@ def probe(binary,cmd,digest,payload,timeout=4.5):
             offsets=answer[8:8+n]
             require(n<=7 and tuple(sorted(set(offsets)))==offsets and
                     all(0<x<len(payload) for x in offsets) and not any(answer[8+n:]),'manifest offsets')
+        elif source_only:
+            # Distinct schema on the code-free analyzer only. No dispatched
+            # programs, no run output. Each nibble is four fixed flags for
+            # one of the predeclared labels, not a page-defined identifier.
+            require(answer[6]==answer[8]==0,'inventory cannot execute')
+            if not answer[1]:
+                require(answer[3]>=7 and 1<=answer[7]&7<=7,'inventory phase')
+                for word in answer[9:]:
+                    for bit in range(0,32,4):
+                        nibble=word>>bit&15
+                        require(not nibble or nibble&3,'inventory vocabulary')
+                        require(not nibble&2 or answer[7]&8,'inventory current role')
+            else:require(not any(answer[7:]),'unexpected inventory result')
         elif v2:
             started,idx,kind,changes,videos,links,commit,nodes=answer[8:16]
             require(idx<=started<=answer[3] and kind<=63 and changes<=256 and videos<=65536 and
