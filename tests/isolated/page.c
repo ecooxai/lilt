@@ -27,13 +27,19 @@ static int entry_policy(const char *policy,const char *nonce){
     g_autofree char *asked=nonce?g_strdup_printf("'nonce-%s'",nonce):NULL;
     for(guint i=0;layers[i];i++){
         if(i==16)return 0;
-        guint lists=0,nonces=0,matched=0,strict=0;
+        guint lists=0,defaults=0,nonces=0,matched=0,strict=0;
         g_auto(GStrv) dirs=g_strsplit(layers[i],";",-1);
         for(guint j=0;dirs[j];j++){
             char *line=g_strstrip(dirs[j]);if(!*line)continue;
             g_auto(GStrv) words=g_strsplit_set(line," \t\r\n\f",-1);
             if(!g_ascii_strcasecmp(words[0],"sandbox")||!g_ascii_strcasecmp(words[0],"script-src-elem")||
                !g_ascii_strcasecmp(words[0],"require-sri-for"))return 0;
+            /* Refuse ambiguous fallbacks. A strict-dynamic default cannot be
+             * justified by an unsafe-inline fallback in our subset. */
+            if(!g_ascii_strcasecmp(words[0],"default-src")){
+                if(defaults++)return 0;
+                for(unsigned k=1;words[k];k++)if(!g_ascii_strcasecmp(words[k],"'strict-dynamic'"))return 0;
+            }
             if(g_ascii_strcasecmp(words[0],"script-src"))continue;
             lists++;
             for(unsigned k=1;words[k];k++){
@@ -89,8 +95,12 @@ static void discover(Document *d,const char *policy,ObserverResult *out){
         if(!tag(n,"script")||template_content(n)||!field_has(n,"src"))continue;
         if(out->candidates==SCRIPT_LIMIT){out->status=OBS_REJECTED;return;}
         out->candidates++;
-        g_autofree char *url=entry_source(d,n,policy);
-        if(!url||field_has(n,"nomodule")||(*attr(n,"type")&&!classic_mime(attr(n,"type")))){
+        unsigned reason=0;
+        g_autofree char *url=entry_source(d,n,policy,&reason);
+        if(field_has(n,"nomodule"))reason=OMIT_NOMODULE;
+        if(*attr(n,"type")&&!classic_mime(attr(n,"type")))reason=OMIT_TYPE;
+        if(!url||reason){
+            if(!out->marker)out->marker=reason;
             out->denied++;continue;
         }
         if(out->accepted==7){out->missing++;continue;}
@@ -194,7 +204,8 @@ done:
         }
         if(field_has(n,"src")){
 #ifdef LILT_BUNDLE_FRAME
-            g_autofree char *remote=entry_source(d,n,policy);
+            unsigned reason=0;
+            g_autofree char *remote=entry_source(d,n,policy,&reason);
             if(!remote){out->denied++;continue;}
             if(!catalog.remaining){out->missing++;continue;}
             if(!accept_source(d,n,remote,&catalog)){

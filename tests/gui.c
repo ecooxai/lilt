@@ -25,6 +25,19 @@ static gboolean drive(gpointer unused){
     if(++ticks>180){g_printerr("Timeout at %d\n",phase);gtk_main_quit();return G_SOURCE_REMOVE;}
     if(!a)return G_SOURCE_CONTINUE;
     Tab *t=current(a);if(!t||t->cancel||!t->cache||!t->doc)return G_SOURCE_CONTINUE;
+    if(g_getenv("LILT_REQUIRE_CAIRO")){
+        g_assert_true(t->view==t->cpu);
+        g_assert_true(gtk_widget_get_mapped(t->cpu));
+        g_assert_true(gtk_stack_get_visible_child(GTK_STACK(t->stack))==t->cpu);
+        g_assert_cmpstr(gtk_label_get_text(GTK_LABEL(a->device)),==,"CPU  ·  Cairo");
+        if(t->gl&&gtk_widget_get_realized(t->gl))
+            g_assert_nonnull(gtk_gl_area_get_error(GTK_GL_AREA(t->gl)));
+        if(phase==0){
+            g_assert_nonnull(t->gl);
+            g_assert_nonnull(gtk_gl_area_get_error(GTK_GL_AREA(t->gl)));
+            g_print("CPU fallback: normal GTK launch, GL adapter creation failed, mapped Cairo view\n");
+        }
+    }
     g_print("step=%d title=%s links=%u tabs=%d scroll=%.0f\n",phase,t->doc->title,t->doc->links->len,
         gtk_notebook_get_n_pages(GTK_NOTEBOOK(a->book)),gtk_adjustment_get_value(t->scroll));
     switch(phase++){

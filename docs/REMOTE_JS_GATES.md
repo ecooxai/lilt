@@ -1,6 +1,9 @@
 # Before remote script execution
 
-Lilt currently parses remote documents but **does not execute remote JavaScript**.
+The **packaged GUI and CLI do not execute remote JavaScript**. There is a
+separate, opt-in [isolated page trial](../tests/isolated/README.md) that
+runs anonymous, authorized static scripts in disposable Linux namespaces.
+It is not a regular browser mode or proof of site functionality.
 This is an engineering checklist, not a claim of site support or a security audit.
 No user profile, passwords, input devices or existing browser sessions are needed
 for these checks. Keep the ordinary :100 preview script-free during development.
@@ -222,10 +225,17 @@ for these checks. Keep the ordinary :100 preview script-free during development.
 * **b604c48:** Template integration extends through a scoped shadow root, named control slot and composed event, with visually checked synthetic projection; style encapsulation, focus, scalable asynchronous tasks and full parser coverage remain incomplete. A larger private GTK inventory and independent paint isolation are next. Do not enable public scripts.
 * **43c5d17:** Public watch/search rechecked on b604c48 production binary with network scripting off; no stream or results. A separate GTK fixture reproduced coarse source volumes, not the site or code. Keep both data sets separate.
 * **6159b95:** Opt-in headless test only, never a packaged switch. Independent script layers, exact nonce match, disabled string sinks, no subresource authority, separate Linux user/network/mount/IPC/UTS/PID namespaces. Pre-input seccomp, empty environment, executable/read-only libraries only, two anonymous pipes, alarm and limits verified. No general live scripting release, player or search-result claim.
+* **b127219:** Isolated entry trials now run approved first-party static scripts.
+  A v3 no-JS scanner hints only document offsets; the host validates a frozen
+  source identity, path and nonce before anonymous HTTPS. A v4 private realm
+  verifies origin, response, SRI if present, and per-layer authorization on
+  replay. Static source only; dynamic requests, media and device APIs remain
+  closed. The public pages execute, but neither results nor playback work.
 * **Next:** advance streaming, task execution and policy-enforced resource
   loaders using controlled fixtures. Keep WPT and visual regressions in the same work
-  cycle. Complete independent containment and permission reviews before any
-  real remote script trial. Never patch around a site's requirements.
+  cycle. Keep profile isolation and independent containment and permission
+  reviews ahead of each expansion of the remote trial. Never patch around a
+  site's requirements.
 
 ## Real-site milestones (priority order, all pending)
 

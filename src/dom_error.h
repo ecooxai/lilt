@@ -19,9 +19,20 @@ static int realm_report(JSContext *c,JSValueConst exception,const char *file){
         message=JS_NewString(c,"Uncaught exception");
     }
 #ifdef LILT_ENTRY_FRAME
-    if(!JS_IsException(message)&&!trial_metrics->issue_kind){
+    if(!JS_IsException(message)
+#ifndef LILT_BUNDLE_FRAME
+       &&!trial_metrics->issue_kind
+#endif
+    ){
         const char *line=JS_ToCString(c,message);
-        if(line){entry_classify(line);JS_FreeCString(c,line);}
+        if(line){
+#ifdef LILT_BUNDLE_FRAME
+            entry_report(c,exception,line,&page,program_info,source_bytes);
+#else
+            entry_classify(line);
+#endif
+            JS_FreeCString(c,line);
+        }
         else JS_FreeValue(c,JS_GetException(c));
     }
 #endif

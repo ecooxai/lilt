@@ -211,6 +211,7 @@ static void document_hooks(JSContext *c,JSValue o,int live){
     method(c,o,"cloneNode",clone_js,0,0);method(c,o,"importNode",clone_js,1,1);
     method(c,o,"createElement",create_element,1,0);method(c,o,"createTextNode",create_element,1,1);
     method(c,o,"createEvent",create_event,1,0);
+    method(c,o,"createTreeWalker",walk_create,1,0);method(c,o,"createNodeIterator",walk_create,1,1);
     method(c,o,"createAttribute",attr_node_create,1,0);method(c,o,"createAttributeNS",attr_node_create,2,1);
     method(c,o,"createDocumentFragment",make_special,0,11);method(c,o,"createComment",make_special,1,8);
     method(c,o,"createProcessingInstruction",make_special,2,7);
@@ -231,10 +232,11 @@ static int tree_start(JSContext *c,JSValue global,JSValue doc){
     ctor=JS_NewCFunctionMagic(c,make_special,"DocumentFragment",0,JS_CFUNC_constructor_magic,11);
     if(JS_IsException(ctor)||JS_SetConstructor(c,ctor,fragment_proto)<0){JS_FreeValue(c,ctor);return -1;}
     JS_SetPropertyStr(c,global,"DocumentFragment",ctor);
-    if(template_interfaces(c,global))return -1;
+    if(walks_begin(c,global)||template_interfaces(c,global))return -1;
     JS_SetPrototype(c,doc,doc_proto);document_hooks(c,doc,1);return 0;
 }
 static void tree_finish(JSContext *c){
+    walks_end(c);
     JS_FreeValue(c,doc_proto);JS_FreeValue(c,fragment_proto);JS_FreeValue(c,implementation);
 }
 static int display_node(unsigned i){

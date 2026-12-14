@@ -62,12 +62,18 @@ def validate(doc,asset):
     require(b"'nonce-"+nonce+b"'" in policy,'unbound nonce')
     return path
 
+OMISSIONS=('none','unavailable offset','nonce not authorized','credentials or CORS',
+           'source list','metadata policy','not an absolute local path','query','fragment',
+           'path grammar','authority','nomodule','not a classic script',
+           'not .js','path length','path segment','character outside allowed path alphabet')
+
 def plan(doc,cmd,digest):
     require(type(doc)==bytes)
     html,_=split(doc)
     fresh=bytearray(doc);struct.pack_into('=I',fresh,4,3)
     rc,n,count,overflow,denied,faults,phase,*offsets=probe(SCAN,cmd,digest,fresh)
-    require(not rc and n==count+overflow+denied and not phase and not faults)
+    require(not rc and n==count+overflow+denied and not faults)
+    require(phase<len(OMISSIONS) and bool(denied)==bool(phase))
     chosen=[];rejected=0
     for k,end in enumerate(offsets[:count]):
         try:
@@ -79,7 +85,7 @@ def plan(doc,cmd,digest):
             continue
         chosen.append(asset)
     return tuple(chosen),dict(external_seen=n,access_denied=denied,overflow=overflow,
-        broker_declines=rejected,selected=len(chosen))
+        broker_declines=rejected,selected=len(chosen),first_decline=OMISSIONS[phase])
 
 SCRIPT=b'<script src="/files/build.one.js" nonce="Qmx1ZQ==" defer></script>'
 POLICY="script-src 'self', require-trusted-types-for 'script', script-src 'strict-dynamic' 'nonce-Qmx1ZQ==' https:"
@@ -105,6 +111,12 @@ def check(cmd,digest):
                 SCRIPT.replace(b'defer',b'type="module"')):
         require(not plan(example(bad),cmd,digest)[0])
     require(not plan(example(SCRIPT,POLICY.replace("'self'","'none'")),cmd,digest)[0])
+    for raw,reason in [(SCRIPT.replace(b'.js',b'.js?a'),'query'),
+                       (SCRIPT.replace(b'.js',b'.js#b'),'fragment'),
+                       (SCRIPT.replace(b'/files/',b'https://other.invalid/'),'not an absolute local path'),
+                       (SCRIPT.replace(b'defer',b'type="module"'),'not a classic script')]:
+        chosen,hints=plan(example(raw),cmd,digest)
+        require(not chosen and hints['first_decline']==reason)
     require(len(plan(example(SCRIPT*9),cmd,digest)[0])==7)
     print("PASS discovery, changed-document, integrity of manifest binding, same-origin and URI limits",flush=True)
 

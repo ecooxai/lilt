@@ -29,11 +29,17 @@ The launcher validates those hints independently against the immutable document,
 authority, response digest and script syntax. Only conventional same-origin
 HTTPS classic .js paths without query/fragment may be requested by the separate
 credential-free broker. Each active CSP layer must independently permit the source;
-strict-dynamic cannot be satisfied by a host expression. A v4 replay validates
+strict-dynamic cannot be satisfied by a host expression. A v5 replay validates
 each immutable ordered record again, including MIME and integrity when supplied.
 The sandbox never requests a URL. Combined delivery has a 12 MiB ceiling, 8 MiB
 per external body, 2 MiB per document, and a 22-second total acquisition deadline.
 The test checks failure cases on known synthetic inputs before any live acquisition.
+A fixed 96-byte response includes up to eight diagnostics (dispatch ordinal,
+exception family, nearest standard API label and frame kind). The worker reads
+only the stack data property of native errors, never invoking a custom stack
+getter, and permits only a fixed table of numeric labels out. This is a hint
+about the likely failure area, not proof that a named API is faulty. No trace,
+location, raw URL, response body or console text is returned from the realm.
 Neither version supports arbitrary URLs, JS-initiated resource loading, site
 navigation, actual rendering, or media access.
 
