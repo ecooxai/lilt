@@ -1,0 +1,803 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "sha256": {
+    "lilt": "a0bca8884647b0059bfe7a90391e11f6f8fbcef43225e5529be36b9008677d41",
+    "lilt-js": "7aa315ed68a37152a340f9d38564b5304ee592d9f43388e187a4b697603e732d"
+  },
+  "jobs": 4,
+  "chrome": "Chrome/156.0.8078.47",
+  "controls": "DOM-28c251b1-P1.F1.F1.R0.P0.P1.F1",
+  "guard": "DOM-16688e67-P1.P1.P1.P1.P1",
+  "overall": {
+    "total": 61,
+    "chrome_original": 59,
+    "chrome_positive_assertions": 58,
+    "lilt_returned": 61,
+    "strict": {
+      "pass": 58,
+      "inconclusive": 3
+    }
+  },
+  "by_api": {
+    "accept": {
+      "total": 14,
+      "chrome_original": 14,
+      "chrome_positive_assertions": 14,
+      "lilt_returned": 14,
+      "strict": {
+        "pass": 14
+      }
+    },
+    "basic": {
+      "total": 6,
+      "chrome_original": 6,
+      "chrome_positive_assertions": 6,
+      "lilt_returned": 6,
+      "strict": {
+        "pass": 6
+      }
+    },
+    "constants": {
+      "total": 2,
+      "chrome_original": 2,
+      "chrome_positive_assertions": 2,
+      "lilt_returned": 2,
+      "strict": {
+        "pass": 2
+      }
+    },
+    "current": {
+      "total": 4,
+      "chrome_original": 4,
+      "chrome_positive_assertions": 4,
+      "lilt_returned": 4,
+      "strict": {
+        "pass": 4
+      }
+    },
+    "during": {
+      "total": 4,
+      "chrome_original": 3,
+      "chrome_positive_assertions": 3,
+      "lilt_returned": 4,
+      "strict": {
+        "pass": 3,
+        "inconclusive": 1
+      }
+    },
+    "factory": {
+      "total": 5,
+      "chrome_original": 5,
+      "chrome_positive_assertions": 5,
+      "lilt_returned": 5,
+      "strict": {
+        "pass": 5
+      }
+    },
+    "iterator": {
+      "total": 6,
+      "chrome_original": 6,
+      "chrome_positive_assertions": 5,
+      "lilt_returned": 6,
+      "strict": {
+        "inconclusive": 1,
+        "pass": 5
+      }
+    },
+    "last-reject": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    },
+    "last-skip": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    },
+    "most": {
+      "total": 2,
+      "chrome_original": 2,
+      "chrome_positive_assertions": 2,
+      "lilt_returned": 2,
+      "strict": {
+        "pass": 2
+      }
+    },
+    "outside": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    },
+    "recursion": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    },
+    "reject": {
+      "total": 6,
+      "chrome_original": 6,
+      "chrome_positive_assertions": 6,
+      "lilt_returned": 6,
+      "strict": {
+        "pass": 6
+      }
+    },
+    "remove": {
+      "total": 2,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 2,
+      "strict": {
+        "pass": 1,
+        "inconclusive": 1
+      }
+    },
+    "skip": {
+      "total": 6,
+      "chrome_original": 6,
+      "chrome_positive_assertions": 6,
+      "lilt_returned": 6,
+      "strict": {
+        "pass": 6
+      }
+    }
+  },
+  "resources": {
+    "chrome": {
+      "wall_seconds": 1.414,
+      "child_cpu_s": 1.868,
+      "max_individual_RSS_native": 208248,
+      "peak_sampled_PSS_MiB": 376.92,
+      "child_block_writes_MiB": 8.152,
+      "artifacts_delta_MiB": 3.322,
+      "flags": [],
+      "disk_MiB": [
+        1000591.39,
+        1000591.39
+      ],
+      "samples": 2
+    },
+    "lilt": {
+      "wall_seconds": 0.23,
+      "child_cpu_s": 0.546,
+      "max_individual_RSS_native": 19968,
+      "peak_sampled_PSS_MiB": 3.61,
+      "child_block_writes_MiB": 0.074,
+      "artifacts_delta_MiB": 0.003,
+      "flags": [],
+      "disk_MiB": [
+        1000591.39,
+        1000591.39
+      ],
+      "samples": 1
+    }
+  },
+  "tests": [
+    {
+      "file": "factory",
+      "index": 1,
+      "name": "Required arguments to createTreeWalker should be required.",
+      "group": "factory",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "factory",
+      "index": 2,
+      "name": "Optional arguments to createTreeWalker should be optional (1 passed).",
+      "group": "factory",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "factory",
+      "index": 3,
+      "name": "Optional arguments to createTreeWalker should be optional (2 passed).",
+      "group": "factory",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "factory",
+      "index": 4,
+      "name": "Optional arguments to createTreeWalker should be optional (3 passed, null).",
+      "group": "factory",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "factory",
+      "index": 5,
+      "name": "Optional arguments to createTreeWalker should be optional (3 passed, function).",
+      "group": "factory",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "iterator",
+      "index": 1,
+      "name": "detach() should be a no-op",
+      "group": "iterator",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "iterator",
+      "index": 2,
+      "name": "createNodeIterator() parameter defaults",
+      "group": "iterator",
+      "chrome_original": 0,
+      "chrome_adapter": "P11",
+      "lilt_adapter": "P11",
+      "strict": "pass"
+    },
+    {
+      "file": "iterator",
+      "index": 3,
+      "name": "createNodeIterator() with null as arguments",
+      "group": "iterator",
+      "chrome_original": 0,
+      "chrome_adapter": "P11",
+      "lilt_adapter": "P11",
+      "strict": "pass"
+    },
+    {
+      "file": "iterator",
+      "index": 4,
+      "name": "createNodeIterator() with undefined as arguments",
+      "group": "iterator",
+      "chrome_original": 0,
+      "chrome_adapter": "P11",
+      "lilt_adapter": "P11",
+      "strict": "pass"
+    },
+    {
+      "file": "iterator",
+      "index": 5,
+      "name": "Propagate exception from filter function",
+      "group": "iterator",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "iterator",
+      "index": 6,
+      "name": "Recursive filters need to throw",
+      "group": "iterator",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "remove",
+      "index": 1,
+      "name": "Removing an inclusive ancestor of reference, pointer before reference is true, with a following node within root",
+      "group": "remove",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "remove",
+      "index": 2,
+      "name": "Removing an inclusive ancestor of reference, pointer before reference is true, with no following node within root",
+      "group": "remove",
+      "chrome_original": 1,
+      "chrome_adapter": "F5",
+      "lilt_adapter": "P6",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "during",
+      "index": 1,
+      "name": "Removing the accepted node during its own filtering retargets the reference and returns the filtered node",
+      "group": "during",
+      "chrome_original": 0,
+      "chrome_adapter": "P7",
+      "lilt_adapter": "P7",
+      "strict": "pass"
+    },
+    {
+      "file": "during",
+      "index": 2,
+      "name": "Removing an already-visited subtree during filtering does not disrupt forward traversal",
+      "group": "during",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "P5",
+      "strict": "pass"
+    },
+    {
+      "file": "during",
+      "index": 3,
+      "name": "referenceNode during filtering reflects the last accepted node, not the candidate",
+      "group": "during",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "P5",
+      "strict": "pass"
+    },
+    {
+      "file": "during",
+      "index": 4,
+      "name": "Removing an ancestor of the in-flight position during filtering, pointer before it, with no following node within root",
+      "group": "during",
+      "chrome_original": 1,
+      "chrome_adapter": "F4",
+      "lilt_adapter": "P5",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "accept",
+      "index": 1,
+      "name": "Testing with raw function filter",
+      "group": "accept",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "accept",
+      "index": 2,
+      "name": "Testing with object filter",
+      "group": "accept",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "accept",
+      "index": 3,
+      "name": "Testing with null filter",
+      "group": "accept",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "accept",
+      "index": 4,
+      "name": "Testing with undefined filter",
+      "group": "accept",
+      "chrome_original": 0,
+      "chrome_adapter": "P10",
+      "lilt_adapter": "P10",
+      "strict": "pass"
+    },
+    {
+      "file": "accept",
+      "index": 5,
+      "name": "Testing with object lacking acceptNode property",
+      "group": "accept",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "accept",
+      "index": 6,
+      "name": "Testing with object with non-function acceptNode property",
+      "group": "accept",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "accept",
+      "index": 7,
+      "name": "Testing with function having acceptNode function",
+      "group": "accept",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "accept",
+      "index": 8,
+      "name": "Testing with filter function that throws",
+      "group": "accept",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "accept",
+      "index": 9,
+      "name": "rethrows errors when getting `acceptNode`",
+      "group": "accept",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "accept",
+      "index": 10,
+      "name": "performs `Get` on every traverse",
+      "group": "accept",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "accept",
+      "index": 11,
+      "name": "Testing with filter object that throws",
+      "group": "accept",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "accept",
+      "index": 12,
+      "name": "Testing with filter object: this value and `node` argument",
+      "group": "accept",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "accept",
+      "index": 13,
+      "name": "Testing with raw function filter: this value",
+      "group": "accept",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "accept",
+      "index": 14,
+      "name": "Testing with strict raw function filter: this value",
+      "group": "accept",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "basic",
+      "index": 1,
+      "name": "Construct a TreeWalker by document.createTreeWalker(root).",
+      "group": "basic",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "basic",
+      "index": 2,
+      "name": "Construct a TreeWalker by document.createTreeWalker(root, null, null).",
+      "group": "basic",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "basic",
+      "index": 3,
+      "name": "Construct a TreeWalker by document.createTreeWalker(root, undefined, undefined).",
+      "group": "basic",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "basic",
+      "index": 4,
+      "name": "Give an invalid root node to document.createTreeWalker().",
+      "group": "basic",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "P5",
+      "strict": "pass"
+    },
+    {
+      "file": "basic",
+      "index": 5,
+      "name": "Walk over nodes.",
+      "group": "basic",
+      "chrome_original": 0,
+      "chrome_adapter": "P37",
+      "lilt_adapter": "P37",
+      "strict": "pass"
+    },
+    {
+      "file": "basic",
+      "index": 6,
+      "name": "Optional arguments to createTreeWalker should be optional (3 passed, null).",
+      "group": "basic",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "current",
+      "index": 1,
+      "name": "Test that TreeWalker.parent() doesn't set the currentNode to a node not under the root.",
+      "group": "current",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "P5",
+      "strict": "pass"
+    },
+    {
+      "file": "current",
+      "index": 2,
+      "name": "Test that setting currentNode to non-Node values throws.",
+      "group": "current",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "current",
+      "index": 3,
+      "name": "Test that we handle setting the currentNode to arbitrary nodes not under the root element.",
+      "group": "current",
+      "chrome_original": 0,
+      "chrome_adapter": "P14",
+      "lilt_adapter": "P14",
+      "strict": "pass"
+    },
+    {
+      "file": "current",
+      "index": 4,
+      "name": "Test how we handle the case when the traversed to node is within the root, but the currentElement is not.",
+      "group": "current",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "last-reject",
+      "index": 1,
+      "name": "Test that previousNode properly respects the filter.",
+      "group": "last-reject",
+      "chrome_original": 0,
+      "chrome_adapter": "P22",
+      "lilt_adapter": "P22",
+      "strict": "pass"
+    },
+    {
+      "file": "last-skip",
+      "index": 1,
+      "name": "Test that previousSibling properly respects the filter.",
+      "group": "last-skip",
+      "chrome_original": 0,
+      "chrome_adapter": "P30",
+      "lilt_adapter": "P30",
+      "strict": "pass"
+    },
+    {
+      "file": "reject",
+      "index": 1,
+      "name": "Testing nextNode",
+      "group": "reject",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "reject",
+      "index": 2,
+      "name": "Testing firstChild",
+      "group": "reject",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "reject",
+      "index": 3,
+      "name": "Testing nextSibling",
+      "group": "reject",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "reject",
+      "index": 4,
+      "name": "Testing parentNode",
+      "group": "reject",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "reject",
+      "index": 5,
+      "name": "Testing previousSibling",
+      "group": "reject",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "reject",
+      "index": 6,
+      "name": "Testing previousNode",
+      "group": "reject",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "most",
+      "index": 1,
+      "name": "Testing nextSibling",
+      "group": "most",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "most",
+      "index": 2,
+      "name": "Testing previousSibling",
+      "group": "most",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "skip",
+      "index": 1,
+      "name": "Testing nextNode",
+      "group": "skip",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "skip",
+      "index": 2,
+      "name": "Testing firstChild",
+      "group": "skip",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "skip",
+      "index": 3,
+      "name": "Testing nextSibling",
+      "group": "skip",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "skip",
+      "index": 4,
+      "name": "Testing parentNode",
+      "group": "skip",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "skip",
+      "index": 5,
+      "name": "Testing previousSibling",
+      "group": "skip",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "skip",
+      "index": 6,
+      "name": "Testing previousNode",
+      "group": "skip",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "outside",
+      "index": 1,
+      "name": "walking outside a tree",
+      "group": "outside",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "P5",
+      "strict": "pass"
+    },
+    {
+      "file": "recursion",
+      "index": 1,
+      "name": "Recursive filters need to throw",
+      "group": "recursion",
+      "chrome_original": 0,
+      "chrome_adapter": "P7",
+      "lilt_adapter": "P7",
+      "strict": "pass"
+    },
+    {
+      "file": "constants",
+      "index": 1,
+      "name": "Constants for acceptNode on NodeFilter interface object.",
+      "group": "constants",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "constants",
+      "index": 2,
+      "name": "Constants for whatToShow on NodeFilter interface object.",
+      "group": "constants",
+      "chrome_original": 0,
+      "chrome_adapter": "P26",
+      "lilt_adapter": "P26",
+      "strict": "pass"
+    }
+  ]
+}

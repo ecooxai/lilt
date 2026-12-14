@@ -45,6 +45,22 @@ CASES={
   eq(i.referenceNode,m);eq(i.pointerBeforeReferenceNode,true);eq(i.nextNode(),m);""",
 'iterator end removal':"""const i=iter();seq(i,[root,a,b,t,c,m,k]);i.previousNode();k.remove();eq(i.referenceNode,m);
   eq(i.pointerBeforeReferenceNode,false);eq(i.nextNode(),null);""",
+'removed during acceptance':"""const i=iter(1,n=>{if(n===b){eq(i.referenceNode,a);b.remove();}return 1;});
+  seq(i,[root,a,b]);eq(i.referenceNode,a);eq(i.pointerBeforeReferenceNode,false);eq(i.nextNode(),c);""",
+'removed during rejection':"""const i=iter(1,n=>{if(n===b){b.remove();return 2;}return 1;});
+  seq(i,[root,a,c,k,null]);""",
+'backward removal without successor':"""const u=d.createElement('u');k.appendChild(u);
+  let flip=false;const i=iter(1,n=>{if(n===u&&flip)k.remove();return 1;});
+  seq(i,[root,a,b,c,k,u]);flip=true;eq(i.previousNode(),u);eq(i.referenceNode,m);
+  eq(i.pointerBeforeReferenceNode,false);eq(i.previousNode(),c);""",
+'backward removal with successor':"""let flip=false;
+  const i=iter(1,n=>{if(n===b&&flip)a.remove();return 1;});
+  seq(i,[root,a,b]);flip=true;eq(i.previousNode(),b);eq(i.referenceNode,m);
+  eq(i.pointerBeforeReferenceNode,true);eq(i.nextNode(),k);""",
+'throw during removal':"""const mark=new Error('stop');const i=iter(1,n=>{
+    if(n===b){a.remove();throw mark;}return 1});
+  seq(i,[root,a]);let seen=false;try{i.nextNode()}catch(e){eq(e,mark);seen=true}
+  eq(seen,true);eq(i.referenceNode,root);eq(i.nextNode(),k);""",
 'live edits':"""const w=walk(1);eq(w.nextNode(),a);const n=d.createElement('abbr');a.insertBefore(n,b);seq(w,[n,b,c,k,null]);
   const i=iter();seq(i,[root,a]);root.replaceChildren(c);eq(i.nextNode(),c);""",
 'fragment root':"""const r=d.createDocumentFragment();r.appendChild(root);

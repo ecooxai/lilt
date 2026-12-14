@@ -7,6 +7,7 @@ typedef struct {
     JSValue object,filter;
     unsigned mask;
     int root,at,iterator,before,active;
+    int pending,pending_before; /* iterator position evaluated by the running filter */
 } DOMWalk;
 static DOMWalk walk_pool[MAX_WALKS];
 static int walk_count;
@@ -55,21 +56,29 @@ static int walk_step(JSContext *c,int i,int root,int forward){
 }
 /* NodeIterator pre-removing steps. TreeWalker.currentNode doesn't move.
  * An iterator rooted inside the removed subtree keeps its references. */
+static int walk_retarget(JSContext *c,int i,int root,int *at,int *before){
+    int q=*at;
+    while(q>=0&&q!=root&&q!=i)q=walk_up(q);
+    if(q!=i)return 0;
+    if(*before){
+        int next=walk_after(i,root);
+        if(next>=0){*at=next;return 0;}
+        *before=0;
+    }
+    int prev=walk_step(c,i,root,0);
+    if(prev==WALK_ERR)return -1;
+    if(prev>=0)*at=prev;
+    return 0;
+}
 static int walk_unlink(JSContext *c,int i){
     for(int j=0;j<walk_count;j++){
         DOMWalk *w=walk_pool+j;
         if(!w->iterator||i==w->root)continue;
-        int q=w->at;
-        while(q>=0&&q!=w->root&&q!=i)q=walk_up(q);
-        if(q!=i)continue;
-        if(w->before){
-            int next=walk_after(i,w->root);
-            if(next>=0){w->at=next;continue;}
-            w->before=0;
-        }
-        int prev=walk_step(c,i,w->root,0);
-        if(prev==WALK_ERR)return -1;
-        if(prev>=0)w->at=prev;
+        if(walk_retarget(c,i,w->root,&w->at,&w->before))return -1;
+        /* A filter may mutate the tree before accepting, rejecting, or
+         * throwing. Its private candidate position is also a live cursor.
+         * Do not expose that cursor via referenceNode during filtering. */
+        if(w->active&&walk_retarget(c,i,w->root,&w->pending,&w->pending_before))return -1;
     }
     return 0;
 }
@@ -98,14 +107,20 @@ static int walk_accept(JSContext *c,DOMWalk *w,int i,int *fuel){
     return failure?WALK_ERR:(int)(v&0xffffu);
 }
 static int walk_iterator(JSContext *c,DOMWalk *w,int forward,int *fuel){
-    int q=w->at;
-    if(w->before!=forward)q=walk_step(c,q,w->root,forward);
+    if(w->active){throw_dom(c,"InvalidStateError","Filter is already active");return WALK_ERR;}
+    int q=w->at,before=w->before;
     while(q>=0){
+        if(before!=forward)q=walk_step(c,q,w->root,forward);
+        if(q<0)return q;
+        w->pending=q;w->pending_before=!forward;
         int v=walk_accept(c,w,q,fuel);
         if(v==WALK_ERR)return WALK_ERR;
-        if(v==WK_ACCEPT){w->before=!forward;return q;}
-        /* Iterator treats FILTER_REJECT as FILTER_SKIP. */
-        q=walk_step(c,q,w->root,forward);
+        if(v==WK_ACCEPT){
+            w->at=w->pending;w->before=w->pending_before;
+            return q; /* always return the actual argument to acceptNode */
+        }
+        /* Reject and skip both advance from the adjusted candidate. */
+        q=w->pending;before=w->pending_before;
     }
     return q;
 }
@@ -197,7 +212,8 @@ static JSValue walk_move(JSContext *c,JSValueConst self,int argc,JSValueConst *a
     else result=walk_side(c,w,mode==3||mode==5,mode>=5,&fuel);
     if(result==WALK_ERR)return JS_EXCEPTION;
     if(result<0)return JS_NULL;
-    w->at=result;return JS_DupValue(c,walk_js(result));
+    if(!w->iterator)w->at=result;
+    return JS_DupValue(c,walk_js(result));
 }
 static JSValue walk_attr(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
     DOMWalk *w=walk_this(c,self,mode>=10);if(!w)return JS_EXCEPTION;

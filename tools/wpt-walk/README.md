@@ -57,3 +57,11 @@ for the strict cross-engine score, not Lilt assertion failures.
   pre-removal case (remove #2, P6 Lilt vs F5 Chrome). Both failed backward
   traversal when a filter removes the final branch (during #4, F4).
   All five independent traversal controls passed. See results/bb4a0620.json.
+
+- CLI a0bca888 + helper 7aa315ed: **61/61 vs 59/61 raw**. Of those,
+  58 were matching positive-assertion returns, one was a shared P0,
+  two passed in Lilt only (removal inside a filter, backward traversal
+  without a successor; ordinary pre-removal without a successor).
+  Neither Chrome-only nor joint failures, no timeout. This is a small
+  synchronous sample, not an overall compatibility or speed comparison.
+  See [results/7aa315ed.json](results/7aa315ed.json).
