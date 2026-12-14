@@ -41,12 +41,14 @@ static int near_node(int i,int forward){
        (result<0||page.nodes[k].order>page.nodes[result].order))result=(int)k;
     return result;
 }
+#include "dom_walk.h"
 static int unparent(JSContext *c,int i){
     unsigned p=page.nodes[i].parent;
     if(p>=page.count&&p!=ORIGINAL_ROOT)return 0;
     if(mo_queue(c,p==ORIGINAL_ROOT?NODES:(int)p,MO_CHILD,NULL,NULL,NULL,
                 NULL,0,&i,1,near_node(i,0),near_node(i,1)))return -1;
     int active=ce_size&&connected((unsigned)i);
+    if(walk_unlink(c,i))return -1;
     owner[i]=owner_of(i);unpack_leaf(i);page.nodes[i].parent=DETACHED;
     return active?ce_trigger(c,i,CE_DISCONNECTED):0;
 }
@@ -88,7 +90,7 @@ static int insert_node(JSContext *c,int p,int kid,int before){
     if(serial+2*NODES>100000){JS_ThrowRangeError(c,"Too many tree mutations");return -1;}
     if(fragment){
         if(mo_queue(c,kid,MO_CHILD,NULL,NULL,NULL,NULL,0,ids,n,-1,-1))return -1;
-        for(int j=0;j<n;j++){unpack_leaf(ids[j]);page.nodes[ids[j]].parent=DETACHED;}
+        for(int j=0;j<n;j++){if(walk_unlink(c,ids[j]))return -1;unpack_leaf(ids[j]);page.nodes[ids[j]].parent=DETACHED;}
     }else if(unparent(c,kid)<0)return -1;
     int n_tail=0,prev=-1,after=0;
     unsigned at=0;int i;
@@ -121,6 +123,7 @@ static int swap_children(JSContext *c,int p,int *plus,int adds,int pack){
     if(mo_queue(c,p,MO_CHILD,NULL,NULL,NULL,plus,adds,minus,removes,-1,-1))return -1;
     for(int j=0;j<removes;j++){
         int i=minus[j],active=ce_size&&connected((unsigned)i);
+        if(walk_unlink(c,i))return -1;
         owner[i]=owner_of(i);unpack_leaf(i);page.nodes[i].parent=DETACHED;
         if(active&&ce_trigger(c,i,CE_DISCONNECTED))return -1;
     }
@@ -322,7 +325,8 @@ static JSValue edit_children_inner(JSContext *c,JSValueConst self,int argc,JSVal
             int kids[NODES],nk=ordered_children(k,kids);
             if(nk&&mo_queue(c,k,MO_CHILD,NULL,NULL,NULL,NULL,0,kids,nk,-1,-1))return JS_EXCEPTION;
             for(int l=0;l<nk;l++){
-                int i=kids[l];unpack_leaf(i);page.nodes[i].parent=DETACHED;
+                int i=kids[l];if(walk_unlink(c,i))return JS_EXCEPTION;
+                unpack_leaf(i);page.nodes[i].parent=DETACHED;
                 if(m>=NODES)return JS_ThrowRangeError(c,"Child limit");
                 items[m++]=i;
             }

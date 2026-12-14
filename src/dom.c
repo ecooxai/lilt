@@ -208,7 +208,9 @@ static Document *parse_mode(const char *url,const char *source,size_t size,gbool
                 else g_free(css);
             }
             if(!inert&&tag(n,"title") && !*d->title && e-p<=4096){g_free(d->title);d->title=g_strstrip(unescape(p,e-p));}
-            if(tag(n,"textarea"))text_node(d,n,p,(size_t)(e-p));
+            /* Title is RCDATA, not an invisible void node. Keep its original
+             * text child available to DOM traversal; the tab label is trimmed. */
+            if(tag(n,"textarea")||tag(n,"title"))text_node(d,n,p,(size_t)(e-p));
         }
     }
     d->truncated|=!!(markup.h.flags&M_TRUNCATED);
