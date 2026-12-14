@@ -45,9 +45,11 @@ static inline int lilt_mse_vp(const char *s) {
     return n==3 || (fields[3]<=3 && fields[7]<=1);
 }
 
-/* Return 1 for MP4, 2 for WebM, zero otherwise. Only a single muxed video
- * stream is supported. A separately declared audio-only buffer is not. */
-static inline int lilt_mse_type_kind(const char *type) {
+/* A positive family describes a video or muxed buffer, a negative family
+ * an audio-only buffer. One means ISO BMFF, two means WebM. Framing alone
+ * cannot distinguish tracks. The isolated demux worker verifies them. */
+static inline int lilt_mse_track_kind(const char *type, int *muxed) {
+    if (muxed) *muxed=0;
     if (!type) return 0;
     char buf[LILT_MSE_MAX_TYPE+1];
     size_t i=0;
@@ -60,8 +62,10 @@ static inline int lilt_mse_type_kind(const char *type) {
     char *params=strchr(buf,';');
     if (params) *params++=0;
     const char *mime=lilt_mse_trim(buf);
-    int kind=!strcmp(mime,"video/mp4") ? 1 : !strcmp(mime,"video/webm") ? 2 : 0;
-    if (!kind || !params) return kind;
+    int sound=!strcmp(mime,"audio/mp4") || !strcmp(mime,"audio/webm");
+    int kind=!strcmp(mime,"video/mp4") || !strcmp(mime,"audio/mp4") ? 1 :
+             !strcmp(mime,"video/webm") || !strcmp(mime,"audio/webm") ? 2 : 0;
+    if (!kind || !params) return sound ? -kind : kind;
     char *values=strchr(params,'=');
     if (!values) return 0;
     *values++=0;
@@ -85,7 +89,20 @@ static inline int lilt_mse_type_kind(const char *type) {
         if (video>1 || audio>1) return 0;
         values=next;
     }
+    if (sound) return !video && audio==1 ? -kind : 0;
+    if (muxed) *muxed=video && audio;
     return video==1 ? kind : 0;
+}
+static inline int lilt_mse_type_kind(const char *type) {
+    int family=lilt_mse_track_kind(type,NULL);
+    return family>0 ? family : 0;
+}
+static inline const char *lilt_mse_container(int family) {
+    switch (family) {
+    case -1: case 1: return "video/mp4";
+    case -2: case 2: return "video/webm";
+    default: return NULL;
+    }
 }
 static inline int lilt_mse_type_ok(const char *type) {
     return lilt_mse_type_kind(type)!=0;

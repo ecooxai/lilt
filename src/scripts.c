@@ -153,11 +153,12 @@ static gboolean allowed_name(const char *s){
     for(int i=0;names[i];i++)if(!strcmp(s,names[i]))return TRUE;
     return FALSE;
 }
-static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage *result,Node **published,GBytes *video){
+static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage *result,Node **published,GBytes *video,GBytes *audio){
     if(result->document_id!=doc->origin.document_id||!result->document_id||
        !valid(result->origin,sizeof result->origin)||strcmp(result->origin,origin_string(&doc->origin)))return FALSE;
     if(result->abi!=SCRIPT_ABI||result->timer_ms>SCRIPT_MAX_WAIT||result->count<page->count||result->count>NODES||!valid(result->title,TITLE))return FALSE;
-    if(result->mse_allowed!=page->mse_allowed||!!video!=!!result->clip.bytes)return FALSE;
+    if(result->mse_allowed!=page->mse_allowed||!!video!=!!result->clip.bytes||
+       !!audio!=!!result->audio.bytes||(audio&&(!video||g_bytes_get_size(audio)!=result->audio.bytes)))return FALSE;
     Node *buffered=NULL;
     if(video){
         if(!page->mse_allowed||doc->buffered_clip||g_bytes_get_size(video)!=result->clip.bytes||
@@ -263,6 +264,7 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
     }
     if(video){
         doc->buffered_video=buffered;doc->buffered_clip=g_bytes_ref(video);
+        if(audio)doc->buffered_audio=g_bytes_ref(audio);
         doc->buffered_type=g_strdup(lilt_mse_type_kind(result->clip.mime)==1?"video/mp4":"video/webm");
     }
     doc->text_bytes=bytes;
@@ -281,7 +283,7 @@ struct ScriptSession {
 typedef struct {
     ScriptAction action;
     ScriptPage *frame;
-    GBytes *video;
+    GBytes *video,*audio;
 } ClickState;
 static gboolean expire(gpointer proc){
     g_subprocess_force_exit(G_SUBPROCESS(proc));
@@ -337,18 +339,15 @@ static gboolean pump_fixture(Document *d,GSubprocess *proc,GCancellable *cancel)
 /* Only this dedicated, bounded byte stream may accompany a worker frame.
  * Reparse the declared chunks before attaching data to a validated node.
  * The decoder is not created here. An explicit play action is required. */
-static gboolean receive_clip(GInputStream *in,const ScriptPage *frame,GBytes **out,GCancellable *cancel){
-    const ScriptClip *m=&frame->clip;
-    if(!m->bytes)return !m->count;
-    if(!frame->mse_allowed||!m->count||m->count>SCRIPT_CLIP_PARTS||m->bytes>SCRIPT_CLIP_MAX||
-       !valid(m->mime,sizeof m->mime)||!lilt_mse_supported(m->mime))return FALSE;
+static gboolean receive_track(GInputStream *in,const ScriptClip *m,const char *container,GBytes **out,GCancellable *cancel){
+    if(!m->bytes||!m->count||m->count>SCRIPT_CLIP_PARTS||m->bytes>SCRIPT_CLIP_MAX||!container)return FALSE;
     guint total=0;
     for(guint i=0;i<m->count;i++){
         if(!m->pieces[i]||m->pieces[i]>m->bytes-total)return FALSE;
         total+=m->pieces[i];
     }
     if(total!=m->bytes)return FALSE;
-    LiltMse *parser=lilt_mse_new(m->mime,NULL);if(!parser)return FALSE;
+    LiltMse *parser=lilt_mse_new(container,NULL);if(!parser)return FALSE;
     guint8 chunk[16384];gboolean ok=TRUE;
     for(guint i=0;ok&&i<m->count;i++){
         guint left=m->pieces[i];
@@ -362,7 +361,20 @@ static gboolean receive_clip(GInputStream *in,const ScriptPage *frame,GBytes **o
     if(ok)*out=lilt_mse_end(parser,NULL);
     lilt_mse_free(parser);return ok&&*out!=NULL;
 }
-static gboolean receive(GSubprocess *proc,ScriptPage *frame,gboolean interactive,GCancellable *cancel,GBytes **video){
+static gboolean receive_clips(GInputStream *in,const ScriptPage *frame,GBytes **video,GBytes **audio,GCancellable *cancel){
+    const ScriptClip *v=&frame->clip,*a=&frame->audio;
+    if(!v->bytes)return !v->count&&!a->bytes&&!a->count;
+    if(!frame->mse_allowed||!valid(v->mime,sizeof v->mime)||!valid(a->mime,sizeof a->mime)||
+       v->bytes>SCRIPT_CLIP_MAX||a->bytes>SCRIPT_CLIP_MAX-v->bytes||
+       v->count>SCRIPT_CLIP_PARTS||a->count>SCRIPT_CLIP_PARTS-v->count)return FALSE;
+    int muxed=0,kind=lilt_mse_track_kind(v->mime,&muxed);
+    if(kind<1||(!a->bytes&&a->count))return FALSE;
+    if(a->bytes&&(muxed||a->node!=v->node||lilt_mse_track_kind(a->mime,NULL)!=-kind))return FALSE;
+    const char *container=lilt_mse_container(kind);
+    return receive_track(in,v,container,video,cancel)&&
+        (!a->bytes||receive_track(in,a,container,audio,cancel));
+}
+static gboolean receive(GSubprocess *proc,ScriptPage *frame,gboolean interactive,GCancellable *cancel,GBytes **video,GBytes **audio){
     GInputStream *in=g_subprocess_get_stdout_pipe(proc);
     gsize got=0,n=interactive?offsetof(ScriptPage,nodes):sizeof *frame;
     if(!g_input_stream_read_all(in,frame,n,&got,cancel,NULL)||got!=n)return FALSE;
@@ -371,18 +383,19 @@ static gboolean receive(GSubprocess *proc,ScriptPage *frame,gboolean interactive
         n=frame->count*sizeof(JNode);got=0;
         if(!g_input_stream_read_all(in,frame->nodes,n,&got,cancel,NULL)||got!=n)return FALSE;
     }
-    if(!receive_clip(in,frame,video,cancel))return FALSE;
+    if(!receive_clips(in,frame,video,audio,cancel))return FALSE;
     if(interactive)return TRUE;
     guint8 unexpected;
     return g_input_stream_read(in,&unexpected,1,cancel,NULL)==0;
 }
 static void click_free(gpointer data){
-    ClickState *s=data;g_clear_pointer(&s->video,g_bytes_unref);g_free(s->frame);g_free(s);
+    ClickState *s=data;g_clear_pointer(&s->video,g_bytes_unref);g_clear_pointer(&s->audio,g_bytes_unref);
+    g_free(s->frame);g_free(s);
 }
 static void send_click(GTask *task,gpointer source,gpointer data,GCancellable *cancel){
     ClickState *s=data;GSubprocess *proc=G_SUBPROCESS(source);
     GSource *timer=deadline(proc,1500);
-    gboolean ok=write_pipe(proc,&s->action,sizeof s->action,cancel)&&receive(proc,s->frame,TRUE,cancel,&s->video);
+    gboolean ok=write_pipe(proc,&s->action,sizeof s->action,cancel)&&receive(proc,s->frame,TRUE,cancel,&s->video,&s->audio);
     deadline_stop(timer);g_task_return_boolean(task,ok);
 }
 void scripts_close(Document *d){
@@ -441,7 +454,7 @@ gboolean scripts_finish(Document *d,GAsyncResult *res){
     if(request>MEDIA_PAUSE||(request&&(!s->before->mse_allowed||!d->buffered_clip||!d->buffered_video))||
        (request==MEDIA_START&&click->action.event!=SCRIPT_CLICK)||
        s->sequence!=click->action.sequence||!g_task_propagate_boolean(G_TASK(res),NULL)||
-       !apply_page(d,s->before,click->frame,s->published,click->video)){
+       !apply_page(d,s->before,click->frame,s->published,click->video,click->audio)){
         scripts_close(d);return FALSE;
     }
     d->media_action=request;
@@ -484,12 +497,12 @@ static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
     if(ok)ok=pump_fixture(doc,proc,cancel);
 #endif
     if(!interactive)g_output_stream_close(g_subprocess_get_stdin_pipe(proc),NULL,NULL);
-    g_autoptr(GBytes) video=NULL;
-    if(ok)ok=receive(proc,result,interactive,cancel,&video);
+    g_autoptr(GBytes) video=NULL,audio=NULL;
+    if(ok)ok=receive(proc,result,interactive,cancel,&video,&audio);
     deadline_stop(timer);
     if(!ok)g_subprocess_force_exit(proc);
     if(!interactive)ok=g_subprocess_wait_check(proc,NULL,NULL)&&ok;
-    if(ok&&!result->media_action&&apply_page(doc,p,result,published,video)){
+    if(ok&&!result->media_action&&apply_page(doc,p,result,published,video,audio)){
         doc->script_status=(int)p->scripts+!!*p->onload;
         if(interactive&&(has_controls||result->timer_ms)){
             ScriptSession *s=doc->session=g_new0(ScriptSession,1);

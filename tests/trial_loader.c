@@ -74,6 +74,8 @@ static const Expect checks[]={
 #ifdef LILT_MEDIA_ISOLATED
     {"read-media-mp4","ended:mp4",1},
     {"read-media-webm","ended:webm",1},
+    {"read-dual-mp4","paired:mp4",1},
+    {"read-dual-webm","paired:webm",1},
 #endif
 };
 int main(int argc,char **argv){
@@ -111,7 +113,15 @@ int main(int argc,char **argv){
         g_assert_cmpint(d->script_status,==,count);
         g_assert_cmpstr(d->title,==,t->title);g_assert_null(d->session);
         g_assert_cmpuint(d->synthetic_sources,==,0);
-        if(g_str_has_prefix(t->path,"read-media-")){
+        if(g_str_has_prefix(t->path,"read-dual-")){
+            g_assert_nonnull(d->buffered_video);g_assert_true(tag(d->buffered_video,"video"));
+            g_assert_nonnull(d->buffered_clip);g_assert_nonnull(d->buffered_audio);
+            g_assert_cmpstr(d->buffered_type,==,!strcmp(t->path,"read-dual-mp4")?"video/mp4":"video/webm");
+            char *vs=g_compute_checksum_for_bytes(G_CHECKSUM_SHA256,d->buffered_clip);
+            char *as=g_compute_checksum_for_bytes(G_CHECKSUM_SHA256,d->buffered_audio);
+            g_print("video=%s audio=%s ",vs,as);g_free(vs);g_free(as);
+        }else if(g_str_has_prefix(t->path,"read-media-")){
+            g_assert_null(d->buffered_audio);
             g_assert_nonnull(d->buffered_clip);g_assert_nonnull(d->buffered_video);
             g_assert_true(tag(d->buffered_video,"video"));
             g_assert_cmpstr(d->buffered_type,==,!strcmp(t->path,"read-media-mp4")?"video/mp4":"video/webm");

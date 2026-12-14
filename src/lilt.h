@@ -87,7 +87,7 @@ struct Document {
     guint synthetic_sources;
     guint media_action;
     Node *buffered_video;
-    GBytes *buffered_clip;
+    GBytes *buffered_clip,*buffered_audio;
     char *buffered_type;
     GPtrArray *nodes, *rules, *controls;
     GArray *links;

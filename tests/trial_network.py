@@ -43,7 +43,7 @@ def form(n,other):
     if n.startswith("read-"):
         header += "; connect-src 'none'" if n=="read-policy" else "; connect-src 'self'"
         code=f'<script src="/{n}.js"></script>'
-    if n.startswith("read-media-"):code='<video id="media" controls></video>'+code
+    if n.startswith(("read-media-","read-dual-")):code='<video id="media" controls></video>'+code
     return BASE+code.encode()+b"</body>",mime,header
 
 class Handler(BaseHTTPRequestHandler):
@@ -61,7 +61,32 @@ class Handler(BaseHTTPRequestHandler):
               "fresh-b.js":b'document.title=typeof globalThis.privateFixture;',
               "same.js":('if(window.origin==="'+host+'")document.title="correct origin";').encode(),
               "denied-media.js":b'navigator.mediaDevices.getUserMedia({video:true}).catch(e=>document.title=e.name);'}
-        if name.startswith("read-media-") and name.endswith(".js"):
+        if name.startswith("read-dual-") and name.endswith(".js"):
+            fmt=name[10:-3]
+            source="""const source=new MediaSource(), media=document.getElementById('media');
+              media.src=URL.createObjectURL(source);
+              let pending=2;
+              function load(kind) {
+                const stream=source.addSourceBuffer(kind+'/FORMAT');
+                let part=0;
+                const advance=async()=>{
+                  if(part===4){if(--pending===0)source.endOfStream();return;}
+                  const reply=await fetch('/track-FORMAT-'+kind+'-'+part++);
+                  if(!reply.ok||reply.headers.get('content-type')!==kind+'/FORMAT')throw Error('type');
+                  const bytes=await reply.arrayBuffer();
+                  stream.appendBuffer(new Uint8Array(bytes));
+                };
+                stream.onupdateend=()=>advance().catch(e=>document.title=e.name);
+                advance().catch(e=>document.title=e.name);
+              }
+              source.onsourceopen=()=>{load('video');load('audio');};
+              source.onsourceended=()=>{document.title='paired:FORMAT';};"""
+            body=source.replace('FORMAT',fmt).encode()
+        elif name.startswith('track-'):
+            _,fmt,kind,part=name.split('-')
+            data=TRACKS[fmt][kind];i=int(part);mime=kind+'/'+fmt
+            body=data[i*len(data)//4:(i+1)*len(data)//4]
+        elif name.startswith("read-media-") and name.endswith(".js"):
             fmt=name[11:-3]
             source="""const source=new MediaSource();
               const tag=document.getElementById('media');
@@ -182,7 +207,12 @@ def exercise(scheme):
             print(out.stdout,flush=True,end='')
             out.check_returncode()
             counts.append(out.stdout.count('trial '))
-            if counts[-1]==39:
+            if counts[-1]==41:
+                for fmt,tracks in TRACKS.items():
+                    expect=' '.join(k+'='+hashlib.sha256(v).hexdigest() for k,v in tracks.items())+' ok'
+                    assert out.stdout.count(expect)==1
+                    for k in tracks:
+                        for i in range(4):assert primary.requests.count(f'/track-{fmt}-{k}-{i}')==1
                 for fmt,payload in SAMPLES.items():
                     assert out.stdout.count('sha256='+hashlib.sha256(payload).hexdigest()+' ok')==1
                     for i in range(4):assert primary.requests.count(f'/media-{fmt}-{i}')==1
@@ -196,11 +226,14 @@ def exercise(scheme):
 
 start=time.monotonic()
 counts=[]
-SAMPLES={}
+SAMPLES={};TRACKS={}
 if Path("build/lilt-media").exists():
     with tempfile.TemporaryDirectory(prefix="mse-net-",dir="tmp") as folder:
         subprocess.run(["sh","media/mse/fixtures.sh",folder],check=True,timeout=15)
         SAMPLES={fmt:(Path(folder)/("segments."+fmt)).read_bytes() for fmt in ("mp4","webm")}
+    with tempfile.TemporaryDirectory(prefix="dual-net-",dir="tmp") as folder:
+        subprocess.run(["sh","media/dual/fixtures.sh",folder],check=True,timeout=15)
+        TRACKS={fmt:{k:(Path(folder)/(k+'.'+fmt)).read_bytes() for k in ('video','audio')} for fmt in ('mp4','webm')}
 exercise("http")
 exercise("https")
 assert len(counts)==4 and len(set(counts))==1

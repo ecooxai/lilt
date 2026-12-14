@@ -385,7 +385,7 @@ int main(int argc,char **argv){
     for(unsigned i=0;i<page.scripts;i++)if(page.offsets[i+1]<=page.offsets[i]||page.offsets[i+1]>PROGRAM||
         page.code[page.offsets[i+1]-1]!=0)return 2;
     if(!page.document_id||!memchr(page.origin,0,sizeof page.origin))return 2;
-    if(page.mse_allowed>1||page.clip.bytes||page.clip.count||page.media_action)return 2;
+    if(page.mse_allowed>1||page.clip.bytes||page.clip.count||page.audio.bytes||page.audio.count||page.media_action)return 2;
     if(page.title[TITLE-1]||page.agent[512]||page.onload[1023])return 2;
     for(unsigned i=0;i<page.count;i++){
         JNode *n=&page.nodes[i];
@@ -403,6 +403,6 @@ int main(int argc,char **argv){
     JS_FreeContext(c);JS_FreeRuntime(rt);
     int rc=status?4:0;
     if(!status&&!interactive&&(transfer(&page,sizeof page,1)||mse_send(&page)))rc=5;
-    g_clear_pointer(&mse.sealed,g_bytes_unref);
+    for(int i=0;i<2;i++)g_clear_pointer(&mse.tracks[i].sealed,g_bytes_unref);
     return rc;
 }

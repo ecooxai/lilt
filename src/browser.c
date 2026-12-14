@@ -12,6 +12,8 @@
 #include "media/grant.h"
 #include "media/player.h"
 #include "stream.h"
+#include "media/dual/dual.h"
+#include "media/mse/mse.h"
 #endif
 
 typedef struct {
@@ -531,7 +533,7 @@ static void start_edit(Tab *t,Node *n){
     status(t,field_readonly(n)?"Read-only":kind==FIELD_AREA?"Editing · Ctrl+Enter submits · Esc returns":"Editing · Esc returns to the page");
 }
 #ifdef LILT_MEDIA
-typedef struct {char *owner,*url,*type;GBytes *bytes;Node *node;gboolean popup;LiltVideo *opened;} Clip;
+typedef struct {char *owner,*url,*type;GBytes *bytes,*audio;Node *node;gboolean popup;LiltVideo *opened;} Clip;
 /* Report the clock only at ~4 Hz. State transitions bypass the clock
  * throttle, so a quick pause, seek or end is not swallowed by coalescing. */
 static void publish_playback(Tab *t,Node *n,ScriptPlayback state){
@@ -558,7 +560,20 @@ static void stream_changed(gpointer data,const char *message){
 }
 static void drop_clip(gpointer ptr){
     Clip *clip=ptr;lilt_video_free(clip->opened);g_clear_pointer(&clip->bytes,g_bytes_unref);
+    g_clear_pointer(&clip->audio,g_bytes_unref);
     g_free(clip->type);g_free(clip->owner);g_free(clip->url);g_free(clip);
+}
+/* Launch the isolated packet copier only when playback has been requested.
+ * Never parse track codecs on the GTK thread. Revalidate returned framing
+ * as a final, bounded stream before giving it to the separate decoder. */
+static GBytes *prepare_clip(Clip *clip,GCancellable *cancel,GError **err){
+    if(!clip->audio)return g_bytes_ref(clip->bytes);
+    g_autoptr(GBytes) joined=lilt_dual_mux(clip->bytes,clip->audio,clip->type,0,cancel,err);
+    if(!joined||g_cancellable_set_error_if_cancelled(cancel,err))return NULL;
+    LiltMse *parser=lilt_mse_new(clip->type,err);if(!parser)return NULL;
+    gsize size;const guint8 *data=g_bytes_get_data(joined,&size);
+    GBytes *result=lilt_mse_append(parser,data,size,err)?lilt_mse_end(parser,err):NULL;
+    lilt_mse_free(parser);return result;
 }
 static void read_clip(GTask *task,gpointer source,gpointer data,GCancellable *cancel){
     (void)source;Clip *clip=data;GError *error=NULL;
@@ -566,8 +581,11 @@ static void read_clip(GTask *task,gpointer source,gpointer data,GCancellable *ca
     g_main_context_push_thread_default(io);
     Response *r=NULL;
     if(clip->bytes){
-        r=g_new0(Response,1);r->status=200;r->mime=g_strdup(clip->type);
-        r->body=g_bytes_ref(clip->bytes);
+        GBytes *bytes=prepare_clip(clip,cancel,&error);
+        if(bytes){
+            r=g_new0(Response,1);r->status=200;r->mime=g_strdup(clip->type);
+            r->body=bytes;
+        }
     }else{
         ua_begin();r=fetch_clip(clip->owner,clip->url,cancel,&error);ua_end();
     }
@@ -610,7 +628,10 @@ static void play_clip(Tab *t,Node *n,gboolean popup){
     if(!url&&!buffered){status(t,error?error->message:"No source.");g_clear_error(&error);return;}
     clear_playback(t);cancel_clip(t);
     Clip *clip=g_new0(Clip,1);clip->owner=g_strdup(t->doc->url);clip->url=url;clip->node=n;clip->popup=popup;
-    if(buffered){clip->bytes=g_bytes_ref(t->doc->buffered_clip);clip->type=g_strdup(t->doc->buffered_type);}
+    if(buffered){
+        clip->bytes=g_bytes_ref(t->doc->buffered_clip);clip->type=g_strdup(t->doc->buffered_type);
+        if(t->doc->buffered_audio)clip->audio=g_bytes_ref(t->doc->buffered_audio);
+    }
     t->refs++;t->clip=g_cancellable_new();
     GTask *task=g_task_new(NULL,t->clip,clip_ready,t);
     g_task_set_task_data(task,clip,drop_clip);

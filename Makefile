@@ -6,7 +6,7 @@ CPPFLAGS += -I. $(SYS_CFLAGS)
 CFLAGS ?= -std=c11 -O2 -g -Wall -Wextra -Wpedantic
 LDLIBS += $(SYS_LIBS) -lm -pthread
 ENGINE = src/origin.c src/stream.c src/record.c src/controls.c src/identity.c src/compositor.c src/scripts.c src/dom.c src/net.c src/navigation.c src/find.c src/color.c src/style.c src/render.c src/home.c
-MEDIA = $(wildcard media/*.c) media/mse/mse.c
+MEDIA = $(wildcard media/*.c) media/mse/mse.c media/dual/dual.c
 ifneq ($(MEDIA),)
 CPPFLAGS += -DLILT_MEDIA
 endif
@@ -111,7 +111,10 @@ build/trial-loader: private CPPFLAGS += $(MEDIA_ISOLATION)
 build/lilt-media: media/decoder/main.c media/decoder/isolate.h media/decoder/build.sh
 	@mkdir -p build
 	sh media/decoder/build.sh $@
-$(TEST_BINS) build/lilt: | build/lilt-media
+build/lilt-dual: media/dual/worker.c media/dual/build.sh media/decoder/isolate.h media/decoder/build.sh
+	@mkdir -p build
+	sh media/dual/build.sh $@
+$(TEST_BINS) build/lilt: | build/lilt-media build/lilt-dual
 endif
 
 .PHONY: FORCE_MEDIA
@@ -144,6 +147,7 @@ smoke: test-build
 ifneq ($(MEDIA_ISOLATION),)
 	sh media/tests/isolated.sh
 	sh media/mse/check.sh
+	sh media/dual/check.sh
 	/usr/bin/python3 tests/mse.py --gui
 else
 	sh media/tests/inline-video.sh

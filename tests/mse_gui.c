@@ -1,7 +1,7 @@
 /* Integration test: exercise the actual GTK app in an isolated X server.
  * Only targets the process and widgets started inside this test harness. */
 #include "src/browser.c"
-static int phase=0,ticks=0;static gboolean passed=FALSE;
+static int phase=0,ticks=0;static gboolean passed=FALSE,dual=FALSE;
 static char *second;
 static guint64 original_id;
 static gint64 first_pts,paused_at;
@@ -75,7 +75,7 @@ static gboolean drive(gpointer unused){
     case 0:
         g_assert_true(g_str_has_prefix(d->title,"ready:mp4:"));
         original_id=d->origin.document_id;
-        g_assert_nonnull(d->buffered_clip);g_assert_cmpstr(d->buffered_type,==,"video/mp4");
+        g_assert_nonnull(d->buffered_clip);g_assert_true(!!d->buffered_audio==dual);g_assert_cmpstr(d->buffered_type,==,"video/mp4");
         g_assert_null(t->stream);g_assert_null(t->clip);
         capture(a,"tmp/mse-ready.png");activate(t,d->buffered_video);break;
     case 1:case 8:
@@ -116,6 +116,7 @@ static gboolean drive(gpointer unused){
     }
     case 7:
         g_assert_true(g_str_has_prefix(d->title,"ready:webm:"));g_assert_nonnull(d->buffered_clip);
+        g_assert_true(!!d->buffered_audio==dual);
         g_assert_cmpstr(d->buffered_type,==,"video/webm");g_assert_null(t->stream);g_assert_null(t->clip);
         page_button(t);break;
     case 9:
@@ -127,13 +128,13 @@ static gboolean drive(gpointer unused){
         g_assert_true(g_str_has_prefix(d->title,"playing:webm:1:1:1:0:0:0:2:"));break;
     case 12:
         g_assert_cmpstr(d->url,==,"about:blank");g_assert_null(t->stream);
-        g_assert_null(t->clip);g_assert_null(d->buffered_clip);g_assert_null(d->session);
+        g_assert_null(t->clip);g_assert_null(d->buffered_clip);g_assert_null(d->buffered_audio);g_assert_null(d->session);
         passed=TRUE;gtk_widget_destroy(a->window);return G_SOURCE_REMOVE;
     }
     return G_SOURCE_CONTINUE;
 }
 int main(int argc,char **argv){
-    g_assert_cmpint(argc,==,3);g_assert_cmpstr(g_getenv("SDL_AUDIODRIVER"),==,"dummy");
+    g_assert_cmpint(argc,==,4);dual=!strcmp(argv[3],"dual");g_assert_cmpstr(g_getenv("SDL_AUDIODRIVER"),==,"dummy");
     g_assert_cmpstr(g_getenv("DISPLAY"),!=,":100");
     char *first=navigation_url(NULL,argv[1]);second=navigation_url(NULL,argv[2]);
     g_assert_true(g_str_has_prefix(first,"file:///"));g_assert_true(g_str_has_prefix(second,"file:///"));

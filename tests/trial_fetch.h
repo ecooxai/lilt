@@ -45,6 +45,7 @@ void trial_answer(Document *d,const TrialQuery *q,TrialResult *out){
     char *fragment=strchr(url,'#');if(fragment)*fragment=0;
     Response *reply=request(url,d->url,TRIAL_RESOURCE,trial_session,NULL,NULL);
     gboolean raw=reply&&(!g_ascii_strcasecmp(reply->mime,"application/octet-stream")||
+        !g_ascii_strcasecmp(reply->mime,"audio/mp4")||!g_ascii_strcasecmp(reply->mime,"audio/webm")||
         !g_ascii_strcasecmp(reply->mime,"video/mp4")||!g_ascii_strcasecmp(reply->mime,"video/webm"));
     if(reply&&origin_allows(&d->origin,reply->url)&&reply->status>=200&&reply->status<600&&
        (raw||!g_ascii_strcasecmp(reply->mime,"text/plain")||!g_ascii_strcasecmp(reply->mime,"application/json"))&&

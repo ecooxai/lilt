@@ -1,18 +1,24 @@
 #ifndef LILT_DOM_MSE_H
 #define LILT_DOM_MSE_H
 #include "../media/mse/mse.h"
-/* Experimental one-muxed-buffer mode for the isolated worker. A MediaSource
+/* Experimental muxed or paired-track mode for the worker. A MediaSource
  * URL is a realm-local handle. It is never accepted by the network client.
  * Chunks are copied immediately, processed at a queued job boundary and
  * exported only after endOfStream. Native playback always awaits a click. */
 typedef struct {
-    JSValue object,buffer,play_promise,play_handlers[2];
-    int state,attached,issued,issued_ever,updating,failed,sent;
+    JSValue buffer;
+    int family,muxed,updating;
     unsigned generation;
-    char url[396];
     LiltMse *parser;
     GBytes *pending,*sealed;
     ScriptClip header;
+} MseTrack;
+typedef struct {
+    JSValue object,play_promise,play_handlers[2];
+    int state,attached,issued,issued_ever,failed,sent;
+    unsigned count,order[2];
+    MseTrack tracks[2]; /* video (possibly with sound), then optional audio */
+    char url[396];
 } MseState;
 static MseState mse;
 static int playback_owns_src(int id){return mse.attached==id;}
@@ -61,35 +67,42 @@ static JSValue mse_job(JSContext *c,int argc,JSValueConst *argv){
         return mse_fire(c,mse.object,"sourceopen")?JS_EXCEPTION:JS_UNDEFINED;
     }
     if(action==MS_END)return mse_fire(c,mse.object,"sourceended")?JS_EXCEPTION:JS_UNDEFINED;
-    if(action==MS_ABORT)return mse_fire(c,mse.buffer,"abort")||mse_fire(c,mse.buffer,"updateend")?JS_EXCEPTION:JS_UNDEFINED;
-    if(serial!=mse.generation||!mse.updating)return JS_UNDEFINED;
-    if(mse_fire(c,mse.buffer,"updatestart"))return JS_EXCEPTION;
-    if(serial!=mse.generation||!mse.updating)return JS_UNDEFINED;
-    gsize n=0;const guint8 *data=g_bytes_get_data(mse.pending,&n);
-    int accepted=lilt_mse_append(mse.parser,data,n,NULL);
-    g_clear_pointer(&mse.pending,g_bytes_unref);mse.updating=0;
+    int slot=JS_VALUE_GET_INT(argv[2]);
+    if(slot<0||slot>1)return JS_ThrowInternalError(c,"Invalid media task");
+    MseTrack *track=&mse.tracks[slot];
+    if(action==MS_ABORT)return mse_fire(c,track->buffer,"abort")||mse_fire(c,track->buffer,"updateend")?JS_EXCEPTION:JS_UNDEFINED;
+    if(serial!=track->generation||!track->updating)return JS_UNDEFINED;
+    if(mse_fire(c,track->buffer,"updatestart"))return JS_EXCEPTION;
+    if(serial!=track->generation||!track->updating)return JS_UNDEFINED;
+    gsize n=0;const guint8 *data=g_bytes_get_data(track->pending,&n);
+    int accepted=lilt_mse_append(track->parser,data,n,NULL);
+    g_clear_pointer(&track->pending,g_bytes_unref);track->updating=0;
     if(!accepted)mse.failed=1;
     else if(n){
-        mse.header.pieces[mse.header.count++]=(uint32_t)n;
-        mse.header.bytes+=(uint32_t)n;
+        track->header.pieces[track->header.count++]=(uint32_t)n;
+        track->header.bytes+=(uint32_t)n;
     }
-    return mse_fire(c,mse.buffer,accepted?"update":"error")||mse_fire(c,mse.buffer,"updateend")?
+    return mse_fire(c,track->buffer,accepted?"update":"error")||mse_fire(c,track->buffer,"updateend")?
         JS_EXCEPTION:JS_UNDEFINED;
 }
-static JSValue mse_schedule(JSContext *c,int kind){
-    JSValue args[2]={JS_NewInt32(c,kind),JS_NewInt32(c,(int)mse.generation)};
-    return JS_EnqueueJob(c,mse_job,2,args)<0?JS_EXCEPTION:JS_UNDEFINED;
+static JSValue mse_schedule(JSContext *c,int kind,unsigned slot){
+    MseTrack *track=&mse.tracks[slot];
+    JSValue args[3]={JS_NewInt32(c,kind),JS_NewInt32(c,(int)track->generation),JS_NewInt32(c,(int)slot)};
+    return JS_EnqueueJob(c,mse_job,3,args)<0?JS_EXCEPTION:JS_UNDEFINED;
 }
 static JSValue mse_clip_method(JSContext *c,JSValueConst obj,int argc,JSValueConst *argv,int key){
-    if(!identical(obj,mse.buffer))return JS_ThrowTypeError(c,"Expected a SourceBuffer");
-    if(key==0)return JS_NewBool(c,mse.updating);
-    if(mse.state!=1||mse.failed)return throw_dom(c,"InvalidStateError","Source is not open");
+    unsigned slot=0;
+    while(slot<2&&(!mse.tracks[slot].parser||!identical(obj,mse.tracks[slot].buffer)))slot++;
+    if(slot==2)return JS_ThrowTypeError(c,"Expected a SourceBuffer");
+    MseTrack *track=&mse.tracks[slot];
+    if(key==0)return JS_NewBool(c,track->updating);
+    if(mse.state!=1||mse.failed||track->sealed)return throw_dom(c,"InvalidStateError","Source is not open");
     if(key==1){
-        if(!mse.updating)return JS_UNDEFINED;
-        g_clear_pointer(&mse.pending,g_bytes_unref);mse.updating=0;mse.generation++;
-        return mse_schedule(c,MS_ABORT);
+        if(!track->updating)return JS_UNDEFINED;
+        g_clear_pointer(&track->pending,g_bytes_unref);track->updating=0;track->generation++;
+        return mse_schedule(c,MS_ABORT,slot);
     }
-    if(mse.updating)return throw_dom(c,"InvalidStateError","An update is already in progress");
+    if(track->updating)return throw_dom(c,"InvalidStateError","An update is already in progress");
     if(!argc||!JS_IsObject(argv[0]))return JS_ThrowTypeError(c,"Expected bytes");
     size_t ofs=0,n=0,step=0,size=0;
     int raw=JS_GetClassID(argv[0])==ab_class;
@@ -99,17 +112,24 @@ static JSValue mse_clip_method(JSContext *c,JSValueConst obj,int argc,JSValueCon
     if(!bytes||ofs>size||n>size-ofs){
         JS_FreeValue(c,backing);return JS_ThrowTypeError(c,"Unsupported byte buffer");
     }
-    if(n>SCRIPT_CLIP_MAX-mse.header.bytes||mse.header.count>=SCRIPT_CLIP_PARTS){
+    /* Count data already queued on the other track as well as committed bytes. */
+    size_t used=0,parts=0;
+    for(unsigned i=0;i<2;i++){
+        const MseTrack *t=&mse.tracks[i];
+        used+=t->header.bytes;parts+=t->header.count;
+        if(t->pending){used+=g_bytes_get_size(t->pending);parts++;}
+    }
+    if(used>SCRIPT_CLIP_MAX||n>SCRIPT_CLIP_MAX-used||parts>=SCRIPT_CLIP_PARTS){
         JS_FreeValue(c,backing);return throw_dom(c,"QuotaExceededError","Segmented video quota");
     }
-    mse.pending=g_bytes_new(bytes+ofs,n);JS_FreeValue(c,backing);
-    mse.updating=1;mse.generation++;return mse_schedule(c,MS_UPDATE);
+    track->pending=g_bytes_new(bytes+ofs,n);JS_FreeValue(c,backing);
+    track->updating=1;track->generation++;return mse_schedule(c,MS_UPDATE,slot);
 }
 static JSValue mse_type(JSContext *c,JSValueConst obj,int argc,JSValueConst *argv,int key){
     (void)obj;
     if(!argc)return JS_ThrowTypeError(c,"A media type is required");
     size_t n=0;const char *type=JS_ToCStringLen(c,&n,argv[0]);if(!type)return JS_EXCEPTION;
-    int ok=n>0&&n<=LILT_MSE_MAX_TYPE&&!memchr(type,0,n)&&lilt_mse_type_ok(type);
+    int ok=n>0&&n<=LILT_MSE_MAX_TYPE&&!memchr(type,0,n)&&lilt_mse_track_kind(type,NULL)!=0;
     int precise=ok&&strchr(type,';');
     JS_FreeCString(c,type);
     return key?JS_NewString(c,ok?(precise?"probably":"maybe"):""):JS_NewBool(c,ok);
@@ -119,29 +139,49 @@ static JSValue mse_method(JSContext *c,JSValueConst obj,int argc,JSValueConst *a
     if(key==0)return JS_NewString(c,mse.state==2?"ended":mse.state==1?"open":"closed");
     if(key==1){
         JSValue list=JS_NewArray(c);
-        if(!JS_IsException(list)&&JS_IsObject(mse.buffer))
-            JS_DefinePropertyValueUint32(c,list,0,JS_DupValue(c,mse.buffer),JS_PROP_C_W_E);
+        if(!JS_IsException(list))for(unsigned i=0;i<mse.count;i++){
+            MseTrack *t=&mse.tracks[mse.order[i]];
+            if(JS_DefinePropertyValueUint32(c,list,i,JS_DupValue(c,t->buffer),JS_PROP_C_W_E)<0){
+                JS_FreeValue(c,list);return JS_EXCEPTION;
+            }
+        }
         return list;
     }
-    if(mse.state!=1||mse.updating||mse.failed)return throw_dom(c,"InvalidStateError","Source is not ready");
+    if(mse.state!=1||mse.failed)return throw_dom(c,"InvalidStateError","Source is not ready");
     if(key==2){
         if(argc&&!JS_IsUndefined(argv[0]))return throw_dom(c,"NotSupportedError","Explicit errors are unavailable");
-        if(!mse.parser)return throw_dom(c,"InvalidStateError","Missing a source buffer");
-        mse.sealed=lilt_mse_end(mse.parser,NULL);
-        if(!mse.sealed)return throw_dom(c,"InvalidStateError","Media input is incomplete");
-        mse.state=2;return mse_schedule(c,MS_END);
+        if(!mse.tracks[0].parser)return throw_dom(c,"InvalidStateError","Missing video");
+        for(int i=0;i<2;i++)if(mse.tracks[i].updating)return throw_dom(c,"InvalidStateError","An update is pending");
+        for(int i=0;i<2;i++){
+            MseTrack *t=&mse.tracks[i];
+            if(!t->parser||t->sealed)continue;
+            t->sealed=lilt_mse_end(t->parser,NULL);
+            if(!t->sealed)return throw_dom(c,"InvalidStateError","Media input is incomplete");
+        }
+        mse.state=2;return mse_schedule(c,MS_END,0);
     }
     if(!argc)return JS_ThrowTypeError(c,"A type is required");
-    if(mse.parser)return throw_dom(c,"QuotaExceededError","One multiplexed source buffer per document");
     size_t n=0;const char *type=JS_ToCStringLen(c,&n,argv[0]);if(!type)return JS_EXCEPTION;
-    if(mse.state!=1||mse.parser||!n||n>LILT_MSE_MAX_TYPE||memchr(type,0,n)||!lilt_mse_type_ok(type)){
+    int muxed=0,family=(n>0&&n<=LILT_MSE_MAX_TYPE&&!memchr(type,0,n))?lilt_mse_track_kind(type,&muxed):0;
+    if(mse.state!=1||mse.failed||!family){
         JS_FreeCString(c,type);return throw_dom(c,"NotSupportedError","Unsupported media type");
     }
-    mse.parser=lilt_mse_new(type,NULL);memcpy(mse.header.mime,type,n+1);
+    unsigned slot=family<0?1:0;
+    MseTrack *t=&mse.tracks[slot],*other=&mse.tracks[1-slot];
+    if(t->parser||mse.count>=2){
+        JS_FreeCString(c,type);return throw_dom(c,"QuotaExceededError","One video and one audio buffer per document");
+    }
+    if(other->parser&&(other->family!=-family||muxed||other->muxed)){
+        JS_FreeCString(c,type);return throw_dom(c,"NotSupportedError","Use one container and separate tracks");
+    }
+    t->parser=lilt_mse_new(lilt_mse_container(family),NULL);memcpy(t->header.mime,type,n+1);
     JS_FreeCString(c,type);
-    if(!mse.parser)return throw_dom(c,"NotSupportedError","Cannot initialize the media parser");
-    mse.buffer=JS_NewObjectProto(c,sb_proto);
-    return JS_DupValue(c,mse.buffer);
+    if(!t->parser)return throw_dom(c,"NotSupportedError","Cannot initialize media parser");
+    t->family=family;t->muxed=muxed;t->header.node=page.nodes[mse.attached].index;
+    t->buffer=JS_NewObjectProto(c,sb_proto);
+    if(JS_IsException(t->buffer)){mse.failed=1;return JS_EXCEPTION;}
+    mse.order[mse.count++]=slot;
+    return JS_DupValue(c,t->buffer);
 }
 static JSValue mse_handle(JSContext *c,JSValueConst obj,int argc,JSValueConst *argv,int key){
     (void)obj;
@@ -174,7 +214,7 @@ static JSValue mse_src(JSContext *c,JSValueConst obj,int argc,JSValueConst *argv
     JS_FreeCString(c,v);
     if(!accepted||mse.attached>=0||page.nodes[id].index==ORIGINAL_ROOT||video_attached[id])
         return throw_dom(c,"NotSupportedError","Only a fresh in-document MediaSource may be assigned");
-    mse.attached=id;mse.header.node=page.nodes[id].index;return mse_schedule(c,MS_OPEN);
+    mse.attached=id;return mse_schedule(c,MS_OPEN,0);
 }
 static void mse_element(JSContext *c,JSValue obj){
     if(!page.mse_allowed)return;
@@ -213,18 +253,32 @@ static int mse_begin(JSContext *c,JSValueConst global){
 static void mse_stop(JSContext *c){
     JS_FreeValue(c,mse.play_promise);
     for(int i=0;i<2;i++)JS_FreeValue(c,mse.play_handlers[i]);
-    lilt_mse_free(mse.parser);g_clear_pointer(&mse.pending,g_bytes_unref);
-    JS_FreeValue(c,mse.object);JS_FreeValue(c,mse.buffer);JS_FreeValue(c,ms_proto);JS_FreeValue(c,sb_proto);
+    for(int i=0;i<2;i++){
+        MseTrack *t=&mse.tracks[i];
+        lilt_mse_free(t->parser);g_clear_pointer(&t->pending,g_bytes_unref);
+        JS_FreeValue(c,t->buffer);
+    }
+    JS_FreeValue(c,mse.object);JS_FreeValue(c,ms_proto);JS_FreeValue(c,sb_proto);
 }
 static void mse_prepare(ScriptPage *out){
-    out->clip=(ScriptClip){0};
-    if(mse.sealed&&!mse.sent&&mse.state==2&&mse.attached>=0)out->clip=mse.header;
+    out->clip=(ScriptClip){0};out->audio=(ScriptClip){0};
+    if(!mse.sent&&mse.state==2&&mse.attached>=0&&mse.tracks[0].sealed){
+        out->clip=mse.tracks[0].header;
+        if(mse.tracks[1].sealed)out->audio=mse.tracks[1].header;
+    }
 }
 static int mse_send(const ScriptPage *out){
     if(!out->clip.bytes)return 0;
-    if(!mse.sealed||mse.sent||g_bytes_get_size(mse.sealed)!=out->clip.bytes)return -1;
-    const void *p=g_bytes_get_data(mse.sealed,NULL);
-    int rc=transfer((void *)p,out->clip.bytes,1);
-    mse.sent=1;g_clear_pointer(&mse.sealed,g_bytes_unref);return rc;
+    if(mse.sent)return -1;
+    mse.sent=1;
+    for(int i=0;i<2;i++){
+        MseTrack *t=&mse.tracks[i];uint32_t size=i?out->audio.bytes:out->clip.bytes;
+        if(!size)continue;
+        if(!t->sealed||g_bytes_get_size(t->sealed)!=size)return -1;
+        int rc=transfer((void *)g_bytes_get_data(t->sealed,NULL),size,1);
+        g_clear_pointer(&t->sealed,g_bytes_unref);
+        if(rc)return rc;
+    }
+    return 0;
 }
 #endif

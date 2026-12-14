@@ -1,14 +1,19 @@
 #!/usr/bin/python3
-"""Synthetic data only. Produce one web document per multiplexed test stream."""
+"""Synthetic, independently encoded and multiplexed streams. No external data."""
 from pathlib import Path
 import sys,subprocess,tempfile,time
 ROOT=Path(__file__).resolve().parent.parent
-def make_page(dir, name, action=False):
-    path=dir/('segments.'+name)
-    b=path.read_bytes()
+def make_page(dir, name, action=False, dual=False):
+    path=dir/(('video.' if dual else 'segments.')+name)
+    video=path.read_bytes()
+    audio=(dir/('audio.'+name)).read_bytes() if dual else b''
+    b=video+audio
     assert len(b)<26500
     arr=','.join(str(x) for x in b)
     mime='  Video/MP4 ; Codecs="avc1.42E01E,mp4a.40.2"  ' if name=='mp4' else 'video/webm; codecs="vp9,opus"'
+    audio_type='audio/mp4; codecs="mp4a.40.2"' if name=='mp4' else 'audio/webm; codecs="opus"'
+    if dual:
+        mime='video/mp4; codecs="avc1.42E01E"' if name=='mp4' else 'video/webm; codecs="vp9"'
     s="""<!doctype html><html lang=en><meta charset=utf-8><title>Segment lab</title>
     <style>body{margin:24px;background:#f5f7fb;color:#15334b;font-family:Sans}h1{font-size:28px;margin:0 0 10px;}p{margin:6px 0}video{display:block;width:448px;height:252px;}</style>
     <body><h1>Segment lab</h1><p id=status>Loading local test bytes</p>
@@ -16,7 +21,7 @@ def make_page(dir, name, action=False):
     <p>Two seconds of synthetic video. Click to play. Red, then blue.</p><button id=start type=button>Prepare clip</button>
     <script>
     function prepare(){
-      const type='MIME';
+      const type='MIME',audioType='SOUND',dual=DUAL,tracks=dual?2:1;
       const src=new MediaSource(),element=document.getElementById('screen');
       if(!MediaSource.isTypeSupported(type)||MediaSource.isTypeSupported('image/png'))throw Error('type');
       if(element.canPlayType(type)!=='probably'||src.readyState!=='closed')throw Error('initial');
@@ -62,8 +67,8 @@ def make_page(dir, name, action=False):
       element.src=url;
       element.play().catch(e=>{if(e.name==='NotAllowedError')denied++;});
       src.addEventListener('sourceended',()=>{
-        if(denied===1&&src.readyState==='ended'&&pieces===5&&notifications===5&&abortCount===1&&entered===5&&src.sourceBuffers.length===1){
-           document.getElementById('status').textContent='5 chunks · '+bytes.length+' bytes · ready';
+        if(denied===1&&src.readyState==='ended'&&pieces===5*tracks&&notifications===5*tracks&&abortCount===tracks&&entered===5*tracks&&src.sourceBuffers.length===tracks){
+           document.getElementById('status').textContent=tracks+' buffer(s) · '+pieces+' chunks · '+bytes.length+' bytes · ready';
            document.title='ready:FORMAT:'+bytes.length;
            const toggle=document.getElementById('start');
            toggle.textContent='Play / pause';
@@ -79,45 +84,74 @@ def make_page(dir, name, action=False):
       src.onsourceopen=()=>{
         if(src.readyState!=='open'||element.currentSrc!==url)throw Error('open');
         URL.revokeObjectURL(url);
-        const sink=src.addSourceBuffer(type);
-        if(!(sink instanceof SourceBuffer)||sink.updating||sink!==src.activeSourceBuffers[0])throw Error('buffer');
-        const stops=[1,31,201,Math.floor(bytes.length/2),bytes.length];
-        let offset=0;
-        sink.addEventListener('updatestart',()=>{if(sink.updating)entered++;});
-        sink.onabort=()=>abortCount++;
-        sink.onupdate=()=>{if(!sink.updating)notifications++;};
-        sink.onupdateend=()=>{
-          if(sink.updating)throw Error('race');
-          if(pieces===stops.length){src.endOfStream();return;}
-          const end=stops[pieces++],view=bytes.subarray(offset,end);
-          sink.appendBuffer(pieces===1?view.slice().buffer:view);
-          if(!sink.updating)throw Error('awaiting');
-          view.fill(0);
-          offset=end;
-        };
-        sink.appendBuffer(new Uint8Array([1,2,3]));
-        sink.abort();
+        function deliver(sink,chunk){
+          if(!(sink instanceof SourceBuffer)||sink.updating)throw Error('buffer');
+          const stops=[1,31,201,Math.floor(chunk.length/2),chunk.length];
+          let offset=0,index=0;
+          sink.addEventListener('updatestart',()=>{if(sink.updating)entered++;});
+          sink.onabort=()=>abortCount++;
+          sink.onupdate=()=>{if(!sink.updating)notifications++;};
+          sink.onupdateend=()=>{
+            if(sink.updating)throw Error('race');
+            if(index===stops.length){if(++done===tracks)src.endOfStream();return;}
+            const end=stops[index++],view=chunk.subarray(offset,end);
+            sink.appendBuffer(index===1?view.slice().buffer:view);
+            if(!sink.updating)throw Error('awaiting');
+            view.fill(0);
+            offset=end;pieces++;
+          };
+          sink.appendBuffer(new Uint8Array([1,2,3]));
+          sink.abort();
+        }
+        let done=0,video,audio;
+        if(dual){
+          if(!MediaSource.isTypeSupported(audioType)||MediaSource.isTypeSupported('audio/webm; codecs="avc1"'))throw Error('audio');
+          const first='FORMAT'==='webm';
+          if(first)audio=src.addSourceBuffer(audioType);
+          video=src.addSourceBuffer(type);
+          if(!first){
+            let mismatch=false;
+            try{src.addSourceBuffer('audio/webm; codecs="opus"');}catch(e){mismatch=e.name==='NotSupportedError';}
+            if(!mismatch)throw Error('mixed family');
+            audio=src.addSourceBuffer(audioType);
+          }
+          if(src.sourceBuffers.length!==2||src.sourceBuffers[+first]!==video||src.activeSourceBuffers[+(!first)]!==audio)throw Error('order');
+          let duplicate=false;
+          try{src.addSourceBuffer(audioType);}catch(e){duplicate=e.name==='QuotaExceededError';}
+          if(!duplicate)throw Error('duplicate');
+          deliver(audio,bytes.subarray(SPLIT));
+        }else{
+          video=src.addSourceBuffer(type);
+          if(video!==src.activeSourceBuffers[0])throw Error('one buffer');
+        }
+        deliver(video,bytes.subarray(0,SPLIT));
       }
     }
     ACTION
     </script></body></html>"""
+    s=s.replace('SOUND',audio_type).replace('DUAL','true' if dual else 'false').replace('SPLIT',str(len(video)))
     s=s.replace('MIME',mime).replace('ARRAY',arr).replace('FORMAT',name)
     s=s.replace('ACTION','start.onclick=prepare;' if action else 'prepare();')
     out=dir/(name+('-button' if action else '')+'.html')
     out.write_text(s)
     return out,len(b)
 
-def run(d):
-    subprocess.run(['sh','media/mse/fixtures.sh',str(d.relative_to(ROOT))],check=True,timeout=15)
+def run(d,dual=False):
+    stage='dual' if dual else 'mse'
+    print("Segment delivery:",stage,flush=True)
+    subprocess.run(['sh','media/'+stage+'/fixtures.sh',str(d.relative_to(ROOT))],check=True,timeout=15)
     for fmt in ('mp4','webm'):
-        page,size=make_page(d,fmt)
-        make_page(d,fmt,True)
+        page,size=make_page(d,fmt,dual=dual)
+        make_page(d,fmt,True,dual)
         cmd=['./build/lilt','--dump','--enable-local-scripts','--screenshot',str(d/(fmt+'.png')),str(page)]
         p=subprocess.run(cmd,text=True,timeout=8,capture_output=True)
         print(fmt,p.returncode,p.stdout[:130],p.stderr[:80],flush=True)
         assert p.returncode==0 and f'title="ready:{fmt}:{size}"' in p.stdout and 'scripts=1' in p.stdout
     if '--gui' in sys.argv:
-        subprocess.run(['./build/mse-gui',str(d/'mp4.html'),str(d/'webm-button.html')],check=True,timeout=24)
+        subprocess.run(['./build/mse-gui',str(d/'mp4.html'),str(d/'webm-button.html'),stage],check=True,timeout=24)
 if __name__=='__main__':
-    with tempfile.TemporaryDirectory(prefix='mse-ui-',dir=ROOT/'tmp') as folder:
-        run(Path(folder))
+    if '--dual-only' not in sys.argv:
+        with tempfile.TemporaryDirectory(prefix='mse-ui-',dir=ROOT/'tmp') as folder:
+            run(Path(folder))
+    with tempfile.TemporaryDirectory(prefix='dual-ui-',dir=ROOT/'tmp') as folder:
+        run(Path(folder),True)
