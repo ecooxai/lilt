@@ -1,0 +1,850 @@
+{
+  "chrome": "Chrome/156.0.8078.47",
+  "lilt": "aa089aea429eeb4656d8b91175028f0f799541d14b67ce4ff20762067ade381e",
+  "rows": [
+    {
+      "index": 0,
+      "test": "css/CSS2/selectors/attribute-value-selector-004.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 1,
+      "test": "css/CSS2/selectors/class-selector-011.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 2651
+    },
+    {
+      "index": 2,
+      "test": "css/CSS2/selectors/first-letter-punctuation-031.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 3,
+      "test": "css/CSS2/selectors/first-letter-punctuation-217.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 4,
+      "test": "css/CSS2/selectors/first-letter-punctuation-304.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 5,
+      "test": "css/CSS2/selectors/first-letter-punctuation-151.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 6,
+      "test": "css/CSS2/selectors/combinator-002.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 2744
+    },
+    {
+      "index": 7,
+      "test": "css/CSS2/selectors/descendent-selector-010.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 2732
+    },
+    {
+      "index": 8,
+      "test": "css/CSS2/selectors/first-letter-punctuation-222.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 9,
+      "test": "css/CSS2/selectors/first-letter-punctuation-189.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 10,
+      "test": "css/CSS2/selectors/first-letter-punctuation-288.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 11,
+      "test": "css/CSS2/selectors/first-letter-punctuation-252.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 12,
+      "test": "css/CSS2/selectors/first-letter-punctuation-333.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 13,
+      "test": "css/CSS2/selectors/first-letter-punctuation-218.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 14,
+      "test": "css/CSS2/selectors/first-line-001.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 15,
+      "test": "css/CSS2/selectors/first-letter-punctuation-004.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 16,
+      "test": "css/CSS2/selectors/first-letter-punctuation-084.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 17,
+      "test": "css/CSS2/selectors/first-letter-punctuation-283.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 18,
+      "test": "css/CSS2/normal-flow/max-width-038.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1376
+    },
+    {
+      "index": 19,
+      "test": "css/CSS2/normal-flow/height-093.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1925
+    },
+    {
+      "index": 20,
+      "test": "css/CSS2/normal-flow/min-height-089.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1925
+    },
+    {
+      "index": 21,
+      "test": "css/CSS2/normal-flow/inline-block-valign-001.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 22,
+      "test": "css/CSS2/normal-flow/block-formatting-contexts-011.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 23,
+      "test": "css/CSS2/normal-flow/min-width-applies-to-006.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 24,
+      "test": "css/CSS2/normal-flow/width-034.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1376
+    },
+    {
+      "index": 25,
+      "test": "css/CSS2/normal-flow/inline-table-height-002.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 61123,
+      "review_flag": "Chrome inline table is narrow; Lilt stretches it across the page."
+    },
+    {
+      "index": 26,
+      "test": "css/CSS2/normal-flow/height-034.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1925
+    },
+    {
+      "index": 27,
+      "test": "css/CSS2/normal-flow/width-035.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1376
+    },
+    {
+      "index": 28,
+      "test": "css/CSS2/normal-flow/min-height-060.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1925
+    },
+    {
+      "index": 29,
+      "test": "css/CSS2/normal-flow/width-012.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1376
+    },
+    {
+      "index": 30,
+      "test": "css/CSS2/normal-flow/overflow-scroll-paint-order.html",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 31,
+      "test": "css/CSS2/normal-flow/min-height-101.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1925
+    },
+    {
+      "index": 32,
+      "test": "css/CSS2/normal-flow/max-height-separates-margin.html",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 33,
+      "test": "css/CSS2/normal-flow/max-height-027.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1925
+    },
+    {
+      "index": 34,
+      "test": "css/CSS2/normal-flow/width-027.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1376
+    },
+    {
+      "index": 35,
+      "test": "css/CSS2/normal-flow/min-width-applies-to-013.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 36,
+      "test": "css/CSS2/margin-padding-clear/padding-bottom-090.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 3605
+    },
+    {
+      "index": 37,
+      "test": "css/CSS2/margin-padding-clear/margin-collapse-clear-007.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 38,
+      "test": "css/CSS2/margin-padding-clear/padding-bottom-023.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 5669
+    },
+    {
+      "index": 39,
+      "test": "css/CSS2/margin-padding-clear/margin-bottom-043.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 4512
+    },
+    {
+      "index": 40,
+      "test": "css/CSS2/margin-padding-clear/margin-bottom-005.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 5669
+    },
+    {
+      "index": 41,
+      "test": "css/CSS2/margin-padding-clear/margin-bottom-103.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 2524
+    },
+    {
+      "index": 42,
+      "test": "css/CSS2/margin-padding-clear/margin-bottom-041.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 5669
+    },
+    {
+      "index": 43,
+      "test": "css/CSS2/margin-padding-clear/padding-right-applies-to-002.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 44,
+      "test": "css/CSS2/margin-padding-clear/margin-bottom-018.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 5669
+    },
+    {
+      "index": 45,
+      "test": "css/CSS2/margin-padding-clear/padding-right-040.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1568
+    },
+    {
+      "index": 46,
+      "test": "css/CSS2/margin-padding-clear/padding-right-025.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1408
+    },
+    {
+      "index": 47,
+      "test": "css/CSS2/margin-padding-clear/margin-right-031.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1408
+    },
+    {
+      "index": 48,
+      "test": "css/CSS2/margin-padding-clear/margin-left-applies-to-001.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 49,
+      "test": "css/CSS2/margin-padding-clear/padding-left-025.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1408
+    },
+    {
+      "index": 50,
+      "test": "css/CSS2/margin-padding-clear/padding-bottom-059.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 5669
+    },
+    {
+      "index": 51,
+      "test": "css/CSS2/margin-padding-clear/margin-top-029.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 5669
+    },
+    {
+      "index": 52,
+      "test": "css/CSS2/margin-padding-clear/margin-right-044.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1568
+    },
+    {
+      "index": 53,
+      "test": "css/CSS2/margin-padding-clear/margin-bottom-111.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 5669
+    },
+    {
+      "index": 54,
+      "test": "css/CSS2/borders/border-bottom-applies-to-015.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 2643
+    },
+    {
+      "index": 55,
+      "test": "css/CSS2/borders/border-left-color-applies-to-014.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 56,
+      "test": "css/CSS2/borders/border-right-width-037.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1376
+    },
+    {
+      "index": 57,
+      "test": "css/CSS2/borders/border-top-applies-to-012.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 2643
+    },
+    {
+      "index": 58,
+      "test": "css/CSS2/borders/border-006.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 3079
+    },
+    {
+      "index": 59,
+      "test": "css/CSS2/borders/border-left-applies-to-005.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 60,
+      "test": "css/CSS2/borders/border-right-width-059.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1376
+    },
+    {
+      "index": 61,
+      "test": "css/CSS2/borders/border-left-width-025.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 3092
+    },
+    {
+      "index": 62,
+      "test": "css/CSS2/borders/border-left-color-applies-to-012.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 2296
+    },
+    {
+      "index": 63,
+      "test": "css/CSS2/borders/border-top-applies-to-009.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 2643
+    },
+    {
+      "index": 64,
+      "test": "css/CSS2/borders/border-right-color-applies-to-002.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 65,
+      "test": "css/CSS2/borders/border-left-width-034.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 2651
+    },
+    {
+      "index": 66,
+      "test": "css/CSS2/borders/border-width-014.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 67,
+      "test": "css/CSS2/borders/border-top-applies-to-003.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 2643
+    },
+    {
+      "index": 68,
+      "test": "css/CSS2/borders/border-right-width-024.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1376
+    },
+    {
+      "index": 69,
+      "test": "css/CSS2/borders/border-top-applies-to-007.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 2643
+    },
+    {
+      "index": 70,
+      "test": "css/CSS2/borders/border-style-applies-to-017.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 71,
+      "test": "css/CSS2/borders/border-top-width-002.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1376
+    },
+    {
+      "index": 72,
+      "test": "css/CSS2/backgrounds/background-058.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1781
+    },
+    {
+      "index": 73,
+      "test": "css/CSS2/backgrounds/background-root-017.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 27603
+    },
+    {
+      "index": 74,
+      "test": "css/CSS2/backgrounds/background-020.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1781
+    },
+    {
+      "index": 75,
+      "test": "css/CSS2/backgrounds/background-root-004.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 14211
+    },
+    {
+      "index": 76,
+      "test": "css/CSS2/backgrounds/background-025.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1781
+    },
+    {
+      "index": 77,
+      "test": "css/CSS2/backgrounds/background-073.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 1781
+    },
+    {
+      "index": 78,
+      "test": "css/CSS2/text/text-indent-intrinsic-002.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 79,
+      "test": "css/CSS2/text/text-indent-intrinsic-004.xht",
+      "chrome": "MATCH",
+      "lilt": "UNIFORM"
+    },
+    {
+      "index": 80,
+      "test": "css/CSS2/text/text-transform-applies-to-010.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 81,
+      "test": "css/CSS2/text/text-indent-overflow-001.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 82,
+      "test": "css/CSS2/text/text-transform-cap-001.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 83,
+      "test": "css/CSS2/text/text-transform-applies-to-014.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 84,
+      "test": "css/CSS2/text/text-transform-003.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 85,
+      "test": "css/CSS2/fonts/font-style-applies-to-005.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 3391
+    },
+    {
+      "index": 86,
+      "test": "css/CSS2/fonts/font-style-applies-to-009.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 3391
+    },
+    {
+      "index": 87,
+      "test": "css/CSS2/fonts/font-applies-to-014.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 3436,
+      "review_flag": "The font example loses the distinctive emphasis and small capitals."
+    },
+    {
+      "index": 88,
+      "test": "css/CSS2/fonts/font-size-119.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 89,
+      "test": "css/CSS2/fonts/font-applies-to-017.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 90,
+      "test": "css/CSS2/fonts/font-weight-rule-004.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 3669
+    },
+    {
+      "index": 91,
+      "test": "css/CSS2/fonts/font-style-applies-to-016.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 2367
+    },
+    {
+      "index": 92,
+      "test": "css/CSS2/fonts/font-family-rule-001.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 93,
+      "test": "css/css-color/t32-opacity-offscreen-b.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 94,
+      "test": "css/css-color/display-p3-004.html",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 95,
+      "test": "css/css-color/lch-003.html",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 96,
+      "test": "css/css-color/display-p3-linear-005.html",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 97,
+      "test": "css/css-color/color-mix-currentcolor-003.html",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 98,
+      "test": "css/css-color/deprecated-sameas-016.html",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 99,
+      "test": "css/css-color/light-dark-image-none.html",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 2132,
+      "review_flag": "Unwanted list marker is visible in Lilt."
+    },
+    {
+      "index": 100,
+      "test": "css/css-color/t422-rgba-clip-outside-device-gamut-b.xht",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 101,
+      "test": "css/css-color/background-color-hsl-002.html",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 141538,
+      "review_flag": "The HSL background swatches are missing in Lilt."
+    },
+    {
+      "index": 102,
+      "test": "css/css-color/oklch-003.html",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 103,
+      "test": "css/css-color/color-mix-currentcolor-002.html",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 10000,
+      "review_flag": "Chrome blue swatch is red in Lilt."
+    },
+    {
+      "index": 104,
+      "test": "css/css-color/oklch-004.html",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 105,
+      "test": "css/css-color/deprecated-sameas-022.html",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 106,
+      "test": "css/css-color/t422-rgba-func-whitespace-b.xht",
+      "chrome": "MATCH",
+      "lilt": "UNIFORM"
+    },
+    {
+      "index": 107,
+      "test": "css/css-color/t32-opacity-offscreen-multiple-boxes-1-c.xht",
+      "chrome": "FAIL",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 108,
+      "test": "css/css-color/oklab-006.html",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 109,
+      "test": "css/css-color/contrast-color-001.html",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 110,
+      "test": "css/css-color/t422-rgba-clamping-a1.0-b.xht",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 23386
+    },
+    {
+      "index": 111,
+      "test": "css/css-display/table-display-on-fieldset.html",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 0
+    },
+    {
+      "index": 112,
+      "test": "css/css-display/display-contents-td-001.html",
+      "chrome": "FAIL",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 113,
+      "test": "css/css-display/display-contents-button.html",
+      "chrome": "FAIL",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 114,
+      "test": "css/css-display/display-contents-flex-001.html",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 115,
+      "test": "css/css-display/display-contents-fieldset.html",
+      "chrome": "FAIL",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 116,
+      "test": "css/css-display/display-contents-details.html",
+      "chrome": "FAIL",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 117,
+      "test": "css/css-display/display-contents-block-001.html",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 118,
+      "test": "css/css-display/display-contents-oof-002.html",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 119,
+      "test": "css/css-display/display-contents-first-line-002.html",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 3120
+    },
+    {
+      "index": 120,
+      "test": "css/css-display/display-contents-first-letter-001.html",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 121,
+      "test": "css/css-display/display-contents-alignment-001.html",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 24378,
+      "review_flag": "Lilt blue block is top aligned instead of vertically centered."
+    },
+    {
+      "index": 122,
+      "test": "css/css-display/display-contents-tr-001.html",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 123,
+      "test": "css/css-display/display-contents-inline-002.html",
+      "chrome": "FAIL",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 124,
+      "test": "css/css-display/display-contents-inline-001.html",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 125,
+      "test": "css/css-display/display-contents-replaced-content.html",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 3110
+    },
+    {
+      "index": 126,
+      "test": "css/css-display/display-contents-text-inherit.html",
+      "chrome": "MATCH",
+      "lilt": "MATCH",
+      "cross_engine_diff": 3050
+    },
+    {
+      "index": 127,
+      "test": "css/css-display/display-contents-first-line-001.html",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    },
+    {
+      "index": 128,
+      "test": "css/css-display/display-flow-root-list-item-001.html",
+      "chrome": "MATCH",
+      "lilt": "FAIL"
+    }
+  ],
+  "note": "Manual side-by-side thumbnail triage of all 63 jointly matching outputs; six obvious divergences flagged. Other matches are not independently proven."
+}
