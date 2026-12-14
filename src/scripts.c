@@ -377,20 +377,28 @@ static gboolean pump_fixture(guint64 document_id,guint step,GSubprocess *proc,GC
     TrialLease *lease=g_object_get_data(G_OBJECT(proc),TRIAL_LEASE);
     if(!lease||lease->origin.document_id!=document_id||lease->next_step!=step)return FALSE;
     GInputStream *in=g_subprocess_get_stdout_pipe(proc);unsigned before=lease->requests;
-    for(guint id=before+1;id<=TRIAL_OPERATIONS+1;id++){
+    for(guint id=before+1;id<=TRIAL_ALL+1;id++){
         gsize got=0;TrialQuery q;
         if(!g_input_stream_read_all(in,&q,sizeof q,&got,cancel,NULL)||got!=sizeof q||
             q.abi!=SCRIPT_ABI||q.id!=id||q.step!=step||q.document_id!=document_id||
-            !memchr(q.target,0,sizeof q.target))return FALSE;
+            !memchr(q.target,0,sizeof q.target)||!memchr(q.integrity,0,sizeof q.integrity))return FALSE;
         if(q.kind==TRIAL_END){
             if(step&&before!=lease->requests)g_print("Event broker: action %u, %u replies\n",step,lease->requests-before);
             lease->next_step++;return TRUE;
         }
-        if(q.kind!=TRIAL_GET||q.cors>1||id>TRIAL_OPERATIONS)return FALSE;
+        if(id>TRIAL_ALL)return FALSE;
         lease->requests=id;
-        TrialResult response={.abi=SCRIPT_ABI,.document_id=document_id,.id=id,.step=step};
-        trial_answer(lease,&q,&response,cancel);
-        if(!write_pipe(proc,&response,sizeof response,cancel))return FALSE;
+        TrialResult response={.abi=SCRIPT_ABI,.document_id=document_id,.id=id,.step=step,.kind=q.kind};
+        if(q.kind==TRIAL_SCRIPT){
+            if(q.cors||++lease->programs>TRIAL_PROGRAMS)return FALSE;
+            g_autoptr(GBytes) program=trial_classic(lease,&q,&response,cancel);
+            if(!write_pipe(proc,&response,offsetof(TrialResult,data),cancel))return FALSE;
+            if(program&&!write_pipe(proc,g_bytes_get_data(program,NULL),g_bytes_get_size(program),cancel))return FALSE;
+        }else{
+            if(q.kind!=TRIAL_GET||q.cors>1||*q.integrity||++lease->gets>TRIAL_OPERATIONS)return FALSE;
+            trial_answer(lease,&q,&response,cancel);
+            if(!write_pipe(proc,&response,sizeof response,cancel))return FALSE;
+        }
     }
     return FALSE;
 }

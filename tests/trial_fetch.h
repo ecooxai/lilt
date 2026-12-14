@@ -33,6 +33,15 @@ static void start_peer(Document *d,const Response *r,SoupSession *s,const char *
     TrialLease *lease=g_new0(TrialLease,1);
     lease->url=g_strdup(d->url);lease->origin=d->origin;
     lease->agent=g_strdup(ua_current());
+    /* This trial's accepted script policy is restricted to a single 'self'
+     * tuple (or inline hashes/nonces with no external permission). Freeze
+     * that authorization before the page runs. No mutable DOM in the broker. */
+    lease->allow_script=classic_document(d,r)&&policy_url(d,CSP_SCRIPT_ELEM,d->url);
+    lease->script_bytes=PROGRAM;lease->script_hops=12;
+    for(guint i=0;i<d->nodes->len;i++){
+        const Node *n=g_ptr_array_index(d->nodes,i);
+        if(n->script)lease->script_bytes-=MIN(lease->script_bytes,strlen(n->script)+1);
+    }
     if(g_str_has_prefix(d->url,"https://"))lease->authority=g_object_ref(soup_session_get_tls_database(s));
     lease->allow_connect=connect_allowed(r->csp,NULL)&&policy_url(d,CSP_CONNECT,d->url);
     if(peer&&connect_allowed(r->csp,peer)&&policy_url(d,CSP_CONNECT,peer))lease->peer=g_strdup(peer);
@@ -53,6 +62,40 @@ gboolean trial_bind(const Document *doc,GSubprocess *proc){
     g_private_set(&active_grant,NULL); /* ownership moves with the subprocess */
     g_object_set_data_full(G_OBJECT(proc),TRIAL_LEASE,grant,release_grant);
     return TRUE;
+}
+/* Script loads have an independent directive, MIME gate, source budget and
+ * integrity check. Never promote a Fetch response to executable content. */
+GBytes *trial_classic(TrialLease *d,const TrialQuery *q,TrialResult *out,GCancellable *cancel){
+    if(!d||!d->allow_script||q->kind!=TRIAL_SCRIPT||q->cors||d->script_bytes<2||!d->script_hops||
+       !d->origin.document_id||q->document_id!=d->origin.document_id||g_cancellable_is_cancelled(cancel)||
+       !*q->target||!g_utf8_validate(q->target,-1,NULL)||strpbrk(q->target,"\\\r\n\t")||
+       !g_utf8_validate(q->integrity,-1,NULL))return NULL;
+    g_autofree char *url=resolve_url(d->url,q->target);
+    if(!url||strlen(url)>=TRIAL_URL||!origin_allows(&d->origin,url))return NULL;
+    char *fragment=strchr(url,'#');if(fragment)*fragment=0;
+    g_autoptr(GMainContext) io=g_main_context_new();g_main_context_push_thread_default(io);
+    SoupSession *session=soup_session_new_with_options("timeout",1u,"user-agent",d->agent,NULL);
+    soup_session_set_proxy_resolver(session,NULL);
+    if(d->authority)soup_session_set_tls_database(session,d->authority);
+    ResourceBudget b;
+    budget_start(&b,cancel,500*G_TIME_SPAN_MILLISECOND,d->script_bytes,d->script_hops);
+    Response *r=request_with_origin(url,d->url,MIN(d->script_bytes-1,(gsize)TRIAL_SCRIPT_MAX),
+                                    session,cancel,NULL,NULL,&b);
+    gboolean timely=budget_finish(&b);
+    d->script_bytes=b.left;d->script_hops=b.hops;
+    g_object_unref(session);g_main_context_pop_thread_default(io);
+    GBytes *bytes=NULL;
+    if(timely&&r&&r->status==200&&classic_mime(r->mime)&&origin_allows(&d->origin,r->url)&&
+       strlen(r->url)<sizeof out->url&&d->script_bytes&&
+       (!*q->integrity||integrity_matches(q->integrity,r->body))){
+        gsize len=0;const char *data=g_bytes_get_data(r->body,&len);
+        if(len&&len<=TRIAL_SCRIPT_MAX&&g_utf8_validate(data,(gssize)len,NULL)){
+            out->status=200;out->bytes=(guint)len;out->redirected=strcmp(url,r->url)!=0;
+            g_strlcpy(out->url,r->url,sizeof out->url);g_strlcpy(out->mime,r->mime,sizeof out->mime);
+            bytes=g_bytes_ref(r->body);d->script_bytes--; /* terminating NUL */
+        }
+    }
+    free_response(r);return bytes;
 }
 void trial_answer(const TrialLease *d,const TrialQuery *q,TrialResult *out,GCancellable *cancel){
     if(!d||(!d->allow_connect&&!d->peer)||!d->origin.document_id||q->document_id!=d->origin.document_id||

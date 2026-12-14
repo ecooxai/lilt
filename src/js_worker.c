@@ -214,6 +214,9 @@ static JSValue bounding_rect(JSContext *c,JSValueConst self,int argc,JSValueCons
 #include "cssom.h"
 #include "dom_tokens.h"
 static void mse_element(JSContext *c,JSValue obj);
+#ifdef LILT_TEST_NETWORK
+static void dynamic_element(JSContext *c,JSValue obj);
+#endif
 static int init_node(JSContext *c,unsigned i){
     JNode *n=&page.nodes[i];int kind=node_kind(n->name);
     int video=!strcmp(n->name,"video"),audio=!strcmp(n->name,"audio");
@@ -221,6 +224,9 @@ static int init_node(JSContext *c,unsigned i){
                                            video?video_proto:audio?audio_proto:proto_target);
     if(JS_IsException(o))return -1;
     if(video)mse_element(c,o);
+#ifdef LILT_TEST_NETWORK
+    if(!strcmp(n->name,"script"))dynamic_element(c,o);
+#endif
     setstr(c,o,"textContent",n->text);
     if(n->field){
         setstr(c,o,"value",n->initial);
@@ -389,6 +395,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||visibility_begin(c,doc)||aborts_begin(c,global)||requests_begin(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||timers_begin(c,global)||input_init(c,global,navigator)||mse_begin(c,global);
     JS_FreeValue(c,navigator);
 #ifdef LILT_TEST_NETWORK
+    if(!status)status=dynamic_begin(c,doc);
     if(!status)method(c,global,"fetch",fetch_get,1,0);
 #endif
     serial=page.count;

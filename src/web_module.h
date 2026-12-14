@@ -112,6 +112,10 @@ static int run_programs(JSContext *c,JSRuntime *rt,JSValue global,JSValue doc){
         if((kind==CLASSIC_ASYNC||kind==MODULE_ASYNC)!=async)continue;
         if(program_eval(c,rt,i))return 1;
     }
-    return emit_event(c,rt,global,doc,1)||ready_change(c,rt,doc,"complete")||emit_event(c,rt,global,doc,2);
+    if(emit_event(c,rt,global,doc,1))return 1;
+#ifdef LILT_TEST_NETWORK
+    if(dynamic_drain(c,rt,0))return 1;
+#endif
+    return ready_change(c,rt,doc,"complete")||emit_event(c,rt,global,doc,2);
 }
 #endif

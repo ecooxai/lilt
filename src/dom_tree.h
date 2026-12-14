@@ -181,13 +181,23 @@ static int tree_start(JSContext *c,JSValue global,JSValue doc){
 static void tree_finish(JSContext *c){
     JS_FreeValue(c,doc_proto);JS_FreeValue(c,fragment_proto);JS_FreeValue(c,implementation);
 }
+static int display_node(unsigned i){
+    int kind=node_kind(page.nodes[i].name);
+    if((kind!=1&&kind!=3)||!connected(i))return 0;
+#ifdef LILT_TEST_NETWORK
+    /* Runtime script nodes are private to the worker. Their text and source
+     * metadata are neither rendered nor interpreted by the parent. */
+    for(unsigned n=i;n<page.count;n=page.nodes[n].parent)
+        if(!strcmp(page.nodes[n].name,"script"))return 0;
+#endif
+    return 1;
+}
 static void compact_output(unsigned original){
     /* Mutable worker-only indices must never alias a host node. Original
      * identities stay fixed; new visible descendants are packed in order. */
     unsigned indices[NODES],used=0;
     for(unsigned i=0;i<page.count;i++){
-        int kind=node_kind(page.nodes[i].name);
-        indices[i]=(i<original||((kind==1||kind==3)&&connected(i)))?used++:DETACHED;
+        indices[i]=(i<original||display_node(i))?used++:DETACHED;
     }
     if(page.clip.bytes)page.clip.node=indices[page.clip.node];
     if(page.audio.bytes)page.audio.node=indices[page.audio.node];

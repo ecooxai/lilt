@@ -33,7 +33,7 @@ static void trial_run(Document *d,GCancellable *cancel){
     g_assert_cmpstr(d->url,==,p->response->url);
     int scripts=acquire(d,p->response,p->session,cancel);
     if(g_cancellable_is_cancelled(cancel)){g_private_replace(&active,NULL);return;}
-    g_assert_cmpint(scripts,==,(receiving||progressive)?1:2);
+    g_assert_cmpint(scripts,==,(receiving||progressive||g_str_has_suffix(d->url,"/webm"))?1:2);
     g_assert_null(g_private_get(&active_grant));
     start_network(d,p->response,p->session);
     run_fixture_scripts(d,TRUE,cancel);

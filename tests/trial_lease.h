@@ -8,10 +8,12 @@ typedef struct {
     LiltOrigin origin;
     char *url,*agent,*peer;
     GTlsDatabase *authority;
-    gboolean allow_connect;
-    unsigned requests,next_step;
+    gboolean allow_connect,allow_script;
+    unsigned requests,next_step,gets,programs,script_hops;
+    gsize script_bytes;
 } TrialLease;
 #define TRIAL_LEASE "lilt-private-lease"
 gboolean trial_bind(const Document *doc,GSubprocess *proc);
+GBytes *trial_classic(TrialLease *lease,const TrialQuery *q,TrialResult *out,GCancellable *cancel);
 void trial_answer(const TrialLease *lease,const TrialQuery *q,TrialResult *out,GCancellable *cancel);
 #endif

@@ -98,7 +98,7 @@ build/trial-scripts.o: src/scripts.c src/script_wire.h src/lilt.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -DLILT_TEST_NETWORK -MMD -MP -c $< -o $@
 build/deps/qjs-policy.o: tools/quickjs_policy.sh build/deps/libqjs-core.a
 	CC="$(CC)" sh tools/quickjs_policy.sh
-build/lilt-js-trial: src/js_worker.c src/fetch_task.h src/fetch_wire.h build/lilt-js build/deps/qjs-policy.o
+build/lilt-js-trial: src/js_worker.c src/fetch_task.h src/dynamic_script.h src/fetch_wire.h build/lilt-js build/deps/qjs-policy.o
 	$(CC) $(JS_CFLAGS) -DLILT_TEST_NETWORK src/js_worker.c src/origin.c media/mse/mse.c media/timeline/timeline.c build/deps/qjs-policy.o $(JS_LIBS) -o $@
 build/trial-loader: tests/trial_loader.c tests/trial_known.h tests/trial_fetch.h src/net.c src/classic_policy.h build/trial-scripts.o $(TRIAL_SUPPORT) | build/lilt-js-trial
 	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -MMD -MP $< build/trial-scripts.o $(TRIAL_SUPPORT) $(LDLIBS) -o $@

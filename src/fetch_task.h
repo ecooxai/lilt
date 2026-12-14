@@ -87,7 +87,9 @@ static JSValue fetch_response(JSContext *c,FetchTask *task){
 fail:
     JS_FreeValue(c,obj);return JS_EXCEPTION;
 }
+#include "dynamic_script.h"
 static int fetch_drain(JSContext *c,JSRuntime *rt,unsigned step){
+    if(dynamic_drain(c,rt,step))return -1;
     for(;fetch_next<fetch_count;fetch_next++){
         unsigned i=fetch_next;
         FetchTask *task=&fetch_tasks[i];TrialResult *r=&task->result;
@@ -98,12 +100,12 @@ static int fetch_drain(JSContext *c,JSRuntime *rt,unsigned step){
             JSValue output=JS_Call(c,task->reject,JS_UNDEFINED,1,&signal->reason);
             if(JS_IsException(output))return -1;
             JS_FreeValue(c,output);
-            if(jobs(c,rt)||interrupt(rt,NULL))return -1;
+            if(jobs(c,rt)||interrupt(rt,NULL)||dynamic_drain(c,rt,step))return -1;
             continue;
         }
         task->query.step=step;task->query.id=++fetch_sent;
         if(transfer(&task->query,sizeof task->query,1)||transfer(r,sizeof *r,0))return -1;
-        if(r->abi!=SCRIPT_ABI||r->id!=fetch_sent||r->step!=step||r->document_id!=page.document_id||
+        if(r->abi!=SCRIPT_ABI||r->kind!=TRIAL_GET||r->id!=fetch_sent||r->step!=step||r->document_id!=page.document_id||
            r->bytes>TRIAL_RESOURCE||r->data[r->bytes]||r->status>599||r->redirected>1||r->cors>task->query.cors||
            !memchr(r->mime,0,sizeof r->mime)||!memchr(r->url,0,sizeof r->url))return -1;
         if(clock_gettime(CLOCK_MONOTONIC,&start))return -1;
@@ -113,7 +115,7 @@ static int fetch_drain(JSContext *c,JSRuntime *rt,unsigned step){
         JS_FreeValue(c,result);
         if(JS_IsException(output))return -1;
         JS_FreeValue(c,output);
-        if(jobs(c,rt)||interrupt(rt,NULL))return -1;
+        if(jobs(c,rt)||interrupt(rt,NULL)||dynamic_drain(c,rt,step))return -1;
     }
     /* Every event batch is explicitly terminated before the DOM frame.
      * The request quota is per document, not refreshed by actions. */

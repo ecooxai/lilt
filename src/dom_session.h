@@ -8,8 +8,7 @@ static unsigned wire_ids[NODES],source_ids[NODES],sent_count;
 static int send_frame(unsigned sequence){
     for(unsigned i=0;i<page.count;i++){
         if(wire_ids[i]!=DETACHED)continue;
-        int kind=node_kind(page.nodes[i].name);
-        if((kind!=1&&kind!=3)||!connected(i))continue;
+        if(!display_node(i))continue;
         wire_ids[i]=sent_count;source_ids[sent_count++]=i;
     }
     memcpy(&frame,&page,offsetof(ScriptPage,nodes));frame.count=sent_count;frame.timer_ms=timers_delay();

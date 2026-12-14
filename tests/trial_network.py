@@ -46,10 +46,60 @@ def large_fixture(count,total,largest):
         body+='<script src="/bundle-'+str(i)+'.js"></script>'
     return body,sum(p[1] for p in programs)
 
+PARTS={
+    'chunk-a.js':b"""if(document.currentScript && document.currentScript.id==='entry' &&
+                           document.currentScript.src.endsWith('/chunk-a.js'))trace+='A';""",
+    'chunk-b.js':b"trace+='B';",
+    'chunk-nested.js':b"trace+='N';insert('/chunk-b.js',2);",
+    'chunk-large.js':b"trace+='L';/*"+b'Z'*256000+b'*/',
+}
+def chunk_page(case,other):
+    # A nonce allows the bootstrap. External loads independently require
+    # 'self', even when a normal fetch to the same origin is denied.
+    token="'nonce-TGlsdA=='"
+    policy=POLICY.replace("script-src 'self'","script-src 'self' "+token)
+    meta=''
+    if case=='policy':policy=policy.replace("script-src 'self' ","script-src ")
+    if case=='meta':meta=f'<meta http-equiv="Content-Security-Policy" content="script-src {token}">'
+    if case=='after':policy+="; connect-src 'self'"
+    digest=sri('sha384',PARTS['chunk-a.js'])
+    boot="""globalThis.trace='';
+    function insert(url,n,hash){
+        const e=document.createElement('script');
+        e.id='entry';e.async=false;
+        if(n===2)e.setAttribute('src',url);else e.src=url;
+        if(hash)e.integrity=hash;
+        e.onload=function(ev){
+            if(ev.target===e && ev.isTrusted && !document.currentScript) trace+=n;
+            document.title=trace;
+        };
+        e.addEventListener('error',ev=>{if(ev.target===e && ev.isTrusted)trace+='!';document.title=trace});
+        if(n!==99)document.body.appendChild(e);
+    }
+    """
+    cases={
+        'ordered':"insert('/chunk-a.js',1);insert('/chunk-b.js',2);",
+        'hash':f"insert('/chunk-a.js',1,'{digest}');",
+        'mismatch':f"insert('/chunk-b.js',1,'{digest}');",
+        'mime':"insert('/chunk-mime.js',1);",
+        'status':"insert('/chunk-status.js',1);",
+        'policy':"insert('/chunk-never.js',1);",
+        'meta':"insert('/chunk-never.js',1);",
+        'origin':f"insert('{other}/chunk-never.js',1);",
+        'redirect':"insert('/chunk-redirect.js',1);",
+        'big':"insert('/chunk-large.js',1);",
+        'quota':"for(let k=1;k<=5;k++)insert('/chunk-a.js',k);",
+        'nested':"insert('/chunk-nested.js',1);",
+        'after':"fetch('/message').then(r=>r.text()).then(t=>{if(t==='hello')insert('/chunk-a.js',1)})",
+        'detached':"insert('/chunk-never.js',99);document.title='skipped';",
+    }
+    return meta+'<script nonce="TGlsdA==">'+boot+cases[case]+'</script>',policy
+
 def form(n,other):
     header=POLICY
     code=GOOD
     mime="text/html"
+    if n.startswith('chunk-test-'):code,header=chunk_page(n[11:],other)
     if n in ('large-app','large-search','large-count'):
         header=POLICY.replace("script-src 'self'","script-src 'self' 'nonce-TGlsdA=='")
         if n=='large-count':code='<script nonce="TGlsdA==">document.title="partial"</script>'*97
@@ -181,7 +231,11 @@ class Handler(BaseHTTPRequestHandler):
               "same.js":('if(window.origin==="'+host+'")document.title="correct origin";').encode(),
               "denied-media.js":b'navigator.mediaDevices.getUserMedia({video:true}).catch(e=>document.title=e.name);'}
         allow=[]
-        if name.startswith('bundle-'):
+        if name in PARTS:body=PARTS[name]
+        elif name=='chunk-mime.js':mime='text/plain';body=PARTS['chunk-b.js']
+        elif name=='chunk-status.js':status=404;body=PARTS['chunk-b.js']
+        elif name=='chunk-redirect.js':status=302;where=other+'/chunk-never.js';body=b''
+        elif name.startswith('bundle-'):
             step=int(name[7:-3]); assert 0<=step<7
             body=(f'globalThis.s=(globalThis.s||"")+"{step}";').encode()
             if step==6:body+=b'document.title=ord+":"+units+":"+s;'
@@ -417,7 +471,11 @@ def exercise(scheme):
             for key,shape in [('large-app',(40,1421920,859508)),('large-search',(32,1211786,861500))]:
                 assert f'trial {key}: {shape[0]}:{large_fixture(*shape)[1]}:0123456 ok' in out.stdout
             for i in range(7):assert primary.requests.count(f'/bundle-{i}.js')==2
-            if counts[-1]==103:
+            assert '/chunk-never.js' not in primary.requests
+            for path,n in {'a':7,'b':3,'nested':1,'status':1,'mime':1,'redirect':1,'large':1}.items():
+                actual=primary.requests.count('/chunk-'+path+'.js')
+                assert actual==n,(path,n,actual)
+            if counts[-1]==117:
                 for fmt,tracks in TRACKS.items():
                     expect=' '.join(k+'='+hashlib.sha256(v).hexdigest() for k,v in tracks.items())+' ok'
                     assert out.stdout.count(expect)==1
@@ -426,7 +484,7 @@ def exercise(scheme):
                 for fmt,payload in SAMPLES.items():
                     assert out.stdout.count('sha256='+hashlib.sha256(payload).hexdigest()+' ok')==1
                     for i in range(4):assert primary.requests.count(f'/media-{fmt}-{i}')==1
-            else:assert counts[-1]==99
+            else:assert counts[-1]==113
             assert primary.requests.count("/dep.mjs")==1 and primary.requests.count("/main.mjs")==2
             assert "/denied.mjs" not in primary.requests and "/foreign.mjs" not in primary.requests
             allowed="exact star omit not-found follow final absent mismatch opaque duplicate list redirect-deny redirect-leave".split()

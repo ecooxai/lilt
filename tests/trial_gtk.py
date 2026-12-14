@@ -25,7 +25,8 @@ class Sender(BaseHTTPRequestHandler):
         if mime=='text/html':
             policy=POLICY+"; connect-src 'self'; media-src blob:; style-src 'unsafe-inline'"
             if self.path in ('/mp4','/webm') and b'/screen.js' in body:
-                allow="'nonce-SW50ZXJuYWw='" if self.path=='/mp4' else "'"+sri('sha256',BOOT)+"'"
+                code=body.split(b'<script>',1)[-1].split(b'</script>',1)[0]
+                allow="'nonce-SW50ZXJuYWw='" if self.path=='/mp4' else "'"+sri('sha256',code)+"'"
                 policy=policy.replace("script-src 'self'","script-src 'self' "+allow)
             self.send_header('Content-Security-Policy',policy)
         self.send_header('Content-Type',mime)
@@ -64,8 +65,18 @@ def resources(folder,fmt):
     script=b"if(globalThis.bootstrapReady!==true)throw Error('bootstrap missing');"+script.encode()
     assert len(script)<9000
     disclosure=' nonce="SW50ZXJuYWw="' if fmt=='mp4' else ''
-    tag='<script'+disclosure+'>'+BOOT.decode()+'</script>'
-    tag+='<script src="/screen.js" integrity="'+sri('sha256',script)+'"></script>'
+    if fmt=='webm':
+        script=b"if(document.currentScript!==controller)throw Error('unbound script');"+script
+        runtime=BOOT.decode()+"""
+        const controller=document.createElement('script');
+        controller.src='/screen.js';
+        controller.integrity='"""+sri('sha256',script)+"""';
+        document.body.appendChild(controller);"""
+        tag='<script>'+runtime+'</script>'
+        assert 'script src=' not in tag
+    else:
+        tag='<script'+disclosure+'>'+BOOT.decode()+'</script>'
+        tag+='<script src="/screen.js" integrity="'+sri('sha256',script)+'"></script>'
     page=(before+tag+after).encode()
     assert len(page)<2600
     files={'/'+fmt:('text/html',page),'/screen.js':('text/javascript',script)}
@@ -150,6 +161,7 @@ def check():
         actions(folder,servers,ports)
     print("Bootstrap: nonce and hash, SRI, generated buttons, click and playhead OK")
     print("Dynamic video: two generated players, detached decoy omitted, dimensions and controls reflected")
+    print("Runtime controller: hash-authorized bootstrap inserted a same-origin SRI script before a WebM click")
     print(f'Private HTTPS GTK: 20 requests, 16 media parts, 13 states, 5 frames, 2 origins in {time.monotonic()-start:.3f}s')
 
 if __name__=='__main__':check()
