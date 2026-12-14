@@ -1,0 +1,60 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "scripts": [
+    {
+      "name": "constructor",
+      "file": "streams/readable-streams/constructor.any.js",
+      "sha256": "5a80b6aea8ce78ffc639bc85ab9ec9bfb64a4b102dcee53a6eaee1d904f4205c",
+      "total": 1,
+      "excluded": []
+    },
+    {
+      "name": "default-reader",
+      "file": "streams/readable-streams/default-reader.any.js",
+      "sha256": "97061c83a2371d0a48244f4d81a80046e178c0d88fd3cb23daac26d23221681c",
+      "total": 29,
+      "excluded": []
+    },
+    {
+      "name": "count-queuing-strategy-integration",
+      "file": "streams/readable-streams/count-queuing-strategy-integration.any.js",
+      "sha256": "0e2014e25113e9e1685c59a2b8fbbd39eedc931fe9450054b0587030ed0b0366",
+      "total": 4,
+      "excluded": []
+    },
+    {
+      "name": "general",
+      "file": "streams/readable-streams/general.any.js",
+      "sha256": "959c0ca943a542f9eef4f379d0617eb0e0027959ebf65195c7b011c7955fa8fb",
+      "total": 39,
+      "excluded": [
+        11,
+        12,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        37,
+        38,
+        39
+      ]
+    },
+    {
+      "name": "cancel",
+      "file": "streams/readable-streams/cancel.any.js",
+      "sha256": "bd50daffad0c780fd72cc665fe5e791f3ef69cb552745947dfd053d0bb4596a0",
+      "total": 11,
+      "excluded": [
+        1,
+        7,
+        8,
+        9,
+        11
+      ]
+    }
+  ]
+}

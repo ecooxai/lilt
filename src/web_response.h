@@ -234,16 +234,8 @@ static JSValue response_clone(JSContext *c,WebResponse *r,ByteStream *s){
 fail:
     JS_FreeValue(c,obj);return JS_EXCEPTION;
 }
-static JSValue response_call(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int key){
-    (void)argc;(void)argv;
-    WebResponse *r=JS_GetOpaque2(c,self,response_class);
-    if(!r)return key<0?JS_EXCEPTION:settled(c,JS_EXCEPTION);
-    ByteStream *s=JS_GetOpaque(r->stream,byte_stream_class);
-    if(s&&(s->disturbed||s->locked))return key<0?JS_ThrowTypeError(c,"Body already in use"):body_reject(c,"Body already in use");
-    if(key<0)return response_clone(c,r,s);
-    if(s&&!s->bytes)return body_reject(c,"Open streams cannot be read as a finite body");
-    if(s)s->disturbed=s->closed=s->locked=1;
-    Payload *data=s?s->bytes:NULL;JSValue result;
+static JSValue response_convert(JSContext *c,WebResponse *r,Payload *data,int key){
+    JSValue result;
     if(key==READ_BLOB||key==READ_FORM){
         HttpFields *h=JS_GetOpaque(r->headers,headers_class);
         const char *mime=headers_find(h,"content-type");
@@ -256,10 +248,72 @@ static JSValue response_call(JSContext *c,JSValueConst self,int argc,JSValueCons
             }
         }
     }else result=payload_read(c,data,key);
-    return settled(c,result);
+    return result;
+}
+/* This holder remains live while a read promise is pending and never
+ * crosses the process boundary. A rejection unwinds the whole chain. */
+typedef struct {
+    JSValue owner,reader;
+    Payload *payload;
+    unsigned chunks;
+    int mode;
+} CollectBody;
+static JSClassID collect_class;
+static void collect_body_free(JSRuntime *rt,JSValue self){
+    CollectBody *b=JS_GetOpaque(self,collect_class);if(!b)return;
+    JS_FreeValueRT(rt,b->reader);JS_FreeValueRT(rt,b->owner);
+    payload_drop(rt,b->payload);js_free_rt(rt,b);
+}
+static void collect_body_mark(JSRuntime *rt,JSValueConst self,JS_MarkFunc *mark){
+    CollectBody *b=JS_GetOpaque(self,collect_class);if(!b)return;
+    JS_MarkValue(rt,b->reader,mark);JS_MarkValue(rt,b->owner,mark);
+}
+static JSValue collect_body_next(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int failed,JSValue *state){
+    (void)self;
+    if(!argc)return JS_ThrowTypeError(c,"Missing stream result");
+    if(failed)return JS_Throw(c,JS_DupValue(c,argv[0]));
+    CollectBody *b=JS_GetOpaque2(c,state[0],collect_class);if(!b)return JS_EXCEPTION;
+    WebResponse *r=JS_GetOpaque2(c,b->owner,response_class);if(!r)return JS_EXCEPTION;
+    JSValue end=JS_GetPropertyStr(c,argv[0],"done");if(JS_IsException(end))return end;
+    int done=JS_ToBool(c,end);JS_FreeValue(c,end);
+    if(done)return response_convert(c,r,b->payload,b->mode);
+    if(++b->chunks>STREAM_QUEUE_MAX)return JS_ThrowRangeError(c,"Too many chunks");
+    JSValue chunk=JS_GetPropertyStr(c,argv[0],"value");if(JS_IsException(chunk))return chunk;
+    if(JS_GetClassID(chunk)!=uint8_class){
+        JS_FreeValue(c,chunk);return JS_ThrowTypeError(c,"A response stream must supply Uint8Array chunks");
+    }
+    int bad=payload_value(c,&b->payload,chunk,NULL);JS_FreeValue(c,chunk);if(bad)return JS_EXCEPTION;
+    ByteReader *reader=JS_GetOpaque2(c,b->reader,byte_reader_class);
+    if(!reader)return JS_EXCEPTION;
+    return byte_then(c,byte_read(c,reader),collect_body_next,0,state[0]);
+}
+static JSValue response_drain(JSContext *c,JSValueConst owner,WebResponse *r,int mode){
+    JSValue obj=JS_NewObjectClass(c,collect_class);if(JS_IsException(obj))return obj;
+    CollectBody *b=js_mallocz(c,sizeof *b);
+    if(!b){JS_FreeValue(c,obj);return JS_EXCEPTION;}
+    JS_SetOpaque(obj,b);b->owner=JS_DupValue(c,owner);b->mode=mode;
+    b->reader=byte_lock(c,r->stream);
+    if(JS_IsException(b->reader)){JS_FreeValue(c,obj);return settled(c,JS_EXCEPTION);}
+    ByteReader *reader=JS_GetOpaque(b->reader,byte_reader_class);
+    JSValue result=byte_then(c,byte_read(c,reader),collect_body_next,0,obj);
+    JS_FreeValue(c,obj);return result;
+}
+static JSValue response_call(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int key){
+    (void)argc;(void)argv;
+    WebResponse *r=JS_GetOpaque2(c,self,response_class);
+    if(!r)return key<0?JS_EXCEPTION:settled(c,JS_EXCEPTION);
+    ByteStream *s=JS_GetOpaque(r->stream,byte_stream_class);
+    if(s&&(s->disturbed||s->locked))return key<0?JS_ThrowTypeError(c,"Body already in use"):body_reject(c,"Body already in use");
+    if(key<0)return response_clone(c,r,s);
+    if(s&&!s->bytes)return response_drain(c,self,r,key);
+    if(s)s->disturbed=s->closed=s->locked=1;
+    return settled(c,response_convert(c,r,s?s->bytes:NULL,key));
 }
 static int responses_begin(JSContext *c,JSValueConst global){
     const JSClassDef cls={.class_name="Response",.finalizer=response_free,.gc_mark=response_mark};
+    const JSClassDef collector={.class_name="ResponseConsumer",.finalizer=collect_body_free,.gc_mark=collect_body_mark};
+    JS_NewClassID(&collect_class);
+    if(JS_NewClass(JS_GetRuntime(c),collect_class,&collector))return -1;
     JS_NewClassID(&response_class);
     if(JS_NewClass(JS_GetRuntime(c),response_class,&cls))return -1;
     JSValue p=JS_NewObject(c);JS_SetClassProto(c,response_class,JS_DupValue(c,p));

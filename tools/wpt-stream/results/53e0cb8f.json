@@ -1,0 +1,767 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "sha256": {
+    "lilt": "03d33840c392abe20c32d317268932824ea3d1cd0727f61ca991f800e2209410",
+    "lilt-js": "53e0cb8f623567f7f11b0e76e1b82e5f122371a4708c9fbd5c36c3776ae08606"
+  },
+  "jobs": 6,
+  "chrome": "Chrome/156.0.8078.47",
+  "controls": "DOM-bc4712a9-P1.F1.F1.R0.P0.P1.F1.P1.F1.F1.R0.F1.F1.F1.P1.F1",
+  "guard": "DOM-9659287c-P1.P1.P1",
+  "overall": {
+    "total": 66,
+    "chrome_original": 65,
+    "chrome_positive_assertions": 57,
+    "lilt_returned": 64,
+    "strict": {
+      "pass": 56,
+      "inconclusive": 8,
+      "fail": 2
+    }
+  },
+  "by_api": {
+    "cancel": {
+      "total": 6,
+      "chrome_original": 6,
+      "chrome_positive_assertions": 5,
+      "lilt_returned": 6,
+      "strict": {
+        "pass": 5,
+        "inconclusive": 1
+      }
+    },
+    "constructor": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1
+      }
+    },
+    "count-queuing-strategy-integration": {
+      "total": 4,
+      "chrome_original": 4,
+      "chrome_positive_assertions": 3,
+      "lilt_returned": 4,
+      "strict": {
+        "inconclusive": 1,
+        "pass": 3
+      }
+    },
+    "default-reader": {
+      "total": 29,
+      "chrome_original": 29,
+      "chrome_positive_assertions": 25,
+      "lilt_returned": 28,
+      "strict": {
+        "pass": 24,
+        "inconclusive": 4,
+        "fail": 1
+      }
+    },
+    "general": {
+      "total": 26,
+      "chrome_original": 25,
+      "chrome_positive_assertions": 23,
+      "lilt_returned": 25,
+      "strict": {
+        "inconclusive": 2,
+        "pass": 23,
+        "fail": 1
+      }
+    }
+  },
+  "resources": {
+    "chrome": {
+      "wall_seconds": 3.858,
+      "child_cpu_s": 4.918,
+      "max_individual_RSS_native": 212340,
+      "peak_sampled_PSS_MiB": 554.1,
+      "child_block_writes_MiB": 8.895,
+      "artifacts_delta_MiB": 3.461,
+      "flags": [],
+      "disk_MiB": [
+        1008928.45,
+        1008928.45
+      ],
+      "samples": 4
+    },
+    "lilt": {
+      "wall_seconds": 0.475,
+      "child_cpu_s": 1.846,
+      "max_individual_RSS_native": 17920,
+      "peak_sampled_PSS_MiB": 2.97,
+      "child_block_writes_MiB": 0.289,
+      "artifacts_delta_MiB": 0.032,
+      "flags": [],
+      "disk_MiB": [
+        1008928.45,
+        1008928.45
+      ],
+      "samples": 1
+    }
+  },
+  "tests": [
+    {
+      "file": "constructor",
+      "index": 1,
+      "name": "underlyingSource argument should be converted after queuingStrategy argument",
+      "group": "constructor",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 1,
+      "name": "ReadableStreamDefaultReader constructor should get a ReadableStream object as argument",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 2,
+      "name": "ReadableStreamDefaultReader closed should always return the same promise object",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 3,
+      "name": "Constructing a ReadableStreamDefaultReader directly should fail if the stream is already locked (via direct construction)",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 4,
+      "name": "Getting a ReadableStreamDefaultReader via getReader should fail if the stream is already locked (via direct construction)",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 5,
+      "name": "Constructing a ReadableStreamDefaultReader directly should fail if the stream is already locked (via getReader)",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 6,
+      "name": "Getting a ReadableStreamDefaultReader via getReader should fail if the stream is already locked (via getReader)",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 7,
+      "name": "Constructing a ReadableStreamDefaultReader directly should be OK if the stream is closed",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "default-reader",
+      "index": 8,
+      "name": "Constructing a ReadableStreamDefaultReader directly should be OK if the stream is errored",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "default-reader",
+      "index": 9,
+      "name": "Reading from a reader for an empty stream will wait until a chunk is available",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 10,
+      "name": "cancel() on a reader does not release the reader",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 11,
+      "name": "closed should be fulfilled after stream is closed (.closed access before acquiring)",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "default-reader",
+      "index": 12,
+      "name": "closed should be rejected after reader releases its lock (multiple stream locks)",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 13,
+      "name": "closed is replaced when stream closes and reader releases its lock",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 14,
+      "name": "closed is replaced when stream errors and reader releases its lock",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 15,
+      "name": "Multiple readers can access the stream in sequence",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 16,
+      "name": "Cannot use an already-released reader to unlock a stream again",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 17,
+      "name": "cancel() on a released reader is a no-op and does not pass through",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 18,
+      "name": "Getting a second reader after erroring the stream and releasing the reader should succeed",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "P5",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 19,
+      "name": "ReadableStreamDefaultReader closed promise should be rejected with undefined if that is the error",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 20,
+      "name": "ReadableStreamDefaultReader: if start rejects with no parameter, it should error the stream with an undefined error",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 21,
+      "name": "Erroring a ReadableStream after checking closed should reject ReadableStreamDefaultReader closed promise",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 22,
+      "name": "Erroring a ReadableStream before checking closed should reject ReadableStreamDefaultReader closed promise",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 23,
+      "name": "Reading twice on a stream that gets closed",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 24,
+      "name": "Reading twice on a closed stream",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 25,
+      "name": "Reading twice on an errored stream",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 26,
+      "name": "Reading twice on a stream that gets errored",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "default-reader",
+      "index": 27,
+      "name": "getReader() should call ToString() on mode",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "F2",
+      "strict": "fail"
+    },
+    {
+      "file": "default-reader",
+      "index": 28,
+      "name": "controller.close() should clear the list of pending read requests",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "default-reader",
+      "index": 29,
+      "name": "Second reader can read chunks after first reader was released with pending read requests",
+      "group": "default-reader",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "count-queuing-strategy-integration",
+      "index": 1,
+      "name": "Can construct a readable stream with a valid CountQueuingStrategy",
+      "group": "count-queuing-strategy-integration",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "count-queuing-strategy-integration",
+      "index": 2,
+      "name": "Correctly governs a ReadableStreamController's desiredSize property (HWM = 0)",
+      "group": "count-queuing-strategy-integration",
+      "chrome_original": 0,
+      "chrome_adapter": "P15",
+      "lilt_adapter": "P15",
+      "strict": "pass"
+    },
+    {
+      "file": "count-queuing-strategy-integration",
+      "index": 3,
+      "name": "Correctly governs a ReadableStreamController's desiredSize property (HWM = 1)",
+      "group": "count-queuing-strategy-integration",
+      "chrome_original": 0,
+      "chrome_adapter": "P15",
+      "lilt_adapter": "P15",
+      "strict": "pass"
+    },
+    {
+      "file": "count-queuing-strategy-integration",
+      "index": 4,
+      "name": "Correctly governs a ReadableStreamController's desiredSize property (HWM = 4)",
+      "group": "count-queuing-strategy-integration",
+      "chrome_original": 0,
+      "chrome_adapter": "P20",
+      "lilt_adapter": "P20",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 1,
+      "name": "ReadableStream can be constructed with no errors",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "general",
+      "index": 2,
+      "name": "ReadableStream can't be constructed with garbage",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 3,
+      "name": "ReadableStream can't be constructed with an invalid type",
+      "group": "general",
+      "chrome_original": 1,
+      "chrome_adapter": "F1",
+      "lilt_adapter": "F4",
+      "strict": "fail"
+    },
+    {
+      "file": "general",
+      "index": 4,
+      "name": "ReadableStream constructor should throw for non-function start arguments",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 5,
+      "name": "ReadableStream constructor will not tolerate initial garbage as cancel argument",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 6,
+      "name": "ReadableStream constructor will not tolerate initial garbage as pull argument",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 7,
+      "name": "ReadableStream start should be called with the proper thisArg",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 8,
+      "name": "ReadableStream start controller parameter should be extensible",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 9,
+      "name": "default ReadableStream getReader() should only accept mode:undefined",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 10,
+      "name": "ReadableStream should be able to call start method within prototype chain of its source",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "general",
+      "index": 13,
+      "name": "ReadableStream start returning a thenable should use the then method present when start returns",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 14,
+      "name": "ReadableStream should be able to enqueue different objects.",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 15,
+      "name": "ReadableStream: if pull rejects, it should error the stream",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 24,
+      "name": "ReadableStream: should not call pull after start if the stream is now closed",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 25,
+      "name": "ReadableStream: should call pull after enqueueing from inside pull (with no read requests), if strategy allows",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 26,
+      "name": "ReadableStream pull should be able to close a stream.",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 27,
+      "name": "ReadableStream pull should be able to error a stream.",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 28,
+      "name": "ReadableStream pull should be able to error a stream and throw.",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 29,
+      "name": "ReadableStream: enqueue should throw when the stream is readable but draining",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 30,
+      "name": "ReadableStream: enqueue should throw when the stream is closed",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 31,
+      "name": "ReadableStream: should call underlying source methods as methods",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 32,
+      "name": "ReadableStream: desiredSize when closed",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 33,
+      "name": "ReadableStream: desiredSize when errored",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 34,
+      "name": "Subclassing ReadableStream should work",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 35,
+      "name": "ReadableStream strategies: the default strategy should give desiredSize of 1 to start, decreasing by 1 per enqueue",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "general",
+      "index": 36,
+      "name": "ReadableStream strategies: the default strategy should continue giving desiredSize of 1 if the chunks are read immediately",
+      "group": "general",
+      "chrome_original": 0,
+      "chrome_adapter": "P11",
+      "lilt_adapter": "P11",
+      "strict": "pass"
+    },
+    {
+      "file": "cancel",
+      "index": 2,
+      "name": "ReadableStream cancellation: cancel(reason) should pass through the given reason to the underlying source",
+      "group": "cancel",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "cancel",
+      "index": 3,
+      "name": "ReadableStream cancellation: cancel() on a locked stream should fail and not call the underlying source cancel",
+      "group": "cancel",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "cancel",
+      "index": 4,
+      "name": "ReadableStream cancellation: should fulfill promise when cancel callback went fine",
+      "group": "cancel",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "cancel",
+      "index": 5,
+      "name": "ReadableStream cancellation: returning a value from the underlying source's cancel should not affect the fulfillment value of the promise returned by the stream's cancel",
+      "group": "cancel",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "cancel",
+      "index": 6,
+      "name": "ReadableStream cancellation: should reject promise when cancel callback raises an exception",
+      "group": "cancel",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "cancel",
+      "index": 10,
+      "name": "ReadableStream cancellation: cancelling before start finishes should prevent pull() from being called",
+      "group": "cancel",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    }
+  ]
+}
