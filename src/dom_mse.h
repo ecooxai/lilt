@@ -299,7 +299,7 @@ static int media_interfaces(JSContext *c,JSValueConst global){
     const char *names[]={"HTMLMediaElement","HTMLVideoElement","HTMLAudioElement","Audio"};
     const char *constants[]={"NETWORK_EMPTY","NETWORK_IDLE","NETWORK_LOADING","NETWORK_NO_SOURCE",
         "HAVE_NOTHING","HAVE_METADATA","HAVE_CURRENT_DATA","HAVE_FUTURE_DATA","HAVE_ENOUGH_DATA"};
-    media_proto=JS_NewObjectProto(c,proto_target);
+    media_proto=JS_NewObjectProto(c,ce_html);
     if(JS_IsException(media_proto))return -1;
     video_proto=JS_NewObjectProto(c,media_proto);audio_proto=JS_NewObjectProto(c,media_proto);
     if(JS_IsException(video_proto)||JS_IsException(audio_proto))return -1;

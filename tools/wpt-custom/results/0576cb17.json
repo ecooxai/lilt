@@ -1,0 +1,591 @@
+{
+  "revision": "9c8fd7bacaf0f7f00945ca2907a271370c275eb8",
+  "sha256": {
+    "lilt": "58632a8e3ea308107e6186490e4dd2a1fd0231c45c83136b97a7e75753ae3b2e",
+    "lilt-js": "0576cb170a700ad83d5a70d105623ecfbdca5160f5e545adcef27aa8d24c8b47"
+  },
+  "jobs": 4,
+  "chrome": "Chrome/156.0.8078.47",
+  "controls": "DOM-28c251b1-P1.F1.F1.R0.P0.P1.F1",
+  "guard": "DOM-614b553d-P1.P1.P1.P1.P1",
+  "overall": {
+    "total": 45,
+    "chrome_original": 45,
+    "chrome_positive_assertions": 44,
+    "lilt_returned": 41,
+    "strict": {
+      "pass": 40,
+      "inconclusive": 1,
+      "unsupported": 2,
+      "fail": 2
+    }
+  },
+  "by_api": {
+    "attributeNodesAndNamespaces": {
+      "total": 3,
+      "chrome_original": 3,
+      "chrome_positive_assertions": 3,
+      "lilt_returned": 1,
+      "strict": {
+        "pass": 1,
+        "unsupported": 2
+      }
+    },
+    "attributes": {
+      "total": 10,
+      "chrome_original": 10,
+      "chrome_positive_assertions": 10,
+      "lilt_returned": 10,
+      "strict": {
+        "pass": 10
+      }
+    },
+    "connected": {
+      "total": 2,
+      "chrome_original": 2,
+      "chrome_positive_assertions": 2,
+      "lilt_returned": 2,
+      "strict": {
+        "pass": 2
+      }
+    },
+    "constructor": {
+      "total": 5,
+      "chrome_original": 5,
+      "chrome_positive_assertions": 5,
+      "lilt_returned": 4,
+      "strict": {
+        "fail": 1,
+        "pass": 4
+      }
+    },
+    "createElement": {
+      "total": 2,
+      "chrome_original": 2,
+      "chrome_positive_assertions": 2,
+      "lilt_returned": 2,
+      "strict": {
+        "pass": 2
+      }
+    },
+    "disconnected": {
+      "total": 2,
+      "chrome_original": 2,
+      "chrome_positive_assertions": 2,
+      "lilt_returned": 2,
+      "strict": {
+        "pass": 2
+      }
+    },
+    "getName": {
+      "total": 3,
+      "chrome_original": 3,
+      "chrome_positive_assertions": 3,
+      "lilt_returned": 3,
+      "strict": {
+        "pass": 3
+      }
+    },
+    "nestedReactions": {
+      "total": 1,
+      "chrome_original": 1,
+      "chrome_positive_assertions": 1,
+      "lilt_returned": 0,
+      "strict": {
+        "fail": 1
+      }
+    },
+    "registry": {
+      "total": 17,
+      "chrome_original": 17,
+      "chrome_positive_assertions": 16,
+      "lilt_returned": 17,
+      "strict": {
+        "pass": 16,
+        "inconclusive": 1
+      }
+    }
+  },
+  "resources": {
+    "chrome": {
+      "wall_seconds": 1.159,
+      "child_cpu_s": 1.606,
+      "max_individual_RSS_native": 207160,
+      "peak_sampled_PSS_MiB": 344.71,
+      "child_block_writes_MiB": 8.145,
+      "artifacts_delta_MiB": 3.309,
+      "flags": [],
+      "disk_MiB": [
+        1002992.99,
+        1002992.99
+      ],
+      "samples": 2
+    },
+    "lilt": {
+      "wall_seconds": 0.228,
+      "child_cpu_s": 0.365,
+      "max_individual_RSS_native": 17920,
+      "peak_sampled_PSS_MiB": 3.56,
+      "child_block_writes_MiB": 0.051,
+      "artifacts_delta_MiB": 0.002,
+      "flags": [],
+      "disk_MiB": [
+        1002992.99,
+        1002992.99
+      ],
+      "samples": 1
+    }
+  },
+  "tests": [
+    {
+      "file": "registry",
+      "index": 1,
+      "name": "CustomElementRegistry interface must have define as a method",
+      "group": "registry",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "registry",
+      "index": 2,
+      "name": "customElements.define must throw when the element interface is not a constructor",
+      "group": "registry",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "registry",
+      "index": 3,
+      "name": "customElements.define must not throw the constructor is HTMLElement",
+      "group": "registry",
+      "chrome_original": 0,
+      "chrome_adapter": "P0",
+      "lilt_adapter": "P0",
+      "strict": "inconclusive"
+    },
+    {
+      "file": "registry",
+      "index": 4,
+      "name": "customElements.define must define an instantiatable custom element",
+      "group": "registry",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "registry",
+      "index": 5,
+      "name": "CustomElementRegistry interface must have get as a method",
+      "group": "registry",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "registry",
+      "index": 6,
+      "name": "customElements.get must return undefined when the registry does not contain an entry with the given name",
+      "group": "registry",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "registry",
+      "index": 7,
+      "name": "customElements.get must return undefined when the registry does not contain an entry with the given name even if the name was not a valid custom element name",
+      "group": "registry",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "P5",
+      "strict": "pass"
+    },
+    {
+      "file": "registry",
+      "index": 8,
+      "name": "customElements.get return the constructor of the entry with the given name when there is a matching entry.",
+      "group": "registry",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "registry",
+      "index": 9,
+      "name": "customElements.whenDefined must return a promise for a valid custom element name",
+      "group": "registry",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "registry",
+      "index": 10,
+      "name": "customElements.whenDefined must return the same promise each time invoked for a valid custom element name which has not been defined",
+      "group": "registry",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "registry",
+      "index": 11,
+      "name": "customElements.whenDefined must return an unresolved promise when the registry does not contain the entry with the given name",
+      "group": "registry",
+      "chrome_original": 0,
+      "chrome_adapter": "P2",
+      "lilt_adapter": "P2",
+      "strict": "pass"
+    },
+    {
+      "file": "registry",
+      "index": 12,
+      "name": "customElements.whenDefined must return a rejected promise when the given name is not a valid custom element name",
+      "group": "registry",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "registry",
+      "index": 13,
+      "name": "customElements.whenDefined must return a resolved promise when the registry contains the entry with the given name",
+      "group": "registry",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "P5",
+      "strict": "pass"
+    },
+    {
+      "file": "registry",
+      "index": 14,
+      "name": "customElements.whenDefined must return a new resolved promise each time invoked when the registry contains the entry with the given name",
+      "group": "registry",
+      "chrome_original": 0,
+      "chrome_adapter": "P11",
+      "lilt_adapter": "P11",
+      "strict": "pass"
+    },
+    {
+      "file": "registry",
+      "index": 15,
+      "name": "A promise returned by customElements.whenDefined must be resolved by \"define\"",
+      "group": "registry",
+      "chrome_original": 0,
+      "chrome_adapter": "P16",
+      "lilt_adapter": "P16",
+      "strict": "pass"
+    },
+    {
+      "file": "registry",
+      "index": 16,
+      "name": "A promise returned by customElements.whenDefined must be resolved with the defined class",
+      "group": "registry",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "registry",
+      "index": 17,
+      "name": "A promise returned by customElements.whenDefined must be resolved with the defined class once such class is defined",
+      "group": "registry",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "getName",
+      "index": 1,
+      "name": "customElements.getName must return null when the registry does not contain an entry with the given constructor",
+      "group": "getName",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "getName",
+      "index": 2,
+      "name": "customElements.getName must throw when the element interface is not a constructor",
+      "group": "getName",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "getName",
+      "index": 3,
+      "name": "customElements.getName returns the name of the entry with the given constructor when there is a matching entry.",
+      "group": "getName",
+      "chrome_original": 0,
+      "chrome_adapter": "P3",
+      "lilt_adapter": "P3",
+      "strict": "pass"
+    },
+    {
+      "file": "createElement",
+      "index": 1,
+      "name": "document.createElement must create an instance of custom elements",
+      "group": "createElement",
+      "chrome_original": 0,
+      "chrome_adapter": "P5",
+      "lilt_adapter": "P5",
+      "strict": "pass"
+    },
+    {
+      "file": "createElement",
+      "index": 2,
+      "name": "document.createElement with undefined options value should be upgraded.",
+      "group": "createElement",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "attributes",
+      "index": 1,
+      "name": "setAttribute and removeAttribute must enqueue and invoke attributeChangedCallback",
+      "group": "attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P17",
+      "lilt_adapter": "P17",
+      "strict": "pass"
+    },
+    {
+      "file": "attributes",
+      "index": 2,
+      "name": "toggleAttribute must enqueue and invoke attributeChangedCallback",
+      "group": "attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P17",
+      "lilt_adapter": "P17",
+      "strict": "pass"
+    },
+    {
+      "file": "attributes",
+      "index": 3,
+      "name": "Mutating attributeChangedCallback after calling customElements.define must not affect the callback being invoked",
+      "group": "attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P9",
+      "lilt_adapter": "P9",
+      "strict": "pass"
+    },
+    {
+      "file": "attributes",
+      "index": 4,
+      "name": "attributedChangedCallback must not be invoked when the observed attributes does not contain the attribute",
+      "group": "attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P15",
+      "lilt_adapter": "P15",
+      "strict": "pass"
+    },
+    {
+      "file": "attributes",
+      "index": 5,
+      "name": "Mutating observedAttributes after calling customElements.define must not affect the set of attributes for which attributedChangedCallback is invoked",
+      "group": "attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P15",
+      "lilt_adapter": "P15",
+      "strict": "pass"
+    },
+    {
+      "file": "attributes",
+      "index": 6,
+      "name": "attributedChangedCallback must be enqueued for attributes specified in a non-Array iterable observedAttributes",
+      "group": "attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P22",
+      "lilt_adapter": "P22",
+      "strict": "pass"
+    },
+    {
+      "file": "attributes",
+      "index": 7,
+      "name": "attributedChangedCallback must be enqueued for style attribute change by mutating inline style declaration",
+      "group": "attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P15",
+      "lilt_adapter": "P15",
+      "strict": "pass"
+    },
+    {
+      "file": "attributes",
+      "index": 8,
+      "name": "attributedChangedCallback must not be enqueued when mutating inline style declaration if the style attribute is not observed",
+      "group": "attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "attributes",
+      "index": 9,
+      "name": "Upgrading a parser created element must enqueue and invoke attributeChangedCallback for an HTML attribute",
+      "group": "attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P6",
+      "lilt_adapter": "P6",
+      "strict": "pass"
+    },
+    {
+      "file": "attributes",
+      "index": 10,
+      "name": "Upgrading a cloned element must enqueue and invoke attributeChangedCallback for an HTML attribute",
+      "group": "attributes",
+      "chrome_original": 0,
+      "chrome_adapter": "P13",
+      "lilt_adapter": "P13",
+      "strict": "pass"
+    },
+    {
+      "file": "attributeNodesAndNamespaces",
+      "index": 1,
+      "name": "setAttributeNS and removeAttributeNS must enqueue and invoke attributeChangedCallback",
+      "group": "attributeNodesAndNamespaces",
+      "chrome_original": 0,
+      "chrome_adapter": "P17",
+      "lilt_adapter": "P17",
+      "strict": "pass"
+    },
+    {
+      "file": "attributeNodesAndNamespaces",
+      "index": 2,
+      "name": "setAttributeNode and removeAttributeNode must enqueue and invoke attributeChangedCallback for an HTML attribute",
+      "group": "attributeNodesAndNamespaces",
+      "chrome_original": 0,
+      "chrome_adapter": "P17",
+      "lilt_adapter": "T1",
+      "strict": "unsupported"
+    },
+    {
+      "file": "attributeNodesAndNamespaces",
+      "index": 3,
+      "name": "setAttributeNode and removeAttributeNS must enqueue and invoke attributeChangedCallback for an SVG attribute",
+      "group": "attributeNodesAndNamespaces",
+      "chrome_original": 0,
+      "chrome_adapter": "P17",
+      "lilt_adapter": "T1",
+      "strict": "unsupported"
+    },
+    {
+      "file": "connected",
+      "index": 1,
+      "name": "Inserting a custom element into the document must enqueue and invoke connectedCallback",
+      "group": "connected",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "connected",
+      "index": 2,
+      "name": "Inserting an ancestor of custom element into the document must enqueue and invoke connectedCallback",
+      "group": "connected",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "disconnected",
+      "index": 1,
+      "name": "Removing a custom element from the document must enqueue and invoke disconnectedCallback",
+      "group": "disconnected",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "disconnected",
+      "index": 2,
+      "name": "Removing an ancestor of custom element from the document must enqueue and invoke disconnectedCallback",
+      "group": "disconnected",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "constructor",
+      "index": 1,
+      "name": "HTMLElement constructor must throw a TypeError when NewTarget is equal to itself",
+      "group": "constructor",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    },
+    {
+      "file": "constructor",
+      "index": 2,
+      "name": "HTMLElement constructor must throw TypeError when it has not been defined by customElements.define",
+      "group": "constructor",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "P1",
+      "strict": "pass"
+    },
+    {
+      "file": "constructor",
+      "index": 3,
+      "name": "HTMLElement constructor must infer the tag name from the element interface",
+      "group": "constructor",
+      "chrome_original": 0,
+      "chrome_adapter": "P7",
+      "lilt_adapter": "P7",
+      "strict": "pass"
+    },
+    {
+      "file": "constructor",
+      "index": 4,
+      "name": "HTMLElement constructor must allow subclassing a custom element",
+      "group": "constructor",
+      "chrome_original": 0,
+      "chrome_adapter": "P8",
+      "lilt_adapter": "P8",
+      "strict": "pass"
+    },
+    {
+      "file": "constructor",
+      "index": 5,
+      "name": "HTMLElement constructor must allow subclassing an user-defined subclass of HTMLElement",
+      "group": "constructor",
+      "chrome_original": 0,
+      "chrome_adapter": "P4",
+      "lilt_adapter": "P4",
+      "strict": "pass"
+    },
+    {
+      "file": "nestedReactions",
+      "index": 1,
+      "name": "Reactions pending before a nested invocation run before ones it enqueues",
+      "group": "nestedReactions",
+      "chrome_original": 0,
+      "chrome_adapter": "P1",
+      "lilt_adapter": "F1",
+      "strict": "fail"
+    }
+  ]
+}

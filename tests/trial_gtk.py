@@ -67,18 +67,46 @@ def resources(folder,fmt):
     disclosure=' nonce="SW50ZXJuYWw="' if fmt=='mp4' else ''
     if fmt=='webm':
         script=b"if(document.currentScript!==controller)throw Error('unbound script');"+script
-        runtime=BOOT.decode()+"""
+        before=before.replace('<div id=slot></div>','<clip-player id=slot style="display:block"></clip-player>')
+        # A generated player must upgrade in place. It deliberately detaches
+        # and reconnects its host before the mutation microtask can request
+        # the controller. Failure at any link prevents the click from working.
+        runtime="""const mount=document.getElementById('slot'),parent=mount.parentNode,ref=mount.nextSibling;
         const controller=document.createElement('script');
-        controller.src='/screen.js';
-        controller.integrity='"""+sri('sha256',script)+"""';
-        document.body.appendChild(controller);"""
+        let enters=0,leaves=0,built=0,signals=0;
+        const guard=new MutationObserver((records,m)=>{
+          if(records.length!==1||records[0].target!==mount||enters!==2||leaves!==1||built!==1||
+             signals!==1||!mount.isConnected||mount.querySelectorAll('video').length!==1||
+             document.querySelectorAll('#start').length!==1||!mount.hasAttribute('data-ready'))throw Error('player lifecycle');
+          m.disconnect();globalThis.bootstrapReady=true;
+          controller.src='/screen.js';
+          controller.integrity='"""+sri('sha256',script)+"""';
+          document.body.appendChild(controller);
+        });
+        guard.observe(mount,{attributeFilter:['data-ready']});
+        customElements.define('clip-player',class extends HTMLElement{
+          static get observedAttributes(){return ['data-player']}
+          attributeChangedCallback(k,old,v,ns){
+            if(k!=='data-player'||old!==null||v!=='mounted'||ns!==null)throw Error('invalid state');
+            signals++;this.setAttribute('data-ready','yes');
+          }
+          disconnectedCallback(){leaves++}
+          connectedCallback(){
+            if(++enters!==1)return;
+            built++;
+            """+BOOT.decode().replace("globalThis.bootstrapReady=true;","")+"""
+            this.setAttribute('data-player','mounted');
+          }
+        });
+        mount.remove();parent.insertBefore(mount,ref);"""
+        assert '<clip-player ' in before and 'bootstrapReady=true' in runtime
         tag='<script>'+runtime+'</script>'
         assert 'script src=' not in tag
     else:
         tag='<script'+disclosure+'>'+BOOT.decode()+'</script>'
         tag+='<script src="/screen.js" integrity="'+sri('sha256',script)+'"></script>'
     page=(before+tag+after).encode()
-    assert len(page)<2600
+    assert len(page)<4096
     files={'/'+fmt:('text/html',page),'/screen.js':('text/javascript',script)}
     for kind in ('video','audio'):
         b=(folder/(kind+'.'+fmt)).read_bytes()
@@ -161,6 +189,7 @@ def check():
         actions(folder,servers,ports)
     print("Bootstrap: nonce and hash, SRI, generated buttons, click and playhead OK")
     print("Dynamic video: two generated players, detached decoy omitted, dimensions and controls reflected")
+    print("Custom player: one upgrade and mount, observed state, two connections, one detach, one controller")
     print("Runtime controller: hash-authorized bootstrap inserted a same-origin SRI script before a WebM click")
     print(f'Private HTTPS GTK: 20 requests, 16 media parts, 13 states, 5 frames, 2 origins in {time.monotonic()-start:.3f}s')
 

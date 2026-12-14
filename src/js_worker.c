@@ -85,9 +85,11 @@ static void dynamic_attach(unsigned id);
 static void dynamic_copy(unsigned target,unsigned from);
 #endif
 #include "dom_mutation.h"
+#include "custom.h"
 #include "dom_attrs.h"
 #include "dom_selector.h"
 #include "dom_tree.h"
+#include "dom_custom.h"
 static JSValue child_access(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
     (void)argc;(void)argv;
     int id=node_id(self);if(id<0)return JS_NULL;
@@ -141,7 +143,7 @@ static int init_node(JSContext *c,unsigned i){
     JNode *n=&page.nodes[i];int kind=node_kind(n->name);
     int video=!strcmp(n->name,"video"),audio=!strcmp(n->name,"audio");
     JSValue o=elements[i]=JS_NewObjectProto(c,kind==9?doc_proto:kind==11?fragment_proto:
-                                           video?video_proto:audio?audio_proto:proto_target);
+                                           video?video_proto:audio?audio_proto:ce_proto_for(n->name));
     if(JS_IsException(o))return -1;
     if(video)mse_element(c,o);
 #ifdef LILT_TEST_NETWORK
@@ -153,7 +155,12 @@ static int init_node(JSContext *c,unsigned i){
         if(n->field==SCRIPT_CHECK)JS_SetPropertyStr(c,o,"checked",JS_NewBool(c,n->checked));
     }
     char upper[64]={0};for(size_t j=0;j<sizeof upper;j++)upper[j]=n->name[j]>='a'&&n->name[j]<='z'?n->name[j]-32:n->name[j];
-    if(kind==1)setstr(c,o,"tagName",upper);
+    if(kind==1){
+        setstr(c,o,"tagName",upper);
+        JS_DefinePropertyValueStr(c,o,"localName",JS_NewString(c,n->name),JS_PROP_ENUMERABLE);
+        JS_DefinePropertyValueStr(c,o,"prefix",JS_NULL,JS_PROP_ENUMERABLE);
+        JS_DefinePropertyValueStr(c,o,"namespaceURI",JS_NewString(c,"http://www.w3.org/1999/xhtml"),JS_PROP_ENUMERABLE);
+    }
     setstr(c,o,"nodeName",kind==1?upper:n->name);
     JS_SetPropertyStr(c,o,"nodeType",JS_NewInt32(c,kind));
     JSValue style=JS_NewObjectProto(c,style_proto);
@@ -197,7 +204,8 @@ static JSValue create_element(JSContext *c,JSValueConst self,int argc,JSValueCon
     JS_FreeCString(c,s);
     owner[i]=node_id(self);
     if(init_node(c,i)<0)return JS_EXCEPTION;
-    return JS_DupValue(c,elements[i]);
+    int node=mode?(int)i:ce_create(c,(int)i);
+    return node<0?JS_EXCEPTION:JS_DupValue(c,elements[node]);
 }
 /* Tab selection and iconification drive the worker's page lifecycle. Reading
  * state is side-effect free: never call a page getter just to discover whether
@@ -306,7 +314,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     JS_SetPropertyStr(c,global,"navigator",JS_DupValue(c,navigator));
     setstr(c,doc,"title",page.title);setstr(c,doc,"readyState","loading");
     unsigned original=page.count;
-    int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||mo_begin(c,global)||visibility_begin(c,doc)||aborts_begin(c,global)||requests_begin(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||timers_begin(c,global)||input_init(c,global,navigator)||permissions_init(c,global,doc,navigator)||mse_begin(c,global);
+    int status=console_start(c,global)||params_begin(c,global)||urls_begin(c,global)||codecs_begin(c,global)||headers_begin(c,global)||blob_begin(c,global)||byte_streams_begin(c,global)||tees_begin(c)||responses_begin(c,global)||style_prototype(c)||events_start(c,global,doc)||mo_begin(c,global)||ce_begin(c,global)||visibility_begin(c,doc)||aborts_begin(c,global)||requests_begin(c,global,doc)||tokens_start(c,global)||tree_start(c,global,doc)||timers_begin(c,global)||input_init(c,global,navigator)||permissions_init(c,global,doc,navigator)||mse_begin(c,global);
     JS_FreeValue(c,navigator);
 #ifdef LILT_TEST_NETWORK
     if(!status)status=dynamic_begin(c,doc);
@@ -333,7 +341,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
 #ifdef LILT_TEST_NETWORK
     fetch_end(c);
 #endif
-    mse_stop(c);mo_end(c);byte_streams_end(c);blob_end(c);codecs_end(c);urls_end(c);params_end(c);permissions_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
+    mse_stop(c);ce_end(c);mo_end(c);byte_streams_end(c);blob_end(c);codecs_end(c);urls_end(c);params_end(c);permissions_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);
     for(unsigned i=0;i<page.count;i++){JS_FreeValue(c,token_lists[i]);JS_FreeValue(c,elements[i]);}
     if(!interactive&&!status)compact_output(original);
     JS_FreeValue(c,token_proto);

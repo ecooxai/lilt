@@ -31,11 +31,33 @@ static const char *attr_value(unsigned i,const char *name){
 static int valid_name(const char *s){
     return *s&&!strpbrk(s," \n\r\t\f/>=");
 }
-static int write_attr(JSContext *c,unsigned i,DomAttr *a,const char *ns,const char *name,const char *value){
+/* Attr nodes are materialized lazily. Their identity survives compaction of
+ * an element's small attribute map, detachment and subsequent reassignment. */
+enum { ATTR_HANDLES=512 };
+typedef struct { JSValue obj; DomAttr data; int element,doc; } AttrHandle;
+static AttrHandle *attr_handles[ATTR_HANDLES];
+static unsigned attr_count;
+static int owner_of(int i);
+static AttrHandle *attached_attr(unsigned i,DomAttr *a){
+    if(!a)return NULL;
+    for(unsigned j=0;j<attr_count;j++){
+        AttrHandle *h=attr_handles[j];
+        if(h->element==(int)i&&!strcmp(h->data.ns,a->ns)&&!strcmp(attr_local(&h->data),attr_local(a)))return h;
+    }
+    return NULL;
+}
+static int write_attr_from(JSContext *c,unsigned i,DomAttr *a,const char *ns,const char *name,
+                           const char *value,AttrHandle *replacement){
+    AttrHandle *bound=attached_attr(i,a);
     AttrMap *m=&attr_maps[i];
+    DomAttr prior;
+    int custom=ce_has_attrs(i);
+    if(custom&&a)prior=*a;
     if(!value){
         if(a&&mo_queue(c,(int)i,MO_ATTR,attr_local(a),a->ns,a->value,NULL,0,NULL,0,-1,-1))return -1;
+        if(bound){bound->doc=owner_of((int)i);bound->element=-1;}
         if(a){unsigned pos=(unsigned)(a-m->a);m->count--;memmove(a,a+1,(m->count-pos)*sizeof *a);}
+        if(custom&&a)return ce_attribute(c,(int)i,attr_local(&prior),prior.ns,prior.value,NULL);
         return 0;
     }
     size_t cap=INLINE_CSS;
@@ -45,14 +67,24 @@ static int write_attr(JSContext *c,unsigned i,DomAttr *a,const char *ns,const ch
     }
     const char *colon=*ns?strchr(name,':'):NULL;
     if(mo_queue(c,(int)i,MO_ATTR,colon?colon+1:name,ns,a?a->value:NULL,NULL,0,NULL,0,-1,-1))return -1;
+    int exists=a!=NULL;
     if(!a)a=&m->a[m->count++];
     if(name!=a->name)strcpy(a->name,name);
     if(ns!=a->ns)strcpy(a->ns,ns);
-    strcpy(a->value,value);
+    if(a->value!=value)strcpy(a->value,value);
+    if(replacement){
+        if(bound&&bound!=replacement){bound->doc=owner_of((int)i);bound->element=-1;}
+        bound=replacement;bound->element=(int)i;
+    }
+    if(bound)bound->data=*a;
 #ifdef LILT_TEST_NETWORK
     if(!*ns&&!strcmp(name,"src"))dynamic_prepare(i);
 #endif
+    if(custom)return ce_attribute(c,(int)i,attr_local(a),a->ns,exists?prior.value:NULL,value);
     return 0;
+}
+static int write_attr(JSContext *c,unsigned i,DomAttr *a,const char *ns,const char *name,const char *value){
+    return write_attr_from(c,i,a,ns,name,value,NULL);
 }
 /* Reflection descriptors keep IDL writes, tokens, style and selectors in sync.
  * The bound numeric node index is created by C, not read from script input. */
@@ -72,6 +104,13 @@ static JSValue attr_reflect(JSContext *c,JSValueConst self,int argc,JSValueConst
     else ok=write_attr(c,i,a,"",name,v)==0;
     JS_FreeCString(c,v);return ok?JS_UNDEFINED:JS_EXCEPTION;
 }
+static int attr_copy(JSContext *c,char *to,size_t cap,JSValueConst v){
+    size_t len=0;const char *p=JS_ToCStringLen(c,&len,v);
+    if(!p)return 0;
+    if(len>=cap||memchr(p,0,len)){JS_FreeCString(c,p);JS_ThrowRangeError(c,"Attribute field too long");return 0;}
+    memcpy(to,p,len+1);JS_FreeCString(c,p);return 1;
+}
+#include "dom_attr_nodes.h"
 static JSValue attr_meta(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int op){
     (void)argc;(void)argv;
     int i=node_id(self);if(i<0)return JS_ThrowTypeError(c,"Not an element");
@@ -81,24 +120,11 @@ static JSValue attr_meta(JSContext *c,JSValueConst self,int argc,JSValueConst *a
     for(unsigned k=0;k<m->count;k++){
         DomAttr *a=&m->a[k];JSValue item;
         if(op==1)item=JS_NewString(c,a->name);
-        else{
-            item=JS_NewObject(c);setstr(c,item,"name",a->name);setstr(c,item,"value",a->value);
-            setstr(c,item,"localName",attr_local(a));setstr(c,item,"nodeName",a->name);setstr(c,item,"nodeValue",a->value);
-            JS_SetPropertyStr(c,item,"namespaceURI",*a->ns?JS_NewString(c,a->ns):JS_NULL);
-            const char *colon=*a->ns?strchr(a->name,':'):NULL;
-            JS_SetPropertyStr(c,item,"prefix",colon?JS_NewStringLen(c,a->name,(size_t)(colon-a->name)):JS_NULL);
-            JS_SetPropertyStr(c,item,"ownerElement",JS_DupValue(c,self));
-            JS_SetPropertyStr(c,item,"nodeType",JS_NewInt32(c,2));
-        }
+        else item=attr_materialize(c,i,a);
+        if(JS_IsException(item)){JS_FreeValue(c,list);return JS_EXCEPTION;}
         if(JS_SetPropertyUint32(c,list,k,item)<0){JS_FreeValue(c,list);return JS_EXCEPTION;}
     }
     return list;
-}
-static int attr_copy(JSContext *c,char *to,size_t cap,JSValueConst v){
-    size_t len=0;const char *p=JS_ToCStringLen(c,&len,v);
-    if(!p)return 0;
-    if(len>=cap||memchr(p,0,len)){JS_FreeCString(c,p);JS_ThrowRangeError(c,"Attribute field too long");return 0;}
-    memcpy(to,p,len+1);JS_FreeCString(c,p);return 1;
 }
 static JSValue attr_op(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
     int i=node_id(self),qualified=mode>=5,op=mode%5;
@@ -112,15 +138,8 @@ static JSValue attr_op(JSContext *c,JSValueConst self,int argc,JSValueConst *arg
     if((op==1||op==4)&&!valid_name(key))return throw_dom(c,"InvalidCharacterError","Invalid attribute name");
     const char *local=key;
     if(qualified&&op==1){
-        const char *colon=strchr(key,':');
-        if(colon){
-            if(!*ns||colon==key||!colon[1]||strchr(colon+1,':'))
-                return throw_dom(c,"NamespaceError","Invalid qualified name");
-            local=colon+1;
-        }
-        if((!strncmp(key,"xml:",4)&&strcmp(ns,"http://www.w3.org/XML/1998/namespace"))||
-           ((!strcmp(key,"xmlns")||!strncmp(key,"xmlns:",6))!=(strcmp(ns,"http://www.w3.org/2000/xmlns/")==0)))
-            return throw_dom(c,"NamespaceError","Reserved namespace");
+        if(attr_qualified(c,key,ns)<0)return JS_EXCEPTION;
+        const char *colon=strchr(key,':');if(colon)local=colon+1;
     }
     DomAttr *a=attr_lookup((unsigned)i,qualified?ns:NULL,local);
     if(op==0)return a?JS_NewString(c,a->value):JS_NULL;
@@ -197,6 +216,10 @@ static int attr_init(JSContext *c,unsigned i,JSValue o,JSValue style){
     static const char *names[]={"getAttribute","setAttribute","removeAttribute","hasAttribute","toggleAttribute",
                                 "getAttributeNS","setAttributeNS","removeAttributeNS","hasAttributeNS"};
     for(int op=0;op<9;op++)method(c,o,names[op],attr_op,1+(op>=5)+(op%5==1),op);
+    if(*n->name!='#'){
+        const char *node_ops[]={"getAttributeNode","getAttributeNodeNS","setAttributeNode","setAttributeNodeNS","removeAttributeNode"};
+        for(int op=0;op<5;op++)method(c,o,node_ops[op],attr_node_op,op==1?2:1,op);
+    }
     method(c,o,"hasAttributes",attr_meta,0,0);method(c,o,"getAttributeNames",attr_meta,0,1);
     JSAtom key=JS_NewAtom(c,"attributes");
     int ok=JS_DefinePropertyGetSet(c,o,key,JS_NewCFunctionMagic(c,attr_meta,"attributes",0,JS_CFUNC_generic_magic,2),

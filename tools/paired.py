@@ -148,7 +148,7 @@ def main():
     script("dom",123,[dict(row,file=file["path"]) for file in dom["files"]
                       for row in file["tests"]],dom["revision"])
     for suite,n in (("query",98),("utf8",72),("body",69),("stream",66),
-                    ("request",183),("abort",40),("media",64),("mutation",65)):
+                    ("request",183),("abort",40),("media",64),("mutation",65),("custom",45)):
         r = newest("wpt-"+suite)
         script(suite,n,r["tests"],r["revision"])
         check(SUMMARY[suite]["strict_shared"] == r["overall"]["strict"]["pass"],

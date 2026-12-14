@@ -46,7 +46,9 @@ static int unparent(JSContext *c,int i){
     if(p>=page.count&&p!=ORIGINAL_ROOT)return 0;
     if(mo_queue(c,p==ORIGINAL_ROOT?NODES:(int)p,MO_CHILD,NULL,NULL,NULL,
                 NULL,0,&i,1,near_node(i,0),near_node(i,1)))return -1;
-    owner[i]=owner_of(i);unpack_leaf(i);page.nodes[i].parent=DETACHED;return 0;
+    int active=ce_size&&connected((unsigned)i);
+    owner[i]=owner_of(i);unpack_leaf(i);page.nodes[i].parent=DETACHED;
+    return active?ce_trigger(c,i,CE_DISCONNECTED):0;
 }
 static int invalid_child(JSContext *c,int p,int kid){
     if(!editable_parent(p)||node_kind(page.nodes[kid].name)==9||
@@ -102,7 +104,9 @@ static int insert_node(JSContext *c,int p,int kid,int before){
 #endif
     }
     for(int j=0;j<n_tail;j++)page.nodes[tail[j]].order=++serial;
-    return mo_queue(c,p,MO_CHILD,NULL,NULL,NULL,ids,n,NULL,0,prev,before);
+    if(mo_queue(c,p,MO_CHILD,NULL,NULL,NULL,ids,n,NULL,0,prev,before))return -1;
+    for(int j=0;j<n;j++)if(ce_trigger(c,ids[j],CE_CONNECTED))return -1;
+    return 0;
 }
 static int attach_one(JSContext *c,int id,int kid){return insert_node(c,id,kid,-1);}
 static int swap_children(JSContext *c,int p,int *plus,int adds,int pack){
@@ -115,7 +119,9 @@ static int swap_children(JSContext *c,int p,int *plus,int adds,int pack){
     if(!adds&&!removes)return 0;
     if(mo_queue(c,p,MO_CHILD,NULL,NULL,NULL,plus,adds,minus,removes,-1,-1))return -1;
     for(int j=0;j<removes;j++){
-        int i=minus[j];owner[i]=owner_of(i);unpack_leaf(i);page.nodes[i].parent=DETACHED;
+        int i=minus[j],active=ce_size&&connected((unsigned)i);
+        owner[i]=owner_of(i);unpack_leaf(i);page.nodes[i].parent=DETACHED;
+        if(active&&ce_trigger(c,i,CE_DISCONNECTED))return -1;
     }
     for(int j=0;j<adds;j++){
         int k=plus[j];owner[k]=owner_of(p);page.nodes[k].parent=(unsigned)p;page.nodes[k].order=++serial;
@@ -123,6 +129,7 @@ static int swap_children(JSContext *c,int p,int *plus,int adds,int pack){
         dynamic_attach((unsigned)k);
 #endif
     }
+    for(int j=0;j<adds;j++)if(ce_trigger(c,plus[j],CE_CONNECTED))return -1;
     if(pack&&adds==1){
         int k=plus[0];packed_leaf[k]=1;packed_id[p]=k+1;
         memcpy(page.nodes[p].text,page.nodes[k].text,strlen(page.nodes[k].text)+1);
@@ -171,7 +178,8 @@ static JSValue node_text(JSContext *c,JSValueConst self,int argc,JSValueConst *a
     if(!(mode%2))return tree_text(c,id);
     char text[TEXT]={0};
     if(argc&&!JS_IsNull(args[0])&&!attr_copy(c,text,sizeof text,args[0]))return JS_EXCEPTION;
-    return text_change(c,id,text)?JS_EXCEPTION:JS_UNDEFINED;
+    int begin=ce_queued;
+    return ce_result(c,begin,text_change(c,id,text)?JS_EXCEPTION:JS_UNDEFINED);
 }
 static int define_node_text(JSContext *c,JSValue obj,const char *name,int mode){
     JSAtom atom=JS_NewAtom(c,name);
@@ -272,7 +280,7 @@ end:
     if(s)JS_FreeCString(c,s);
     return ret;
 }
-static JSValue edit_children(JSContext *c,JSValueConst self,int argc,JSValueConst *args,int mode){
+static JSValue edit_children_inner(JSContext *c,JSValueConst self,int argc,JSValueConst *args,int mode){
     int p=node_id(self);
     if(p<0)return JS_ThrowTypeError(c,"Expected node");
     if(mode==2)return unparent(c,p)?JS_EXCEPTION:JS_UNDEFINED;
@@ -339,7 +347,12 @@ static JSValue edit_children(JSContext *c,JSValueConst self,int argc,JSValueCons
 #endif
     }
     if(m&&mo_queue(c,p,MO_CHILD,NULL,NULL,NULL,items,m,NULL,0,prev,-1))return JS_EXCEPTION;
+    for(int j=0;j<m;j++)if(ce_trigger(c,items[j],CE_CONNECTED))return JS_EXCEPTION;
     return JS_UNDEFINED;
+}
+static JSValue edit_children(JSContext *c,JSValueConst self,int argc,JSValueConst *args,int mode){
+    int begin=ce_queued;
+    return ce_result(c,begin,edit_children_inner(c,self,argc,args,mode));
 }
 static int edit_methods(JSContext *c,JSValue o,unsigned i){
     if(define_node_text(c,o,"textContent",0)||define_node_text(c,o,"nodeValue",2))return -1;

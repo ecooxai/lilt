@@ -1,0 +1,63 @@
+{
+  "title": "Private GTK component player",
+  "source": "Lilt C test build. Synthetic HTTPS WebM player using custom element upgrade, observed attributes and a MutationObserver. Captured one test window on isolated Xvfb; dummy audio. Not YouTube or production network execution.",
+  "test": "tests/trial_gtk.py",
+  "cli_and_test_build_sha256": {
+    "lilt": "58632a8e3ea308107e6186490e4dd2a1fd0231c45c83136b97a7e75753ae3b2e",
+    "lilt-js": "f75f00c12caa9d9f407fdf0a348eda5f0c05850b4cac000275dbf40c414e06ef",
+    "trial-gtk": "894d434b9e77ecbee9998dbd685244dbac78da4ee9063abf65ae5cc62f8ef079",
+    "lilt-js-trial": "74eca7f5a47c7e96326224388dc799b062e1bfd124f2854481068291522ea648"
+  },
+  "captures": [
+    {
+      "file": "component-ready.png",
+      "sha256": "8aa67b920693e27e5c1feb16c320ad6dea8e271a6aabee5c7313f1a23aaa9c5c",
+      "captured_utc": "2026-12-14T16:54:05.029180+00:00",
+      "pacific": "2026-12-14T08:54:05.029180-08:00",
+      "elapsed_seconds": 28318.02918,
+      "playhead_us": 0,
+      "size": [
+        1120,
+        780
+      ],
+      "red_pixels": 0,
+      "blue_pixels": 0
+    },
+    {
+      "file": "component-red.png",
+      "sha256": "0685f6a8677f814617c1052bc2cb9f7b1887fe24ce550b26a6485ba147256ea2",
+      "captured_utc": "2026-12-14T16:54:05.515742+00:00",
+      "pacific": "2026-12-14T08:54:05.515742-08:00",
+      "elapsed_seconds": 28318.515742,
+      "playhead_us": 333333,
+      "size": [
+        1120,
+        780
+      ],
+      "red_pixels": 82342,
+      "blue_pixels": 0
+    },
+    {
+      "file": "component-blue.png",
+      "sha256": "3497defe3d81833df1129aafbeccd18a7813e3b7e8b8cfb6c47cf9a595dbbaf6",
+      "captured_utc": "2026-12-14T16:54:06.511362+00:00",
+      "pacific": "2026-12-14T08:54:06.511362-08:00",
+      "elapsed_seconds": 28319.511362,
+      "playhead_us": 1291666,
+      "size": [
+        1120,
+        780
+      ],
+      "red_pixels": 0,
+      "blue_pixels": 82342
+    }
+  ],
+  "resource_monitor": {
+    "wall_seconds": 7.482,
+    "child_cpu_s": 1.989,
+    "peak_sampled_PSS_MiB": 119.49,
+    "child_block_writes_MiB": 0.441,
+    "artifacts_delta_MiB": 0.09,
+    "flags": []
+  }
+}

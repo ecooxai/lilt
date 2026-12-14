@@ -36,6 +36,7 @@ static void verify_frame(Tab *t,int channel){
 }
 static void capture(App *a,const char *file){
     if(!g_getenv("LILT_TEST_VISUALS"))return;
+    g_assert_cmpstr(g_getenv("DISPLAY"),!=,":0");
     GdkWindow *window=gtk_widget_get_window(a->window);g_assert_nonnull(window);
     gpointer owner=NULL;gdk_window_get_user_data(window,&owner);g_assert_true(owner==a->window);
     g_assert_true(gtk_widget_get_mapped(a->window));
@@ -43,6 +44,12 @@ static void capture(App *a,const char *file){
     g_assert_cmpstr(g_getenv("DISPLAY"),!=,":100");
     GdkPixbuf *p=gdk_pixbuf_get_from_window(window,0,0,gdk_window_get_width(window),gdk_window_get_height(window));
     g_assert_nonnull(p);g_assert_true(gdk_pixbuf_save(p,file,"png",NULL,NULL));g_object_unref(p);
+}
+static void component_capture(App *a,Tab *t,const char *path){
+    if(!g_getenv("LILT_TEST_VISUALS"))return;
+    gint64 pts=t->stream?stream_position(t->stream):0;
+    capture(a,path);
+    g_print("Component PNG %s wall=%"G_GINT64_FORMAT" pts=%"G_GINT64_FORMAT"\n",path,g_get_real_time(),pts);
 }
 #ifdef LILT_TRIAL_GTK
 #include "trial_actions.h"
@@ -139,7 +146,10 @@ static gboolean drive(gpointer unused){
         verify_frame(t,2);first_pts=stream_position(t->stream);
         if(phase==2){
             capture(a,"tmp/mse-red.png");pause_sent=g_get_monotonic_time();page_button(t);
-        }else stream_set_muted(t->stream,FALSE);
+        }else{
+            component_capture(a,t,"tmp/component-red.png");
+            stream_set_muted(t->stream,FALSE);
+        }
         break;
     case 2:
         g_assert_false(stream_playing(t->stream));g_assert_cmpint(stream_position(t->stream),==,paused_pts);
@@ -151,7 +161,10 @@ static gboolean drive(gpointer unused){
         g_assert_true(g_str_has_prefix(d->title,phase==4?"playing:mp4:1:2:2:1:0:0:0:1:":"playing:webm:1:1:1:0:0:0:2:1:"));
         g_assert_cmpint(g_ascii_strtoll(strrchr(d->title,':')+1,NULL,10),>,950);
         verify_frame(t,0);
-        if(phase==4)capture(a,"tmp/mse-blue.png");else navigate(t,"about:blank",TRUE);
+        if(phase==4)capture(a,"tmp/mse-blue.png");else{
+            component_capture(a,t,"tmp/component-blue.png");
+            navigate(t,"about:blank",TRUE);
+        }
         break;
     case 4:
         g_assert_nonnull(t->stream);g_assert_false(stream_playing(t->stream));
@@ -173,6 +186,7 @@ static gboolean drive(gpointer unused){
         g_assert_true(g_str_has_prefix(d->title,"ready:webm:"));g_assert_nonnull(d->buffered_clip);
         g_assert_true(!!d->buffered_audio==dual);
         g_assert_cmpstr(d->buffered_type,==,"video/webm");g_assert_null(t->stream);g_assert_null(t->clip);
+        component_capture(a,t,"tmp/component-ready.png");
         page_button(t);break;
     case 9:
         g_assert_false(stream_muted(t->stream));

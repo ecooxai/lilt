@@ -85,7 +85,12 @@ static JSValue clone_js(JSContext *c,JSValueConst self,int argc,JSValueConst *ar
             }
         }
     }else copy=clone_branch(c,id,deep,owner_of(id),end,0);
-    return copy<0?JS_EXCEPTION:JS_DupValue(c,elements[copy]);
+    if(copy<0)return JS_EXCEPTION;
+    if(ce_size&&owner_of(copy)<0){
+        int begin=ce_queued;
+        if(ce_scan(c,copy,CE_ACTIVATE,-1)<0||ce_flush(c,begin)<0)return JS_EXCEPTION;
+    }
+    return JS_DupValue(c,elements[copy]);
 }
 static JSValue doc_child(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int mode){
     (void)argc;(void)argv;
@@ -141,6 +146,7 @@ static void document_hooks(JSContext *c,JSValue o,int live){
     method(c,o,"cloneNode",clone_js,0,0);
     method(c,o,"createElement",create_element,1,0);method(c,o,"createTextNode",create_element,1,1);
     method(c,o,"createEvent",create_event,1,0);
+    method(c,o,"createAttribute",attr_node_create,1,0);method(c,o,"createAttributeNS",attr_node_create,2,1);
     method(c,o,"createDocumentFragment",make_special,0,11);method(c,o,"createComment",make_special,1,8);
     method(c,o,"createProcessingInstruction",make_special,2,7);
     const char *keys[]={"documentElement","head","body"};
@@ -152,7 +158,7 @@ static void document_hooks(JSContext *c,JSValue o,int live){
 }
 static int tree_start(JSContext *c,JSValue global,JSValue doc){
     for(int i=0;i<NODES;i++)owner[i]=-1;
-    doc_proto=JS_NewObjectProto(c,proto_target);fragment_proto=JS_NewObjectProto(c,proto_target);
+    doc_proto=JS_NewObjectProto(c,ce_node);fragment_proto=JS_NewObjectProto(c,ce_node);
     implementation=JS_NewObject(c);method(c,implementation,"createHTMLDocument",make_doc,0,1);
     JSValue ctor=JS_NewCFunctionMagic(c,make_doc,"Document",0,JS_CFUNC_constructor_magic,0);
     if(JS_IsException(ctor)||JS_SetConstructor(c,ctor,doc_proto)<0){JS_FreeValue(c,ctor);return -1;}

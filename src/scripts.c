@@ -162,8 +162,9 @@ static void append_node(Node *parent,Node *n){
     if(n->prev)n->prev->next=n;else parent->first=n;
     parent->last=n;
 }
+#include "custom_name.h"
 static gboolean allowed_name(const char *s){
-    if(!strcmp(s,"#text"))return TRUE;
+    if(!strcmp(s,"#text")||custom_name(s))return TRUE;
     static const char *names[]={"a","article","aside","b","blockquote","br","button","code","dd","div","dl","dt","em",
         "footer","h1","h2","h3","h4","h5","h6","header","hr","i","li","main","nav","ol","p","pre","section",
         "style","small","span","strong","sub","sup","table","tbody","td","th","tr","u","ul","video",NULL};
