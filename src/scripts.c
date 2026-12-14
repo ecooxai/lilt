@@ -318,19 +318,24 @@ static gboolean write_pipe(GSubprocess *proc,const void *src,gsize bytes,GCancel
     return ok;
 }
 #ifdef LILT_TEST_NETWORK
-#include "fetch_wire.h"
-extern void trial_answer(Document *d,const TrialQuery *q,TrialResult *out);
-static gboolean pump_fixture(Document *d,GSubprocess *proc,GCancellable *cancel){
-    GInputStream *in=g_subprocess_get_stdout_pipe(proc);
-    for(guint id=1;id<=TRIAL_OPERATIONS+1;id++){
+#include "tests/trial_lease.h"
+static gboolean pump_fixture(guint64 document_id,guint step,GSubprocess *proc,GCancellable *cancel){
+    TrialLease *lease=g_object_get_data(G_OBJECT(proc),TRIAL_LEASE);
+    if(!lease||lease->origin.document_id!=document_id||lease->next_step!=step)return FALSE;
+    GInputStream *in=g_subprocess_get_stdout_pipe(proc);unsigned before=lease->requests;
+    for(guint id=before+1;id<=TRIAL_OPERATIONS+1;id++){
         gsize got=0;TrialQuery q;
         if(!g_input_stream_read_all(in,&q,sizeof q,&got,cancel,NULL)||got!=sizeof q||
-            q.abi!=SCRIPT_ABI||q.id!=id||q.document_id!=d->origin.document_id||
+            q.abi!=SCRIPT_ABI||q.id!=id||q.step!=step||q.document_id!=document_id||
             !memchr(q.target,0,sizeof q.target))return FALSE;
-        if(q.kind==TRIAL_END)return TRUE;
+        if(q.kind==TRIAL_END){
+            if(step&&before!=lease->requests)g_print("Event broker: action %u, %u replies\n",step,lease->requests-before);
+            lease->next_step++;return TRUE;
+        }
         if(q.kind!=TRIAL_GET||id>TRIAL_OPERATIONS)return FALSE;
-        TrialResult response={.abi=SCRIPT_ABI,.document_id=d->origin.document_id,.id=id};
-        trial_answer(d,&q,&response);
+        lease->requests=id;
+        TrialResult response={.abi=SCRIPT_ABI,.document_id=document_id,.id=id,.step=step};
+        trial_answer(lease,&q,&response,cancel);
         if(!write_pipe(proc,&response,sizeof response,cancel))return FALSE;
     }
     return FALSE;
@@ -395,7 +400,11 @@ static void click_free(gpointer data){
 static void send_click(GTask *task,gpointer source,gpointer data,GCancellable *cancel){
     ClickState *s=data;GSubprocess *proc=G_SUBPROCESS(source);
     GSource *timer=deadline(proc,1500);
-    gboolean ok=write_pipe(proc,&s->action,sizeof s->action,cancel)&&receive(proc,s->frame,TRUE,cancel,&s->video,&s->audio);
+    gboolean ok=write_pipe(proc,&s->action,sizeof s->action,cancel);
+#ifdef LILT_TEST_NETWORK
+    if(ok)ok=pump_fixture(s->action.document_id,s->action.sequence,proc,cancel);
+#endif
+    if(ok)ok=receive(proc,s->frame,TRUE,cancel,&s->video,&s->audio);
     deadline_stop(timer);g_task_return_boolean(task,ok);
 }
 void scripts_close(Document *d){
@@ -494,7 +503,7 @@ static void run_isolated(Document *doc,GCancellable *cancel,gboolean gui){
     GSource *timer=interactive?deadline(proc,2500):NULL;
     gboolean ok=write_pipe(proc,p,sizeof *p,cancel);
 #ifdef LILT_TEST_NETWORK
-    if(ok)ok=pump_fixture(doc,proc,cancel);
+    if(ok)ok=trial_bind(doc,proc)&&pump_fixture(doc->origin.document_id,0,proc,cancel);
 #endif
     if(!interactive)g_output_stream_close(g_subprocess_get_stdin_pipe(proc),NULL,NULL);
     g_autoptr(GBytes) video=NULL,audio=NULL;

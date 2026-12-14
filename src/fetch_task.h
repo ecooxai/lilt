@@ -10,8 +10,7 @@ typedef struct {
     TrialResult result;
 } FetchTask;
 static FetchTask fetch_tasks[TRIAL_OPERATIONS];
-static unsigned fetch_count;
-static int transport_closed;
+static unsigned fetch_count,fetch_next;
 static void fetch_end(JSContext *c){
     for(unsigned i=0;i<fetch_count;i++){
         FetchTask *f=&fetch_tasks[i];
@@ -26,7 +25,7 @@ static JSValue fetch_get(JSContext *c,JSValueConst self,int argc,JSValueConst *a
     (void)self;(void)mode;
     if(!argc||!JS_IsString(argv[0])||(argc>1&&!JS_IsUndefined(argv[1])))
         return media_promise(c,fetch_error(c,"Only credential-free GET is available"),1);
-    if(transport_closed||fetch_count>=TRIAL_OPERATIONS)
+    if(fetch_count>=TRIAL_OPERATIONS)
         return media_promise(c,fetch_error(c,"Request limit reached"),1);
     size_t n=0;const char *target=JS_ToCStringLen(c,&n,argv[0]);
     if(!target)return JS_EXCEPTION;
@@ -68,11 +67,13 @@ static JSValue fetch_response(JSContext *c,FetchTask *task){
 fail:
     JS_FreeValue(c,obj);return JS_EXCEPTION;
 }
-static int fetch_drain(JSContext *c,JSRuntime *rt){
-    for(unsigned i=0;i<fetch_count;i++){
+static int fetch_drain(JSContext *c,JSRuntime *rt,unsigned step){
+    for(;fetch_next<fetch_count;fetch_next++){
+        unsigned i=fetch_next;
         FetchTask *task=&fetch_tasks[i];TrialResult *r=&task->result;
+        task->query.step=step;
         if(transfer(&task->query,sizeof task->query,1)||transfer(r,sizeof *r,0))return -1;
-        if(r->abi!=SCRIPT_ABI||r->id!=i+1||r->document_id!=page.document_id||
+        if(r->abi!=SCRIPT_ABI||r->id!=i+1||r->step!=step||r->document_id!=page.document_id||
            r->bytes>TRIAL_RESOURCE||r->data[r->bytes]||r->status>599||r->redirected>1||
            !memchr(r->mime,0,sizeof r->mime)||!memchr(r->url,0,sizeof r->url))return -1;
         if(clock_gettime(CLOCK_MONOTONIC,&start))return -1;
@@ -84,11 +85,9 @@ static int fetch_drain(JSContext *c,JSRuntime *rt){
         JS_FreeValue(c,output);
         if(jobs(c,rt)||interrupt(rt,NULL))return -1;
     }
-    /* This private trial closes its initial-only broker before delivery
-     * of the first interactive frame. Reject later reads, never issue
-     * unframed messages into the UI and control channel. */
-    transport_closed=1;
-    TrialQuery done={.abi=SCRIPT_ABI,.id=fetch_count+1,.kind=TRIAL_END,.document_id=page.document_id};
+    /* Every event batch is explicitly terminated before the DOM frame.
+     * The request quota is per document, not refreshed by actions. */
+    TrialQuery done={.step=step,.abi=SCRIPT_ABI,.id=fetch_count+1,.kind=TRIAL_END,.document_id=page.document_id};
     return transfer(&done,sizeof done,1);
 }
 #endif

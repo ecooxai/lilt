@@ -110,7 +110,11 @@ static int run_local_events(JSContext *c,JSRuntime *rt,JSValue doc,unsigned orig
                 if(*act.value||(connected(i)&&playback_action(c,i,&act.playback)))return -1;
             }else if(!page.nodes[i].field||(connected(i)&&control_action(c,i,&act)))return -1;
         }
-        if(jobs(c,rt)||collect(c,doc)||interrupt(rt,NULL))return -1;
+        if(jobs(c,rt))return -1;
+#ifdef LILT_TEST_NETWORK
+        if(fetch_drain(c,rt,step))return -1;
+#endif
+        if(collect(c,doc)||interrupt(rt,NULL))return -1;
         if(send_frame())return -1;
     }
     return 0;

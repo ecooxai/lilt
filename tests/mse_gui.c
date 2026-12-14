@@ -44,6 +44,9 @@ static void capture(App *a,const char *file){
     GdkPixbuf *p=gdk_pixbuf_get_from_window(window,0,0,gdk_window_get_width(window),gdk_window_get_height(window));
     g_assert_nonnull(p);g_assert_true(gdk_pixbuf_save(p,file,"png",NULL,NULL));g_object_unref(p);
 }
+#ifdef LILT_TRIAL_GTK
+#include "trial_actions.h"
+#endif
 static gboolean drive(gpointer unused){
     (void)unused;
     GList *wins=gtk_window_list_toplevels();App *a=NULL;
@@ -63,7 +66,11 @@ static gboolean drive(gpointer unused){
 
     if(++ticks>240){g_printerr("Timeout: %d\n",phase);gtk_main_quit();return G_SOURCE_REMOVE;}
     if(!a)return G_SOURCE_CONTINUE;
-    Tab *t=current(a);if(!t||t->cancel||!t->cache||!t->doc||t->script_io)return G_SOURCE_CONTINUE;
+    Tab *t=current(a);
+#ifdef LILT_TRIAL_GTK
+    if(receiving)return drive_actions(a,t);
+#endif
+    if(!t||t->cancel||!t->cache||!t->doc||t->script_io)return G_SOURCE_CONTINUE;
     Document *d=t->doc;
 #ifdef LILT_TRIAL_GTK
     if(phase==0||phase==6){

@@ -13,6 +13,11 @@ class Sender(BaseHTTPRequestHandler):
     def do_GET(self):
         self.server.paths.append(self.path)
         match=self.server.files.get(self.path)
+        if self.path=='/identity' and hasattr(self.server,'issued'):
+            self.server.issued+=1
+            match=('application/json',('{"tag":"%s","index":%d}'%(self.server.label,self.server.issued)).encode())
+        if self.path=='/hold' and hasattr(self.server,'indicator'):
+            match=('text/plain',b'late reply')
         if match is None:
             self.send_error(404);return
         mime,body=match
@@ -23,7 +28,12 @@ class Sender(BaseHTTPRequestHandler):
         self.send_header('Content-Length',str(len(body)))
         self.send_header('X-Content-Type-Options','nosniff')
         self.end_headers()
-        self.wfile.write(body)
+        if self.path=='/hold':
+            self.server.indicator.touch()
+            time.sleep(.4)
+            try:self.wfile.write(body)
+            except OSError:pass
+        else:self.wfile.write(body)
 
 def resources(folder,fmt):
     page,total=make_page(folder,fmt,action=fmt=='webm',dual=True,network=True)
@@ -43,6 +53,45 @@ def resources(folder,fmt):
             files[f'/{kind}/{part}']=(kind+'/'+fmt,chunk)
     print('Fixture:',fmt,total,'bytes; eight requests; script bytes',len(script),flush=True)
     return files
+
+def actions(folder,servers,ports):
+    for i,server in enumerate(servers):
+        name='AB'[i]
+        script=b"""
+        let expected='NAME', counter=0;
+        async function next() {
+          try {
+            const a=await fetch('/identity');
+            const b=await a.json();
+            if (a.status!==200 || b.tag!==expected || b.index!==counter+1)
+              throw Error('mixed response');
+            document.title=expected+':'+(++counter);
+          } catch(e) {
+            document.title=e instanceof TypeError&&counter===8?expected+':quota':'unexpected:'+e.name;
+          }
+        }
+        document.getElementById('step').onclick=next;
+        document.getElementById('hold').onclick=async()=>{
+          const r=await fetch('/hold');
+          document.title='unexpected:'+await r.text();
+        };
+        next();
+        """.replace(b'NAME',name.encode())
+        page=('<!doctype html><title>Loading</title><main>'
+              '<button type=button id=step>Read next</button>'
+              '<button type=button id=hold>Wait for next</button></main>'
+              '<script src="/actions.js" integrity="'+sri('sha256',script)+'"></script>').encode()
+        server.files={'/actions':('text/html',page),'/actions.js':('text/javascript',script)}
+        server.paths=[];server.label=name;server.issued=0;server.indicator=folder/'receiving'
+    p=subprocess.run(['./build/trial-gtk',*ports,str((folder/'root.pem').resolve()),'events'],
+        timeout=16,env={**os.environ,'no_proxy':'127.0.0.1','NO_PROXY':'127.0.0.1',
+        'NO_AT_BRIDGE':'1','SDL_AUDIODRIVER':'dummy','XDG_CONFIG_HOME':str(folder.resolve())},
+        stdout=subprocess.PIPE,text=True)
+    print(p.stdout,flush=True)
+    p.check_returncode()
+    assert 'TLS actions: two live tabs' in p.stdout
+    assert servers[0].paths==['/actions','/actions.js']+['/identity']*8
+    assert servers[1].paths==['/actions','/actions.js','/identity','/identity','/hold']
 
 def check():
     start=time.monotonic()
@@ -70,9 +119,11 @@ def check():
             print('HTTPS requests:',server.paths,flush=True)
             assert sorted(server.paths)==sorted(server.files)
         p.check_returncode()
+        assert p.stdout.count('Event broker: action 1, 8 replies')==1
         assert p.stdout.count('MSE state ')==13 and p.stdout.count('Visible frame ')==5
         assert p.stdout.count('TLS GUI: ')==2 and p.stdout.count('Pause acknowledged')==1
         assert 'ended:mp4:' in p.stdout and 'playing:webm:' in p.stdout
+        actions(folder,servers,ports)
     print(f'Private HTTPS GTK: 20 requests, 16 media parts, 13 states, 5 frames, 2 origins in {time.monotonic()-start:.3f}s')
 
 if __name__=='__main__':check()

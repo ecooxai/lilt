@@ -149,12 +149,14 @@ def make_page(dir, name, action=False, dual=False, network=False):
         bytes.set(block,start+at);
       }
     };
-    Promise.all([download('video',0,SPLIT),download('audio',SPLIT,TOTAL_SIZE-SPLIT)])
-      .then(()=>{ACTION}).catch(e=>document.title='failed:'+e.name);
+    const begin=()=>Promise.all([download('video',0,SPLIT),download('audio',SPLIT,TOTAL_SIZE-SPLIT)])
+      .then(prepare).catch(e=>document.title='failed:'+e.name);
+    ACTION
 '''.replace('TOTAL_SIZE',str(len(b))))
     s=s.replace('SOUND',audio_type).replace('DUAL','true' if dual else 'false').replace('SPLIT',str(len(video)))
     s=s.replace('MIME',mime).replace('ARRAY',arr).replace('FORMAT',name)
-    s=s.replace('ACTION','start.onclick=prepare;' if action else 'prepare();')
+    init='begin' if network else 'prepare'
+    s=s.replace('ACTION',f'start.onclick={init};' if action else f'{init}();')
     out=dir/(name+('-button' if action else '')+'.html')
     out.write_text(s)
     return out,len(b)

@@ -361,7 +361,7 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     if(!status){setstr(c,doc,"readyState","interactive");status=emit_event(c,rt,global,doc,1);}
     if(!status){setstr(c,doc,"readyState","complete");status=emit_event(c,rt,global,doc,2);}
 #ifdef LILT_TEST_NETWORK
-    if(!status)status=fetch_drain(c,rt);
+    if(!status)status=fetch_drain(c,rt,0);
 #endif
     if(!status)status=collect(c,doc);
     if(interactive&&!status)status=run_local_events(c,rt,doc,original);

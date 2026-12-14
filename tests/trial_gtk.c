@@ -3,6 +3,7 @@
  * argument. Not compiled into the application. */
 #include "trial_known.h"
 static const char *pages[2];
+static char *receiving;
 static GTlsDatabase *authority;
 typedef struct { SoupSession *session;const Response *response; } Pending;
 static void pending_free(gpointer data){
@@ -30,7 +31,7 @@ static void trial_run(Document *d,GCancellable *cancel){
     Pending *p=g_private_get(&active);g_assert_nonnull(p);
     g_assert_cmpstr(d->url,==,p->response->url);
     g_assert_cmpint(acquire(d,p->response,p->session),==,1);
-    g_assert_null(trial_document);
+    g_assert_null(g_private_get(&active_grant));
     start_network(d,p->response,p->session);
     run_fixture_scripts(d,TRUE,cancel);
     stop_network();
@@ -45,14 +46,18 @@ static void trial_run(Document *d,GCancellable *cancel){
 #undef run_gui_scripts
 
 int main(int argc,char **argv){
-    if(argc!=4||!g_path_is_absolute(argv[3]))return 2;
+    if((argc!=4&&argc!=5)||!g_path_is_absolute(argv[3]))return 2;
+    if(argc==5){
+        if(strcmp(argv[4],"events"))return 2;
+        char *folder=g_path_get_dirname(argv[3]);receiving=g_build_filename(folder,"receiving",NULL);g_free(folder);
+    }
     g_assert_cmpstr(g_getenv("SDL_AUDIODRIVER"),==,"dummy");
     g_assert_cmpstr(g_getenv("DISPLAY"),!=,":100");
     for(int i=0;i<2;i++){
         const char *v=argv[i+1];
         if(!*v||strlen(v)>5||strspn(v,"0123456789")!=strlen(v))return 2;
         int port=atoi(v);if(port<1024||port>65535)return 2;
-        pages[i]=g_strdup_printf("https://127.0.0.1:%d/%s",port,i?"webm":"mp4");
+        pages[i]=g_strdup_printf("https://127.0.0.1:%d/%s",port,receiving?"actions":i?"webm":"mp4");
     }
     g_assert_false(same_origin(pages[0],pages[1]));
     GError *error=NULL;
@@ -61,8 +66,8 @@ int main(int argc,char **argv){
     lilt_backend=FORCE_CPU;dual=TRUE;
     second=g_strdup(pages[1]);
     g_timeout_add(80,drive,NULL);browser(1,argv,pages[0]);
-    g_assert_null(trial_document);g_assert_null(trial_session);
-    g_object_unref(authority);g_free(second);
+    g_assert_null(g_private_get(&active_grant));
+    g_object_unref(authority);g_free(second);g_free(receiving);
     for(int i=0;i<2;i++)g_free((void*)pages[i]);
     return passed?0:1;
 }

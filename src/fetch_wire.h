@@ -7,12 +7,12 @@
 enum { TRIAL_OPERATIONS=8, TRIAL_RESOURCE=16384, TRIAL_URL=1024, TRIAL_GET=1, TRIAL_END=2 };
 typedef struct {
     uint64_t document_id;
-    uint32_t abi,id,kind;
+    uint32_t abi,id,kind,step;
     char target[TRIAL_URL];
 } TrialQuery;
 typedef struct {
     uint64_t document_id;
-    uint32_t abi,id,status,bytes,redirected;
+    uint32_t abi,id,status,bytes,redirected,step;
     char url[TRIAL_URL],mime[96],data[TRIAL_RESOURCE+1];
 } TrialResult;
 #endif
