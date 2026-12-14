@@ -1,0 +1,142 @@
+/* Private GTK pixel sink for controlled integration tests. This process
+ * sees a private X server and uncompressed, fixed-size RGB only. The
+ * broker pairs each session with its own renderer and input budget. */
+#define _GNU_SOURCE
+#include <gtk/gtk.h>
+#include <gdk/gdkx.h>
+#include <unistd.h>
+#include <errno.h>
+#include <string.h>
+#include <signal.h>
+#include <sys/resource.h>
+#include "wire.h"
+
+typedef struct {
+    GtkWidget *window;
+    GdkPixbuf *surface;
+    Record id;
+    unsigned phase,drawn,waiting,acted,broken,hidden;
+} View;
+static int io(void *buf,size_t left,int out){
+    unsigned char *p=buf;
+    while(left){
+        ssize_t n=out?write(1,p,left):read(0,p,left);
+        if(n<0&&errno==EINTR)continue;
+        if(n<=0)return 0;
+        p+=n;left-=(size_t)n;
+    }
+    return 1;
+}
+static int message(Record v){return io(&v,sizeof v,1);}
+static gboolean paint(GtkWidget *w,cairo_t *cr,gpointer data){
+    View *s=data;
+    if(!s->surface)return FALSE;
+    if(gtk_widget_get_allocated_width(w)!=SW||gtk_widget_get_allocated_height(w)!=SH||
+       gtk_widget_get_scale_factor(w)!=1){s->broken=1;return TRUE;}
+    cairo_set_operator(cr,CAIRO_OPERATOR_SOURCE);
+    gdk_cairo_set_source_pixbuf(cr,s->surface,0,0);
+    cairo_paint(cr);
+    if(cairo_status(cr)!=CAIRO_STATUS_SUCCESS)s->broken=1;
+    s->drawn=1;
+    return TRUE;
+}
+static gboolean send_action(View *s,unsigned kind,unsigned x,unsigned y){
+    if(!s->waiting||s->acted||!s->drawn||s->broken)return TRUE;
+    Record event=rec(s->id,ACTION,s->phase,kind,x,y,0);
+    if(!valid_input(event,s->id,s->phase,s->hidden))return TRUE;
+    if(kind==HIDE||kind==SHOW)s->hidden=kind==HIDE;
+    if(!message(event))s->broken=1;
+    s->acted=1;return TRUE;
+}
+static gboolean click(GtkWidget *w,GdkEventButton *event,gpointer data){
+    if(event->type!=GDK_BUTTON_PRESS||event->button!=1||event->window!=gtk_widget_get_window(w)||
+       !(event->x>=0&&event->y>=0&&event->x<SW&&event->y<SH))return TRUE;
+    return send_action(data,TAP,(unsigned)event->x,(unsigned)event->y);
+}
+static gboolean key(GtkWidget *w,GdkEventKey *event,gpointer data){
+    (void)w;
+    if(event->type!=GDK_KEY_PRESS)return TRUE;
+    if(event->keyval==GDK_KEY_F7)return send_action(data,HIDE,0,0);
+    if(event->keyval==GDK_KEY_F8)return send_action(data,SHOW,0,0);
+    return TRUE;
+}
+static gboolean stop(GtkWidget *w,GdkEvent *event,gpointer data){
+    (void)w;(void)event;((View *)data)->broken=1;return TRUE;
+}
+static int show(View *s,Record frame){
+    if(!match(frame,s->id,FRAME,s->phase)||!geometry(frame))return 0;
+    if(!s->surface)s->surface=gdk_pixbuf_new(GDK_COLORSPACE_RGB,FALSE,8,SW,SH);
+    if(!s->surface||gdk_pixbuf_get_rowstride(s->surface)!=SS||
+       gdk_pixbuf_get_byte_length(s->surface)!=SN)return 0;
+    guint8 *pixels=gdk_pixbuf_get_pixels(s->surface);
+    if(!pixels||!io(pixels,SN,0))return 0;
+    s->drawn=s->acted=s->waiting=0;
+    gtk_widget_queue_draw(s->window);
+    while(!s->drawn&&!s->broken)gtk_main_iteration_do(TRUE);
+    if(s->broken||!gtk_widget_get_mapped(s->window))return 0;
+    GdkWindow *w=gtk_widget_get_window(s->window);
+    gdk_display_sync(gdk_window_get_display(w));
+    GdkPixbuf *snap=gdk_pixbuf_get_from_window(w,0,0,SW,SH);
+    int ok=snap&&gdk_pixbuf_get_width(snap)==SW&&gdk_pixbuf_get_height(snap)==SH&&
+           gdk_pixbuf_get_n_channels(snap)==3&&gdk_pixbuf_get_rowstride(snap)==SS&&
+           gdk_pixbuf_get_byte_length(snap)==SN&&
+           !memcmp(pixels,gdk_pixbuf_read_pixels(snap),SN);
+    g_clear_object(&snap);
+    return ok&&message(rec(s->id,PAINTED,s->phase,SW,SH,SS,SN));
+}
+static int next_input(View *s){
+    /* Ignore gestures left pending by prior draws; do not grant more than
+     * one ordinary in-window tap or lifecycle transition per fresh prompt. */
+    for(int count=0;gtk_events_pending();count++){
+        if(count>=128||s->broken)return 0;
+        gtk_main_iteration_do(FALSE);
+    }
+    s->waiting=1;
+    if(!message(rec(s->id,ARMED,s->phase,s->hidden,0,0,0)))return 0;
+    while(!s->acted&&!s->broken)gtk_main_iteration_do(TRUE);
+    s->waiting=0;return !s->broken;
+}
+int main(int argc,char **argv){
+    if(argc!=1)return 2;
+    alarm(15);
+    const struct rlimit core={0,0},cpu={3,3},heap={512u*1024*1024,512u*1024*1024};
+    if(setrlimit(RLIMIT_CORE,&core)||setrlimit(RLIMIT_CPU,&cpu)||setrlimit(RLIMIT_AS,&heap))return 2;
+    Record boot;
+    if(!io(&boot,sizeof boot,0)||!match(boot,boot,INIT,0)||!geometry(boot))return 3;
+    if(!gtk_init_check(&argc,&argv)||!GDK_IS_X11_DISPLAY(gdk_display_get_default()))return 4;
+    GtkWidget *w=gtk_window_new(GTK_WINDOW_TOPLEVEL);
+    View state={.window=w,.id=boot};
+    gtk_window_set_title(GTK_WINDOW(w),"Lilt | Private surface");
+    gtk_window_set_default_size(GTK_WINDOW(w),SW,SH);
+    gtk_window_set_decorated(GTK_WINDOW(w),FALSE);
+    gtk_window_set_resizable(GTK_WINDOW(w),FALSE);
+    gtk_widget_set_app_paintable(w,TRUE);
+    gtk_widget_add_events(w,GDK_BUTTON_PRESS_MASK|GDK_KEY_PRESS_MASK);
+    g_signal_connect(w,"draw",G_CALLBACK(paint),&state);
+    g_signal_connect(w,"button-press-event",G_CALLBACK(click),&state);
+    g_signal_connect(w,"key-press-event",G_CALLBACK(key),&state);
+    g_signal_connect(w,"delete-event",G_CALLBACK(stop),&state);
+    gtk_widget_show_all(w);
+    while(!gtk_widget_get_mapped(w)&&!state.broken)gtk_main_iteration_do(TRUE);
+    gdk_display_sync(gdk_display_get_default());
+    if(state.broken||gtk_widget_get_scale_factor(w)!=1)return 5;
+    unsigned long xid=GDK_WINDOW_XID(gtk_widget_get_window(w));
+    if(!xid||xid>UINT32_MAX||!message(rec(boot,MAPPED,0,(unsigned)xid,SW,SH,MAX_FRAMES)))return 5;
+    for(;;){
+        Record cmd;
+        if(!io(&cmd,sizeof cmd,0))return 6;
+        if(match(cmd,boot,END,state.phase)&&empty(cmd)&&state.phase)break;
+        if(state.phase>=MAX_FRAMES)return 6;
+        if(match(cmd,boot,PROMPT,state.phase)&&empty(cmd)&&state.phase&&!state.acted){
+            if(!next_input(&state))return 6;
+            continue;
+        }
+        if(!show(&state,cmd))return 6;
+        state.phase++;
+    }
+    unsigned char extra;
+    if(read(0,&extra,1)!=0)return 7;
+    gtk_widget_destroy(w);
+    g_clear_object(&state.surface);
+    return 0;
+}

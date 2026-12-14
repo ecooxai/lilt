@@ -1,0 +1,189 @@
+{
+  "utc": "2026-12-14T21:40:26.744805+00:00",
+  "source": "a13714f015e6f73e474e5ee778d426a2a8cd4640d5c4adc8856ddacf2fe93139",
+  "clip": {
+    "xid": "0x200002",
+    "mapped": true,
+    "frames": [
+      {
+        "phase": 0,
+        "acknowledged": "2026-12-14T21:40:25.173607+00:00",
+        "rgb": "7957bb915915ba09433cff491f75a7f994785e93d09f4a92d03b675323cfa067",
+        "captured": "2026-12-14T21:40:25.184383+00:00",
+        "file": "clip-0.png",
+        "png": "822605fed0bc474447e58443fe5be332701bfeafde562109820f31d9f22e327b",
+        "index": 0,
+        "pts_us": 0,
+        "wall_since_tap_us": 0
+      },
+      {
+        "phase": 1,
+        "acknowledged": "2026-12-14T21:40:25.581049+00:00",
+        "rgb": "982a57eb642221a4bf94ea0022dc336e90dcaf3dd699bcc663bc01ed86b1b924",
+        "captured": "2026-12-14T21:40:25.592378+00:00",
+        "file": "clip-6.png",
+        "png": "092e9bc1acf3bf8f5158f2cee67c8cd427b9d6d91354c6071edf7334c8112091",
+        "index": 6,
+        "pts_us": 250000,
+        "wall_since_tap_us": 379440
+      },
+      {
+        "phase": 2,
+        "acknowledged": "2026-12-14T21:40:25.827919+00:00",
+        "rgb": "02fab54613d57efb437966e8aff9e2d360d33feb63b71de6f13b60f5ea24155e",
+        "captured": "2026-12-14T21:40:25.838752+00:00",
+        "file": "clip-12.png",
+        "png": "56832691926b622a3e16cb245f3513ffeb826388937137ea3998ab9406d0d84a",
+        "index": 12,
+        "pts_us": 500000,
+        "wall_since_tap_us": 624468
+      }
+    ],
+    "inputs": [
+      {
+        "step": 1,
+        "kind": 1,
+        "x": 380,
+        "y": 185
+      }
+    ],
+    "reaped": true
+  },
+  "controls": {
+    "xid": "0x200002",
+    "mapped": true,
+    "frames": [
+      {
+        "phase": 0,
+        "acknowledged": "2026-12-14T21:40:26.030092+00:00",
+        "rgb": "0df4c56c1fe355009d3a6099d5b9adbe83279bf851fc2a983753a9a7f7f854d0"
+      },
+      {
+        "phase": 1,
+        "acknowledged": "2026-12-14T21:40:26.047827+00:00",
+        "rgb": "3de8f319bf2da72454632b100cef0eb305e0de1f8be784448aed9251798cb01d"
+      },
+      {
+        "phase": 2,
+        "acknowledged": "2026-12-14T21:40:26.062391+00:00",
+        "rgb": "f7a84bf337e508cddf1fd8a47194a7010d10a3427a10ef69f56743e3ab099c1a"
+      },
+      {
+        "phase": 3,
+        "acknowledged": "2026-12-14T21:40:26.082032+00:00",
+        "rgb": "eda525bab6d74d439bd683b578242e87fd3146fc4d631b7c81d9f76dd4d47a2d"
+      },
+      {
+        "phase": 4,
+        "acknowledged": "2026-12-14T21:40:26.135074+00:00",
+        "rgb": "f7a84bf337e508cddf1fd8a47194a7010d10a3427a10ef69f56743e3ab099c1a"
+      }
+    ],
+    "inputs": [
+      {
+        "step": 1,
+        "kind": 1,
+        "x": 76,
+        "y": 53
+      },
+      {
+        "step": 2,
+        "kind": 1,
+        "x": 679,
+        "y": 544
+      },
+      {
+        "step": 3,
+        "kind": 2,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "step": 4,
+        "kind": 3,
+        "x": 0,
+        "y": 0
+      }
+    ],
+    "reaped": true
+  },
+  "rejected": [
+    "session",
+    "document",
+    "generation",
+    "order",
+    "width",
+    "height",
+    "stride",
+    "length",
+    "early-input"
+  ],
+  "binaries": {
+    "lilt-screen-viewer": "210e0bac95bf80f8b1789cf603944b62c65e399786ccda015c65f3f2d6fdb0b7",
+    "lilt-screen-clip": "45477c012859bb2766b7a17552ca6ff08d14e56a861d22af9fd99d4d601369bc",
+    "lilt-media": "d46ae9be2f26f55cce02c658e61fe403a3b6723673d0634dbcc6bf1488d257c7"
+  },
+  "scope": "Offline testsrc2 H.264 clip. Lilt isolated decoder; 15 decoded, 3 sampled for real GTK display. No audio, page script, live site, network, or physical device.",
+  "monitor": [
+    {
+      "name": "clip84-encode",
+      "wall_seconds": 0.279,
+      "cpu_s": 0.281,
+      "mean_percent": 100.9,
+      "sampled_pss_MiB": 6.92,
+      "peak_single_rss_KiB": 86208,
+      "write_MiB": 0.125,
+      "artifacts_MiB": 0.125,
+      "samples": 1,
+      "min_ram_free_MiB": 119442.5,
+      "min_disk_free_MiB": 998424.23,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "clip84-probe",
+      "wall_seconds": 0.079,
+      "cpu_s": 0.074,
+      "mean_percent": 93.6,
+      "sampled_pss_MiB": 7.07,
+      "peak_single_rss_KiB": 51128,
+      "write_MiB": 0.004,
+      "artifacts_MiB": 0.001,
+      "samples": 1,
+      "min_ram_free_MiB": 119486.1,
+      "min_disk_free_MiB": 998424.23,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "clip84-build",
+      "wall_seconds": 1.278,
+      "cpu_s": 1.257,
+      "mean_percent": 98.4,
+      "sampled_pss_MiB": 33.53,
+      "peak_single_rss_KiB": 82128,
+      "write_MiB": 0.883,
+      "artifacts_MiB": 0.125,
+      "samples": 2,
+      "min_ram_free_MiB": 119302.7,
+      "min_disk_free_MiB": 998423.95,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "clip84-test",
+      "wall_seconds": 2.431,
+      "cpu_s": 1.312,
+      "mean_percent": 54,
+      "sampled_pss_MiB": 76.26,
+      "peak_single_rss_KiB": 35584,
+      "write_MiB": 0.32,
+      "artifacts_MiB": 0.261,
+      "samples": 3,
+      "min_ram_free_MiB": 119375.1,
+      "min_disk_free_MiB": 998423.89,
+      "flags": [],
+      "exit": 0
+    }
+  ]
+}
