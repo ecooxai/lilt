@@ -112,6 +112,65 @@ CASES={
  d.backgroundColor='#aabbcc80';eq(d.backgroundColor,'rgba(170, 187, 204, 0.5)');
  d.color='rgba(100%,0%,100%,.25)';eq(d.color,'rgba(255, 0, 255, 0.25)');
 """,
+'live-inheritance':"""
+ const hold=getComputedStyle(unit), test=document.createElement('style');
+ test.textContent='article { color: purple; } #box .child { font-size: 23px }';
+ document.head.appendChild(test);
+ eq(hold.color,'rgb(128, 0, 128)');eq(hold.fontSize,'23px');
+ stage.style.color='lime';eq(css.color,'rgb(0, 255, 0)');eq(hold.color,css.color);
+ stage.style.removeProperty('color');eq(hold.color,'rgb(128, 0, 128)');
+ test.textContent='article{color:teal} #box .child:empty{font-size:28px}';
+ eq(hold.color,'rgb(0, 128, 128)');eq(hold.fontSize,'28px');
+ unit.textContent='check';eq(hold.fontSize,'17px');unit.textContent='';eq(hold.fontSize,'28px');
+ test.remove();eq(hold.color,'rgb(0, 0, 255)');eq(hold.fontSize,'17px');
+""",
+'live-selectors':"""
+ const hold=getComputedStyle(unit), sheet=document.createElement('style');
+ sheet.textContent='article > .child { visibility: hidden } .active + .child {visibility:visible} .active.hot ~ .child { font-size: 26px }';
+ document.head.appendChild(sheet);eq(hold.visibility,'hidden');
+ const one=document.createElement('i'),two=document.createElement('b');
+ one.className='active';two.className='active hot';
+ unit.before(one);eq(hold.visibility,'visible');
+ one.replaceWith(two);eq(hold.fontSize,'26px');eq(unit.previousSibling,two);
+ two.remove();eq(hold.visibility,'hidden');unit.after('ok');eq(unit.nextSibling.textContent,'ok');
+""",
+'live-priority':"""
+ const sheet=document.createElement('style');
+ sheet.textContent='article{color:red!important} #box{color:lime} :root {--accent: seaGreen}';
+ document.head.appendChild(sheet);stage.style.color='purple';
+ eq(css.color,'rgb(255, 0, 0)');eq(css.getPropertyValue('--accent'),'seaGreen');
+ stage.style.setProperty('color','gold','important');eq(css.color,'rgb(255, 215, 0)');
+ eq(child.color,css.color);eq(css.getPropertyValue('--ACCENT'),'');
+ sheet.textContent='article{display:none}';eq(css.display,'block');
+ sheet.textContent='#box{display:none}';eq(css.display,'none');
+""",
+'live-inline':"""
+ const x=getComputedStyle(stage);
+ stage.style.visibility='hidden';stage.style.opacity='50%';stage.style.backgroundColor='#00ffff';
+ eq(x.visibility,'hidden');eq(x.opacity,'0.5');eq(x.backgroundColor,'rgb(0, 255, 255)');
+ stage.removeAttribute('style');
+ eq(x.visibility,'visible');eq(x.opacity,'0.7');eq(x.backgroundColor,'rgba(0, 255, 100, 0.5)');
+""",
+'live-shadow':"""
+ const host=document.getElementById('chain'), root=host.attachShadow({mode:'open'});
+ root.innerHTML='<div class="child"></div>';
+ const live=getComputedStyle(root.firstElementChild);
+ eq(live.color,'rgb(68, 85, 102)');host.style.color='red';eq(live.color,'rgb(255, 0, 0)');
+""",
+'named-attributes':"""
+ const x=document.createElement('a'), map=x.attributes;
+ eq(map instanceof NamedNodeMap,true);eq(x.attributes,map);eq(map.length,0);
+ x.href='#start';eq(x.getAttribute('href'),'#start');eq(map[0].name,'href');
+ const old=map[0], replacement=document.createAttribute('href');replacement.value='#end';
+ eq(map.setNamedItem(replacement),old);eq(old.ownerElement,null);eq(map[0],replacement);
+ eq(map.getNamedItem('HREF'),replacement);eq(map.item(1),null);eq(replacement.ownerElement,x);
+ eq(map.removeNamedItem('href'),replacement);eq(0 in map,false);
+ fail(()=>map.removeNamedItem('href'),'NotFoundError');eq(map.length,0);
+ const ns=document.createAttributeNS('urn:test','e:test');ns.value='x';map.setNamedItemNS(ns);
+ eq([...map][0],ns);eq(map.getNamedItemNS('urn:test','test'),ns);
+ eq(map.removeNamedItemNS('urn:test','test'),ns);eq(map.length,0);
+ const copy=leaf.cloneNode(true);eq(copy.style[1],'width');eq(copy.style.length,2);
+""",
 'viewport':"""
  eq(innerWidth,640);eq(css.width,'204px');eq(css.opacity,'0.25');eq(css.backgroundColor,'rgb(0, 255, 0)');
 """

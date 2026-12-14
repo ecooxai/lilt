@@ -64,8 +64,16 @@ static JSValue resolved_edges(JSContext *c,const float *v){
     }
     return JS_NewString(c,text);
 }
+#if LILT_FILE_CLASSIC
+static const char *live_style(unsigned id,const char *name);
+#endif
 static JSValue resolved_value(JSContext *c,int id,const char *name){
-    if(!resolved_exists(id)||!name||!*name||strlen(name)>=48)return JS_NewString(c,"");
+    if(!name||!*name||strlen(name)>128)return JS_NewString(c,"");
+#if LILT_FILE_CLASSIC
+    const char *updated=live_style((unsigned)id,name);
+    if(updated)return JS_NewString(c,updated);
+#endif
+    if(!resolved_exists(id))return JS_NewString(c,"");
     const ScriptBox *box=&page.nodes[id].box;
     const ScriptStyle *s=&box->resolved;const float *v=s->values;
     /* Enum indices are validated against the wire format before delivery. */

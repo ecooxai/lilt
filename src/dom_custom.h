@@ -323,6 +323,7 @@ static int ce_begin(JSContext *c,JSValue global){
     int err=ce_interface(c,global,key,"Node",&ce_node,proto_target,0)||
         ce_interface(c,global,key,"Element",&ce_element,ce_node,0)||
         ce_interface(c,global,key,"Attr",&ce_attr,ce_node,0)||
+        ce_interface(c,global,key,"NamedNodeMap",&named_proto,root,0)||
         ce_interface(c,global,key,"HTMLElement",&ce_html,ce_element,1)||
         ce_interface(c,global,key,"HTMLUnknownElement",&ce_unknown,ce_html,0)||
         ce_interface(c,global,key,"HTMLTemplateElement",&ce_template,ce_html,0)||
@@ -345,7 +346,7 @@ static int ce_begin(JSContext *c,JSValue global){
     if(!err)err=JS_SetPrototype(c,global,ce_window)<0||
         JS_DefinePropertyValue(c,global,key,JS_NewString(c,"Window"),JS_PROP_CONFIGURABLE)<0;
     JS_FreeValue(c,root);JS_FreeAtom(c,key);if(err)return -1;
-    if(attr_node_prototype(c)<0)return -1;
+    if(attr_node_prototype(c)<0||named_methods(c))return -1;
     ce_registry=JS_NewObjectProto(c,ce_registry_proto);
     const char *ops[]={"define","get","whenDefined","getName","upgrade"};
     for(int i=0;i<5;i++)method(c,ce_registry_proto,ops[i],ce_registry_method,i?1:2,i);
@@ -362,7 +363,7 @@ static int ce_begin(JSContext *c,JSValue global){
 }
 static void ce_end(JSContext *c){
     if(ce_pending)for(unsigned i=0;i<page.count;i++)ce_clear(c,(int)i);
-    attr_nodes_finish(c);
+    named_finish(c);attr_nodes_finish(c);
     for(int i=0;i<ce_size;i++)ce_release(c,ce_types+i);
     for(int i=0;i<CE_AWAIT;i++)if(*ce_wait[i].name){
         JS_FreeValue(c,ce_wait[i].promise);JS_FreeValue(c,ce_wait[i].resolve);

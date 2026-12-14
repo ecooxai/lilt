@@ -80,3 +80,10 @@ pixels, general CSS layout, delayed GUI style refresh or live website support.
   of predecessor failures as proof of a complete update path.
 
 Historical snapshots through the 46-pass run predate removal of one extra trailing blank line from the project-only local.html and runner. Their recorded local file digests remain unchanged. No upstream source or test body was edited.
+
+- CLI 7e2a763e ([V8](results/c92691ad.json) and [QuickJS](results/ed6d10ee.json)):
+  61/62 directly asserted matches (both workers). The only remaining
+  mismatch is the .sheet.cssRules[0].style mutation case. The isolated
+  synchronous local read-through uses a small property and selector subset;
+  it does not synchronously reflow geometry, import external stylesheets,
+  or establish complete modern CSS support. All 15 separate controls pass.

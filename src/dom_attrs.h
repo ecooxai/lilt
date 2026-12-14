@@ -46,6 +46,7 @@ static AttrHandle *attached_attr(unsigned i,DomAttr *a){
     }
     return NULL;
 }
+static int named_refresh(JSContext *,unsigned);
 static int decl_refresh(JSContext *,unsigned,const char *);
 static JSValue decl_text(JSContext *,int,const char *);
 static int write_attr_from(JSContext *c,unsigned i,DomAttr *a,const char *ns,const char *name,
@@ -65,6 +66,7 @@ static int write_attr_from(JSContext *c,unsigned i,DomAttr *a,const char *ns,con
         if(bound){bound->doc=owner_of((int)i);bound->element=-1;}
         if(a){unsigned pos=(unsigned)(a-m->a);m->count--;memmove(a,a+1,(m->count-pos)*sizeof *a);}
         if(a&&css&&decl_refresh(c,i,NULL))return -1;
+        if(a&&named_refresh(c,i))return -1;
         if(a&&shadow_count&&shadow_sync(c)<0)return -1;
         if(custom&&a)return ce_attribute(c,(int)i,attr_local(&prior),prior.ns,prior.value,NULL);
         return 0;
@@ -88,6 +90,7 @@ static int write_attr_from(JSContext *c,unsigned i,DomAttr *a,const char *ns,con
     }
     if(bound)bound->data=*a;
     if(css&&decl_refresh(c,i,a->value))return -1;
+    if(named_refresh(c,i))return -1;
 #ifdef LILT_TEST_NETWORK
     if(!*ns&&!strcmp(name,"src"))dynamic_prepare(i);
 #endif
@@ -140,16 +143,16 @@ static int attr_copy(JSContext *c,char *to,size_t cap,JSValueConst v){
     memcpy(to,p,len+1);JS_FreeCString(c,p);return 1;
 }
 #include "dom_attr_nodes.h"
+#include "dom_named.h"
 static JSValue attr_meta(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int op){
     (void)argc;(void)argv;
     int i=node_id(self);if(i<0)return JS_ThrowTypeError(c,"Not an element");
     AttrMap *m=attr_maps+i;
     if(op==0)return JS_NewBool(c,m->count!=0);
+    if(op==2)return named_view(c,(unsigned)i);
     JSValue list=JS_NewArray(c);if(JS_IsException(list))return list;
     for(unsigned k=0;k<m->count;k++){
-        DomAttr *a=&m->a[k];JSValue item;
-        if(op==1)item=JS_NewString(c,a->name);
-        else item=attr_materialize(c,i,a);
+        JSValue item=JS_NewString(c,m->a[k].name);
         if(JS_IsException(item)){JS_FreeValue(c,list);return JS_EXCEPTION;}
         if(JS_SetPropertyUint32(c,list,k,item)<0){JS_FreeValue(c,list);return JS_EXCEPTION;}
     }
@@ -185,7 +188,8 @@ static JSValue attr_op(JSContext *c,JSValueConst self,int argc,JSValueConst *arg
 /* The DOM attribute stores exactly what the script assigns. Enumerated IDL
  * getters fall back independently; registration cannot change native input
  * privileges, submit actions, or install a new URL in the host. */
-static const char *reflected_attrs[]={"title","lang","name","placeholder","for","type","alt","slot"};
+static JSValue anchor_href(JSContext *c,const char *v);
+static const char *reflected_attrs[]={"title","lang","name","placeholder","for","type","alt","slot","href"};
 static JSValue attr_idl(JSContext *c,JSValueConst self,int argc,JSValueConst *argv,int op){
     int i=node_id(self);if(i<0)return JS_ThrowTypeError(c,"Expected an element");
     const char *key=reflected_attrs[op/2];
@@ -197,6 +201,7 @@ static JSValue attr_idl(JSContext *c,JSValueConst self,int argc,JSValueConst *ar
         return write_attr(c,i,old,"",key,buf)?JS_EXCEPTION:JS_UNDEFINED;
     }
     const char *v=attr_value(i,key);
+    if(!strcmp(key,"href")&&v)return anchor_href(c,v);
     if(!strcmp(key,"type")){
         static const char *inputs[]={"text","hidden","search","tel","url","email","password","date","month",
             "week","time","datetime-local","number","range","color","checkbox","radio","file","submit",
@@ -213,8 +218,9 @@ static int attr_idl_init(JSContext *c,unsigned i,JSValue o){
     if(*tag=='#')return 0;
     int input=!strcmp(tag,"input"),button=!strcmp(tag,"button"),area=!strcmp(tag,"textarea");
     const int want[]={1,1,input||button||area||!strcmp(tag,"select")||!strcmp(tag,"form")||!strcmp(tag,"img")||!strcmp(tag,"slot"),
-                      input||area,!strcmp(tag,"label"),input||button,input||!strcmp(tag,"img"),1};
-    for(int j=0;j<8;j++){
+                      input||area,!strcmp(tag,"label"),input||button,input||!strcmp(tag,"img"),1,
+                      !strcmp(tag,"a")||!strcmp(tag,"area")};
+    for(unsigned j=0;j<sizeof want/sizeof *want;j++){
         if(!want[j])continue;
         const char *name=j==4?"htmlFor":reflected_attrs[j];
         JSAtom key=JS_NewAtom(c,name);

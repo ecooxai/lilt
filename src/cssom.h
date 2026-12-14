@@ -49,6 +49,7 @@ static int add_css_text(char *out,const char *k,const char *v,const char *priori
     return added<0||(size_t)added>=INLINE_CSS-used?-1:0;
 }
 #include "dom_declarations.h"
+#include "dom_live_style.h"
 enum { CSS_GET, CSS_SET, CSS_REMOVE, CSS_PRIORITY };
 static JSValue declaration(JSContext *c,JSValueConst self,const char *name,int op,const char *value,const char *priority){
     int id=style_handle(c,self);

@@ -219,8 +219,15 @@ static int mo_matches(const MoWatch *r,int target){
     }
     return 0;
 }
+#if LILT_FILE_CLASSIC
+/* This counter invalidates local style reads even without subscriptions. */
+static uint64_t style_generation=1;
+#endif
 static int mo_queue(JSContext *c,int target,int type,const char *name,const char *ns,const char *old,
                     const int *plus,unsigned adds,const int *minus,unsigned removes,int prev,int next){
+#if LILT_FILE_CLASSIC
+    style_generation++;
+#endif
     if(type==MO_CHILD&&slot_node(target)&&!slot_first[target]&&shadow_is_root(shadow_tree_root(target))){
         for(unsigned j=0;j<adds;j++)if(slottable(plus[j]))slot_dirty[target]=1;
         for(unsigned j=0;j<removes;j++)if(slottable(minus[j]))slot_dirty[target]=1;

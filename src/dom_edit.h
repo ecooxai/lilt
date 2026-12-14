@@ -150,6 +150,11 @@ static int text_change(JSContext *c,int id,const char *s){
     }
     if(node_kind(node->name)==9)return 0;
     if(!mo_active&&!packed_id[id]&&!shadow_is_root(id)&&strcmp(node->name,"slot")&&child_after(id,0,page.count,0)<0){
+#if LILT_FILE_CLASSIC
+        /* Packed raw text bypasses mo_queue until a Text node or observer
+         * is requested. :empty selectors and author sheets must still change. */
+        if(strcmp(node->text,s))style_generation++;
+#endif
         memcpy(node->text,s,strlen(s)+1);return local_inserted(c,id,NULL,0);
     }
     int leaf=-1;
@@ -296,9 +301,36 @@ end:
     if(s)JS_FreeCString(c,s);
     return ret;
 }
+/* ChildNode relative insertion shares the checked insert/unparent path,
+ * including fragment expansion, mutation delivery, and custom reactions. */
+static JSValue edit_relative(JSContext *c,int self,int argc,JSValueConst *args,int mode){
+    unsigned parent=page.nodes[self].parent;
+    if(parent>=page.count)return JS_UNDEFINED;
+    if(argc>NODES)return JS_ThrowRangeError(c,"Too many siblings");
+    int items[NODES];uint8_t moving[NODES]={0};
+    for(int j=0;j<argc;j++){
+        int id=node_id(args[j]);
+        if(id<0){
+            JSValue text=create_element(c,JS_UNDEFINED,1,args+j,1);
+            if(JS_IsException(text))return JS_EXCEPTION;
+            id=node_id(text);JS_FreeValue(c,text);
+        }
+        if(id<0||invalid_child(c,(int)parent,id))return JS_EXCEPTION;
+        items[j]=id;moving[id]=1;
+    }
+    if(page.nodes[self].parent!=parent)return JS_UNDEFINED;
+    int before=mode==6?self:near_node(self,1);
+    while(before>=0&&moving[before])before=near_node(before,1);
+    if(mode==8&&!moving[self]&&unparent(c,self))return JS_EXCEPTION;
+    for(int j=0;j<argc;j++){
+        if(insert_node(c,(int)parent,items[j],before))return JS_EXCEPTION;
+    }
+    return JS_UNDEFINED;
+}
 static JSValue edit_children_inner(JSContext *c,JSValueConst self,int argc,JSValueConst *args,int mode){
     int p=node_id(self);
     if(p<0)return JS_ThrowTypeError(c,"Expected node");
+    if(mode>=6)return edit_relative(c,p,argc,args,mode);
     if(mode==2)return unparent(c,p)?JS_EXCEPTION:JS_UNDEFINED;
     if(mode==0||mode==1||mode==4){
         if(!argc||(mode==4&&argc<2))return JS_ThrowTypeError(c,"Missing node");
@@ -391,10 +423,10 @@ static int edit_prototypes(JSContext *c){
                                        JS_UNDEFINED,JS_PROP_ENUMERABLE|JS_PROP_CONFIGURABLE);
         JS_FreeAtom(c,x);if(ok<0)return -1;
     }
-    const char *ops[]={"appendChild","removeChild","remove","append","insertBefore","replaceChildren"};
-    const int arities[]={1,1,0,0,2,0};
-    for(int j=0;j<6;j++){
-        if(j==2){
+    const char *ops[]={"appendChild","removeChild","remove","append","insertBefore","replaceChildren","before","after","replaceWith"};
+    const int arities[]={1,1,0,0,2,0,0,0,0};
+    for(int j=0;j<9;j++){
+        if(j==2||j>=6){
             method(c,ce_element,ops[j],edit_children,0,j);
             method(c,ce_data,ops[j],edit_children,0,j);
             method(c,ce_doctype,ops[j],edit_children,0,j);

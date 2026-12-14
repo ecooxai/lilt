@@ -78,6 +78,8 @@ static int clone_branch(JSContext *c,int src,int deep,int doc,unsigned end,unsig
         if(copy_doctype(c,src,copy)<0)return -1;
     }
     attr_maps[copy]=attr_maps[src];
+    const char *style=attr_value((unsigned)copy,"style");
+    if(style&&decl_refresh(c,(unsigned)copy,style))return -1;
     script_force_async[copy]=script_force_async[src];
 #ifdef LILT_TEST_NETWORK
     dynamic_copy((unsigned)copy,(unsigned)src);

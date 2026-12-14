@@ -119,6 +119,11 @@ static int run_local_events(JSContext *c,JSRuntime *rt,JSValue doc,unsigned orig
                act.boxes!=sent_count||!isfinite(act.scroll)||act.scroll<0||act.scroll>8388608)return -1;
             ScriptBox boxes[WIRE_NODES];
             if(act.boxes&&transfer(boxes,act.boxes*sizeof *boxes,0))return -1;
+#if LILT_FILE_CLASSIC
+            /* A fresh host paint supersedes the synchronous read-through. */
+            style_generation++;
+            if(act.boxes)style_committed=style_generation;
+#endif
             for(unsigned j=0;j<act.boxes;j++){
                 if(!layout_valid(boxes[j]))return -1;
                 page.nodes[source_ids[j]].box=boxes[j];

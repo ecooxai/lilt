@@ -239,6 +239,16 @@ static JSValue decl_text(JSContext *c,int id,const char *v){
     DomAttr *old=attr_lookup((unsigned)id,"","style");
     return write_attr(c,id,old,"","style",out)?JS_EXCEPTION:JS_UNDEFINED;
 }
+static int indexed_remove(JSContext *c,JSValueConst obj,unsigned j){
+    JSValue k=JS_NewInt32(c,j);
+    JSValueConst args[2]={obj,k};
+    JSValue result=JS_Call(c,css_delete,JS_UNDEFINED,2,args);
+    JS_FreeValue(c,k);
+    if(JS_IsException(result))return -1;
+    int ok=JS_ToBool(c,result);JS_FreeValue(c,result);
+    if(!ok){JS_ThrowTypeError(c,"Index is not configurable");return -1;}
+    return 0;
+}
 static int decl_refresh(JSContext *c,unsigned id,const char *raw){
     DeclBlock b;
     if(decl_parse(&b,raw)){JS_ThrowRangeError(c,"CSS declaration budget");return -1;}
@@ -246,14 +256,7 @@ static int decl_refresh(JSContext *c,unsigned id,const char *raw){
     for(unsigned j=0;j<b.count;j++)
         if(JS_DefinePropertyValueUint32(c,o,j,JS_NewString(c,b.row[j].key),
                                       JS_PROP_CONFIGURABLE|JS_PROP_ENUMERABLE)<0)return -1;
-    for(unsigned j=b.count;j<css_indexed[id];j++){
-        JSValue k=JS_NewInt32(c,j);
-        JSValueConst args[2]={o,k};
-        JSValue result=JS_Call(c,css_delete,JS_UNDEFINED,2,args);
-        JS_FreeValue(c,k);if(JS_IsException(result))return -1;
-        int ok=JS_ToBool(c,result);JS_FreeValue(c,result);
-        if(!ok){JS_ThrowTypeError(c,"Style index is not configurable");return -1;}
-    }
+    for(unsigned j=b.count;j<css_indexed[id];j++)if(indexed_remove(c,o,j))return -1;
     css_indexed[id]=(uint16_t)b.count;return 0;
 }
 static int decl_owner(JSValueConst self){

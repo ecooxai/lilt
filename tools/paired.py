@@ -164,6 +164,7 @@ def main():
     ap.add_argument("gate",help="Prefix of an already completed series of monitor outputs in tmp/")
     ap.add_argument("out",type=P)
     ap.add_argument("--walk",action="store_true",help="Require the local 61-case traversal comparison from this gate")
+    ap.add_argument("--style",action="store_true",help="Compare CSS declarations and computed properties across both workers")
     ap.add_argument("--geometry",action="store_true",help="Require paired synchronous DOMRect and observer controls")
     ap.add_argument("--view",action="store_true",help="Require matched CSSOM View and script-element data for both workers")
     args = ap.parse_args()
@@ -204,6 +205,8 @@ def main():
         check(SUMMARY["walk"]["strict_shared"] == r["overall"]["strict"]["pass"],
               "walk: assertion accounting mismatch")
         SUMMARY["walk"]["chrome"] = r["chrome"]
+    if args.style:
+        paired_script_cohort("style",62,worker)
     if args.geometry:
         paired_script_cohort("geometry",79,worker)
     if args.view:

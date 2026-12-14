@@ -367,6 +367,12 @@ static int emit_event(JSContext *c,JSRuntime *rt,JSValue global,JSValue doc,int 
 #include "web_request.h"
 #include "web_xhr.h"
 #include "script_element.h"
+/* Read against the same public document address as script.src. This is
+ * string reflection only: the host's navigation targets stay host-owned. */
+static JSValue anchor_href(JSContext *c,const char *v){
+    g_autofree char *resolved=resolve_url(page.address,v);
+    return JS_NewString(c,resolved?resolved:v);
+}
 #ifdef LILT_TEST_NETWORK
 #include "fetch_task.h"
 #endif
@@ -424,6 +430,9 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
             JS_FreeAtom(c,id);
         }
     }
+#if LILT_FILE_CLASSIC
+    style_committed=style_generation;
+#endif
     if(!status)status=run_programs(c,rt,global,doc);
 #ifdef LILT_TEST_NETWORK
     if(!status)status=fetch_drain(c,rt,0);
