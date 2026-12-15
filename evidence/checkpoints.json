@@ -892,5 +892,11 @@
     68,
     "Freeze verified pipe buffers and compare a private pre/post script capture",
     "[Two offline exchanges and one authorized watch diagnostic](diagnostics/20261215-connector/checks.json). Identical placeholder pixels; no video. [Earlier ingress refusal](diagnostics/20261214-bound/attempt.json)."
+  ],
+  [
+    "e88722f",
+    68,
+    "Trace an undefined prototype receiver without exporting page identifiers",
+    "[47 private and 28 sealed controls](diagnostics/20261215-flow/checks.json) · [one disconnected watch diagnostic](diagnostics/20261215-flow/attempt.json): a local from an indexed read, still no verified browser dependency or playback."
   ]
 ]

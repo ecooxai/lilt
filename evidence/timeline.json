@@ -1639,6 +1639,17 @@
       "pacific": "2026-12-14 16:01:09 PST",
       "elapsed_seconds": 53942,
       "elapsed": "14:59:02"
+    },
+    {
+      "commit": "e88722ffe07c79e5efe86f666de7d01880aa55aa",
+      "score": 68,
+      "title": "Trace an undefined prototype receiver without exporting page identifiers",
+      "proof": "[47 private and 28 sealed controls](diagnostics/20261215-flow/checks.json) · [one disconnected watch diagnostic](diagnostics/20261215-flow/attempt.json): a local from an indexed read, still no verified browser dependency or playback.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-15 00:18:36 UTC",
+      "pacific": "2026-12-14 16:18:36 PST",
+      "elapsed_seconds": 54989,
+      "elapsed": "15:16:29"
     }
   ],
   "visuals": [

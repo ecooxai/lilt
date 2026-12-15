@@ -174,6 +174,7 @@ Timestamps are exact Git commit records, not claims about first frame or exact t
 | 2026-12-14 23:47:36 | 2026-12-14 15:47:36 | 14:45:29 | ba9c8521 | 68/100 | **Dispatch only the admitted sibling scripts in a disconnected synthetic page**. [22/22 checks, twice](diagnostics/20261214-partial-source/checks.json) · 16 exact native RGB readbacks per run; 14 denied inputs. No public or service access. |
 | 2026-12-14 23:55:56 | 2026-12-14 15:55:56 | 14:53:49 | 8aa2b21f | 68/100 | **Bind a complete approved script set to two sealed display frames**. [52/52 synthetic checks twice](diagnostics/20261214-bound/checks.json) · 7 paired sessions, 45 refusals. No public site or media evidence. |
 | 2026-12-15 00:01:09 | 2026-12-14 16:01:09 | 14:59:02 | 7efd501c | 68/100 | **Freeze verified pipe buffers and compare a private pre/post script capture**. [Two offline exchanges and one authorized watch diagnostic](diagnostics/20261215-connector/checks.json). Identical placeholder pixels; no video. [Earlier ingress refusal](diagnostics/20261214-bound/attempt.json). |
+| 2026-12-15 00:18:36 | 2026-12-14 16:18:36 | 15:16:29 | e88722ff | 68/100 | **Trace an undefined prototype receiver without exporting page identifiers**. [47 private and 28 sealed controls](diagnostics/20261215-flow/checks.json) · [one disconnected watch diagnostic](diagnostics/20261215-flow/attempt.json): a local from an indexed read, still no verified browser dependency or playback. |
 
 ## Original safe visuals
 
