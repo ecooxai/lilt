@@ -1738,6 +1738,17 @@
       "pacific": "2026-12-14 17:53:25 PST",
       "elapsed_seconds": 60678,
       "elapsed": "16:51:18"
+    },
+    {
+      "commit": "bf38907871892bd09a894f5084f3b854950ebaa8",
+      "score": 68,
+      "title": "Keep parser metadata distinct from script URL writes",
+      "proof": "[Signed controls](diagnostics/20261215-handoff/checks.json): three enforced fields, five completed documents and 16 refusals. No network.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-15 02:01:39 UTC",
+      "pacific": "2026-12-14 18:01:39 PST",
+      "elapsed_seconds": 61172,
+      "elapsed": "16:59:32"
     }
   ],
   "visuals": [

@@ -946,5 +946,11 @@
     68,
     "Enforce typed inert markup on private pages",
     "[Controlled cases](diagnostics/20261215-typed/checks.json): 35 completed, 15 declined, all 33 comparable Chrome controls matched. No live site."
+  ],
+  [
+    "bf38907",
+    68,
+    "Keep parser metadata distinct from script URL writes",
+    "[Signed controls](diagnostics/20261215-handoff/checks.json): three enforced fields, five completed documents and 16 refusals. No network."
   ]
 ]

@@ -1,4 +1,4 @@
-# Lilt handoff · 2026-12-15 01:54 UTC
+# Lilt handoff · 2026-12-15 02:02 UTC
 
 Primary checkout ~/project/lilt (symlink under ~/repos), branch
 gpt-6.3-astra/lilt. C11 only, no embedded web engine. No remote push.
@@ -8,14 +8,14 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 
 ## Verified checkpoint
 
-- **68/100** · aba6faf [typed sink results](../evidence/diagnostics/20261215-typed/typed.json), [reservations](../evidence/diagnostics/20261215-typed/plans.json) and [monitored checks](../evidence/diagnostics/20261215-typed/checks.json). Two runs of 50 controlled sink cases and three of 56 projection cases. The C-only test profile admitted 35 scripts, denied 15 before code transfer and matched all 33 comparable local Chrome 156 meta controls. Not official WPT. The separate no-VM plan now fails 4 MiB + 1 before any resource bytes.
-- [Build and limits](../tests/isolated/typed/README.md). The new profile is private QuickJS only and permits only inert markup; no network authority or activation in the ordinary application. Nine non-TT worker preprocessing configurations were identical to b86f7df, 17 earlier executable digests unchanged.
+- **68/100** · bf38907 [one-document controls](../evidence/diagnostics/20261215-handoff/transfer.json), [monitored results](../evidence/diagnostics/20261215-handoff/checks.json). Two identical 21-case signed transfer runs: 5 completed, 14 declined before the external resource, 2 declined at resource verification. 15 executable script turns, 5 inert state slots, 0 uncaught exceptions per run. This is a disconnected QuickJS control, not network integration or WPT.
+- [Scope](../tests/isolated/typed/README.md). Parser-created script source metadata is set before dispatch without granting script-writable setters. The original 50 typed controls passed; nine non-TT preprocessing configurations were unchanged. No public authority, device, browser setting or preview change. See [the earlier policy gates](../evidence/diagnostics/20261215-typed/checks.json).
 - Latest actual approved watch diagnostic was 0904817: 6/7 external candidates, first failure an absent indexed Window property, unknown meaning, zero video. The real public watch player, results and search are not verified. An older omission class was checked by name shape only; full eligibility and applicability to this observation are unknown. No further acquisition, replay or V8 public trial.
-- [Earlier handoff](archive/continue-20261215-0154-typed.md), [evidence timeline](../evidence/index.md), [descriptor lab](../tests/trial_reflection.md), [proposed decision gates](../docs/isolated-eligibility-pair.md).
+- [Earlier handoff](archive/continue-20261215-0202-handoff.md), [evidence timeline](../evidence/index.md), [descriptor lab](../tests/trial_reflection.md), [proposed decision gates](../docs/isolated-eligibility-pair.md).
 
 ## Next priorities
 
-1. No live access. Assess a separate synthetic handoff retaining original enforced-header boundaries, full policy and immutable per-slot sizes into a disposable typed realm. Decline unsupported syntax, origins, missing length or any ambiguity; preserve all existing limits and require separate review and authorization before any real content. No public V8 retry or change to :100.
+1. No live access. Neither the public headers nor the per-slot sizes are available. Never infer site eligibility from a body size, a policy substring or these authored tests. Next preserve separate response fields in the ordinary HTTPS parser, with private HTTPS controls only. The real HTTPS engine still lacks a reviewed policy transport and general Trusted Types sinks. Keep public scripts off in the regular preview and coordinate any change to isolated test authority independently.
 2. Keep both JS backends covered by equivalent private GTK, WebGPU,
    isolation and paired acceptance. Keep CPU
    startup even with no adapter. GPU fixtures are restricted laboratory
