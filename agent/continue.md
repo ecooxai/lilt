@@ -1,4 +1,4 @@
-# Lilt handoff · 2026-12-15 02:10 UTC
+# Lilt handoff · 2026-12-15 02:16 UTC
 
 Primary checkout ~/project/lilt (symlink under ~/repos), branch
 gpt-6.3-astra/lilt. C11 only, no embedded web engine. No remote push.
@@ -8,14 +8,14 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 
 ## Verified checkpoint
 
-- **68/100** · 18b916c [HTTPS field checks](../evidence/diagnostics/20261215-fields/response.json), [resource logs](../evidence/diagnostics/20261215-fields/checks.json). Two identical 30-document, 31-request tests plus 22 core checks. The ordinary C response now records individual enforced CSP values as provided by libsoup. A separate test-only parser accepted 15 restricted profiles and refused 15. No VM receives these network responses. Not a site success or WPT.
-- [Scope](../tests/policy_fields.md). The parser preserves field boundaries without a second permanent text allocation. Overflow discards the whole map. The earlier [typed handoff](../evidence/diagnostics/20261215-handoff/checks.json) and its 50 controls passed separately. No changes to public execution or viewing authority.
+- **68/100** · 05c305f [offline admission](../evidence/diagnostics/20261215-ordered/ordered.json), [monitored controls](../evidence/diagnostics/20261215-ordered/checks.json). One invented 49-slot document, four policy layers, 47 profile compilations and 2 inert states. Both projections fit without acquiring data; zero code ran. The 56 earlier nomination controls passed. Not site or WPT evidence.
+- [Scope](../tests/isolated/pair/nominate/README.md). This one profile relies on authored lengths and a synthetic map. It cannot measure the site.
 - Latest actual approved watch diagnostic was 0904817: 6/7 external candidates, first failure an absent indexed Window property, unknown meaning, zero video. The real public watch player, results and search are not verified. An older omission class was checked by name shape only; full eligibility and applicability to this observation are unknown. No further acquisition, replay or V8 public trial.
-- [Earlier handoff](archive/continue-20261215-0210-fields.md), [evidence timeline](../evidence/index.md), [descriptor lab](../tests/trial_reflection.md), [proposed decision gates](../docs/isolated-eligibility-pair.md).
+- [Earlier handoff](archive/continue-20261215-0216-ordered.md), [evidence timeline](../evidence/index.md), [descriptor lab](../tests/trial_reflection.md), [proposed decision gates](../docs/isolated-eligibility-pair.md).
 
 ## Next priorities
 
-1. No live access. One offline, invented watch-shaped document should exercise ordered fields and the original script slots in a single no-VM path. Keep the original size and policy bounds. Do not promote, fetch, or run site code. Neither the actual network policy nor per-slot sizes have been recovered.
+1. No live access. Implement a private controlled TLS document-only collector and an independently constrained no-oracle receiver. No assets, VM, account or viewing. Declare unknown lengths, use fixed budgets and stop on ambiguous input. Keep the live preview unchanged.
 2. Keep both JS backends covered by equivalent private GTK, WebGPU,
    isolation and paired acceptance. Keep CPU
    startup even with no adapter. GPU fixtures are restricted laboratory

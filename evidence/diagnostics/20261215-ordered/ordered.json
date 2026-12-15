@@ -1,0 +1,287 @@
+{
+  "scope": "One invented, statically pinned document only. No live service, interpreter or execution.",
+  "sha256": "35bcc3ea69f69c4fea8c150b80d5170ef98ddf43769f354262ef930fb0944c6d",
+  "clean_sha256": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915",
+  "totals": {
+    "ready": 1,
+    "refused_before_intake": 0,
+    "refused_after_intake": 0,
+    "reaped": 1
+  },
+  "cases": [
+    {
+      "fixture": "ordered long document",
+      "stage": "ready",
+      "head_bytes_sent": 1429219,
+      "record_bytes_sent": 2514878,
+      "document_bytes": 1429219,
+      "visible": 49,
+      "nodes": 200,
+      "state": 2,
+      "inline": 40,
+      "ordinary": 6,
+      "withheld_A": 1,
+      "candidate_ordinal": 4,
+      "executable_A": 46,
+      "executable_B": 47,
+      "packed_A": 3723971,
+      "packed_B": 3938410,
+      "normalized_common_match": true,
+      "attempts": 0,
+      "original_fields": 3,
+      "prior_meta": 1,
+      "compiled_profiles": 47,
+      "inert_bytes": 422671,
+      "headers_preserved": true,
+      "required_typed_markup": true,
+      "permitted_policy_count": 1,
+      "slot_map": [
+        {
+          "ordinal": 1,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 2,
+          "role": "common",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 3,
+          "role": "state",
+          "phase": "data"
+        },
+        {
+          "ordinal": 4,
+          "role": "withheld",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 5,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 6,
+          "role": "common",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 7,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 8,
+          "role": "common",
+          "phase": "async"
+        },
+        {
+          "ordinal": 9,
+          "role": "state",
+          "phase": "data"
+        },
+        {
+          "ordinal": 10,
+          "role": "common",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 11,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 12,
+          "role": "common",
+          "phase": "defer"
+        },
+        {
+          "ordinal": 13,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 14,
+          "role": "common",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 15,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 16,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 17,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 18,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 19,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 20,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 21,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 22,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 23,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 24,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 25,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 26,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 27,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 28,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 29,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 30,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 31,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 32,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 33,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 34,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 35,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 36,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 37,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 38,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 39,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 40,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 41,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 42,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 43,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 44,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 45,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 46,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 47,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 48,
+          "role": "inline",
+          "phase": "sync"
+        },
+        {
+          "ordinal": 49,
+          "role": "inline",
+          "phase": "sync"
+        }
+      ]
+    }
+  ]
+}

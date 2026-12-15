@@ -1,0 +1,70 @@
+{
+  "source": "05c305f",
+  "readiness": 68,
+  "scope": "One pinned invented long doc only, no site, no VM or signing, no socket or display.",
+  "result": "1,429,219-byte envelope, 200 projected nodes, 49 visible slots including 2 inert states, 40 inline and 7 external classic scripts. 47 policies compiled against 3 HTTP fields and one prior meta. 46/47 potential code rows in A/B, 3723971 and 3938410 bytes, matching normalized common bytes. Zero executions.",
+  "go_no_go": "No-go for a real check on this image. The separate public document-only loader still joins fields; the fixture requires pinned raw bytes, an authored slot map and predeclared sizes and does not accept live input. A real policy-only check needs a fixed document-only collector carrying length-delimited field values to a no-VM analyzer reporting unknown resource lengths. Do not authorize execution on this evidence.",
+  "resources": "One-second samples plus baseline/post; short samples miss peaks. Same 17 earlier binary pins and 56 old cases pass.",
+  "tests": [
+    {
+      "name": "ordered109a-build",
+      "wall_seconds": 3.228,
+      "cpu_s": 7.115,
+      "mean_percent": 220.4,
+      "sampled_pss_MiB": 246.52,
+      "peak_single_rss_KiB": 137740,
+      "write_MiB": 8.812,
+      "artifacts_MiB": 1.811,
+      "samples": 4,
+      "min_ram_free_MiB": 119473.4,
+      "min_disk_free_MiB": 998207.05,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "ordered109a-integrated",
+      "wall_seconds": 0.479,
+      "cpu_s": 0.442,
+      "mean_percent": 92.3,
+      "sampled_pss_MiB": 4.47,
+      "peak_single_rss_KiB": 57344,
+      "write_MiB": 0.027,
+      "artifacts_MiB": 0.006,
+      "samples": 1,
+      "min_ram_free_MiB": 119810.5,
+      "min_disk_free_MiB": 998206.38,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "ordered109a-old",
+      "wall_seconds": 2.377,
+      "cpu_s": 2.354,
+      "mean_percent": 99,
+      "sampled_pss_MiB": 19.22,
+      "peak_single_rss_KiB": 57344,
+      "write_MiB": 0.035,
+      "artifacts_MiB": 0.002,
+      "samples": 3,
+      "min_ram_free_MiB": 119707.1,
+      "min_disk_free_MiB": 998206.38,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "ordered109a-pins",
+      "wall_seconds": 0.629,
+      "cpu_s": 0.596,
+      "mean_percent": 94.7,
+      "sampled_pss_MiB": 0.21,
+      "peak_single_rss_KiB": 14592,
+      "write_MiB": 0,
+      "artifacts_MiB": 0,
+      "samples": 1,
+      "min_ram_free_MiB": 119761.9,
+      "min_disk_free_MiB": 998206.38,
+      "flags": [],
+      "exit": 0
+    }
+  ]
+}

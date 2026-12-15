@@ -958,5 +958,11 @@
     68,
     "Preserve distinct response policy fields",
     "[Private HTTPS](diagnostics/20261215-fields/checks.json): 30/30, including ordered fields, restrictive fallback and parse-only checks. No public script."
+  ],
+  [
+    "05c305f",
+    68,
+    "Check ordered document admission without scripts",
+    "[One synthetic document](diagnostics/20261215-ordered/checks.json): preserved all 49 slots and the complete four policy layers. No live traffic."
   ]
 ]

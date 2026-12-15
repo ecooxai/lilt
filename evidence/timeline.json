@@ -1760,6 +1760,17 @@
       "pacific": "2026-12-14 18:10:02 PST",
       "elapsed_seconds": 61675,
       "elapsed": "17:07:55"
+    },
+    {
+      "commit": "05c305f37cd12db76211aa4e52598577ad8b4087",
+      "score": 68,
+      "title": "Check ordered document admission without scripts",
+      "proof": "[One synthetic document](diagnostics/20261215-ordered/checks.json): preserved all 49 slots and the complete four policy layers. No live traffic.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-15 02:16:05 UTC",
+      "pacific": "2026-12-14 18:16:05 PST",
+      "elapsed_seconds": 62038,
+      "elapsed": "17:13:58"
     }
   ],
   "visuals": [
