@@ -343,13 +343,13 @@ preceding operand kind plus a finite source label, if available. A
 fresh throw clears the tag. No new JS evaluation, reflection,
 exception formatting, URL, stack or caller/variable names.
 
-A recognized API label means that the engine fast path found **no**
+A recognized API label means that a normal interpreter read found **no**
 property with that exact fixed spelling on its own global and prototype
 chain, and the supported propagation hooks connected it to the read.
 It is not proof of a whole site's required API, standards semantics,
 or causation of missing content. The fixed list in `interfaces.inc`
 is never populated from a page. Unknown names collapse to a single
-bucket. Computed keys, getters, detached closures, indirect references,
+bucket per read form. Getters, detached closures, indirect references,
 optimizations, async and transformed values can make a result
 indeterminate. Unsupported transitions do not warrant a guessed
 dependency. Timing and memory budgets can differ for this diagnostic;
@@ -359,3 +359,23 @@ See [the sealed receiver](screen/offline/README.md) for a separate,
 no-display, inert-data-aware test using the same private descriptor.
 These are project fixtures, not WPT, a production feature, or evidence
 of user-visible playback.
+
+### Indexed reads
+
+The three bracket-read opcodes use a pinned private specialization of
+the existing property helpers. The helper receives a local disposition
+pointer; nested getters, coercions and Proxy traps cannot overwrite an
+outer read's disposition. The standard-name classifier runs only on an
+ordinary **miss**, after the normal property chain is exhausted and before
+the interpreter releases its already resolved property atom. It matches a
+name only if the receiver is the current realm global itself, not an
+ordinary object, prototype, proxy, symbol or data property. An unrecognized
+global key stays unknown. No second lookup or key conversion is performed.
+
+Finite alternative dispositions distinguish an undefined data property,
+a missing index, a plain object member miss, a dense array entry, a missing
+array member, typed-array bounds, symbol, primitive, accessor and exotic
+cases. These categories do not reveal the key, value, numeric index,
+source or receiver itself. A data miss is not an automatic instruction
+to add a browser API. A fixed interface hit only nominates a compatibility
+candidate for an independently tested normal binding.

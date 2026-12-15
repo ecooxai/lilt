@@ -12,14 +12,21 @@ APIS=json.loads('['+Path(__file__).with_name('interfaces.inc').read_text().rstri
 require(len(APIS)==216 and len(set(APIS))==216)
 AREA=APIS.index('HTMLAreaElement')+1
 WINDOW,OBJECT,DATA,SLOW,LITERAL,UNKNOWN,OMITTED,DETACHED,INDEXED,RESULT,GLOBAL,ESCAPE=range(217,229)
+(IDX_WINDOW,IDX_WINDOW_DATA,IDX_MISS,IDX_INTEGER,IDX_ARRAY,IDX_SLOT,IDX_VALUE,
+ IDX_ACCESS,IDX_OTHER,IDX_PRIMITIVE,IDX_TYPED,IDX_SYMBOL)=range(229,241)
 READS=operand.KINDS+("local assignment result",)
 DESCRIPTIONS=['no origin']+APIS+[
     'other missing window property','absent object member','undefined data property',
     'slow path/accessor returned undefined','literal undefined','untracked',
-    'not supplied','non-live reference','computed read','call result','global identifier','mapped or indirect reference']
+    'not supplied','non-live reference','computed read','call result','global identifier','mapped or indirect reference',
+    'missing global via index','global undefined data via index','absent member via index',
+    'absent integer property','absent array entry or member','undefined dense entry',
+    'undefined indexed data','indexed accessor','other or exotic indexed read',
+    'missing property on primitive','typed array bounds','absent symbol property']
+require(len(DESCRIPTIONS)==241)
 def inputs():
     baseline=operand.inputs()
-    labels=dict(named=OBJECT,computed=INDEXED,literal=LITERAL)
+    labels=dict(named=OBJECT,computed=IDX_MISS,literal=LITERAL)
     labels.update({'global':GLOBAL,'return':LITERAL,'method receiver':OBJECT,
                    'member getter':SLOW,'setter called before use':SLOW,'browser interface':AREA})
     for row in baseline:
@@ -38,7 +45,7 @@ def inputs():
     area('live capture','const a=window.HTMLAreaElement;function mount(){if(a.prototype){'+ready+'}}mount();',3)
     area('return path','function load(){return window.HTMLAreaElement;}if(load().prototype){'+ready+'}',7)
     area('alias after regex',operand.PAD+operand.DECOY+'let n=window.HTMLAreaElement;if(n.prototype){'+ready+'}',1)
-    area('computed interface','const k="HTMLAreaElement";if(window[k].prototype){'+ready+'}',6,INDEXED)
+    area('computed interface','const k="HTMLAreaElement";if(window[k].prototype){'+ready+'}',6,AREA)
     area('opaque getter','const o={get api(){return window.HTMLAreaElement;}};if(o.api.prototype){'+ready+'}',5,SLOW)
     area('closure after owner exits','function mount(){let a=window.HTMLAreaElement;return ()=>{if(a.prototype){'+ready+'}}}const later=mount();later();',3,DETACHED)
     area('not last formal','function mount(q,x){if(q.prototype){'+ready+'}}mount(window.HTMLAreaElement,1);',2,UNKNOWN)
@@ -51,11 +58,49 @@ def inputs():
     add('closure overwrite','let a=window.HTMLAreaElement;function nested(){a=window.AnotherMissing;}nested();a.prototype;',1,WINDOW)
     add('catch unrelated','try{window.HTMLAreaElement.prototype;}catch{}({}).other.prototype;',5,OBJECT)
     add('no behavior change','const a=window.ExampleAbsent;if(a===undefined&&Object.is(a,void 0)&&!a&&typeof a==="undefined"&&JSON.stringify([a])==="[null]"){'+ready+'}',0,0,'Rendered')
+    # These cases share identical failure syntax. Global aliases, inherited
+    # reads, proxies, coerced keys and arrays must not be conflated.
+    for name,body,step,owner in [
+        ('global alias','const ctx=globalThis,k=["HTML","AreaElement"].join(""),h=ctx[k];',1,AREA),
+        ('key catalog after regex',operand.PAD+operand.DECOY+'const k="HTMLAreaElement",a=window[k],h=a;window.ExampleAbsent;',1,AREA),
+        ('coercion with decoy','let n=0;const k={[Symbol.toPrimitive](){n++;window.ExampleAbsent;return "HTMLAreaElement"}};const h=window[k];if(n!==1)throw RangeError();',1,AREA),
+        ('getter forwarding inner index','const k="HTMLAreaElement",o={get [k](){return window[k]}},h=o[k];',1,IDX_ACCESS),
+        ('proxy forwarding inner index','const k="HTMLAreaElement",o=new Proxy(window,{get(t,n){return t[n]}}),h=o[k];',1,IDX_OTHER)]:
+        area(name,body+'if(h.prototype){'+ready+'}',step,owner)
+    area('inherited object','const o=Object.create(window),k="HTMLAreaElement",h=o[k];if(h.prototype){'+ready+'}',1,IDX_MISS)
+    area('index as argument','const k="HTMLAreaElement";function apply(h){if(h.prototype){'+ready+'}}apply(window[k]);',2)
+    area('index via capture','let k="HTMLAreaElement",s=window[k];function apply(){if(s.prototype){'+ready+'}}apply();',3)
+    area('index via return','function pick(x){return window[x]}if(pick("HTMLAreaElement").prototype){'+ready+'}',7)
+    for name,body,owner in [
+        ('unknown global','const k="LiltDemoUnavailable",h=window[k];',IDX_WINDOW),
+        ('different case','const k="htmlAreaElement",h=window[k];',IDX_WINDOW),
+        ('undefined on window','const k="LiltDemo";window[k]=undefined;const h=window[k];',IDX_WINDOW_DATA),
+        ('property defined on global','const k="LabOwn";Object.defineProperty(window,k,{value:void 0});const h=window[k];',IDX_WINDOW_DATA),
+        ('deleted global','const k="LabOwn";window[k]=3;delete window[k];const h=window[k];',IDX_WINDOW),
+        ('object key match','const o={},k="HTMLAreaElement",h=o[k];',IDX_MISS),
+        ('function key match','const o=()=>{},k="HTMLAreaElement",h=o[k];',IDX_OTHER),
+        ('primitive key match','const o=12,k="HTMLAreaElement",h=o[k];',IDX_PRIMITIVE),
+        ('prior global lookup','const k="HTMLAreaElement",o={};window[k];const h=o[k];',IDX_MISS),
+        ('prior global caught','const k="HTMLAreaElement",o={};try{window[k].prototype}catch{}const h=o[k];',IDX_MISS),
+        ('no prototype','const k="HTMLAreaElement",o=Object.create(null),h=o[k];',IDX_MISS),
+        ('symbol same description','const k=Symbol("HTMLAreaElement"),h=window[k];',IDX_SYMBOL),
+        ('indexed undefined','const k="HTMLAreaElement",h=({[k]:void 0})[k];',IDX_VALUE),
+        ('inherited undefined','const k="HTMLAreaElement",o=Object.create({[k]:void 0}),h=o[k];',IDX_VALUE),
+        ('array out of range','const j=4,o=[Array],h=o[j];',IDX_ARRAY),
+        ('undefined array entry','const j=1,o=[Array,void 0],h=o[j];',IDX_SLOT),
+        ('absent integer property','const j=2,o={},h=o[j];',IDX_INTEGER),
+        ('typed array out of range','const j=2,o=new Uint8Array(1),h=o[j];',IDX_TYPED),
+        ('reentrant accessor','let n=0;const k="HTMLAreaElement",o={get [k](){n++;try{window[k].prototype}catch{}return undefined}};const h=o[k];if(n!==1)throw RangeError();',IDX_ACCESS)]:
+        add(name,body+'h.prototype;',1,owner)
+    add('getter and conversion exactly once',
+        'let a=0,b=0,p=0;const key={toString(){a++;return "q"}};'
+        'const o={get q(){b++;return undefined}},m=new Proxy(o,{get(t,k){p++;return t[k]}});'
+        'const h=m[key];if(a===1&&b===1&&p===1&&h===undefined){'+ready+'}',0,0,'Rendered')
     return baseline
 
 def tag(field):
     family,origin,frame=(field>>n&255 for n in (8,16,24))
-    if family==25 and 45<=frame<=54 and 1<=origin<=228:return frame-44,origin
+    if family==25 and 45<=frame<=54 and 1<=origin<=240:return frame-44,origin
     return 0,0
 
 def main():

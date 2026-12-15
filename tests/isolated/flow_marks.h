@@ -20,6 +20,9 @@ _Static_assert(sizeof flow_interfaces/sizeof *flow_interfaces==216,"fixed vocabu
 enum {
     F_WINDOW=217, F_ABSENT, F_DATA, F_SLOW, F_LITERAL, F_UNKNOWN,
     F_OMITTED, F_DETACHED, F_INDEXED, F_RESULT, F_GLOBAL, F_ESCAPE,
+    F_IDX_WINDOW, F_IDX_WINDOW_DATA, F_IDX_MISS, F_IDX_INTEGER,
+    F_IDX_ARRAY, F_IDX_SLOT, F_IDX_VALUE, F_IDX_ACCESS, F_IDX_OTHER,
+    F_IDX_PRIMITIVE, F_IDX_TYPED, F_IDX_SYMBOL,
     F_DEPTH=48, F_VARIABLES=192, F_ARGUMENTS=32
 };
 typedef struct LiltMark {
@@ -45,6 +48,31 @@ static unsigned flow_missing(JSContext *ctx, JSValueConst receiver, JSAtom prop)
         if(a->len==strlen(flow_interfaces[i])&&!memcmp(a->u.str8,flow_interfaces[i],a->len))
             return (unsigned)i+1;
     return F_WINDOW;
+}
+/* Invoked only at an already-resolved empty result on the original
+ * property chain. prop is borrowed from the VM before JS_FreeAtom().
+ * Identity, not a name, distinguishes the realm global. No second ToKey,
+ * proxy trap or getter is performed. Absent standard interface names
+ * share the predeclared 1..216 disposition with named reads. */
+_Static_assert(F_IDX_SYMBOL==240,"bounded dispositions");
+static unsigned flow_index_absent(JSContext *ctx, JSValueConst obj, JSAtom prop){
+    if(JS_VALUE_GET_TAG(obj)!=JS_TAG_OBJECT)return F_IDX_PRIMITIVE;
+    JSObject *owner=JS_VALUE_GET_OBJ(obj);
+    int integer=__JS_AtomIsTaggedInt(prop);
+    if(!integer&&ctx->rt->atom_array[prop]->atom_type!=JS_ATOM_TYPE_STRING)
+        return F_IDX_SYMBOL;
+    if(owner==JS_VALUE_GET_OBJ(ctx->global_obj)){
+        unsigned name=flow_missing(ctx,obj,prop);
+        return name==F_WINDOW?F_IDX_WINDOW:name;
+    }
+    if(owner->class_id==JS_CLASS_ARRAY)return F_IDX_ARRAY;
+    if(owner->class_id!=JS_CLASS_OBJECT)return F_IDX_OTHER;
+    return integer?F_IDX_INTEGER:F_IDX_MISS;
+}
+static unsigned flow_index_data(JSContext *ctx,JSValueConst obj){
+    return JS_VALUE_GET_TAG(obj)==JS_TAG_OBJECT&&
+           JS_VALUE_GET_OBJ(obj)==JS_VALUE_GET_OBJ(ctx->global_obj)?
+           F_IDX_WINDOW_DATA:F_IDX_VALUE;
 }
 static LiltMark *flow_enter(JSStackFrame *frame,int vars,int actual,JSValue *argv){
     if(flow_depth>=F_DEPTH)return NULL;

@@ -367,3 +367,10 @@ The only permitted difference is the bounded disposition in the upper
 16 bits of the first issue. Labels are diagnostic hints, not authorizations.
 A fresh decision is necessary before any separately scoped real-origin
 acquisition. No production path or public engine setting changes.
+
+The synthetic indexed-read fixtures use the identical association and
+96-byte output path. The sealed receiver accepts the existing finite
+interface vocabulary and a bounded alternative code through 240 only for
+the first prototype-read diagnostic. All other issue slots remain zero.
+Compare the unmarked sealed build for *each* synthetic control; no ordinary
+browser feature, public-data read or additional permission is implicit.

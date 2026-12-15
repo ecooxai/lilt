@@ -19,7 +19,7 @@ static unsigned flow_dispatch,flow_record;
 void lilt_flow_record(unsigned code){
     flow_dispatch=trial_metrics?trial_metrics->attempted:0;
     unsigned step=code>>8,kind=code&255;
-    flow_record=step&&step<=10&&kind&&kind<=228?code:0;
+    flow_record=step&&step<=10&&kind&&kind<=240?code:0;
 }
 #endif
 #ifdef LILT_OPERAND_TEST

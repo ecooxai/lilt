@@ -5,6 +5,9 @@ from pathlib import Path
 
 BASE = Path('build/deps/quickjs-policy.c')
 OUT = Path('build/isolated/quickjs-flow.c')
+header_bytes=Path('build/deps/quickjs-2026-06-04/quickjs.h').read_bytes()
+if hashlib.sha256(header_bytes).hexdigest()!='2165f47772af9faee1798999a599fa9de850d1bf0259502dade1c25d4a588316':
+    raise SystemExit('Review JS_GetProperty delegation before tracing')
 src = BASE.read_bytes()
 if hashlib.sha256(src).hexdigest() != 'ae7fccb7137baa8bf0e4fe5a73f994da925533a7c210492c7a96b5f6064724a1':
     raise SystemExit('Review the interpreter version before tracing')
@@ -74,4 +77,42 @@ insert_after(20545,'''    lout=0;
 insert_before(20592,'''    flow_leave(lmark);
 #undef L_TAG
 #undef L_INPUT''')
+# Specialize the existing two property helpers ONLY for the three
+# computed read bytecodes. This leaves the ordinary slow paths and all
+# non-test objects unchanged. Each disposition is a local on this read:
+# a reentrant getter, proxy or key conversion cannot replace the label.
+def computed_read_copy():
+    code = {i:lines[i-1] for i in (*range(8210,8365),*range(9029,9103))}
+    def sub(n,old,new):
+        if code[n].count(old)!=1:raise SystemExit('Computed helper changed at '+str(n))
+        code[n]=code[n].replace(old,new)
+    def mark(n,src):
+        code[n]=re.match(r'\s*',code[n])[0]+'*label='+src+';\n'+code[n]
+    sub(8210,'JSValue JS_GetPropertyInternal(','static JSValue flow_index_chain(')
+    sub(8212,'BOOL throw_ref_error)','BOOL throw_ref_error, unsigned *label)')
+    mark(8219,'F_IDX_OTHER')
+    mark(8273,'F_IDX_ACCESS')
+    # A global assignment may use a varref rather than a direct slot.
+    # Classify the lookup receiver consistently for both storage choices.
+    mark(8282,'flow_index_data(ctx,obj)')
+    mark(8293,'flow_index_data(ctx,obj)')
+    mark(8303,'F_IDX_SLOT')
+    mark(8306,'F_IDX_TYPED')
+    mark(8315,'F_IDX_TYPED')
+    mark(8362,'flow_index_absent(ctx,obj,prop)')
+    sub(9029,'JS_GetPropertyValue(','flow_index_read(')
+    sub(9030,'JSValue prop)','JSValue prop, unsigned *label)')
+    mark(9046,'F_IDX_SLOT')
+    mark(9049,'F_IDX_SLOT')
+    sub(9098,'JS_GetProperty(ctx, this_obj, atom)',
+        'flow_index_chain(ctx, this_obj, atom, this_obj, 0, label)')
+    return ''.join(code.values())
+insert_before(9029, computed_read_copy())
+for start,call,finish,actual in (
+    (19424,19442,19451,'obj, prop'),
+    (19470,19506,19510,'sp[-2], JS_DupValue(ctx, sp[-1])')):
+    tail=' \\' if start==19424 else ''
+    insert_before(start,'                unsigned label=F_IDX_SLOT;'+tail)
+    replace(call,'JS_GetPropertyValue(ctx, '+actual+')','flow_index_read(ctx, '+actual+', &label)')
+    insert_before(finish,'                if(JS_IsUndefined(val))lout=label;'+tail)
 OUT.write_text(''.join(lines))

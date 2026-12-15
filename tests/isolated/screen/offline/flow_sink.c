@@ -28,7 +28,7 @@ static unsigned first_only(const ObserverResult *r){
     const unsigned pair=(r->issue_kind<<8)|r->issue_index;
     const unsigned word=r->reports[0],edge=word>>24,origin=(word>>16)&255;
     if(r->issue_kind!=25||(word&65535)!=pair||
-       edge<45||edge>54||!origin||origin>228)return pair;
+       edge<45||edge>54||!origin||origin>240)return pair;
     return word;
 }
 int main(int argc,char **argv){

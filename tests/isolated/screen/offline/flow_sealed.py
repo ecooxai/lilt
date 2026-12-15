@@ -59,7 +59,15 @@ def main():
     cases={r['name']:r for r in flow.inputs()}
     for name in ('local','formal','captured','named','browser interface','computed','minified catalog with regex',
                  'ordinary object','reversed aliases','live capture','closure after owner exits','double local',
-                 'missing parameter','overwritten','opaque getter','return path','not last formal'):
+                 'missing parameter','overwritten','opaque getter','return path','not last formal',
+                 'global alias','key catalog after regex','coercion with decoy','getter forwarding inner index',
+                 'proxy forwarding inner index','index as argument','index via capture','index via return',
+                 'unknown global','different case','undefined on window','object key match',
+                 'property defined on global','deleted global','inherited object',
+                 'function key match','primitive key match','prior global lookup','prior global caught',
+                 'no prototype','symbol same description','indexed undefined','inherited undefined',
+                 'array out of range','undefined array entry','absent integer property',
+                 'typed array out of range','reentrant accessor'):
         row=cases[name]
         check(name,sample(row['before']),row['expected'],row['origin'])
     check('no faults',sample('void 0;'),0,0,errors=0,first=0,family=0)
