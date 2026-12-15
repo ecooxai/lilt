@@ -1,10 +1,12 @@
 #!/usr/bin/python3
 """Instrument only a private, pinned C interpreter copy. No live inputs."""
-import hashlib, re
+import hashlib, re, sys
 from pathlib import Path
 
 BASE = Path('build/deps/quickjs-policy.c')
-OUT = Path('build/isolated/quickjs-flow.c')
+if sys.argv[1:] not in ([], ['--boot-object']):
+    raise SystemExit('Unknown diagnostic object')
+OUT = Path('build/isolated/quickjs-boot.c' if sys.argv[1:] else 'build/isolated/quickjs-flow.c')
 header_bytes=Path('build/deps/quickjs-2026-06-04/quickjs.h').read_bytes()
 if hashlib.sha256(header_bytes).hexdigest()!='2165f47772af9faee1798999a599fa9de850d1bf0259502dade1c25d4a588316':
     raise SystemExit('Review JS_GetProperty delegation before tracing')

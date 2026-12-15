@@ -374,3 +374,48 @@ interface vocabulary and a bounded alternative code through 240 only for
 the first prototype-read diagnostic. All other issue slots remain zero.
 Compare the unmarked sealed build for *each* synthetic control; no ordinary
 browser feature, public-data read or additional permission is implicit.
+
+## Bootstrap order with synthetic data
+
+Use the same serial build line as for `sealed-flow`, appending
+`-f tests/isolated/screen/offline/boot.mk` before the target and
+substituting `synthetic-order` for `sealed-flow`. Then run:
+
+```sh
+unset DISPLAY WAYLAND_DISPLAY XAUTHORITY
+/usr/bin/python3 tests/monitor.py order-check \
+  /usr/bin/python3 -B -O tests/isolated/screen/offline/boot_check.py
+/usr/bin/python3 tests/monitor.py order-browser \
+  /usr/bin/python3 -B -O tests/isolated/screen/offline/boot_compare.py
+```
+
+A build-generated SHA-256 table identifies only authored synthetic
+transcripts. The address in that test envelope is a constant, **not** a
+statement of provenance. The guest requires full, live, independently
+checked script associations and one of these digests. It has neither
+network nor viewer authority. Marked and ordinary realms must agree on
+all existing aggregate behavioral fields, including dispatch, faults,
+mutation counts and first issue. The additional five 32-bit words encode
+bounded dispatch/catalog ordinal, observation phase and script kind. No
+string, atom identity, source hash, byte offset, value, or address is sent.
+
+At a computed global-property miss, the marked interpreter privately keeps
+the already-resolved string atom. It compares that exact identity to
+own properties of the global and to the separate global lexical environment
+immediately before/after each admitted classic script evaluation, plus
+a final snapshot. Only the supported first undefined prototype read can
+be matched. At most 96 turns, 192 miss slots and 1024 compared atoms
+are accepted; out-of-budget observations fail closed. There is no second
+property-key conversion, getter, proxy trap, or source-text inference.
+Presence does not prove identity of a writer, a usable value, or a
+working API. A lexical binding is not an exported property. A value
+created and removed between snapshots can remain invisible. The interval
+after an evaluation can contain promises, parser activity and events.
+The async queue is deterministic here, not a network timing simulation.
+
+A separate private, headless Chrome run uses generated *files* under a
+nonce policy. Compare matched classic execution order and deliberate
+differences in which paths are permitted; do not call these WPT cases or
+infer that a live site's missing code contains the hypothetical provider.
+Fixtures with a single throwing consumer include an independent no-op
+so the CLI's intentional single-script error exit cannot hide the issue.

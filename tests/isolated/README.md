@@ -379,3 +379,14 @@ cases. These categories do not reveal the key, value, numeric index,
 source or receiver itself. A data miss is not an automatic instruction
 to add a browser API. A fixed interface hit only nominates a compatibility
 candidate for an independently tested normal binding.
+
+### Distinguishing a missing property from a missing source
+
+The [sealed startup-order controls](screen/offline/README.md#bootstrap-order-with-synthetic-data)
+are pin-only, offline, and compare behavior against an unmarked interpreter.
+A declaration in an unread external is **not observed**. A script rejected
+by this diagnostic's conservative path grammar need not be rejected by a
+browser: its `.js` suffix, path, and query restrictions are local choices.
+Compare separately against a private, HTTP MIME-aware loader. Do not infer
+what any unacquired script would provide, or add a platform global to fit
+a guess. Both ordinary browser permissions and the static catalog remain unchanged.

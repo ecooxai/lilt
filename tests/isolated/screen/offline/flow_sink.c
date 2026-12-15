@@ -24,6 +24,16 @@ static int complete(const ObserverResult *r){
         composed[0]&&composed[1]&&r->issue_kind<=63&&
         r->issue_index<=r->attempted&&(!!r->issue_kind==!!r->issue_index);
 }
+#ifdef LILT_BOOT_ORDER
+#include "boot_pins.h"
+extern uint32_t boot_phase_words[5];
+extern int boot_report_ok;
+static int boot_fixture(void){
+    for(guint i=0;i<G_N_ELEMENTS(boot_pins);i++)
+        if(!memcmp(active_seal.transcript_hash,boot_pins[i],32))return 1;
+    return 0;
+}
+#else
 static unsigned first_only(const ObserverResult *r){
     const unsigned pair=(r->issue_kind<<8)|r->issue_index;
     const unsigned word=r->reports[0],edge=word>>24,origin=(word>>16)&255;
@@ -31,6 +41,7 @@ static unsigned first_only(const ObserverResult *r){
        edge<45||edge>54||!origin||origin>240)return pair;
     return word;
 }
+#endif
 int main(int argc,char **argv){
     (void)argv;
     if(argc!=1||!restricted())return 9;
@@ -43,13 +54,26 @@ int main(int argc,char **argv){
     g_autofree guint8 *body=g_try_malloc(h.bytes);
     if(!body||transfer(body,h.bytes,0)||transfer(&active_seal,sizeof active_seal,0)||
        read(0,&more,1)!=0)return 3;
-    if(bound_transcript(h,body,&active_seal)){
+    if(bound_transcript(h,body,&active_seal)
+#ifdef LILT_BOOT_ORDER
+       &&boot_fixture()
+#endif
+    ){
         ObserverResult r={.magic=OBS_DONE,.status=OBS_MALFORMED};
         observe_transcript(body,&h,&r);
-        if(complete(&r)){
+        if(complete(&r)
+#ifdef LILT_BOOT_ORDER
+           &&boot_report_ok
+#endif
+        ){
             reply=r;
             memset(reply.reports,0,sizeof reply.reports);
+#ifdef LILT_BOOT_ORDER
+            reply.reports[0]=(r.issue_kind<<8)|r.issue_index;
+            memcpy(reply.reports+1,boot_phase_words,sizeof boot_phase_words);
+#else
             reply.reports[0]=first_only(&r);
+#endif
         }
     }
     g_clear_pointer(&composed[0],g_free);

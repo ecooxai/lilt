@@ -36,10 +36,19 @@ typedef struct LiltMark {
 static LiltMark flow_live[F_DEPTH];
 static size_t flow_depth;
 
+#ifdef LILT_BOOT_ORDER
+#include "boot_marks.h"
+#endif
 static unsigned flow_missing(JSContext *ctx, JSValueConst receiver, JSAtom prop){
     if(JS_VALUE_GET_TAG(receiver)!=JS_TAG_OBJECT ||
        JS_VALUE_GET_OBJ(receiver)!=JS_VALUE_GET_OBJ(ctx->global_obj))
         return F_ABSENT;
+#ifdef LILT_BOOT_ORDER
+    /* All small positive labels are now private slots. A named read
+     * must never be interpreted as an indexed identity. */
+    (void)prop;
+    return F_WINDOW;
+#else
     if(prop==JS_ATOM_NULL||__JS_AtomIsTaggedInt(prop))return F_WINDOW;
     const JSAtomStruct *a=ctx->rt->atom_array[prop];
     if(a->atom_type!=JS_ATOM_TYPE_STRING||a->is_wide_char||
@@ -48,6 +57,7 @@ static unsigned flow_missing(JSContext *ctx, JSValueConst receiver, JSAtom prop)
         if(a->len==strlen(flow_interfaces[i])&&!memcmp(a->u.str8,flow_interfaces[i],a->len))
             return (unsigned)i+1;
     return F_WINDOW;
+#endif
 }
 /* Invoked only at an already-resolved empty result on the original
  * property chain. prop is borrowed from the VM before JS_FreeAtom().
@@ -62,8 +72,12 @@ static unsigned flow_index_absent(JSContext *ctx, JSValueConst obj, JSAtom prop)
     if(!integer&&ctx->rt->atom_array[prop]->atom_type!=JS_ATOM_TYPE_STRING)
         return F_IDX_SYMBOL;
     if(owner==JS_VALUE_GET_OBJ(ctx->global_obj)){
+#ifdef LILT_BOOT_ORDER
+        return boot_miss(ctx,prop);
+#else
         unsigned name=flow_missing(ctx,obj,prop);
         return name==F_WINDOW?F_IDX_WINDOW:name;
+#endif
     }
     if(owner->class_id==JS_CLASS_ARRAY)return F_IDX_ARRAY;
     if(owner->class_id!=JS_CLASS_OBJECT)return F_IDX_OTHER;

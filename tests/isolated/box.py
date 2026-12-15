@@ -81,9 +81,10 @@ def probe(binary,cmd,digest,payload,timeout=4.5):
     source_only=binary.name=='lilt-inventory'
     lineage=binary.name=='lilt-lineage'
     operand=binary.name=='lilt-operand'
+    order=binary.name=='lilt-synthetic-order'
     flow=binary.name in ('lilt-flow','lilt-sealed-flow')
     admission=binary.name in ('lilt-admission','lilt-watch-admission')
-    bundle=binary.name in ('lilt-bundle','lilt-sealed-control') or lookups or receivers or source_only or lineage or operand or flow or admission
+    bundle=binary.name in ('lilt-bundle','lilt-sealed-control') or lookups or receivers or source_only or lineage or operand or flow or order or admission
     v2=binary.name=='lilt-page' or scan or bundle
     expected_ready=(iso.READY[0],3 if scan else 2,iso.READY[2],64) if v2 else iso.READY
     if bundle:expected_ready=(iso.READY[0],5,12*1024*1024,96)
@@ -136,7 +137,25 @@ def probe(binary,cmd,digest,payload,timeout=4.5):
             started,idx,kind,changes,videos,links,commit,nodes=answer[8:16]
             require(idx<=started<=answer[3] and kind<=63 and changes<=256 and videos<=65536 and
                     links<=65536 and commit<=27 and nodes<=256,'diagnostic bounds')
-            if bundle:
+            if order:
+                require(not any(answer[22:]) and answer[16]==(kind<<8|idx),'fixed order event')
+                if answer[1]:
+                    require(answer[1]==4 and not any(answer[2:]),'canonical synthetic refusal')
+                else:
+                    require(0<started==answer[3] and not answer[4] and
+                            answer[7]&7==7 and not commit and nodes,'complete order trial')
+                words=answer[17:22]
+                for word in words:
+                    if not word:continue
+                    turn,slot,phase,source=(word>>s&255 for s in (0,8,16,24))
+                    require(word==3<<16 or (0<turn<=started and 1<=slot<=96 and
+                            phase in (1,2) and 1<=source<=4),'bounded provider timing')
+                if words[0]:
+                    require(kind==25 and (words[0]&255)==idx and (words[0]>>16&255)==1 and
+                            all((x&255)<idx for x in words[1:3]) and
+                            (not words[3] or (words[3]&255)>=idx),'order of observations')
+                else:require(not any(words),'no match without a consumer')
+            elif bundle:
                 last=0;ended=False
                 for field in answer[16:]:
                     if not field:ended=True;continue
