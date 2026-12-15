@@ -189,6 +189,7 @@ Timestamps are exact Git commit records, not claims about first frame or exact t
 | 2026-12-15 02:24:46 | 2026-12-14 18:24:46 | 17:22:39 | 4f2752cd | 68/100 | **Measure ordered policies on one real private TLS transaction per case**. [Private TLS](diagnostics/20261215-receive/checks.json): 28/28 controlled documents and 5 receipt checks. No external resources, viewer or VM. |
 | 2026-12-15 02:30:38 | 2026-12-14 18:30:38 | 17:28:31 | c6bb05c2 | 68/100 | **Stop at a declined watch response before parsing**. [Failed single trial](diagnostics/20261215-fields-once/checks.json): the initial status line was not accepted. Zero resources, scripts or frames. No retry. |
 | 2026-12-15 02:44:30 | 2026-12-14 18:44:30 | 17:42:23 | a3532a2e | 68/100 | **Exercise real hit testing after a private HTTPS script bootstrap**. [Controlled startup](diagnostics/20261215-bootstrap/checks.json): 14/14 twice, matching split and grouped policy, 3,136 signal pixels changed after a click. Empty video surface only; no playback. |
+| 2026-12-15 03:07:30 | 2026-12-14 19:07:30 | 18:05:23 | b1170454 | 68/100 | **Bind original parser slots to a single isolated script startup**. [Private HTTPS](diagnostics/20261215-provenance/checks.json): 23/23 twice including original deferred fault attribution and 3,524 altered RGB pixels. Empty video surface only. |
 
 ## Original safe visuals
 

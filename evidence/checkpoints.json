@@ -982,5 +982,11 @@
     68,
     "Exercise real hit testing after a private HTTPS script bootstrap",
     "[Controlled startup](diagnostics/20261215-bootstrap/checks.json): 14/14 twice, matching split and grouped policy, 3,136 signal pixels changed after a click. Empty video surface only; no playback."
+  ],
+  [
+    "b117045",
+    68,
+    "Bind original parser slots to a single isolated script startup",
+    "[Private HTTPS](diagnostics/20261215-provenance/checks.json): 23/23 twice including original deferred fault attribution and 3,524 altered RGB pixels. Empty video surface only."
   ]
 ]

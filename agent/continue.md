@@ -1,4 +1,4 @@
-# Lilt handoff · 2026-12-15 02:44 UTC
+# Lilt handoff · 2026-12-15 03:06 UTC
 
 Primary checkout ~/project/lilt (symlink under ~/repos), branch
 gpt-6.3-astra/lilt. C11 only, no embedded web engine. No remote push.
@@ -8,13 +8,13 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 
 ## Verified checkpoint
 
-- **68/100** · a3532a2 [private HTTPS startup](../evidence/diagnostics/20261215-bootstrap/report.json), [monitor](../evidence/diagnostics/20261215-bootstrap/checks.json). 14/14 twice with identical reports. Two policy-equivalent positive cases each booted a video placeholder + a real 128×48 control; Lilt hit-tested the control and changed the same 3,136 indicator pixels after the click. No media source, playback, live website or preview change. See [scope](../tests/isolated/bootstrap/README.md).
+- **68/100** · b117045 [single private startup](../evidence/diagnostics/20261215-provenance/report.json), [monitor](../evidence/diagnostics/20261215-provenance/checks.json). 23/23 twice, all three script-created control responses changed 3,524 painted pixels. No media, public use, production or preview changes. The owner signature is post-fetch and a correlation tag is not a pre-dispatch permit. See [scope](../tests/isolated/provenance/README.md).
 - Older c6bb05c watch-only attempt refused the initial status line and returned no document. Do not retry or remove the durable claim. The last active 0904817 run generated no video; the absent indexed Window property has no known provider. No public acquisition, replay, JS policy changes or V8 site attempts.
-- [Earlier handoff](archive/continue-20261215-0244-bootstrap.md), [record](../evidence/index.md), [paired design non-goals](../docs/isolated-eligibility-pair.md).
+- [Earlier handoff](archive/continue-20261215-0306-provenance.md), [record](../evidence/index.md), [paired design non-goals](../docs/isolated-eligibility-pair.md).
 
 ## Next priorities
 
-1. A separate single-arm provenance profile for controlled TLS only. Keep fixed private profiles intact. Bind original enforced policy values, source ordinals, per-resource identity and actual sizes to one bounded lease before any evaluation. Independent review and separate authorization required before any public use.
+1. Make each private asset collector enforce a single pre-fetch, challenged grant and remaining budget before source delivery. Preserve actual CSP/SRI and separate parsed fields. This remains a synthetic-only test. Independent review and separate authorization required before any external work.
 2. Keep both JS backends covered by equivalent private GTK, WebGPU,
    isolation and paired acceptance. Keep CPU
    startup even with no adapter. GPU fixtures are restricted laboratory

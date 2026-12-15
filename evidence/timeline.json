@@ -1804,6 +1804,17 @@
       "pacific": "2026-12-14 18:44:30 PST",
       "elapsed_seconds": 63743,
       "elapsed": "17:42:23"
+    },
+    {
+      "commit": "b1170454baffb474352668496ace6448f348c062",
+      "score": 68,
+      "title": "Bind original parser slots to a single isolated script startup",
+      "proof": "[Private HTTPS](diagnostics/20261215-provenance/checks.json): 23/23 twice including original deferred fault attribution and 3,524 altered RGB pixels. Empty video surface only.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-15 03:07:30 UTC",
+      "pacific": "2026-12-14 19:07:30 PST",
+      "elapsed_seconds": 65123,
+      "elapsed": "18:05:23"
     }
   ],
   "visuals": [
