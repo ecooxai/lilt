@@ -976,5 +976,11 @@
     68,
     "Stop at a declined watch response before parsing",
     "[Failed single trial](diagnostics/20261215-fields-once/checks.json): the initial status line was not accepted. Zero resources, scripts or frames. No retry."
+  ],
+  [
+    "a3532a2",
+    68,
+    "Exercise real hit testing after a private HTTPS script bootstrap",
+    "[Controlled startup](diagnostics/20261215-bootstrap/checks.json): 14/14 twice, matching split and grouped policy, 3,136 signal pixels changed after a click. Empty video surface only; no playback."
   ]
 ]

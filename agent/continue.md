@@ -1,4 +1,4 @@
-# Lilt handoff · 2026-12-15 02:32 UTC
+# Lilt handoff · 2026-12-15 02:44 UTC
 
 Primary checkout ~/project/lilt (symlink under ~/repos), branch
 gpt-6.3-astra/lilt. C11 only, no embedded web engine. No remote push.
@@ -8,14 +8,13 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 
 ## Verified checkpoint
 
-- **68/100** · c6bb05c [one fixed watch document](../evidence/diagnostics/20261215-fields-once/watch-decision.json), [controls and measurements](../evidence/diagnostics/20261215-fields-once/checks.json). Failed at 02:31:44.683805 UTC. Collector refusal 6 means no accepted initial HTTP/1.1 200 status line. EOF, framing and a different status share the code; no exact status can be inferred. No document, inventory, VM, display or playback. **Do not retry or remove the claim.**
-- [Scope](../tests/isolated/fields/README.md). 32 private framed TLS cases, 28 private ordinary TLS cases, 28 peer classifications, nine matching synthetic fixed receiver checks, independent review. Post-libsoup field values retain order and boundaries; there is no claim of complete raw-wire or TLS EOF proof.
-- Previous approved active watch diagnostic was 0904817: 6/7 external candidates, first failure an absent indexed Window property, unknown meaning, zero video. The real public watch player, results and search are not verified. An older omission class was checked by name shape only; full eligibility and applicability to this observation are unknown. No further acquisition, replay or V8 public trial.
-- [Earlier handoff](archive/continue-20261215-0232-fields-once.md), [evidence timeline](../evidence/index.md), [descriptor lab](../tests/trial_reflection.md), [proposed decision gates](../docs/isolated-eligibility-pair.md).
+- **68/100** · a3532a2 [private HTTPS startup](../evidence/diagnostics/20261215-bootstrap/report.json), [monitor](../evidence/diagnostics/20261215-bootstrap/checks.json). 14/14 twice with identical reports. Two policy-equivalent positive cases each booted a video placeholder + a real 128×48 control; Lilt hit-tested the control and changed the same 3,136 indicator pixels after the click. No media source, playback, live website or preview change. See [scope](../tests/isolated/bootstrap/README.md).
+- Older c6bb05c watch-only attempt refused the initial status line and returned no document. Do not retry or remove the durable claim. The last active 0904817 run generated no video; the absent indexed Window property has no known provider. No public acquisition, replay, JS policy changes or V8 site attempts.
+- [Earlier handoff](archive/continue-20261215-0244-bootstrap.md), [record](../evidence/index.md), [paired design non-goals](../docs/isolated-eligibility-pair.md).
 
 ## Next priorities
 
-1. No live retry, V8 site work or preview change. Prefer the normal browser HTTP stack and existing disconnected parser/realm for a controlled player startup plan with complete per-field policy, resource provenance, tested sink coverage and real playback counters. Do not infer eligibility from old observations.
+1. A separate single-arm provenance profile for controlled TLS only. Keep fixed private profiles intact. Bind original enforced policy values, source ordinals, per-resource identity and actual sizes to one bounded lease before any evaluation. Independent review and separate authorization required before any public use.
 2. Keep both JS backends covered by equivalent private GTK, WebGPU,
    isolation and paired acceptance. Keep CPU
    startup even with no adapter. GPU fixtures are restricted laboratory
