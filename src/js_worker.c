@@ -88,6 +88,9 @@ static int property(JSContext *c,JSValue v,const char *key,char *out,size_t cap)
     if(ok){memcpy(out,s,n);out[n]=0;}
     JS_FreeCString(c,s);JS_FreeValue(c,x);return ok?1:-1;
 }
+#ifdef LILT_TYPED_FIXTURE
+#include "typed_html.h"
+#endif
 /* A bounded browser-owned DOM for the isolated single-frame runtime. */
 static uint32_t serial;
 static unsigned parser_script_count;
@@ -417,6 +420,9 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
     dynamic_bytes=page.offsets[page.scripts];
     if(!status)method(c,global,"fetch",fetch_get,1,0);
 #endif
+#ifdef LILT_TYPED_FIXTURE
+    if(!status)status=tt_begin(c,global);
+#endif
     if(!status)status=script_dom_begin(c,global,doc);
     serial=page.count;
     for(unsigned i=0;i<original&&!status;i++){
@@ -450,6 +456,9 @@ static int execute(JSContext *c,JSRuntime *rt,int interactive){
 #endif
 #ifdef LILT_LOCAL_WEBGPU
     lg_web_end(c);
+#endif
+#ifdef LILT_TYPED_FIXTURE
+    tt_end(c);
 #endif
     JS_FreeValue(c,script_list);
     layout_end(c);rect_end(c);viewport_end(c);xhr_end(c);mse_stop(c);shadow_end(c);ce_end(c);mo_end(c);byte_streams_end(c);blob_end(c);codecs_end(c);urls_end(c);params_end(c);permissions_end(c);input_end(c);timers_end(c);tree_finish(c);events_finish(c);

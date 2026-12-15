@@ -23,7 +23,7 @@ def setup():
     entries=[]
     for key in CASES:
         trial=generate(key)
-        entries.append('{%d,%d,"%s","%s","%s"},\n'%(len(trial.document),len(trial.assets),
-                      digest(trial.document),digest(trial.assets),digest(trial.spans)))
+        entries.append('{%d,%d,"%s","%s","%s",{%s}},\n'%(len(trial.document),len(trial.assets),
+                      digest(trial.document),digest(trial.assets),digest(trial.spans),','.join(map(str,trial.extents))))
     (OUT/'nominate_pins.h').write_text(snippet+'static const Pin pins[]={\n'+''.join(entries)+'};\n')
 if __name__=='__main__':setup()

@@ -26,7 +26,7 @@ CASES={
   'slot over':7,'node over':7,'state over':7,'state total over':7,'eighth response':7,
   'swapped':8,'wrong binding':8,'changed target':8,'redirect':8,'missing asset':8,'extra asset':8,
   'double type':9,'wrong type':9,'ambiguous charset':9,'compressed':9,'length':9,
-  'integrity':10,'bad UTF8':10,'program over':11,'stale receipt':12,
+  'integrity':10,'bad UTF8':10,'program over':7,'declared mismatch':8,'stale receipt':12,
 }
 @dataclass
 class Example:
@@ -39,6 +39,7 @@ class Example:
     nodes:int
     arm_a:int
     arm_b:int
+    extents:tuple
 
 def headers(kind,length,extra=b''):
     return b'Content-Type: '+kind+b'; charset=UTF-8\r\nContent-Length: '+str(length).encode()+b'\r\n'+extra+b'\r\n'
@@ -154,5 +155,6 @@ def generate(name):
     if name=='missing asset':records.pop()
     if name=='extra asset':records.append(records[-1])
     if not target_bytes:raise ValueError('missing designated contrast')
+    if name=='declared mismatch':widths[1]+=1
     return Example(U(len(fields),len(doc))+fields+doc,b''.join(rows),b''.join(records),tuple(rows),
-                   target,len(states),projected,total-target_bytes,total)
+                   target,len(states),projected,total-target_bytes,total,tuple(widths))

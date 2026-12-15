@@ -217,7 +217,7 @@ static JSValue parser_new(JSContext *c,JSValueConst self,int argc,JSValueConst *
 }
 static JSValue parse_detached(JSContext *c,JSValueConst self,int argc,JSValueConst *args,int mode){
     (void)self;(void)mode;
-#ifdef LILT_ISOLATED_ENTRY
+#if defined(LILT_ISOLATED_ENTRY) && !defined(LILT_TYPED_FIXTURE)
     return JS_ThrowTypeError(c,"TrustedHTML is required");
 #endif
     if(argc<2)return JS_ThrowTypeError(c,"Expected markup and MIME type");
@@ -225,7 +225,11 @@ static JSValue parse_detached(JSContext *c,JSValueConst self,int argc,JSValueCon
     if(strcasecmp(type,"text/html"))return JS_ThrowTypeError(c,"Only HTML documents are available");
     JSValue d=make_doc(c,JS_UNDEFINED,0,NULL,1);if(JS_IsException(d))return JS_EXCEPTION;
     JSValue body=JS_GetPropertyStr(c,d,"body");
+#ifdef LILT_TYPED_FIXTURE
+    JSValue result=fragment_html(c,body,1,args,2);
+#else
     JSValue result=fragment_html(c,body,1,args,1);
+#endif
     JS_FreeValue(c,body);
     if(JS_IsException(result)){JS_FreeValue(c,d);return JS_EXCEPTION;}
     JS_FreeValue(c,result);return d;

@@ -149,6 +149,9 @@ static int swap_children(JSContext *c,int p,int *plus,int adds,int pack){
 }
 static int text_change(JSContext *c,int id,const char *s){
     JNode *node=page.nodes+id;
+#ifdef LILT_TYPED_FIXTURE
+    if(!strcmp(node->name,"script")){JS_ThrowTypeError(c,"No dynamic script text");return -1;}
+#endif
     if(is_data_node(id)){
         if(mo_queue(c,id,MO_DATA,NULL,NULL,node->text,NULL,0,NULL,0,-1,-1))return -1;
         memcpy(node->text,s,strlen(s)+1);

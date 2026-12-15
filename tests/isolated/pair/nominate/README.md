@@ -27,7 +27,8 @@ this test nor its hash allowlist can authorize, ingest or run site scripts.
    a name that ends differently is not by itself permission.
 4. The real C projection runs with every external script withheld. Header,
    map, policy, nomination or projection failure here means the supervisor
-   sends no response packet. Only a checked full summary from the same
+   sends no response packet. The compiled example also provides synthetic
+   declared response lengths; both packed sizes must fit before intake. Only a checked full summary from the same
    confined process opens a second write on that private pipe. This does
    not model socket access. No observer acquires a network capability.
 5. The guest requires the predeclared synthetic response sequence by ordinal,
@@ -35,6 +36,7 @@ this test nor its hash allowlist can authorize, ingest or run site scripts.
    strongest available SRI. It constructs A with zero code bytes for the
    candidate, then B with the checked candidate. A and B here are size
    measurements in **one process**, not independent dispatched realms.
+   The exact declared length of every slot is checked again at intake.
    Projection checks retain the original source attribute and DOM parent,
    validate each program geometry and compare normalized commitments
    internally. No code in either plan dispatches.

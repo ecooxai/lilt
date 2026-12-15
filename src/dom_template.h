@@ -246,14 +246,30 @@ static JSValue fragment_html(JSContext *c,JSValueConst self,int argc,JSValueCons
         JSValue out=rc?JS_ThrowRangeError(c,"HTML serialization budget"):JS_NewStringLen(c,w->data,w->len);
         js_free(c,w);return out;
     }
-#ifdef LILT_ISOLATED_ENTRY
+#if defined(LILT_ISOLATED_ENTRY) && !defined(LILT_TYPED_FIXTURE)
     /* No TrustedHTML policy factory or trusted values in a one-shot realm. */
     return JS_ThrowTypeError(c,"TrustedHTML is required");
 #endif
     if(!argc)return JS_ThrowTypeError(c,"Missing markup");
     int clear=JS_IsNull(argv[0]);size_t len=0;
+#ifdef LILT_TYPED_FIXTURE
+    if(mark_set_has(page.nodes[id].name,"script style object embed iframe"))
+        return JS_ThrowTypeError(c,"Only inert destinations");
+    const char *sink=op==2?"DOMParser parseFromString":
+                     shadow_is_root(id)?"ShadowRoot innerHTML":"Element innerHTML";
+    JSValue approved=tt_markup(c,argv[0],sink,clear&&op!=2);
+    if(JS_IsException(approved))return JS_EXCEPTION;
+    const char *text=JS_ToCStringLen(c,&len,approved);
+    JS_FreeValue(c,approved);clear=0;
+    if(!text)return JS_EXCEPTION;
+    if(!tt_inert(text,len)){
+        JS_FreeCString(c,text);
+        return JS_ThrowTypeError(c,"Only inert fragments");
+    }
+#else
     const char *text=clear?"":JS_ToCStringLen(c,&len,argv[0]);
     if(!text)return JS_EXCEPTION;
+#endif
     int begin=ce_queued,rc=-1;
     if(len>FRAGMENT_BYTES||memchr(text,0,len))JS_ThrowRangeError(c,"Fragment source exceeds budget");
     else{

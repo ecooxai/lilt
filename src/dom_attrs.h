@@ -51,6 +51,11 @@ static int decl_refresh(JSContext *,unsigned,const char *);
 static JSValue decl_text(JSContext *,int,const char *);
 static int write_attr_from(JSContext *c,unsigned i,DomAttr *a,const char *ns,const char *name,
                            const char *value,AttrHandle *replacement){
+#ifdef LILT_TYPED_FIXTURE
+    if(value&&!strcmp(page.nodes[i].name,"script")&&!strcasecmp(name,"src")){
+        JS_ThrowTypeError(c,"No dynamic script URL");return -1;
+    }
+#endif
 #ifdef LILT_ISOLATED_ENTRY
     if(value&&(!strncasecmp(name,"on",2)||!strcasecmp(name,"srcdoc"))){
         JS_ThrowTypeError(c,"String handler is not supported");return -1;

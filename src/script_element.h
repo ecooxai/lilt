@@ -138,6 +138,9 @@ static JSValue script_property(JSContext *c,JSValueConst self,int argc,JSValueCo
         return JS_NewString(c,script_enum(key,value?value:""));
     }
     if(!argc)return JS_ThrowTypeError(c,"Missing script attribute");
+#ifdef LILT_TYPED_FIXTURE
+    if(key==0||key==7)return JS_ThrowTypeError(c,"No dynamic script authority");
+#endif
     if(key==7){
         JSValue as_text=JS_ToString(c,argv[0]);if(JS_IsException(as_text))return JS_EXCEPTION;
         return JS_SetPropertyStr(c,self,"textContent",as_text)<0?JS_EXCEPTION:JS_UNDEFINED;

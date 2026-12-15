@@ -7,6 +7,7 @@
 #undef main
 #include "src/dom.c"
 #include "src/url_core.h"
+#include "src/program_plan.h"
 ObserverResult *trial_metrics;
 #include "src/scripts.c"
 #include "src/classic_policy.h"
@@ -22,7 +23,7 @@ enum { OK, CLOCK, DOCUMENT, TREE, SPANS, POLICY, NO_TARGET, CAPACITY, MAPPING, F
 enum { ROLE_INLINE, ROLE_STATE, ROLE_COMMON, ROLE_OMITTED };
 enum { BEFORE, ARM_A, ARM_B };
 _Static_assert(PROGRAM==(4<<20)&&WIRE_NODES==256&&SCRIPT_LIMIT==96,"Review current projection limits");
-typedef struct { unsigned head_len,tail_len;const char *document,*assets,*spans; } Pin;
+typedef struct { unsigned head_len,tail_len;const char *document,*assets,*spans;unsigned sizes[LIMIT]; } Pin;
 typedef struct { uint32_t slot,open,start,stop,parent,phase,role; } Span;
 _Static_assert(sizeof(Span)==28,"span format");
 typedef struct {Span span;Node *node;uint32_t order;char url[512];} Meta;
@@ -34,6 +35,7 @@ typedef struct {const unsigned char *p;size_t size;} Reader;
 static Document *doc;
 static Meta items[SCRIPT_LIMIT];
 static Summary result;
+static LiltProgramPlan budget;
 static uint64_t due;
 #include "nominate_pins.h"
 
@@ -97,6 +99,7 @@ static int project(unsigned arm,unsigned char digest[32]){
     }
     unsigned extent=page->offsets[page->scripts];
     if(arm==BEFORE)return code==result.inline_count&&extent+2*(result.ordinary+1)<=PROGRAM;
+    if(extent!=budget.extent[arm==ARM_B])return 0;
     if(arm==ARM_A){result.code_a=code;result.extent_a=extent;}
     else{result.code_b=code;result.extent_b=extent;}
     gsize size=32;
@@ -208,6 +211,15 @@ static unsigned walk(const Markup *map,const char *html,const char *policy,const
     if(index!=doc->nodes->len)return TREE;
     if(!result.ordinary||result.omitted!=1)return NO_TARGET;
     if(strcmp(g_checksum_get_string(oracle),pin->spans))return SPANS;
+    /* The fixed case supplies lengths, not code or a fetched capability.
+     * Do not open the second pipe phase if either plan cannot fit. */
+    unsigned record=0;
+    for(unsigned i=0;i<result.visible;i++){
+        const Span *q=&items[i].span;
+        size_t n=q->role>=ROLE_COMMON?pin->sizes[record++]:q->stop-q->start;
+        if(!plan_script(&budget,n,q->role==ROLE_STATE,q->role==ROLE_OMITTED))return CAPACITY;
+    }
+    if(record!=result.ordinary+1||budget.state_bytes!=state_bytes)return CAPACITY;
     doc->viewport_w=800;doc->viewport_h=600;
     return project(BEFORE,NULL)?OK:CAPACITY;
 }
@@ -236,7 +248,7 @@ static unsigned receive_records(const unsigned char *data,const Pin *pin){
         Meta *m=items+i;
         if(m->span.role<ROLE_COMMON)continue;
         uint32_t w[6];
-        if(!read_words(&r,w,6)||w[0]!=i+1||w[1]!=m->span.phase||w[2]!=200)return MAPPING;
+        if(!read_words(&r,w,6)||w[0]!=i+1||w[1]!=m->span.phase||w[2]!=200||w[5]!=budget.length[i])return MAPPING;
         g_autofree char *url=read_text(&r,w[3],511);
         if(!url||strcmp(url,m->url))return MAPPING;
         g_autofree char *raw=read_text(&r,w[4],4096);
