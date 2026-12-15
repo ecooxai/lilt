@@ -16,9 +16,16 @@ static int message(Envelope *e,unsigned char *buf,SoupMessageHeaders *res,size_t
                 !g_ascii_strcasecmp(key,"Refresh")||!g_ascii_strcasecmp(key,"Trailer")||
                 !g_ascii_strcasecmp(key,"Location"))return 0;
     }
-    if(!exact_type(ct)||!frame_type(e->http,cl,te,declared)||
+#ifdef LILT_PRIVATE_BOOT_ASSET
+    if(!ct||strcmp(ct,"text/javascript; charset=utf-8")||
+       soup_message_headers_get_one(res,"Content-Security-Policy"))return 0;
+#else
+    if(!exact_type(ct))return 0;
+#endif
+    if(!frame_type(e->http,cl,te,declared)||
        !header_copy(e,buf,ct,&e->ct,128)||
        (cl&&!header_copy(e,buf,cl,&e->cl,7))||(te&&!header_copy(e,buf,te,&e->te,7)))return 0;
+#ifndef LILT_PRIVATE_BOOT_ASSET
     Response r={0};enforced_fields(&r,res);
     g_auto(GStrv) fields=response_policy_fields(&r);
     g_free(r.csp);
@@ -26,5 +33,6 @@ static int message(Envelope *e,unsigned char *buf,SoupMessageHeaders *res,size_t
     e->count=r.csp_count;
     for(unsigned i=0;i<e->count;i++)
         if(!header_copy(e,buf,fields[i],e->length+i,FIELD_BYTES))return 0;
+#endif
     return e->total+DIGEST<CAP&&*declared<=CAP-e->total-DIGEST;
 }

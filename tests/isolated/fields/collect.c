@@ -1,6 +1,6 @@
-/* One private TLS document. No host/path input, retry, redirect, auth or
- * follow-on requests. The disconnected inventory never requests anything.
- * Only the browser's ordinary response value collector survives section GC. */
+/* A private TLS document, or a separately built private fixed asset.
+ * No host/path input, retry, redirect, auth or follow-on requests.
+ * Neither process can parse a document or start a script. */
 #define _GNU_SOURCE
 #include "src/net.c"
 #include "src/worker_runtime.h"
@@ -39,6 +39,11 @@ static void on_start(SoupMessage *m,gpointer data){
        soup_message_headers_get_one(h,"Proxy-Authorization")||soup_message_headers_get_one(h,"Range")||
        soup_message_headers_get_one(h,"Referer"))g_cancellable_cancel(gate->cancel);
 }
+#ifdef LILT_PRIVATE_BOOT_ASSET
+#define ACCEPT_MIME "text/javascript"
+#else
+#define ACCEPT_MIME "text/html"
+#endif
 #include "extract.h"
 static int read_doc(Envelope *e,const char *url,const char *certificate){
     g_autoptr(GTlsDatabase) trust=g_tls_file_database_new(certificate,NULL);
@@ -58,7 +63,7 @@ static int read_doc(Envelope *e,const char *url,const char *certificate){
     g_signal_connect(m,"network-event",G_CALLBACK(verify_peer),&gate);
     g_signal_connect(m,"starting",G_CALLBACK(on_start),&gate);
     SoupMessageHeaders *h=soup_message_get_request_headers(m);
-    soup_message_headers_replace(h,"Accept","text/html");
+    soup_message_headers_replace(h,"Accept",ACCEPT_MIME);
     soup_message_headers_replace(h,"Accept-Encoding","identity");
     if(!current_lease(&e->lease))return 4;
     g_autoptr(GInputStream) in=soup_session_send(s,m,cancel,NULL);
@@ -105,7 +110,13 @@ int main(int argc,char **argv){
     alarm(12);
     if(!*argv[1]||strlen(argv[1])>5||strspn(argv[1],"0123456789")!=strlen(argv[1]))return 2;
     Envelope e={.id=RESPONSE,.total=sizeof e,.port=(uint32_t)atoi(argv[1])};
+#ifdef LILT_PRIVATE_BOOT_ASSET
+    if(e.port<1024||e.port>65535)return 2;
+    e.id=0x4c464131;
+    g_autofree char *target=g_strdup_printf("https://127.0.0.1:%u/controller.js",e.port);
+#else
     g_autofree char *target=document_address(e.port);
+#endif
     unsigned char tail;
     if(!target||transfer(&e.lease,sizeof e.lease,0)||read(0,&tail,1)!=0||!current_lease(&e.lease))return 2;
     return read_doc(&e,target,argv[2]);

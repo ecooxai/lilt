@@ -3,8 +3,12 @@
 #if defined(LILT_TEST_NETWORK)
 #error Disposable observer has no network
 #endif
-#ifdef LILT_PINNED_SESSION
-#if !defined(LILT_ISOLATED_ENTRY) || !defined(LILT_BUNDLE_FRAME) || defined(LILT_V8_OBSERVER)
+#if defined(LILT_PINNED_SESSION) || defined(LILT_BOOTSTRAP_SESSION)
+#if defined(LILT_BOOTSTRAP_SESSION)
+#if defined(LILT_PINNED_SESSION) || !defined(LILT_TYPED_FIXTURE) || !defined(LILT_ENTRY_FRAME) || !defined(LILT_ISOLATED_ENTRY) || defined(LILT_V8_OBSERVER) || defined(LILT_BUNDLE_FRAME)
+#error bounded private typed startup only
+#endif
+#elif !defined(LILT_ISOLATED_ENTRY) || !defined(LILT_BUNDLE_FRAME) || defined(LILT_V8_OBSERVER)
 #error the offline session has a single checked fixture and runtime
 #endif
 #include "src/worker_runtime.h"
@@ -17,7 +21,7 @@ extern int session_transfer(void *,size_t,int);
 #define main unused_interactive_entry
 #include "src/js_worker.c"
 #undef main
-#ifdef LILT_PINNED_SESSION
+#if defined(LILT_PINNED_SESSION) || defined(LILT_BOOTSTRAP_SESSION)
 #undef transfer
 #endif
 #include "observe.h"
@@ -56,7 +60,7 @@ int run_realm(const ScriptPage *input,const ProgramInfo *info,const char *const 
     JSContext *c=JS_NewContext(rt);if(!c)return 0;
     if(clock_gettime(CLOCK_MONOTONIC,&start))return 0;
     JS_SetInterruptHandler(rt,interrupt,NULL);
-#ifdef LILT_PINNED_SESSION
+#if defined(LILT_PINNED_SESSION) || defined(LILT_BOOTSTRAP_SESSION)
     (void)transfer; /* the outer process, not this translation unit, owns the pipes */
     int status=execute(c,rt,1);
 #else
@@ -64,7 +68,7 @@ int run_realm(const ScriptPage *input,const ProgramInfo *info,const char *const 
 #endif
     JS_FreeContext(c);JS_FreeRuntime(rt);
     free(source_bytes);free(program_info);source_bytes=NULL;program_info=NULL;
-#ifdef LILT_PINNED_SESSION
+#if defined(LILT_PINNED_SESSION) || defined(LILT_BOOTSTRAP_SESSION)
     if(status)return 0;
     *returned=NULL; /* already delivered and validated in session_transfer */
 #else
