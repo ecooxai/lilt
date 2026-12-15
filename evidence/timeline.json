@@ -1650,6 +1650,17 @@
       "pacific": "2026-12-14 16:18:36 PST",
       "elapsed_seconds": 54989,
       "elapsed": "15:16:29"
+    },
+    {
+      "commit": "090481753bfcaaadfe5029acfd205b7f8321c5ec",
+      "score": 68,
+      "title": "Classify indexed prototype receivers without a second lookup",
+      "proof": "[76 private and 56 sealed controls](diagnostics/20261215-index/checks.json) · [one disconnected watch diagnostic](diagnostics/20261215-index/attempt.json): local read, missing global via index. No playback claim.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-15 00:30:14 UTC",
+      "pacific": "2026-12-14 16:30:14 PST",
+      "elapsed_seconds": 55687,
+      "elapsed": "15:28:07"
     }
   ],
   "visuals": [

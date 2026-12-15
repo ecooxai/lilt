@@ -1,0 +1,623 @@
+{
+  "start": "2026-12-15T00:29:29.322068+00:00",
+  "end": "2026-12-15T00:29:41.117877+00:00",
+  "chrome": "Chrome/156.0.8078.47",
+  "scope": "Independently generated local controls only. No public scripts, V8 retry or new privileges. The observer is not a shipping browser. Output is a bounded category, not proof of the logical dependency.",
+  "pins": {
+    "lilt-bundle": "94ecd719ec3a4aa20f71fb8a5694d8672e6792de966736f82d1be09c6ce41164",
+    "lilt-scan": "3f67704459b0485c82ca0d73e8544b319acb1e24e49c94ed485e71cac1d7477b",
+    "loader": "46a11112d9eb6edf26dbf74b337ecc1d92c98cec29faa4aa8026e4842d858d01",
+    "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915",
+    "lilt-flow": "68512f70095fad92ac49c28e50b6d98283598848dd948c654142b264557918b1"
+  },
+  "cases": {
+    "local": {
+      "sha256": "2b93b84c98bbbfe2fb0958b25a7e1a77e5d5237775020fb5b20c77807e4b3111",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "other missing window property"
+    },
+    "formal": {
+      "sha256": "fdb3ded00faf03a1087dded00b9aed8441f70921419cbb3e7d22bcc0eda7a2a1",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "argument read",
+      "origin": "other missing window property"
+    },
+    "captured": {
+      "sha256": "30b3b9530077b54736ef4e02b51e0b7d00039a1b9cce1f126a7a21e74aaded9d",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "captured binding",
+      "origin": "other missing window property"
+    },
+    "global": {
+      "sha256": "c2bfac6786e1677be1c2729079570ec2253c0c5872347cf5442ab511159c762f",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "global binding",
+      "origin": "global identifier"
+    },
+    "named": {
+      "sha256": "d102b67751724e19466ef810d1988ced5aa296fd13f1a9f313084bf6b468f2ec",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "named member",
+      "origin": "absent object member"
+    },
+    "computed": {
+      "sha256": "9a6135095734c2480317ff9eabb29306f2a6b595ad87d142a74f293b839608d4",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "indexed member",
+      "origin": "absent member via index"
+    },
+    "return": {
+      "sha256": "aad5124e5c1e595994a68462089b79964fa400b79f1977728035a5330e9e1395",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "call result",
+      "origin": "literal undefined"
+    },
+    "literal": {
+      "sha256": "8d29cc3bb03bdb19322a8c82b370f0515543f8dde3cc329f3b92714e8fb9013a",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "literal undefined",
+      "origin": "literal undefined"
+    },
+    "method receiver": {
+      "sha256": "89c71dcb008d900c74cf942db6edefb64100cac82e7d3d5a5e1e69224517daea",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "named member",
+      "origin": "absent object member"
+    },
+    "member getter": {
+      "sha256": "5babe759da088665db9dd6e812e55a69db6d5963a4621c96987a03dc4cffd303",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "named member",
+      "origin": "slow path/accessor returned undefined"
+    },
+    "nested getter": {
+      "sha256": "4d5940ed56e7c7ae76c24dbe224477ce8bd715dae25d63e2edc288541699eb36",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "named member",
+      "origin": "other missing window property"
+    },
+    "many arguments": {
+      "sha256": "3968216d3ad13624113576e7ea308040595f089597ed97f02081c7dbf6cc4116",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "argument read",
+      "origin": "other missing window property"
+    },
+    "unicode before": {
+      "sha256": "b01fb6da4d6e536078e487b21d3636e3fb02726ddd9c7efaa7885b0d6eefc1d1",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "other missing window property"
+    },
+    "regex before": {
+      "sha256": "30dfff8cdf45d088f937a86c43b6b92362e2dc5e87638352b2a3027decd039b7",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "other missing window property"
+    },
+    "template expression": {
+      "sha256": "0d025cbbfa3ebaad98c91e93e7884dbc509c6b6526742bf262ff6e9c66716e5f",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "other missing window property"
+    },
+    "minified catalog": {
+      "sha256": "d98850d22d0e4029a27de821b7e34666aba74ca579c309e1e6b4e39e9e04aada",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "other missing window property"
+    },
+    "minified catalog with regex": {
+      "sha256": "dbf5842965f3a08baa08b4b99acab4dd92b6ef7bd47be0ea09111d51af559163",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "other missing window property"
+    },
+    "minified argument": {
+      "sha256": "52b4b04931e180334a874da6e02315423aeaaee40b6480d215bb824fe20e06fa",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "argument read",
+      "origin": "other missing window property"
+    },
+    "same-line second read": {
+      "sha256": "5f044a5e49bd464433c1448e2ea3113b791c8d8fdfaff68f230af80fa0e3ad5f",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "other missing window property"
+    },
+    "setter called before use": {
+      "sha256": "07fadd8ec4d7692a3677825054b8c3f5e6d7ec36204a8e695e7ea8c85399d71f",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "named member",
+      "origin": "slow path/accessor returned undefined"
+    },
+    "caught then different read": {
+      "sha256": "9bc0e86a672415f369c64fd6ccf0b2bef6075fa0ab285d57f2310ff7eb2e08ca",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "other missing window property"
+    },
+    "caught only": {
+      "sha256": "3154cd9a86c4618b95416f811b274f22824769fe7deee17944e7601898fc05a2",
+      "chrome": "Rendered",
+      "lilt": "Rendered",
+      "outcome_class_matches": true,
+      "operand": "unclassified",
+      "origin": "no origin"
+    },
+    "caught then unrelated": {
+      "sha256": "d9749763da304e9adfd4bb91fca0a4a0020ea6118407cb088ae32a8ec459dc32",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "unclassified",
+      "origin": "no origin"
+    },
+    "propagated string": {
+      "sha256": "660602e8f43c7b03ae98a6faff3f87c0d7f2c1fb23f7ff80a02a856f90102241",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "unclassified",
+      "origin": "no origin"
+    },
+    "valid prototype": {
+      "sha256": "7094bfd83d9ca648aff661355269c8115d0173c2d743e1f25903cc7af1573b2a",
+      "chrome": "Rendered",
+      "lilt": "Rendered",
+      "outcome_class_matches": true,
+      "operand": "unclassified",
+      "origin": "no origin"
+    },
+    "browser interface": {
+      "sha256": "4a0fd4fd72b92ae27e6b1d47ba979a568759b55648e9b25816999006467762dd",
+      "chrome": "Rendered",
+      "lilt": "TypeError family",
+      "outcome_class_matches": false,
+      "operand": "local read",
+      "origin": "HTMLAreaElement"
+    },
+    "provider deferred": {
+      "sha256": "9ce910d7b6684f04b8cb273c9fcdc6f380dbbbf68f7abd54ba927a56232f5190",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "other missing window property"
+    },
+    "provider synchronous": {
+      "sha256": "519abfea59612184ffdeafc36dc07599348311670085060a33c6422aac637f70",
+      "chrome": "Rendered",
+      "lilt": "Rendered",
+      "outcome_class_matches": true,
+      "operand": "unclassified",
+      "origin": "no origin"
+    },
+    "direct": {
+      "sha256": "048b384dfc6b6f9f57860bb65872ac3e78b155c5494032b7aac4c4fbd05cffb8",
+      "chrome": "Rendered",
+      "lilt": "TypeError family",
+      "outcome_class_matches": false,
+      "operand": "named member",
+      "origin": "HTMLAreaElement"
+    },
+    "double local": {
+      "sha256": "91ceaeabb205affc69bf6030efd00acc665ff44698d810df694b1337447137b2",
+      "chrome": "Rendered",
+      "lilt": "TypeError family",
+      "outcome_class_matches": false,
+      "operand": "local read",
+      "origin": "HTMLAreaElement"
+    },
+    "last formal": {
+      "sha256": "f99f21a161529bf5b8e25f75be1ddb2e0ebcace007e434ef0be4b4af52e37d8a",
+      "chrome": "Rendered",
+      "lilt": "TypeError family",
+      "outcome_class_matches": false,
+      "operand": "argument read",
+      "origin": "HTMLAreaElement"
+    },
+    "live capture": {
+      "sha256": "505f7843ad9e509d7e34d0be557f29c6a2e7d154181a3222f1b29ab8a97d917c",
+      "chrome": "Rendered",
+      "lilt": "TypeError family",
+      "outcome_class_matches": false,
+      "operand": "captured binding",
+      "origin": "HTMLAreaElement"
+    },
+    "return path": {
+      "sha256": "8299d98e6237c5913d91d66e78aad37c8849f98945392bb63ddb7847a58a2021",
+      "chrome": "Rendered",
+      "lilt": "TypeError family",
+      "outcome_class_matches": false,
+      "operand": "call result",
+      "origin": "HTMLAreaElement"
+    },
+    "alias after regex": {
+      "sha256": "cc50a24673f87f1903e071fd4577f4c29d91f8e21e00a19350e3a73068781077",
+      "chrome": "Rendered",
+      "lilt": "TypeError family",
+      "outcome_class_matches": false,
+      "operand": "local read",
+      "origin": "HTMLAreaElement"
+    },
+    "computed interface": {
+      "sha256": "c0a93937b9ea2027476ad08ee9cd259427d6937392d2b086b9d1b2017eb6a7df",
+      "chrome": "Rendered",
+      "lilt": "TypeError family",
+      "outcome_class_matches": false,
+      "operand": "indexed member",
+      "origin": "HTMLAreaElement"
+    },
+    "opaque getter": {
+      "sha256": "6778f27b2109cd4e08ba859633168d82092eb70704dbea2d6d419931d8ef36cd",
+      "chrome": "Rendered",
+      "lilt": "TypeError family",
+      "outcome_class_matches": false,
+      "operand": "named member",
+      "origin": "slow path/accessor returned undefined"
+    },
+    "closure after owner exits": {
+      "sha256": "ec5d1693dbe1a4b455c9188abc9af33c239e5f8cadc4a98d7fbc71e6ec1e79e2",
+      "chrome": "Rendered",
+      "lilt": "TypeError family",
+      "outcome_class_matches": false,
+      "operand": "captured binding",
+      "origin": "non-live reference"
+    },
+    "not last formal": {
+      "sha256": "391991076c6ee415b42610225400eda7ef41dc3259dbd8fb29a7a3ae9d05c3a4",
+      "chrome": "Rendered",
+      "lilt": "TypeError family",
+      "outcome_class_matches": false,
+      "operand": "argument read",
+      "origin": "untracked"
+    },
+    "reversed aliases": {
+      "sha256": "4a05465614af8c4a0d728bf6c4da7f5ffd957504e0eeadd45730bbc0cce0053d",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "other missing window property"
+    },
+    "ordinary object": {
+      "sha256": "72ec580feb7f372a7e91cc865fb5756c9b54dd9b57ec5350229f677f7a9f5296",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "named member",
+      "origin": "absent object member"
+    },
+    "property present": {
+      "sha256": "91f7d6d4907e8b49af8eaad47de4b5a6c69c172ec80d22ba76e3a318191a08aa",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "named member",
+      "origin": "undefined data property"
+    },
+    "overwritten": {
+      "sha256": "2683364fd349f8c0a110dd9e9b1ca48eaffe498e9d977db07e9b2d60699b495c",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local assignment result",
+      "origin": "other missing window property"
+    },
+    "overwritten literal": {
+      "sha256": "920f05a32f9a8b558fcd2e0f2d1d634a23deee669123ed9b81c888699d6566f0",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local assignment result",
+      "origin": "literal undefined"
+    },
+    "missing parameter": {
+      "sha256": "f291e8d2bab12b468eb917900d0a786aa512f7bbf1c453b4a1bed00fe61f04df",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "argument read",
+      "origin": "not supplied"
+    },
+    "closure overwrite": {
+      "sha256": "c62aa3d1072b758ff7ada7b7b9cd66a2e1402b5213e60738b532b062faaa9182",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "other missing window property"
+    },
+    "catch unrelated": {
+      "sha256": "6c8e4d5c42918cf95afb06901e0df3d7f5c5b7fbb71649831f32ab7f6881b109",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "named member",
+      "origin": "absent object member"
+    },
+    "no behavior change": {
+      "sha256": "4dea54b21487fb7a06d3ff87a33ea454d13fa13c7f3f200f6e96e0bb1e47b329",
+      "chrome": "Rendered",
+      "lilt": "Rendered",
+      "outcome_class_matches": true,
+      "operand": "unclassified",
+      "origin": "no origin"
+    },
+    "global alias": {
+      "sha256": "4f75b307585a0e35d36a494bae243a15022a20b95ecf926a976a00f9fd8a4559",
+      "chrome": "Rendered",
+      "lilt": "TypeError family",
+      "outcome_class_matches": false,
+      "operand": "local read",
+      "origin": "HTMLAreaElement"
+    },
+    "key catalog after regex": {
+      "sha256": "e0e5a47aa3d35a733910ec4ae581e191e6a4e86be7c3bbae6344e4697939bd10",
+      "chrome": "Rendered",
+      "lilt": "TypeError family",
+      "outcome_class_matches": false,
+      "operand": "local read",
+      "origin": "HTMLAreaElement"
+    },
+    "coercion with decoy": {
+      "sha256": "c6f85122ad5a02b1e092bd49744428acbf2955287a53764fc5dfc342a342e8af",
+      "chrome": "Rendered",
+      "lilt": "TypeError family",
+      "outcome_class_matches": false,
+      "operand": "local read",
+      "origin": "HTMLAreaElement"
+    },
+    "getter forwarding inner index": {
+      "sha256": "b145ac1bff80689df77101b66ae49369ede36de435150f11e6ee6713cd75a7cf",
+      "chrome": "Rendered",
+      "lilt": "TypeError family",
+      "outcome_class_matches": false,
+      "operand": "local read",
+      "origin": "indexed accessor"
+    },
+    "proxy forwarding inner index": {
+      "sha256": "2df550ee0e87f2605445cfb722e66cefcf15710e22c16a5cacd2f9b4be5338ac",
+      "chrome": "Rendered",
+      "lilt": "TypeError family",
+      "outcome_class_matches": false,
+      "operand": "local read",
+      "origin": "other or exotic indexed read"
+    },
+    "inherited object": {
+      "sha256": "c7830942f3ed73a0b206a6416eb35ce9466495e698bb561540f38554bae66b63",
+      "chrome": "Rendered",
+      "lilt": "TypeError family",
+      "outcome_class_matches": false,
+      "operand": "local read",
+      "origin": "absent member via index"
+    },
+    "index as argument": {
+      "sha256": "c40640e7857a2eb1f6ae3b110cce1ba8faf47dec25bb2f132773e7d8533b426e",
+      "chrome": "Rendered",
+      "lilt": "TypeError family",
+      "outcome_class_matches": false,
+      "operand": "argument read",
+      "origin": "HTMLAreaElement"
+    },
+    "index via capture": {
+      "sha256": "31132777e9066cb2f5a4fa76b29f0b0a3c8b65963a6e201a27aa12ae55843b07",
+      "chrome": "Rendered",
+      "lilt": "TypeError family",
+      "outcome_class_matches": false,
+      "operand": "captured binding",
+      "origin": "HTMLAreaElement"
+    },
+    "index via return": {
+      "sha256": "46b4bb542697e3bd0ff32bc1aa978e926838c3d1d458cf363da8bea787d8eea1",
+      "chrome": "Rendered",
+      "lilt": "TypeError family",
+      "outcome_class_matches": false,
+      "operand": "call result",
+      "origin": "HTMLAreaElement"
+    },
+    "unknown global": {
+      "sha256": "de50fb22988dce3860a20bef5a86fc3d9548da7f0babc2532448202f00ce3f7c",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "missing global via index"
+    },
+    "different case": {
+      "sha256": "a9a6af033cf63486cd6a8ac076f406fe9d9269b77f1479600a03cbbbcc844e1e",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "missing global via index"
+    },
+    "undefined on window": {
+      "sha256": "e7330c877c8966d8b71dc8e234908004412bb8acb49e27e5a6b48d3deb5c9f35",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "global undefined data via index"
+    },
+    "property defined on global": {
+      "sha256": "e1497ec0c6e2221eca92ca042cfe3538c89b60c2281fa0cdafbc387850849858",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "global undefined data via index"
+    },
+    "deleted global": {
+      "sha256": "237bf35c30b04dc3a7eac1fd7f8682b0a61726a682296d6be510b259c4b787af",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "missing global via index"
+    },
+    "object key match": {
+      "sha256": "845cc5a14f00cfc53cf0110b1f3aaba1d30f77d06fa8a32eae3ccf406593c8f0",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "absent member via index"
+    },
+    "function key match": {
+      "sha256": "62a3fc3230016d0fd2f837ced996fa47d4f97d7e7d53ea5745c8619b01cfd2cd",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "other or exotic indexed read"
+    },
+    "primitive key match": {
+      "sha256": "60290de165bfe6912c401ea31234fd53c53518b0630604610bd9bfea26b06fde",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "missing property on primitive"
+    },
+    "prior global lookup": {
+      "sha256": "5d8e7c9d46319b056790463fadc5764c0270e178276d9db1e4cfd9304b33fb27",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "absent member via index"
+    },
+    "prior global caught": {
+      "sha256": "218edbc1a4ac61a28d22d0d8a68e12b61f7f8df863358707e7957ebb3e2e24e9",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "absent member via index"
+    },
+    "no prototype": {
+      "sha256": "4082e2b7faaba8e663bf6996fa89cc115e9645096983cf8b56dd7093abfc47cb",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "absent member via index"
+    },
+    "symbol same description": {
+      "sha256": "121a31a4edc728095b5282c75ee40ebf72e184a9f77e12b1a730395e9b318726",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "absent symbol property"
+    },
+    "indexed undefined": {
+      "sha256": "e1a668d1376499b8693a09dd7153d6d2d83896778e9c1dac5e304767dbb655c1",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "undefined indexed data"
+    },
+    "inherited undefined": {
+      "sha256": "5c8d4da752a3759529bbbb340c5a85a3fb14da714ba4a5170ed8f755acb18466",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "undefined indexed data"
+    },
+    "array out of range": {
+      "sha256": "ccdf609adfea4fe4c0f9df98f262b2d3e6caa98cdcac8e1ea80da2b142323804",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "absent array entry or member"
+    },
+    "undefined array entry": {
+      "sha256": "23b7e0b09d5d40dafb1c3f2639f986a8e44337158a5ad78a1f2958b65b4a5481",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "undefined dense entry"
+    },
+    "absent integer property": {
+      "sha256": "22fe33e6496ae581e77704dbe501fa686cfd9e35e28d80e62354e1ac3420d60c",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "absent integer property"
+    },
+    "typed array out of range": {
+      "sha256": "9a4b4e84cfcfef166cf4934533e6faf3b0c1c4d8734c500dba4746c841088fe5",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "typed array bounds"
+    },
+    "reentrant accessor": {
+      "sha256": "5a37b915313bdd82ff0fbf9079d93b0adfd0c23fd62152d33d6918270677405e",
+      "chrome": "TypeError",
+      "lilt": "TypeError family",
+      "outcome_class_matches": true,
+      "operand": "local read",
+      "origin": "indexed accessor"
+    },
+    "getter and conversion exactly once": {
+      "sha256": "73da786ed88f8ed3bf15b2e505caa1aebd1370e9660443fe64ea9c41bd57e5a7",
+      "chrome": "Rendered",
+      "lilt": "Rendered",
+      "outcome_class_matches": true,
+      "operand": "unclassified",
+      "origin": "no origin"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "utc": "2026-12-15T00:31:03.318665+00:00",
+  "scope": "ONE fixed signed-out watch-only v5 assembly in a single headless disconnected guest. No viewer, media, interaction or requests after handoff.",
+  "build": "0904817",
+  "guest": "3f54b41d4759b30a4ccaa014b77d213ef1aade793136adbd41ad3d821fab19c6",
+  "broker": {
+    "loader": "46a11112d9eb6edf26dbf74b337ecc1d92c98cec29faa4aa8026e4842d858d01",
+    "lilt-scan": "3f67704459b0485c82ca0d73e8544b319acb1e24e49c94ed485e71cac1d7477b",
+    "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915"
+  },
+  "static_records": 6,
+  "redirect_count": 0,
+  "allowed_dynamic_requests": 0,
+  "allowed_media_requests": 0,
+  "credentials": false,
+  "stage": "closed",
+  "document": {
+    "http": 200,
+    "body_bytes": 1467444,
+    "policy_bytes": 917,
+    "policy": true,
+    "layers": 3,
+    "script_elem": false,
+    "script_src": true,
+    "default_src": false,
+    "trusted_types": true,
+    "nonce": true,
+    "sandbox": false,
+    "strict_dynamic": true,
+    "redirect_count": 0
+  },
+  "discovery": {
+    "external": 7,
+    "declined": 1,
+    "approved": 6
+  },
+  "transcript_bytes": 4613935,
+  "acquisition_s": 1.965,
+  "observation": {
+    "candidates": 47,
+    "allowed": 46,
+    "denied": 1,
+    "attempted": 46,
+    "errors": 3,
+    "first": 7,
+    "kind": 25,
+    "operand": "local read",
+    "origin": "missing global via index",
+    "changes": 3,
+    "video": 0,
+    "links": 15,
+    "nodes": 202,
+    "complete": true
+  },
+  "end": "2026-12-15T00:31:06.226552+00:00",
+  "pacific": "2026-12-14T16:31:06.226552-08:00",
+  "elapsed_seconds": 55739.227,
+  "wall_s": 2.908,
+  "diagnostic_only": true,
+  "limits": "Only a direct absence on the real global may produce an exact predeclared name, emitted as a number. No arbitrary name, value, stack or source is retained. No second lookup or key conversion. A classification nominates a candidate, not proof of site-level causation."
+}

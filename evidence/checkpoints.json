@@ -898,5 +898,11 @@
     68,
     "Trace an undefined prototype receiver without exporting page identifiers",
     "[47 private and 28 sealed controls](diagnostics/20261215-flow/checks.json) · [one disconnected watch diagnostic](diagnostics/20261215-flow/attempt.json): a local from an indexed read, still no verified browser dependency or playback."
+  ],
+  [
+    "0904817",
+    68,
+    "Classify indexed prototype receivers without a second lookup",
+    "[76 private and 56 sealed controls](diagnostics/20261215-index/checks.json) · [one disconnected watch diagnostic](diagnostics/20261215-index/attempt.json): local read, missing global via index. No playback claim."
   ]
 ]
