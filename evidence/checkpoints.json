@@ -964,5 +964,11 @@
     68,
     "Check ordered document admission without scripts",
     "[One synthetic document](diagnostics/20261215-ordered/checks.json): preserved all 49 slots and the complete four policy layers. No live traffic."
+  ],
+  [
+    "4f2752c",
+    68,
+    "Measure ordered policies on one real private TLS transaction per case",
+    "[Private TLS](diagnostics/20261215-receive/checks.json): 28/28 controlled documents and 5 receipt checks. No external resources, viewer or VM."
   ]
 ]

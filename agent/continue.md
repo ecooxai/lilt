@@ -1,4 +1,4 @@
-# Lilt handoff · 2026-12-15 02:16 UTC
+# Lilt handoff · 2026-12-15 02:25 UTC
 
 Primary checkout ~/project/lilt (symlink under ~/repos), branch
 gpt-6.3-astra/lilt. C11 only, no embedded web engine. No remote push.
@@ -8,14 +8,14 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 
 ## Verified checkpoint
 
-- **68/100** · 05c305f [offline admission](../evidence/diagnostics/20261215-ordered/ordered.json), [monitored controls](../evidence/diagnostics/20261215-ordered/checks.json). One invented 49-slot document, four policy layers, 47 profile compilations and 2 inert states. Both projections fit without acquiring data; zero code ran. The 56 earlier nomination controls passed. Not site or WPT evidence.
-- [Scope](../tests/isolated/pair/nominate/README.md). This one profile relies on authored lengths and a synthetic map. It cannot measure the site.
+- **68/100** · 4f2752c [private TLS inventory](../evidence/diagnostics/20261215-receive/report.json), [monitored controls](../evidence/diagnostics/20261215-receive/checks.json). 28 local cases, five receipt checks, 13 reaped guests. No external assets, interpreter or viewer. External and total packed lengths remain unknown. Not site or WPT evidence.
+- [Scope](../tests/isolated/fields/README.md). Unlike the earlier authored 49-slot handoff, this receiver needs neither an authored slot map nor invented asset lengths, and reports only fixed aggregate counters. It measures parsed field values, not raw terminal headers.
 - Latest actual approved watch diagnostic was 0904817: 6/7 external candidates, first failure an absent indexed Window property, unknown meaning, zero video. The real public watch player, results and search are not verified. An older omission class was checked by name shape only; full eligibility and applicability to this observation are unknown. No further acquisition, replay or V8 public trial.
-- [Earlier handoff](archive/continue-20261215-0216-ordered.md), [evidence timeline](../evidence/index.md), [descriptor lab](../tests/trial_reflection.md), [proposed decision gates](../docs/isolated-eligibility-pair.md).
+- [Earlier handoff](archive/continue-20261215-0225-receive.md), [evidence timeline](../evidence/index.md), [descriptor lab](../tests/trial_reflection.md), [proposed decision gates](../docs/isolated-eligibility-pair.md).
 
 ## Next priorities
 
-1. No live access. Implement a private controlled TLS document-only collector and an independently constrained no-oracle receiver. No assets, VM, account or viewing. Declare unknown lengths, use fixed budgets and stop on ambiguous input. Keep the live preview unchanged.
+1. Separate the fixed-watch profile from private TLS. Check terminal HTTP framing as well as collected field values, run only private controls, require independent source review. No public request before a separate gate. No additional assets, VM, account, viewing, or preview changes.
 2. Keep both JS backends covered by equivalent private GTK, WebGPU,
    isolation and paired acceptance. Keep CPU
    startup even with no adapter. GPU fixtures are restricted laboratory

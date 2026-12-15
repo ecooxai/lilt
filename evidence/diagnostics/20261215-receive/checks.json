@@ -1,0 +1,69 @@
+{
+  "source": "4f2752c",
+  "readiness": 68,
+  "scope": "28 synthetic loopback HTTPS transactions with zero resources, VM or viewer. Full post-libsoup value order and lengths, not raw-wire evidence. No real-site measurements.",
+  "result": "4 accepted, 8 parser/metadata/policy refusals, 16 transport refusals, 5 receiver/receipt checks; all 13 guests reaped. External sizes and packed program totals unknown. The first link failed: pkg-config appended --export-dynamic, retaining host dependencies. Override placed after the libs; clean symbol checks and controls passed.",
+  "resources": "1 s samples plus pre/post. Short runs may undersample peaks. 17 old pins unchanged.",
+  "tests": [
+    {
+      "name": "receive110a-build",
+      "wall_seconds": 1.583,
+      "cpu_s": 2.989,
+      "mean_percent": 188.8,
+      "sampled_pss_MiB": 172.64,
+      "peak_single_rss_KiB": 102644,
+      "write_MiB": 3.031,
+      "artifacts_MiB": 0.74,
+      "samples": 2,
+      "min_ram_free_MiB": 119538.1,
+      "min_disk_free_MiB": 998206.1,
+      "flags": [],
+      "exit": 2
+    },
+    {
+      "name": "receive110b-build",
+      "wall_seconds": 1.583,
+      "cpu_s": 2.865,
+      "mean_percent": 181,
+      "sampled_pss_MiB": 174.4,
+      "peak_single_rss_KiB": 102876,
+      "write_MiB": 3.535,
+      "artifacts_MiB": 0.71,
+      "samples": 2,
+      "min_ram_free_MiB": 119579.7,
+      "min_disk_free_MiB": 998205.87,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "receive110c-tls",
+      "wall_seconds": 2.58,
+      "cpu_s": 2.073,
+      "mean_percent": 80.4,
+      "sampled_pss_MiB": 25.21,
+      "peak_single_rss_KiB": 57344,
+      "write_MiB": 0.102,
+      "artifacts_MiB": 0.01,
+      "samples": 3,
+      "min_ram_free_MiB": 119747.2,
+      "min_disk_free_MiB": 998205.51,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "receive110c-pin",
+      "wall_seconds": 0.629,
+      "cpu_s": 0.592,
+      "mean_percent": 94,
+      "sampled_pss_MiB": 0.21,
+      "peak_single_rss_KiB": 14848,
+      "write_MiB": 0,
+      "artifacts_MiB": 0,
+      "samples": 1,
+      "min_ram_free_MiB": 119791.2,
+      "min_disk_free_MiB": 998205.51,
+      "flags": [],
+      "exit": 0
+    }
+  ]
+}

@@ -1771,6 +1771,17 @@
       "pacific": "2026-12-14 18:16:05 PST",
       "elapsed_seconds": 62038,
       "elapsed": "17:13:58"
+    },
+    {
+      "commit": "4f2752cd5aa8db0673df52e65cbb929fb3395c5e",
+      "score": 68,
+      "title": "Measure ordered policies on one real private TLS transaction per case",
+      "proof": "[Private TLS](diagnostics/20261215-receive/checks.json): 28/28 controlled documents and 5 receipt checks. No external resources, viewer or VM.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-15 02:24:46 UTC",
+      "pacific": "2026-12-14 18:24:46 PST",
+      "elapsed_seconds": 62559,
+      "elapsed": "17:22:39"
     }
   ],
   "visuals": [
