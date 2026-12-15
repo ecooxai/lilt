@@ -282,7 +282,14 @@ static int script_parser_nodes(JSContext *c,unsigned original){
                  * fresh attribute map directly, never invoking a page setter
                  * or creating a dynamic loading capability. */
                 AttrMap *m=attr_maps+i;
-                if(s->kind!=CLASSIC_SYNC||!(s->bits&PS_INTEGRITY)||!*s->integrity||
+                int checked=s->kind==CLASSIC_SYNC;
+#ifdef LILT_PRIVATE_SINGLE_ARM
+#if !defined(LILT_BOOTSTRAP_SESSION) || defined(LILT_TEST_NETWORK) || defined(LILT_BUNDLE_FRAME)
+#error The original defer and async descriptors belong only to the sealed private-lease guest
+#endif
+                checked|=s->kind==CLASSIC_DEFER||s->kind==CLASSIC_ASYNC;
+#endif
+                if(!checked||!(s->bits&PS_INTEGRITY)||!*s->integrity||
                    !*s->source||!*s->url||strlen(s->source)>=INLINE_CSS||
                    m->count>=ATTR_CAP||attr_lookup(i,"","src"))return -1;
                 g_autofree char *resolved=resolve_url(page.address,s->source);
