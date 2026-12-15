@@ -1727,6 +1727,17 @@
       "pacific": "2026-12-14 17:42:03 PST",
       "elapsed_seconds": 59996,
       "elapsed": "16:39:56"
+    },
+    {
+      "commit": "aba6faff6cc2e28fe51e80fef2b3344359a7cc66",
+      "score": 68,
+      "title": "Enforce typed inert markup on private pages",
+      "proof": "[Controlled cases](diagnostics/20261215-typed/checks.json): 35 completed, 15 declined, all 33 comparable Chrome controls matched. No live site.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-15 01:53:25 UTC",
+      "pacific": "2026-12-14 17:53:25 PST",
+      "elapsed_seconds": 60678,
+      "elapsed": "16:51:18"
     }
   ],
   "visuals": [

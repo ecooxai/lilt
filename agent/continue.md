@@ -1,4 +1,4 @@
-# Lilt handoff · 2026-12-15 01:42 UTC
+# Lilt handoff · 2026-12-15 01:54 UTC
 
 Primary checkout ~/project/lilt (symlink under ~/repos), branch
 gpt-6.3-astra/lilt. C11 only, no embedded web engine. No remote push.
@@ -8,14 +8,14 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 
 ## Verified checkpoint
 
-- **68/100** · b86f7df [offline nominal maps](../evidence/diagnostics/20261215-nomination/cases.json) and [monitored checks](../evidence/diagnostics/20261215-nomination/checks.json). Two identical runs; 8 projected, 32 refused before resource intake and 15 refused after synthetic records. All 55 workers reaped each time. The larger authored document had 49 visible slots including 2 inert states, 200 runtime nodes, and the unchanged 4 MiB planning limit. A and B plan 46 and 47 executable entries respectively; neither executes.
-- [No-VM preflight](../tests/isolated/pair/nominate/README.md). This is not a source of live authority. [Prior signed seven-slot attribution](../evidence/diagnostics/20261215-admission/cases.json) is a separate synthetic gate. Existing 17 monitored release and observer executables are untouched.
+- **68/100** · aba6faf [typed sink results](../evidence/diagnostics/20261215-typed/typed.json), [reservations](../evidence/diagnostics/20261215-typed/plans.json) and [monitored checks](../evidence/diagnostics/20261215-typed/checks.json). Two runs of 50 controlled sink cases and three of 56 projection cases. The C-only test profile admitted 35 scripts, denied 15 before code transfer and matched all 33 comparable local Chrome 156 meta controls. Not official WPT. The separate no-VM plan now fails 4 MiB + 1 before any resource bytes.
+- [Build and limits](../tests/isolated/typed/README.md). The new profile is private QuickJS only and permits only inert markup; no network authority or activation in the ordinary application. Nine non-TT worker preprocessing configurations were identical to b86f7df, 17 earlier executable digests unchanged.
 - Latest actual approved watch diagnostic was 0904817: 6/7 external candidates, first failure an absent indexed Window property, unknown meaning, zero video. The real public watch player, results and search are not verified. An older omission class was checked by name shape only; full eligibility and applicability to this observation are unknown. No further acquisition, replay or V8 public trial.
-- [Earlier handoff](archive/continue-20261215-0142-nomination.md), [evidence timeline](../evidence/index.md), [descriptor lab](../tests/trial_reflection.md), [proposed decision gates](../docs/isolated-eligibility-pair.md).
+- [Earlier handoff](archive/continue-20261215-0154-typed.md), [evidence timeline](../evidence/index.md), [descriptor lab](../tests/trial_reflection.md), [proposed decision gates](../docs/isolated-eligibility-pair.md).
 
 ## Next priorities
 
-1. No live access. The prior aggregate indicated three CSP layers and Trusted Types. Measure generic C multipolicy and sink behavior with synthetic controls, checking wire size before script intake. An independent review must decide if a separate future fixed-grant, bounded, raw-field transport can ever supply a complete ordinary map. The real response grammar and projection budget remain unverified; stop on unsupported structure or ambiguity. Neither the static synthetic fixture pins nor the older signed packet can act as real-origin authority. Require authorization and a shared session budget through teardown for any future trial.
+1. No live access. Assess a separate synthetic handoff retaining original enforced-header boundaries, full policy and immutable per-slot sizes into a disposable typed realm. Decline unsupported syntax, origins, missing length or any ambiguity; preserve all existing limits and require separate review and authorization before any real content. No public V8 retry or change to :100.
 2. Keep both JS backends covered by equivalent private GTK, WebGPU,
    isolation and paired acceptance. Keep CPU
    startup even with no adapter. GPU fixtures are restricted laboratory

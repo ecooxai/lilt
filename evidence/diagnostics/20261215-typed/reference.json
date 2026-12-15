@@ -1,0 +1,140 @@
+{
+  "scope": "Private Chrome file controls with equivalent CSP meta. No HTTP provenance or WPT claim.",
+  "version": "Chrome/156.0.8078.47",
+  "total": 33,
+  "verified": 33,
+  "cases": [
+    {
+      "fixture": "unrestricted inert HTML",
+      "verified": true
+    },
+    {
+      "fixture": "required HTML",
+      "verified": true
+    },
+    {
+      "fixture": "require survives later list",
+      "verified": true
+    },
+    {
+      "fixture": "merged field",
+      "verified": true
+    },
+    {
+      "fixture": "uppercase directive",
+      "verified": true
+    },
+    {
+      "fixture": "name restriction alone",
+      "verified": true
+    },
+    {
+      "fixture": "nonce fallback",
+      "verified": true
+    },
+    {
+      "fixture": "typed commit",
+      "verified": true
+    },
+    {
+      "fixture": "first matching list alone insufficient",
+      "verified": true
+    },
+    {
+      "fixture": "conjunction",
+      "verified": true
+    },
+    {
+      "fixture": "empty list",
+      "verified": true
+    },
+    {
+      "fixture": "none",
+      "verified": true
+    },
+    {
+      "fixture": "wildcard",
+      "verified": true
+    },
+    {
+      "fixture": "case-sensitive names",
+      "verified": true
+    },
+    {
+      "fixture": "duplicate refused",
+      "verified": true
+    },
+    {
+      "fixture": "duplicate restricted elsewhere",
+      "verified": true
+    },
+    {
+      "fixture": "duplicate explicitly allowed",
+      "verified": true
+    },
+    {
+      "fixture": "recursive dictionary",
+      "verified": true
+    },
+    {
+      "fixture": "missing callback",
+      "verified": true
+    },
+    {
+      "fixture": "callback extra arguments",
+      "verified": true
+    },
+    {
+      "fixture": "forged lookalikes",
+      "verified": true
+    },
+    {
+      "fixture": "brand not coercion",
+      "verified": true
+    },
+    {
+      "fixture": "wrong value kind",
+      "verified": true
+    },
+    {
+      "fixture": "native empties",
+      "verified": true
+    },
+    {
+      "fixture": "default conversion",
+      "verified": true
+    },
+    {
+      "fixture": "default cannot duplicate",
+      "verified": true
+    },
+    {
+      "fixture": "default null",
+      "verified": true
+    },
+    {
+      "fixture": "default error",
+      "verified": true
+    },
+    {
+      "fixture": "default bypassed by typed value",
+      "verified": true
+    },
+    {
+      "fixture": "detached parser",
+      "verified": true
+    },
+    {
+      "fixture": "shadow root",
+      "verified": true
+    },
+    {
+      "fixture": "default sink names",
+      "verified": true
+    },
+    {
+      "fixture": "sixteen layers",
+      "verified": true
+    }
+  ]
+}

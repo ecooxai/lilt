@@ -940,5 +940,11 @@
     68,
     "Check a mixed, original-slot map before local records",
     "[Monitored](diagnostics/20261215-nomination/checks.json): 8 valid plans and 47 refusals twice; zero script executions. No live comparison."
+  ],
+  [
+    "aba6faf",
+    68,
+    "Enforce typed inert markup on private pages",
+    "[Controlled cases](diagnostics/20261215-typed/checks.json): 35 completed, 15 declined, all 33 comparable Chrome controls matched. No live site."
   ]
 ]

@@ -1,0 +1,461 @@
+{
+  "scope": "Authored, finite, no-VM lab. No network transaction, signature, viewer or code execution.",
+  "sha256": "5c7ae7df8a7b083d528d2980ceaade2033891a29efc231218beac53957956fb1",
+  "clean_sha256": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915",
+  "totals": {
+    "ready": 8,
+    "refused_before_intake": 33,
+    "refused_after_intake": 15,
+    "reaped": 56
+  },
+  "cases": [
+    {
+      "fixture": "mixed",
+      "stage": "ready",
+      "head_bytes_sent": 1821,
+      "record_bytes_sent": 10664,
+      "document_bytes": 1821,
+      "visible": 16,
+      "nodes": 6,
+      "state": 2,
+      "inline": 7,
+      "ordinary": 6,
+      "withheld_A": 1,
+      "candidate_ordinal": 4,
+      "executable_A": 13,
+      "executable_B": 14,
+      "packed_A": 9715,
+      "packed_B": 9907,
+      "normalized_common_match": true,
+      "attempts": 0
+    },
+    {
+      "fixture": "long document",
+      "stage": "ready",
+      "head_bytes_sent": 1429138,
+      "record_bytes_sent": 2514878,
+      "document_bytes": 1429138,
+      "visible": 49,
+      "nodes": 200,
+      "state": 2,
+      "inline": 40,
+      "ordinary": 6,
+      "withheld_A": 1,
+      "candidate_ordinal": 4,
+      "executable_A": 46,
+      "executable_B": 47,
+      "packed_A": 3723971,
+      "packed_B": 3938410,
+      "normalized_common_match": true,
+      "attempts": 0
+    },
+    {
+      "fixture": "later omitted",
+      "stage": "ready",
+      "head_bytes_sent": 1821,
+      "record_bytes_sent": 10664,
+      "document_bytes": 1821,
+      "visible": 16,
+      "nodes": 6,
+      "state": 2,
+      "inline": 7,
+      "ordinary": 6,
+      "withheld_A": 1,
+      "candidate_ordinal": 12,
+      "executable_A": 13,
+      "executable_B": 14,
+      "packed_A": 9503,
+      "packed_B": 9907,
+      "normalized_common_match": true,
+      "attempts": 0
+    },
+    {
+      "fixture": "slot maximum",
+      "stage": "ready",
+      "head_bytes_sent": 6941,
+      "record_bytes_sent": 10664,
+      "document_bytes": 6941,
+      "visible": 96,
+      "nodes": 6,
+      "state": 2,
+      "inline": 87,
+      "ordinary": 6,
+      "withheld_A": 1,
+      "candidate_ordinal": 4,
+      "executable_A": 93,
+      "executable_B": 94,
+      "packed_A": 10835,
+      "packed_B": 11027,
+      "normalized_common_match": true,
+      "attempts": 0
+    },
+    {
+      "fixture": "node maximum",
+      "stage": "ready",
+      "head_bytes_sent": 3571,
+      "record_bytes_sent": 10664,
+      "document_bytes": 3571,
+      "visible": 16,
+      "nodes": 256,
+      "state": 2,
+      "inline": 7,
+      "ordinary": 6,
+      "withheld_A": 1,
+      "candidate_ordinal": 4,
+      "executable_A": 13,
+      "executable_B": 14,
+      "packed_A": 9715,
+      "packed_B": 9907,
+      "normalized_common_match": true,
+      "attempts": 0
+    },
+    {
+      "fixture": "state maximum",
+      "stage": "ready",
+      "head_bytes_sent": 526013,
+      "record_bytes_sent": 10664,
+      "document_bytes": 526013,
+      "visible": 16,
+      "nodes": 6,
+      "state": 2,
+      "inline": 7,
+      "ordinary": 6,
+      "withheld_A": 1,
+      "candidate_ordinal": 4,
+      "executable_A": 13,
+      "executable_B": 14,
+      "packed_A": 533905,
+      "packed_B": 534097,
+      "normalized_common_match": true,
+      "attempts": 0
+    },
+    {
+      "fixture": "program maximum",
+      "stage": "ready",
+      "head_bytes_sent": 1821,
+      "record_bytes_sent": 4195065,
+      "document_bytes": 1821,
+      "visible": 16,
+      "nodes": 6,
+      "state": 2,
+      "inline": 7,
+      "ordinary": 6,
+      "withheld_A": 1,
+      "candidate_ordinal": 4,
+      "executable_A": 13,
+      "executable_B": 14,
+      "packed_A": 9715,
+      "packed_B": 4194304,
+      "normalized_common_match": true,
+      "attempts": 0
+    },
+    {
+      "fixture": "document maximum",
+      "stage": "ready",
+      "head_bytes_sent": 2097152,
+      "record_bytes_sent": 10664,
+      "document_bytes": 2097152,
+      "visible": 16,
+      "nodes": 6,
+      "state": 2,
+      "inline": 7,
+      "ordinary": 6,
+      "withheld_A": 1,
+      "candidate_ordinal": 4,
+      "executable_A": 13,
+      "executable_B": 14,
+      "packed_A": 9715,
+      "packed_B": 9907,
+      "normalized_common_match": true,
+      "attempts": 0
+    },
+    {
+      "fixture": "expired",
+      "stage": "lease",
+      "head_bytes_sent": 0,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "double html type",
+      "stage": "document fields or cap",
+      "head_bytes_sent": 1846,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "document over",
+      "stage": "document fields or cap",
+      "head_bytes_sent": 0,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "extra policy",
+      "stage": "document fields or cap",
+      "head_bytes_sent": 1910,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "unsafe base",
+      "stage": "unsupported structure",
+      "head_bytes_sent": 1842,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "inert template",
+      "stage": "unsupported structure",
+      "head_bytes_sent": 1855,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "late policy",
+      "stage": "unsupported structure",
+      "head_bytes_sent": 1869,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "broken close",
+      "stage": "unsupported structure",
+      "head_bytes_sent": 1812,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "duplicate src",
+      "stage": "raw spans and parent map",
+      "head_bytes_sent": 1838,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "ambiguous nonce",
+      "stage": "raw spans and parent map",
+      "head_bytes_sent": 1837,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "wrong authored parent",
+      "stage": "raw spans and parent map",
+      "head_bytes_sent": 1821,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "duplicate policy field",
+      "stage": "raw spans and parent map",
+      "head_bytes_sent": 1874,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "unmodeled type",
+      "stage": "script policy or role",
+      "head_bytes_sent": 1835,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "credentialed",
+      "stage": "script policy or role",
+      "head_bytes_sent": 1851,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "handler",
+      "stage": "script policy or role",
+      "head_bytes_sent": 1837,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "inline restricted",
+      "stage": "script policy or role",
+      "head_bytes_sent": 1776,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "two policies differ",
+      "stage": "script policy or role",
+      "head_bytes_sent": 1786,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "meta differs",
+      "stage": "script policy or role",
+      "head_bytes_sent": 1805,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "repeated directive",
+      "stage": "script policy or role",
+      "head_bytes_sent": 1858,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "strict missing nonce",
+      "stage": "script policy or role",
+      "head_bytes_sent": 1793,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "two omissions",
+      "stage": "not one nomination",
+      "head_bytes_sent": 1818,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "no omission",
+      "stage": "not one nomination",
+      "head_bytes_sent": 1815,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "missing URL",
+      "stage": "not one nomination",
+      "head_bytes_sent": 1807,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "path suffix trap",
+      "stage": "not one nomination",
+      "head_bytes_sent": 1822,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "query",
+      "stage": "not one nomination",
+      "head_bytes_sent": 1819,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "duplicate target",
+      "stage": "not one nomination",
+      "head_bytes_sent": 1820,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "off origin",
+      "stage": "not one nomination",
+      "head_bytes_sent": 1833,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "slot over",
+      "stage": "projection capacity",
+      "head_bytes_sent": 7005,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "node over",
+      "stage": "projection capacity",
+      "head_bytes_sent": 3578,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "state over",
+      "stage": "projection capacity",
+      "head_bytes_sent": 526014,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "state total over",
+      "stage": "projection capacity",
+      "head_bytes_sent": 526018,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "eighth response",
+      "stage": "projection capacity",
+      "head_bytes_sent": 1833,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "swapped",
+      "stage": "asset binding",
+      "head_bytes_sent": 1821,
+      "record_bytes_sent": 10664
+    },
+    {
+      "fixture": "wrong binding",
+      "stage": "asset binding",
+      "head_bytes_sent": 1821,
+      "record_bytes_sent": 10664
+    },
+    {
+      "fixture": "changed target",
+      "stage": "asset binding",
+      "head_bytes_sent": 1821,
+      "record_bytes_sent": 10665
+    },
+    {
+      "fixture": "redirect",
+      "stage": "asset binding",
+      "head_bytes_sent": 1821,
+      "record_bytes_sent": 10664
+    },
+    {
+      "fixture": "missing asset",
+      "stage": "asset binding",
+      "head_bytes_sent": 1821,
+      "record_bytes_sent": 8471
+    },
+    {
+      "fixture": "extra asset",
+      "stage": "asset binding",
+      "head_bytes_sent": 1821,
+      "record_bytes_sent": 12857
+    },
+    {
+      "fixture": "double type",
+      "stage": "asset fields",
+      "head_bytes_sent": 1821,
+      "record_bytes_sent": 10702
+    },
+    {
+      "fixture": "wrong type",
+      "stage": "asset fields",
+      "head_bytes_sent": 1821,
+      "record_bytes_sent": 10651
+    },
+    {
+      "fixture": "ambiguous charset",
+      "stage": "asset fields",
+      "head_bytes_sent": 1821,
+      "record_bytes_sent": 10679
+    },
+    {
+      "fixture": "compressed",
+      "stage": "asset fields",
+      "head_bytes_sent": 1821,
+      "record_bytes_sent": 10688
+    },
+    {
+      "fixture": "length",
+      "stage": "asset fields",
+      "head_bytes_sent": 1821,
+      "record_bytes_sent": 10664
+    },
+    {
+      "fixture": "integrity",
+      "stage": "asset UTF-8 or SRI",
+      "head_bytes_sent": 1821,
+      "record_bytes_sent": 10664
+    },
+    {
+      "fixture": "bad UTF8",
+      "stage": "asset UTF-8 or SRI",
+      "head_bytes_sent": 1821,
+      "record_bytes_sent": 10664
+    },
+    {
+      "fixture": "program over",
+      "stage": "projection capacity",
+      "head_bytes_sent": 1821,
+      "record_bytes_sent": 0
+    },
+    {
+      "fixture": "declared mismatch",
+      "stage": "asset binding",
+      "head_bytes_sent": 1821,
+      "record_bytes_sent": 10664
+    },
+    {
+      "fixture": "stale receipt",
+      "stage": "receipt",
+      "head_bytes_sent": 1821,
+      "record_bytes_sent": 10664
+    }
+  ]
+}

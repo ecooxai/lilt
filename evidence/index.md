@@ -182,6 +182,7 @@ Timestamps are exact Git commit records, not claims about first frame or exact t
 | 2026-12-15 01:19:42 | 2026-12-14 17:19:42 | 16:17:35 | 94629e26 | 68/100 | **Authorize both synthetic parser runs before evaluating either**. [Offline paired trace](diagnostics/20261215-pair/cases.json) · [checks and resource log](diagnostics/20261215-pair/checks.json). No real-site trial. |
 | 2026-12-15 01:29:15 | 2026-12-14 17:29:15 | 16:27:08 | 572d33f9 | 68/100 | **Follow a failed computed Window read back to its original synthetic parser slot**. [Original-slot trace](diagnostics/20261215-admission/cases.json) · [admission limits and resource log](diagnostics/20261215-admission/checks.json). No live site access. |
 | 2026-12-15 01:42:03 | 2026-12-14 17:42:03 | 16:39:56 | b86f7dfc | 68/100 | **Check a mixed, original-slot map before local records**. [Monitored](diagnostics/20261215-nomination/checks.json): 8 valid plans and 47 refusals twice; zero script executions. No live comparison. |
+| 2026-12-15 01:53:25 | 2026-12-14 17:53:25 | 16:51:18 | aba6faff | 68/100 | **Enforce typed inert markup on private pages**. [Controlled cases](diagnostics/20261215-typed/checks.json): 35 completed, 15 declined, all 33 comparable Chrome controls matched. No live site. |
 
 ## Original safe visuals
 
