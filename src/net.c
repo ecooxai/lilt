@@ -30,6 +30,55 @@ void free_response(Response *r){
     if(!r)return;
     g_free(r->url);g_free(r->mime);g_free(r->refresh);g_free(r->csp);g_clear_pointer(&r->body,g_bytes_unref);g_free(r);
 }
+/* Keep the value boundaries reported by libsoup, not just the policy
+ * list. A single field may itself contain commas. No individual value is
+ * authority to execute code; scripts still require separate admission.
+ * This is a post-HTTP-parser snapshot, not a copy of raw wire whitespace. */
+_Static_assert(LILT_MAX_CSP_BYTES<=G_MAXUINT16&&LILT_MAX_CSP_FIELDS<=G_MAXUINT8,
+               "CSP field map type too small");
+static void enforced_fields(Response *r,SoupMessageHeaders *headers){
+    const char *name,*value;
+    SoupMessageHeadersIter it;
+    GString *joined=NULL;
+    soup_message_headers_iter_init(&it,headers);
+    while(soup_message_headers_iter_next(&it,&name,&value)){
+        if(g_ascii_strcasecmp(name,"Content-Security-Policy"))continue;
+        if(!joined)joined=g_string_new(NULL);
+        gsize n=strlen(value),sep=r->csp_count?2u:0u;
+        if(r->csp_count>=LILT_MAX_CSP_FIELDS||n>LILT_MAX_CSP_BYTES||
+           joined->len+sep>LILT_MAX_CSP_BYTES-n){
+            /* Never pass an incomplete prefix as an enforceable list. */
+            g_string_free(joined,TRUE);
+            memset(r->csp_ends,0,sizeof r->csp_ends);
+            r->csp_count=0;r->csp_dropped=1;
+            r->csp=g_strdup("default-src 'none'; script-src 'none'; base-uri 'none'; form-action 'none'");
+            return;
+        }
+        if(sep)g_string_append(joined,", ");
+        g_string_append_len(joined,value,(gssize)n);
+        r->csp_ends[r->csp_count++]=(guint16)joined->len;
+    }
+    if(joined)r->csp=g_string_free(joined,FALSE);
+}
+/* Return a caller-owned, ordered, NULL-terminated snapshot on demand.
+ * A synthetic joined string, an overflow policy and an absent header have
+ * no field map and never masquerade as an authentic list. An empty HTTP
+ * field is one present empty string, not a missing or invented layer. */
+GStrv response_policy_fields(const Response *r){
+    if(!r||r->csp_dropped||!r->csp||!r->csp_count||r->csp_count>LILT_MAX_CSP_FIELDS)return NULL;
+    const gsize total=strlen(r->csp);
+    if(total>LILT_MAX_CSP_BYTES||r->csp_ends[r->csp_count-1]!=total)return NULL;
+    gsize start=0;
+    g_auto(GStrv) out=g_new0(gchar *,r->csp_count+1);
+    for(guint k=0;k<r->csp_count;k++){
+        gsize end=r->csp_ends[k];
+        if(start>end||end>total)return NULL;
+        if(k+1<r->csp_count&&(total-end<2||memcmp(r->csp+end,", ",2)))return NULL;
+        out[k]=g_strndup(r->csp+start,end-start);
+        start=end+2;
+    }
+    return g_steal_pointer(&out);
+}
 static GBytes *read_bounded(GInputStream *stream,gsize limit,GCancellable *c,GError **err,ResourceBudget *budget){
     GByteArray *b=g_byte_array_sized_new(8192);
     guint8 buf[16384];gssize n;
@@ -221,9 +270,7 @@ static Response *request_interval(const char *uri,const char *resource_owner,gsi
         }
         const char *mime=soup_message_headers_get_content_type(headers,NULL);
         r->mime=g_strdup(mime?mime:"text/plain");
-        const char *policy=soup_message_headers_get_list(headers,"Content-Security-Policy");
-        if(policy)r->csp=g_strdup(strlen(policy)<=16384?policy:
-            "default-src 'none'; script-src 'none'; base-uri 'none'; form-action 'none'");
+        enforced_fields(r,headers);
         if(!g_ascii_strcasecmp(r->mime,"text/html")||!g_ascii_strcasecmp(r->mime,"application/xhtml+xml"))
             capture_header(r,soup_message_headers_get_list(headers,"Permissions-Policy"));
         const char *refresh=soup_message_headers_get_one(headers,"Refresh");

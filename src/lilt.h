@@ -10,6 +10,8 @@
 #define LILT_MAX_NODES 16000
 #define LILT_MAX_DEPTH 128
 #define LILT_MAX_RULES 1024
+#define LILT_MAX_CSP_BYTES 16384u
+#define LILT_MAX_CSP_FIELDS 16u
 #define LILT_MAX_HEIGHT 1000000
 #define LILT_MAX_TEXT 500000
 #define LILT_MATCH_LIMIT 500u
@@ -27,6 +29,10 @@ typedef struct {
     GBytes *body;
     long status;
     unsigned capture_allowed,capture_all;
+    /* End offsets in csp retain enforced HTTP field boundaries without
+     * duplicating policy text. Only final HTTP(S) responses populate them. */
+    guint16 csp_ends[LILT_MAX_CSP_FIELDS];
+    guint8 csp_count,csp_dropped;
 } Response;
 typedef struct {
     GdkRGBA color, bg, edge[4];
@@ -168,6 +174,7 @@ char *document_refresh(Document *d,const char *header,guint *delay);
 char *address_target(const char *text);
 Response *fetch(const char *uri,GCancellable *cancel,GError **err);
 void free_response(Response *r);
+GStrv response_policy_fields(const Response *r);
 void load_resources(Document *doc,GCancellable *cancel);
 int browser(int argc,char **argv,const char *url);
 int browser_preview(int argc,char **argv);

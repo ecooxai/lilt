@@ -7,8 +7,8 @@ The only scripts are independently authored tests hashed at build time.
 
 ## Why this is separate from the browser
 
-The existing HTTPS client in `src/net.c` collects the enforced
-Content-Security-Policy values. `policy_add` in `src/policy.c` intersects
+The HTTPS client in `src/net.c` preserves individual enforced field
+boundaries ([private HTTPS checks](../../policy_fields.md)). `policy_add` in `src/policy.c` intersects
 recognized source lists (16 layers, 16 KiB). It ignores unrecognized
 directives, including the Trusted Types directives. The ordinary browser
 does not execute public scripts. Its generic source-list machinery is **not**

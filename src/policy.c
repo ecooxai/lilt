@@ -4,8 +4,8 @@
 #include "lilt.h"
 #include <string.h>
 
-#define POLICY_LIMIT 16384
-#define POLICY_LAYERS 16
+#define POLICY_LIMIT LILT_MAX_CSP_BYTES
+#define POLICY_LAYERS LILT_MAX_CSP_FIELDS
 #define POLICY_TOKENS 256
 
 typedef struct {

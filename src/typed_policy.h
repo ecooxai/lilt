@@ -1,7 +1,10 @@
 #ifndef LILT_TYPED_POLICY_H
 #define LILT_TYPED_POLICY_H
-#if !defined(LILT_TYPED_FIXTURE) || defined(LILT_TEST_NETWORK) || defined(LILT_BUNDLE_FRAME) || defined(LILT_OFFLINE_PAIR)
-#error The typed policy experiment has no loader, pair, public or network entry
+#if (defined(LILT_TYPED_FIXTURE)==defined(LILT_TT_PARSE_ONLY)) || defined(LILT_TEST_NETWORK) || defined(LILT_BUNDLE_FRAME) || defined(LILT_OFFLINE_PAIR)
+#error Select the isolated sinks or the private header-only checks, never both
+#endif
+#if defined(LILT_TT_PARSE_ONLY) && (defined(LILT_ENTRY_FRAME) || defined(LILT_ISOLATED_ENTRY) || defined(LILT_OFFLINE_SURFACE) || defined(LILT_V8))
+#error Header checks have no scripting entry point
 #endif
 #include <stddef.h>
 #include <stdint.h>
