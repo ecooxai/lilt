@@ -130,7 +130,11 @@ static inline int state_type(const char *type){
            (n==19&&!strncasecmp(type,"application/ld+json",19));
 }
 #endif
-#ifdef LILT_TEST_NETWORK
+#if defined(LILT_TEST_NETWORK) || defined(LILT_OFFLINE_PAIR)
+#if defined(LILT_OFFLINE_PAIR) && (!defined(LILT_ENTRY_FRAME) || defined(LILT_TEST_NETWORK) || \
+    defined(LILT_BUNDLE_FRAME) || defined(LILT_LOCAL_WEBGPU) || defined(LILT_V8_OBSERVER) || defined(LILT_V8))
+#error Offline pairs have their own disconnected private QuickJS image
+#endif
 /* A blocked parser node carries metadata only, never even an empty
  * executable interval. Keep the private protocol separate from the
  * nominal inert and offline-state entries. */
@@ -143,7 +147,7 @@ static inline int program_valid(const ProgramInfo *s,unsigned n,unsigned previou
     if(s->kind==SCRIPT_STATE&&(!(s->bits&PS_TYPE)||(s->bits&(PS_SRC|PS_NOMODULE))||
        *s->source||*s->url))return 0;
     return s->order>previous && s->order<100000 &&
-#elif defined(LILT_TEST_NETWORK)
+#elif defined(LILT_TEST_NETWORK) || defined(LILT_OFFLINE_PAIR)
     if(s->kind==SCRIPT_DESCRIPTOR){
         if(*s->url||(!(s->bits&PS_SRC)&&*s->source))return 0;
     }else if(s->kind>SCRIPT_INERT)return 0;
@@ -183,7 +187,7 @@ typedef struct {
     ScriptClip clip,audio;
     ScriptLog log;
     uint32_t offsets[SCRIPT_LIMIT+1];
-#ifdef LILT_TEST_NETWORK
+#if defined(LILT_TEST_NETWORK) || defined(LILT_OFFLINE_PAIR)
     /* Header checked before reading any variable-length payload; metadata
      * must independently agree with each omitted source on both peers. */
     uint8_t descriptor[SCRIPT_LIMIT];
@@ -219,7 +223,7 @@ static inline int ready_match(const ScriptReady *r,int interactive){
 }
 static inline size_t wire_size(const ScriptPage *p,uint32_t kind){
     if(!viewport_valid(p->viewport)||p->count>WIRE_NODES||p->scripts>SCRIPT_LIMIT||p->offsets[0]!=0)return 0;
-#ifdef LILT_TEST_NETWORK
+#if defined(LILT_TEST_NETWORK) || defined(LILT_OFFLINE_PAIR)
     for(uint32_t i=0;i<SCRIPT_LIMIT;i++){
         if(i>=p->scripts){if(p->descriptor[i])return 0;continue;}
         uint32_t lo=p->offsets[i],hi=p->offsets[i+1];

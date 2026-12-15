@@ -32,6 +32,14 @@ int run_realm(const ScriptPage *input,const ProgramInfo *info,const char *const 
     memcpy(program_info,info,page.scripts*sizeof *program_info);
     for(unsigned i=0;i<page.scripts;i++){
         unsigned off=page.offsets[i],n=page.offsets[i+1]-off;
+#ifdef LILT_OFFLINE_PAIR
+        if(!program_valid(info+i,input->count,i?info[i-1].order:0)||
+           page.descriptor[i]!=(info[i].kind==SCRIPT_DESCRIPTOR))return 0;
+        if(page.descriptor[i]){
+            if(n||programs[i])return 0;
+            continue;
+        }
+#endif
         if(!programs[i]||strlen(programs[i])+1!=n)return 0;
         memcpy(source_bytes+off,programs[i],n);
     }

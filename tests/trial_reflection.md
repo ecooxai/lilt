@@ -2,8 +2,10 @@
 
 This is **test-only**. It is a web compatibility check, not an execution
 permission, a live origin integration, or a WPT pass rate. The descriptor
-wire exists only in `LILT_TEST_NETWORK`. Do not enable that define in a
-browser release or the disconnected real-origin observer.
+wire exists only in `LILT_TEST_NETWORK` and the separately signed
+[offline fixture pair](isolated/pair/README.md) under `LILT_OFFLINE_PAIR`.
+Do not enable either define in a browser release or the disconnected
+real-origin observer.
 
 ## Reproduce on Linux
 

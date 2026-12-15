@@ -24,7 +24,7 @@ static JSValue module_resolve(JSContext *c,JSValueConst self,int argc,JSValueCon
     JSValue result=JS_NewString(c,url);g_free(url);return result;
 }
 static JSValue compile_module(JSContext *c,unsigned i,const char *name){
-#ifdef LILT_TEST_NETWORK
+#if defined(LILT_TEST_NETWORK) || defined(LILT_OFFLINE_PAIR)
     if(page.descriptor[i])return JS_ThrowTypeError(c,"Not a program");
 #endif
     JSValue value=JS_Eval(c,source_bytes+page.offsets[i],page.offsets[i+1]-page.offsets[i]-1,
@@ -65,7 +65,7 @@ static int module_attributes(JSContext *c,void *unused,JSValueConst attributes){
     return 0;
 }
 static int program_turn(JSContext *c,JSRuntime *rt,unsigned i){
-#ifdef LILT_TEST_NETWORK
+#if defined(LILT_TEST_NETWORK) || defined(LILT_OFFLINE_PAIR)
     if(page.descriptor[i])return 1;
 #endif
 #ifdef LILT_OFFLINE_SURFACE
@@ -91,6 +91,9 @@ static int program_turn(JSContext *c,JSRuntime *rt,unsigned i){
         value=JS_EvalFunction(c,compiled);
     }
     if(s->kind<MODULE_ENTRY&&JS_IsException(value)){
+#ifdef LILT_OFFLINE_PAIR
+        pair_pending(i);
+#endif
         int handled=report_pending(c,*s->url?s->url:page.address);
         /* Keep the one-script CLI failure signal; unrelated programs in the
          * same document must still receive their own turn. Module graph and
@@ -114,7 +117,13 @@ static int program_eval(JSContext *c,JSRuntime *rt,unsigned i){
     const ProgramInfo *p=program_info+i;
     int node=script_node[i];
     dynamic_current=p->kind<MODULE_ENTRY?node:-1;
+#ifdef LILT_OFFLINE_PAIR
+    pair_begin(i,p->kind);
+#endif
     int status=program_turn(c,rt,i);
+#ifdef LILT_OFFLINE_PAIR
+    pair_end(i,status);
+#endif
     dynamic_current=saved;
     if(status)return status;
     if((p->bits&PS_SRC)&&*p->url&&node>=0)

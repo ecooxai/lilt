@@ -165,7 +165,7 @@ static gboolean collect_page(Document *doc,ScriptPage *p,ProgramSet *set){
      * resolve to known, approved module entries and preload resources. */
     for(guint i=0;i<doc->nodes->len;i++){
         Node *n=g_ptr_array_index(doc->nodes,i);
-#ifdef LILT_TEST_NETWORK
+#if defined(LILT_TEST_NETWORK) || defined(LILT_OFFLINE_PAIR)
         /* Absence of a grant is not absence from the document. Only actual
          * HTML parser slots, never fabricated nodes or inert templates. */
         gboolean descriptor=!n->script&&tag(n,"script")&&n->raw_offset;
@@ -180,7 +180,7 @@ static gboolean collect_page(Document *doc,ScriptPage *p,ProgramSet *set){
         gboolean suppressed=!module&&field_has(n,"nomodule");
         /* Inactive parser scripts are still DOM nodes. Only retain an
          * explicitly opted-in local element and never catalog its source. */
-#ifdef LILT_TEST_NETWORK
+#if defined(LILT_TEST_NETWORK) || defined(LILT_OFFLINE_PAIR)
         if(!descriptor&&suppressed&&(!p->local_inputs||hint||n->script_url||field_has(n,"src")))continue;
 #else
         if(suppressed&&(!p->local_inputs||hint||n->script_url||field_has(n,"src")))continue;
@@ -208,7 +208,7 @@ static gboolean collect_page(Document *doc,ScriptPage *p,ProgramSet *set){
                 info->bits|=fields[k].mask;
             }
         }
-#ifdef LILT_TEST_NETWORK
+#if defined(LILT_TEST_NETWORK) || defined(LILT_OFFLINE_PAIR)
         if(descriptor){
             unsigned k=p->scripts++;
             info->kind=SCRIPT_DESCRIPTOR;
@@ -311,7 +311,7 @@ static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage
 #ifdef LILT_ENTRY_FRAME
     trial_metrics->commit_stage=1;
 #endif
-#ifdef LILT_TEST_NETWORK
+#if defined(LILT_TEST_NETWORK) || defined(LILT_OFFLINE_PAIR)
     if(page->scripts!=result->scripts||memcmp(page->offsets,result->offsets,sizeof page->offsets)||
        memcmp(page->descriptor,result->descriptor,sizeof page->descriptor))return FALSE;
 #endif
