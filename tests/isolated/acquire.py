@@ -3,9 +3,11 @@ from pathlib import Path
 import os,sys,struct,time,subprocess,hashlib
 from box import require,iso
 
+LOADER=Path('build/isolated/loader').resolve()
+
 def acquire(which):
     require(which in ('watch','search'))
-    path=Path('build/isolated/loader').resolve()
+    path=LOADER
     digest=iso.executable_id(path)
     p=subprocess.Popen([str(path),which],env={'GIO_USE_VFS':'local','GSETTINGS_BACKEND':'memory'},
         cwd='/',close_fds=True,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,bufsize=0)

@@ -44,7 +44,9 @@ def source(doc,authorization,left,due):
         require(0<ul<=512 and ml<128 and cl<=16384 and bl>0 and 40+ul+ml+cl+bl==len(reply))
         require(reply[40:40+ul]==ORIGIN+scope,'authority mismatch')
         require(reply[40+ul:40+ul+ml].lower() in (b'text/javascript',b'application/javascript'))
-        return reply[16:]
+        # take() collects a mutable pipe buffer. Freeze the accepted record
+        # before returning it to a digest-bound assembler or any caller.
+        return bytes(memoryview(reply)[16:])
     finally:
         if proc.poll() is None:proc.kill()
         proc.wait(timeout=1)

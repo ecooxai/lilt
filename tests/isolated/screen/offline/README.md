@@ -303,3 +303,22 @@ a successful update, an independent no-visual-effect script pair, and a
 second observation without expected counts or colors. Record user-visible
 facts separately from numeric diagnostics, and never promote this test
 to real-site or media evidence.
+
+### End-to-end offline producer check
+
+Add `-f tests/isolated/screen/offline/fixture.mk` and build `lilt-fixture-loader lilt-bound`.
+Run `/usr/bin/python3 -B -O tests/isolated/screen/offline/connector.py` under the monitor.
+This separate, fixed-response C tool only reads its path pipe and writes
+v2 records, with no network or file access. The harness substitutes its
+executable for the ordinary loader in both acquisition functions and
+rejects any launch of the real loader. It uses the actual process and
+pipe reader, discovery scanner, source producer, assembly and private
+viewer. One source spans multiple reads. No HTTPS trust, real site or
+decoder is tested by this fixture.
+
+The pipe reader may own a mutable bytearray. The script producer freezes
+the exact accepted record as bytes before returning it to its caller.
+The sealed assembler must **not** silently accept mutable records; the
+test explicitly rejects mutable slices and views, edits the original
+buffer after delivery and checks the approved copy is unchanged. A
+previous test using immutable fixture records alone missed this boundary.
