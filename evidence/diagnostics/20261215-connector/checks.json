@@ -1,0 +1,393 @@
+{
+  "source": "7efd501",
+  "score": 68,
+  "scope": "Verified producer and assembly interoperability on a private mock executable with no network. Negative tests at the consumer retain strict mutable bytearray and memoryview rejection. Separate bounded signed-out acquisition below, not a positive site milestone.",
+  "producer": {
+    "scope": "Private fixture executable only. Real producer, parser, bindings, guest and viewer; no TLS or actual network.",
+    "identical_readbacks": true,
+    "first": {
+      "start": "2026-12-15T00:00:00.228663+00:00",
+      "end": "2026-12-15T00:00:01.289049+00:00",
+      "decisions": [
+        0,
+        8,
+        0,
+        0
+      ],
+      "negative_checks": 12
+    },
+    "repeat": {
+      "start": "2026-12-15T00:00:41.211302+00:00",
+      "end": "2026-12-15T00:00:42.251543+00:00",
+      "fixture": "ae1da0f9103cedeac62673eacaf5ccc03455dde24d697c804dccfa89bfbeac3f",
+      "pins": {
+        "LICENSE-DejaVu": "63d3ba759d12804c5b31a9d5940d855c1820d1f5999e6b0872eb1c7ff045fbc9",
+        "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915",
+        "lilt-bound": "43250cafb07c3c2b4c96272a2dc096f95841fc112a0d5b8568e827a11e1a36c9",
+        "lilt-bound-guest": "cc6a1a2de767c39dd16d3bf8f8191f2e1de0bf3bf97856d7866551443206c6b3",
+        "lilt-screen-viewer": "10016201312c78001922808d857c4e89f52714a2b2df3655f64e615df1c03c61"
+      },
+      "scanner": "3f67704459b0485c82ca0d73e8544b319acb1e24e49c94ed485e71cac1d7477b",
+      "launches": [
+        "watch",
+        "asset",
+        "asset",
+        "asset",
+        "asset",
+        "asset",
+        "asset"
+      ],
+      "mutable_denials": [
+        [
+          0,
+          "bytearray"
+        ],
+        [
+          0,
+          "memoryview"
+        ],
+        [
+          1,
+          "bytearray"
+        ],
+        [
+          1,
+          "memoryview"
+        ],
+        [
+          2,
+          "bytearray"
+        ],
+        [
+          2,
+          "memoryview"
+        ],
+        [
+          3,
+          "bytearray"
+        ],
+        [
+          3,
+          "memoryview"
+        ],
+        [
+          4,
+          "bytearray"
+        ],
+        [
+          4,
+          "memoryview"
+        ],
+        [
+          5,
+          "bytearray"
+        ],
+        [
+          5,
+          "memoryview"
+        ]
+      ],
+      "sizes": [
+        114,
+        121,
+        114,
+        131244,
+        114,
+        121
+      ],
+      "page": {
+        "http": 200,
+        "body_bytes": 1178,
+        "policy_bytes": 193,
+        "policy": true,
+        "layers": 3,
+        "script_elem": false,
+        "script_src": true,
+        "default_src": true,
+        "trusted_types": true,
+        "nonce": true,
+        "sandbox": false,
+        "strict_dynamic": true,
+        "redirect_count": 0
+      },
+      "observation": {
+        "name": "chain",
+        "began": "2026-12-15T00:00:41.434795+00:00",
+        "ended": "2026-12-15T00:00:42.200371+00:00",
+        "rc": 0,
+        "mapped": true,
+        "closed": true,
+        "frames": [
+          {
+            "file": "chain-0.png",
+            "captured": "2026-12-15T00:00:41.603858+00:00",
+            "rgb": "a68658dd8e4da5f0455e83e1a12cc431f2f017747f50b9d63baf6297e0fe29e0",
+            "png": "66f3b1ec4667142abfa806d438c19ce3e8d2a0ba1e3c611e62834dbd764bd081",
+            "matched_source_rgb": true,
+            "observed": [
+              [
+                3,
+                6,
+                "#34445b"
+              ],
+              [
+                560,
+                8,
+                "#f9f6ed"
+              ],
+              [
+                777,
+                2,
+                "#f9f6ed"
+              ]
+            ]
+          },
+          {
+            "file": "chain-1.png",
+            "captured": "2026-12-15T00:00:41.898154+00:00",
+            "rgb": "571926bc26d881e0c253a3dcf4b471d6c32553184158c660368de33792dc563e",
+            "png": "ced14d27320fe9dfbfa74c488710085fdbefd54a52699fbdf3386a445437b7b9",
+            "matched_source_rgb": true,
+            "observed": [
+              [
+                3,
+                6,
+                "#21634e"
+              ],
+              [
+                560,
+                8,
+                "#21634e"
+              ],
+              [
+                777,
+                2,
+                "#f9f6ed"
+              ]
+            ]
+          }
+        ],
+        "decision": [
+          0,
+          8,
+          0,
+          0
+        ],
+        "scripts": 8,
+        "attempted": 8,
+        "errors": 0,
+        "changed": 1,
+        "entries": 5,
+        "links": 0,
+        "videos": 0,
+        "selection": [
+          9,
+          8,
+          0,
+          1
+        ],
+        "processes": 6,
+        "subreaped": 2,
+        "already_gone": 0,
+        "pixel_change": true
+      },
+      "scope": "Private fixture executable only. Real producer, parser, bindings, guest and viewer; no TLS or actual network."
+    }
+  },
+  "regression": {
+    "binding": 52,
+    "controller": 34
+  },
+  "previous_attempt": "../20261214-bound/attempt.json",
+  "site_trial": {
+    "utc": "2026-12-15T00:02:39.840050+00:00",
+    "scope": "ONE anonymous watch-only v5 assembly in the disconnected guest. No interactive or media trial.",
+    "build": "7efd501",
+    "guest": {
+      "LICENSE-DejaVu": "63d3ba759d12804c5b31a9d5940d855c1820d1f5999e6b0872eb1c7ff045fbc9",
+      "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915",
+      "lilt-bound": "43250cafb07c3c2b4c96272a2dc096f95841fc112a0d5b8568e827a11e1a36c9",
+      "lilt-bound-guest": "cc6a1a2de767c39dd16d3bf8f8191f2e1de0bf3bf97856d7866551443206c6b3",
+      "lilt-screen-viewer": "10016201312c78001922808d857c4e89f52714a2b2df3655f64e615df1c03c61"
+    },
+    "broker": {
+      "loader": "46a11112d9eb6edf26dbf74b337ecc1d92c98cec29faa4aa8026e4842d858d01",
+      "lilt-scan": "3f67704459b0485c82ca0d73e8544b319acb1e24e49c94ed485e71cac1d7477b",
+      "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915"
+    },
+    "static_records": 6,
+    "redirect_count": 0,
+    "allowed_dynamic_requests": 0,
+    "allowed_media_requests": 0,
+    "credentials": false,
+    "stage": "closed",
+    "document": {
+      "http": 200,
+      "body_bytes": 1489033,
+      "policy_bytes": 917,
+      "policy": true,
+      "layers": 3,
+      "script_elem": false,
+      "script_src": true,
+      "default_src": false,
+      "trusted_types": true,
+      "nonce": true,
+      "sandbox": false,
+      "strict_dynamic": true,
+      "redirect_count": 0
+    },
+    "discovery": {
+      "external": 7,
+      "declined": 1,
+      "approved": 6
+    },
+    "transcript_bytes": 4635524,
+    "acquisition_s": 1.661,
+    "observation": {
+      "name": "watch",
+      "began": "2026-12-15T00:02:41.549255+00:00",
+      "ended": "2026-12-15T00:02:43.393479+00:00",
+      "rc": 0,
+      "mapped": true,
+      "closed": true,
+      "frames": [
+        {
+          "file": "watch-0.png",
+          "captured": "2026-12-15T00:02:42.796634+00:00",
+          "rgb": "76bf06ab918e15748b6bd282052bff1a3a8e63c2390ce14eea66483bcd2f4d5f",
+          "png": "9adbed3c910600cc2906bbd0a29a628fec5ceb294ccbfdbcc9e4aedbd631824e",
+          "matched_source_rgb": true
+        },
+        {
+          "file": "watch-1.png",
+          "captured": "2026-12-15T00:02:43.089558+00:00",
+          "rgb": "76bf06ab918e15748b6bd282052bff1a3a8e63c2390ce14eea66483bcd2f4d5f",
+          "png": "9adbed3c910600cc2906bbd0a29a628fec5ceb294ccbfdbcc9e4aedbd631824e",
+          "matched_source_rgb": true
+        }
+      ],
+      "decision": [
+        0,
+        46,
+        7,
+        25
+      ],
+      "scripts": 46,
+      "attempted": 46,
+      "errors": 3,
+      "changed": 3,
+      "entries": 202,
+      "links": 15,
+      "videos": 0,
+      "selection": [
+        47,
+        46,
+        0,
+        1
+      ],
+      "processes": 6,
+      "subreaped": 2,
+      "already_gone": 0,
+      "pixel_change": false
+    },
+    "end": "2026-12-15T00:02:43.441465+00:00",
+    "pacific": "2026-12-14T16:02:43.441465-08:00",
+    "elapsed_seconds": 54036.441,
+    "wall_s": 3.601,
+    "diagnostic_only": true,
+    "observed": "Same three light gray circles on an otherwise empty white window in both the pre-dispatch and post-commit frames. RGB and PNG digests identical. No player visible, no video node, no presentation of advancing decoded media. Three changes do not imply visible change. Program #7 first issue category 25 (undefined). Exact missing value or API unresolved.",
+    "scope_limits": "One anonymous HTTPS document at the predeclared watch address, no redirect, CSP intersections and fresh same-origin static responses only. No live interaction, dynamic requests, active helper after display, permissions or media acquisition. Only the disconnected QuickJS experiment, not the desktop browser."
+  },
+  "monitors": [
+    {
+      "name": "connector97a-build",
+      "wall_seconds": 0.377,
+      "cpu_s": 0.332,
+      "mean_percent": 87.9,
+      "sampled_pss_MiB": 0.53,
+      "peak_single_rss_KiB": 23808,
+      "write_MiB": 0.055,
+      "artifacts_MiB": 0.016,
+      "samples": 1,
+      "min_ram_free_MiB": 119784.8,
+      "min_disk_free_MiB": 998263.61,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "connector97b-chain",
+      "wall_seconds": 2.382,
+      "cpu_s": 1.726,
+      "mean_percent": 72.5,
+      "sampled_pss_MiB": 93.28,
+      "peak_single_rss_KiB": 57344,
+      "write_MiB": 0.137,
+      "artifacts_MiB": 0.017,
+      "samples": 3,
+      "min_ram_free_MiB": 119722.2,
+      "min_disk_free_MiB": 998263.61,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "connector97b-bound",
+      "wall_seconds": 8.781,
+      "cpu_s": 5.479,
+      "mean_percent": 62.4,
+      "sampled_pss_MiB": 95.87,
+      "peak_single_rss_KiB": 57344,
+      "write_MiB": 0.469,
+      "artifacts_MiB": 0.003,
+      "samples": 9,
+      "min_ram_free_MiB": 119587.4,
+      "min_disk_free_MiB": 998263.61,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "connector97b-bundle",
+      "wall_seconds": 1.828,
+      "cpu_s": 0.717,
+      "mean_percent": 39.2,
+      "sampled_pss_MiB": 17.39,
+      "peak_single_rss_KiB": 24584,
+      "write_MiB": 0.004,
+      "artifacts_MiB": 0,
+      "samples": 2,
+      "min_ram_free_MiB": 119625.2,
+      "min_disk_free_MiB": 998263.46,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "connector97c-chain",
+      "wall_seconds": 2.179,
+      "cpu_s": 1.68,
+      "mean_percent": 77.1,
+      "sampled_pss_MiB": 78.36,
+      "peak_single_rss_KiB": 57344,
+      "write_MiB": 0.105,
+      "artifacts_MiB": 0,
+      "samples": 3,
+      "min_ram_free_MiB": 119481.1,
+      "min_disk_free_MiB": 998263.46,
+      "flags": [],
+      "exit": 0
+    },
+    {
+      "name": "connector97live-once",
+      "wall_seconds": 4.482,
+      "cpu_s": 2.998,
+      "mean_percent": 66.9,
+      "sampled_pss_MiB": 128.36,
+      "peak_single_rss_KiB": 64236,
+      "write_MiB": 0.051,
+      "artifacts_MiB": 0.009,
+      "samples": 5,
+      "min_ram_free_MiB": 119360.4,
+      "min_disk_free_MiB": 998263.4,
+      "flags": [],
+      "exit": 0
+    }
+  ]
+}

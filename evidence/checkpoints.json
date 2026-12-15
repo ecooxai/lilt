@@ -886,5 +886,11 @@
     68,
     "Bind a complete approved script set to two sealed display frames",
     "[52/52 synthetic checks twice](diagnostics/20261214-bound/checks.json) · 7 paired sessions, 45 refusals. No public site or media evidence."
+  ],
+  [
+    "7efd501",
+    68,
+    "Freeze verified pipe buffers and compare a private pre/post script capture",
+    "[Two offline exchanges and one authorized watch diagnostic](diagnostics/20261215-connector/checks.json). Identical placeholder pixels; no video. [Earlier ingress refusal](diagnostics/20261214-bound/attempt.json)."
   ]
 ]

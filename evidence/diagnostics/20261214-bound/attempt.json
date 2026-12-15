@@ -1,0 +1,66 @@
+{
+  "utc": "2026-12-14T23:57:30.059044+00:00",
+  "scope": "Single anonymous HTTPS watch page attempt. Halted at transfer of first static resource to the assembler; no JS guest or presentation created.",
+  "build": "8aa2b21",
+  "guest": {
+    "LICENSE-DejaVu": "63d3ba759d12804c5b31a9d5940d855c1820d1f5999e6b0872eb1c7ff045fbc9",
+    "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915",
+    "lilt-bound": "43250cafb07c3c2b4c96272a2dc096f95841fc112a0d5b8568e827a11e1a36c9",
+    "lilt-bound-guest": "cc6a1a2de767c39dd16d3bf8f8191f2e1de0bf3bf97856d7866551443206c6b3",
+    "lilt-screen-viewer": "10016201312c78001922808d857c4e89f52714a2b2df3655f64e615df1c03c61"
+  },
+  "broker": {
+    "loader": "46a11112d9eb6edf26dbf74b337ecc1d92c98cec29faa4aa8026e4842d858d01",
+    "lilt-scan": "3f67704459b0485c82ca0d73e8544b319acb1e24e49c94ed485e71cac1d7477b",
+    "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915"
+  },
+  "static_records": 0,
+  "redirect_count": 0,
+  "allowed_dynamic_requests": 0,
+  "allowed_media_requests": 0,
+  "credentials": false,
+  "stage": "resource-checks",
+  "document": {
+    "http": 200,
+    "body_bytes": 1474552,
+    "policy_bytes": 917,
+    "policy": true,
+    "layers": 3,
+    "script_elem": false,
+    "script_src": true,
+    "default_src": false,
+    "trusted_types": true,
+    "nonce": true,
+    "sandbox": false,
+    "strict_dynamic": true,
+    "redirect_count": 0
+  },
+  "discovery": {
+    "external": 7,
+    "declined": 1,
+    "approved": 6
+  },
+  "stopped": "RuntimeError",
+  "end": "2026-12-14T23:57:30.923275+00:00",
+  "pacific": "2026-12-14T15:57:30.923275-08:00",
+  "elapsed_seconds": 53723.923,
+  "wall_s": 0.864,
+  "diagnostic_only": true,
+  "network_facts": "One watch 200; one eligible resource passed transport validation. Zero resources inserted into the final assembly. No dynamic requests, playback, viewer or script execution.",
+  "finding": "Source inspection afterwards: iso.take returns bytearray. Source() returned a slice of that mutable buffer, which the sealed consumer correctly rejected. Verified independently using the original transport path with a private pipe fixture and mutable slices. No page bytes, headers, paths, or console text retained.",
+  "monitor": {
+    "name": "bound96live-once",
+    "wall_seconds": 1.933,
+    "cpu_s": 1.183,
+    "mean_percent": 61.2,
+    "sampled_pss_MiB": 73.41,
+    "peak_single_rss_KiB": 57088,
+    "write_MiB": 0.074,
+    "artifacts_MiB": 0.002,
+    "samples": 2,
+    "min_ram_free_MiB": 119598.8,
+    "min_disk_free_MiB": 998263.68,
+    "flags": [],
+    "exit": 1
+  }
+}

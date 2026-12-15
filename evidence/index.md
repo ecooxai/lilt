@@ -173,6 +173,7 @@ Timestamps are exact Git commit records, not claims about first frame or exact t
 | 2026-12-14 23:38:03 | 2026-12-14 15:38:03 | 14:35:56 | 4bb97901 | 68/100 | **Deliver one static signed-out page to a separate native window**. [Watch diagnostic](diagnostics/20261214-still-channel/checks.json) · 25/25 synthetic profiles twice. Three gray placeholders only, not playback. No JS or media. |
 | 2026-12-14 23:47:36 | 2026-12-14 15:47:36 | 14:45:29 | ba9c8521 | 68/100 | **Dispatch only the admitted sibling scripts in a disconnected synthetic page**. [22/22 checks, twice](diagnostics/20261214-partial-source/checks.json) · 16 exact native RGB readbacks per run; 14 denied inputs. No public or service access. |
 | 2026-12-14 23:55:56 | 2026-12-14 15:55:56 | 14:53:49 | 8aa2b21f | 68/100 | **Bind a complete approved script set to two sealed display frames**. [52/52 synthetic checks twice](diagnostics/20261214-bound/checks.json) · 7 paired sessions, 45 refusals. No public site or media evidence. |
+| 2026-12-15 00:01:09 | 2026-12-14 16:01:09 | 14:59:02 | 7efd501c | 68/100 | **Freeze verified pipe buffers and compare a private pre/post script capture**. [Two offline exchanges and one authorized watch diagnostic](diagnostics/20261215-connector/checks.json). Identical placeholder pixels; no video. [Earlier ingress refusal](diagnostics/20261214-bound/attempt.json). |
 
 ## Original safe visuals
 
@@ -266,5 +267,7 @@ Approximate capture times for archived images are original file modification tim
 - [Signed-out static shell · no video](diagnostics/20261214-still-channel/watch-0.png) · Diagnostic only. Private Lilt window showing three pale placeholders, no scripts, assets or playback. · 2026-12-14 23:39:12 UTC / 2026-12-14 15:39:12 PST · +14:37:05 · related 4bb9790
 - [Synthetic archive · before script dispatch](diagnostics/20261214-partial-source/source-order-0.png) · Native-window check of independent synthetic HTML and CSS. No live resource requests. · 2026-12-14 23:45:50 UTC / 2026-12-14 15:45:50 PST · +14:43:43 · related ba9c852
 - [Synthetic archive · after script commit](diagnostics/20261214-partial-source/source-order-1.png) · Isolated Lilt accepted forty inline and seven supplied programs. A refused external candidate could not execute. · 2026-12-14 23:45:50 UTC / 2026-12-14 15:45:50 PST · +14:43:43 · related ba9c852
+- [Synthetic handoff · Preparing collection](diagnostics/20261215-connector/chain-0.png) · Independent disconnected private fixture, before eight script dispatches; not the live page · 2026-12-15 00:00:41 UTC / 2026-12-14 16:00:41 PST · +14:58:34 · related 7efd501
+- [Synthetic handoff · Collection ready](diagnostics/20261215-connector/chain-1.png) · Independent disconnected private fixture, after eight script dispatches; not the live page · 2026-12-15 00:00:41 UTC / 2026-12-14 16:00:41 PST · +14:58:34 · related 7efd501
 
 Full hashes, UTC timestamps and proofs: [timeline.json](timeline.json). Refresh after review with `/usr/bin/python3 tools/timeline.py`.

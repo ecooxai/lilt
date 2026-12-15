@@ -614,5 +614,19 @@
     "checkpoint": "ba9c852",
     "title": "Synthetic archive · after script commit",
     "description": "Isolated Lilt accepted forty inline and seven supplied programs. A refused external candidate could not execute."
+  },
+  {
+    "file": "diagnostics/20261215-connector/chain-0.png",
+    "captured": "2026-12-15T00:00:41.603858+00:00",
+    "checkpoint": "7efd501",
+    "title": "Synthetic handoff · Preparing collection",
+    "description": "Independent disconnected private fixture, before eight script dispatches; not the live page"
+  },
+  {
+    "file": "diagnostics/20261215-connector/chain-1.png",
+    "captured": "2026-12-15T00:00:41.898154+00:00",
+    "checkpoint": "7efd501",
+    "title": "Synthetic handoff · Collection ready",
+    "description": "Independent disconnected private fixture, after eight script dispatches; not the live page"
   }
 ]

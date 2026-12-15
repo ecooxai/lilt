@@ -1628,6 +1628,17 @@
       "pacific": "2026-12-14 15:55:56 PST",
       "elapsed_seconds": 53629,
       "elapsed": "14:53:49"
+    },
+    {
+      "commit": "7efd501c4c98e31513771c95933e1cacaaf450bb",
+      "score": 68,
+      "title": "Freeze verified pipe buffers and compare a private pre/post script capture",
+      "proof": "[Two offline exchanges and one authorized watch diagnostic](diagnostics/20261215-connector/checks.json). Identical placeholder pixels; no video. [Earlier ingress refusal](diagnostics/20261214-bound/attempt.json).",
+      "time_source": "Git commit time",
+      "utc": "2026-12-15 00:01:09 UTC",
+      "pacific": "2026-12-14 16:01:09 PST",
+      "elapsed_seconds": 53942,
+      "elapsed": "14:59:02"
     }
   ],
   "visuals": [
@@ -2686,6 +2697,30 @@
       "elapsed_seconds": 53023,
       "elapsed": "14:43:43",
       "sha256": "7eaea5d55d4ab83bbe3df2c76b1cd26e68c6eac4c36174608abb81e8e9c61cb3"
+    },
+    {
+      "file": "diagnostics/20261215-connector/chain-0.png",
+      "captured": "2026-12-15T00:00:41.603858+00:00",
+      "checkpoint": "7efd501",
+      "title": "Synthetic handoff · Preparing collection",
+      "description": "Independent disconnected private fixture, before eight script dispatches; not the live page",
+      "utc": "2026-12-15 00:00:41 UTC",
+      "pacific": "2026-12-14 16:00:41 PST",
+      "elapsed_seconds": 53914,
+      "elapsed": "14:58:34",
+      "sha256": "66f3b1ec4667142abfa806d438c19ce3e8d2a0ba1e3c611e62834dbd764bd081"
+    },
+    {
+      "file": "diagnostics/20261215-connector/chain-1.png",
+      "captured": "2026-12-15T00:00:41.898154+00:00",
+      "checkpoint": "7efd501",
+      "title": "Synthetic handoff · Collection ready",
+      "description": "Independent disconnected private fixture, after eight script dispatches; not the live page",
+      "utc": "2026-12-15 00:00:41 UTC",
+      "pacific": "2026-12-14 16:00:41 PST",
+      "elapsed_seconds": 53914,
+      "elapsed": "14:58:34",
+      "sha256": "ced14d27320fe9dfbfa74c488710085fdbefd54a52699fbdf3386a445437b7b9"
     }
   ],
   "firsts": {
