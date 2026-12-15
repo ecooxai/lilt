@@ -56,3 +56,49 @@ unannounced-trailer coverage is claimed. The private tests exercise two unrelate
 encoded and comma-combined CSP values, Content-Length and chunked framing,
 policy denial and unsupported vocabulary, structural and transport refusals,
 and altered receipt checks. They do not measure a public page or WPT.
+
+## Strict, separate framing profile
+
+No build or test here sends a website request. These checks use only a
+fresh, controlled loopback TLS service or invented bytes with no network:
+
+```sh
+/usr/bin/python3 tests/monitor.py inventory-build make -s -j5 -f Makefile -f tests/observer/build.mk -f tests/isolated/build.mk -f tests/isolated/fields/build.mk watch-fields-build
+/usr/bin/python3 tests/monitor.py inventory-peers build/isolated/fields/peer-check
+/usr/bin/python3 tests/monitor.py inventory-private /usr/bin/python3 -B -O tests/isolated/fields/verify.py
+/usr/bin/python3 tests/monitor.py inventory-framing /usr/bin/python3 -B -O tests/isolated/fields/verify.py --framed
+/usr/bin/python3 tests/monitor.py inventory-observe /usr/bin/python3 -B -O tests/isolated/fields/controls.py
+```
+
+`strict.c` builds in two mutually exclusive profiles. The private image
+uses only 127.0.0.1 with a temporary trust database. The separate fixed watch
+image accepts no arguments, URL, certificate, selector or action. Its sole
+target is the public Big Buck Bunny watch document on www.youtube.com:443.
+Only the first IPv4 DNS answer may be used, checked for a permitted public
+range before one direct connection. The connected address must match it
+before and after TLS and at body completion. Normal system trust and TLS
+hostname verification are required. HTTP/1.1 identity encoding only; one
+fixed GET with no proxy, auth, cookies, cache or retries. No follow-up calls.
+
+The strict collector rejects status changes, extra or ambiguous length and
+media fields, folded lines, unsupported coding, chunk extensions, declared
+or unannounced trailers and incomplete framing. Content-Length or a completed
+bare chunk sequence is required, never a body delimited only by connection
+close. This verifies framing, not a TLS close notification after the framed
+message: the session is discarded immediately, never reused. It independently compares selected field values to the browser's
+header map after HTTP whitespace removal. The decoded HTTP stream budget
+(including headers and framing) and the final envelope are each ≤2 MiB.
+The guest receives no network rights, VM, signed resource capability, input
+events, credential store or visible output path. Early failures may have no
+slot result. An accepted profile is still a **parse-only** result: external
+policy authorization, source provenance, SRI, MIME, sizes, projection onto
+runtime nodes, timing and executable safety are not established.
+
+The manual one-shot requires prior independent review of the exact changes
+and authorized scope, an unchanged control receipt, executable identity and
+an exclusive attempt claim. Do not run it automatically, remove the claim,
+or retry an ambiguous attempt. The supervisor creates and fsyncs an exclusive owner-only claim inside
+its own local .git/lilt-document-claims directory. It contains only a UTC
+timestamp, is separate from Git-managed files and survives build cleanup.
+This applies to the supervisor, not a general filesystem hardening boundary. The local comparison leaves no
+execution or network permissions in the shipping application.

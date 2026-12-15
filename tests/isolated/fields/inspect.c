@@ -126,7 +126,7 @@ static unsigned examine(Inventory *inv,Report *r,Document *d,const Markup *m,con
                !policy_url(d,CSP_BASE,base))return BAD_STRUCTURE;
         }
         int meta=tag(node,"meta")&&!g_ascii_strcasecmp(attr(node,"http-equiv"),"content-security-policy");
-        if(!meta&&!tag(node,"script"))continue;
+        if(!meta&&!tag(node,"script")&&!tag(node,"base"))continue;
         if((node->attr?g_hash_table_size(node->attr):0)!=p->count)return BAD_STRUCTURE;
         for(unsigned k=0;k<p->count;k++){
             const MarkAttr *a=&m->fields[p->first+k];
@@ -134,6 +134,7 @@ static unsigned examine(Inventory *inv,Report *r,Document *d,const Markup *m,con
             const char *value=attr(node,key);
             if(!field_has(node,key)||strlen(value)!=a->length||memcmp(value,html+a->offset,a->length))return BAD_STRUCTURE;
         }
+        if(tag(node,"base"))continue;
         if(meta){
             if(r->slots||node->parent!=seen[2]||!add_policy(inv,attr(node,"content"),r))return BAD_STRUCTURE;
             r->meta++;continue;
@@ -159,9 +160,9 @@ static char *field(Body *b,size_t length,size_t limit){
 static unsigned inspect(unsigned char *mem,const Envelope *e,Report *r){
     unsigned char dig[DIGEST];
     if(!checksum(mem,e->total-DIGEST,dig)||memcmp(dig,mem+e->total-DIGEST,DIGEST)||
-       e->reserved||e->status!=200||!e->count||e->count>FIELDS)return BAD_ENVELOPE;
+       e->reserved||e->http!=H11||e->status!=200||!e->count||e->count>FIELDS)return BAD_ENVELOPE;
     Body b={mem+sizeof *e,e->total-sizeof *e-DIGEST};
-    g_autofree char *address=private_address(e->port),*url=field(&b,e->url,160);
+    g_autofree char *address=document_address(e->port),*url=field(&b,e->url,160);
     g_autofree char *ct=field(&b,e->ct,128),*cl=field(&b,e->cl,7),*te=field(&b,e->te,7);
     size_t expected=0;
     if(!address||g_strcmp0(url,address)||!exact_type(ct)||(e->cl&&!cl)||(e->te&&!te)||

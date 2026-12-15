@@ -21,6 +21,11 @@ WORDS=('fields','layers','meta','slots','state','inline','external','other',
        'directive_mask','js_path_shape','other_shape','non_js_shape','source_mask',
        'first_slot','first_kind','first_issue','compiled','required','state_bytes','known_bytes')
 
+WATCH=b'https://www.youtube.com/watch?v=aqz-KE-bpKQ'
+def select_watch():
+    global COLLECT,INSPECT
+    COLLECT=ROOT/'watch-document'
+    INSPECT=ROOT/'watch-inventory'
 def identities():
     return {p.name:iso.executable_id(p) for p in (COLLECT,INSPECT,CLEAN)}
 def setup():
@@ -35,7 +40,15 @@ def setup():
             require(b' tt_compile' in names and b'soup_' not in names and
                     b'g_socket_' not in names and b'g_file_get_contents' not in names,'not a disconnected receiver')
         else:
-            require(b'parse_mode' not in names and b'soup_session_send' in names,'not a collector')
+            require(b'parse_mode' not in names,'collector can parse')
+            if path.name=='collect':
+                require(b'soup_session_send' in names,'private collector')
+            else:
+                require(b'soup_session_' not in names and b'g_tls_client_connection_new' in names and
+                        b'g_socket_connect' in names,'strict transport')
+                if path.name=='watch-document':
+                    require(b'g_tls_connection_set_database' not in names and b'g_tls_file_database' not in names and
+                            b'g_resolver_lookup_by_name_with_flags' in names,'trust override')
     return pins,cmd
 
 def issue():
@@ -45,7 +58,11 @@ def receive(port,cert,work,pins,due,lease):
     require(identities()==pins,'image before collector')
     env=dict(HOME=str(work),XDG_CONFIG_HOME=str(work/'empty'),PATH='/usr/bin:/bin',
              LANG='C.UTF-8',NO_AT_BRIDGE='1')
-    p=subprocess.Popen([COLLECT,str(port),cert],env=env,cwd=work,stdin=subprocess.PIPE,
+    public=COLLECT.name=='watch-document'
+    require((public and port==443 and cert is None) or
+            (not public and port>=1024 and cert is not None),'transport selection')
+    argv=[COLLECT] if public else [COLLECT,str(port),cert]
+    p=subprocess.Popen(argv,env=env,cwd=work,stdin=subprocess.PIPE,
                        stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,close_fds=True,bufsize=0)
     try:
         # The process stops at the private lease read before any TLS request.
@@ -73,10 +90,11 @@ def check(data,port,lease):
     values=struct.unpack_from('<28I',data,24)
     tag,n,http,status,actual_port,addr,ct,cl,te,body,count,*lengths=values
     require((tag,n,status,actual_port)==(0x4c464431,len(data),200,port) and
-            http in (10,11,20) and 0<count<=16 and 1<=ct<=128 and cl<=7 and te<=7 and
+            http==11 and 0<count<=16 and 1<=ct<=128 and cl<=7 and te<=7 and
             sum(lengths)+2*(count-1)<=16384 and min(lengths[:count])>0 and not any(lengths[count:]),
             'response header')
-    url=f'https://127.0.0.1:{port}/watch?v=aqz-KE-bpKQ'.encode()
+    require((port==443)==(INSPECT.name=='watch-inventory'),'wrong inventory')
+    url=WATCH if port==443 else f'https://127.0.0.1:{port}/watch?v=aqz-KE-bpKQ'.encode()
     require(addr==len(url) and data[136:136+addr]==url and body and
             addr+ct+cl+te+body+sum(lengths)+168==n and
             hashlib.sha256(memoryview(data)[:-32]).digest()==data[-32:],'response identity and extent')
@@ -95,7 +113,8 @@ def numeric(data):
                 1<=scripts+r['other']<=r['slots']<=96 and
                 r['state']+scripts+r['other']==r['slots'] and 0<=r['required']<=r['compiled']<=scripts and
                 r['js_path_shape']+r['other_shape']+r['non_js_shape']==r['external']<=7 and
-                r['state_bytes']<=512*1024 and r['state_bytes']<=r['known_bytes']<=CAP+96 and
+                r['state']<=r['state_bytes']<=min(r['state']*256*1024,512*1024) and
+                r['state_bytes']+r['state']<=r['known_bytes']<=CAP+96 and
                 r['directive_mask']<=127 and r['source_mask']<=63,'inventory arithmetic')
         require(r['first_slot']<=r['slots'] and r['first_kind']<=3 and
                 r['first_issue']<len(ISSUES),'decision bounds')
@@ -106,6 +125,10 @@ def numeric(data):
         else:
             require(r['first_slot'] and r['first_kind'] and r['first_issue'] and
                     ((status==5)==(r['first_issue'] in (1,5))),'missing reason')
+            kind,why=r['first_kind'],r['first_issue']
+            require((0,r['inline'],r['external'],r['other'])[kind]>0 and ((kind==3)==(why==1)) and
+                    (why!=4 or kind==1) and (why not in (2,3) or r['compiled']<scripts),
+                    'inconsistent reason')
     r['first_issue']=ISSUES[r['first_issue']]
     return dict(status=RESULT[status],**r,external_bytes=None,packed_total=None,assets=0,attempts=0)
 

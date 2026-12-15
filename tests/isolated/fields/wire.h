@@ -1,9 +1,9 @@
 #ifndef LILT_FIELDS_WIRE_H
 #define LILT_FIELDS_WIRE_H
 /* Local, document-only pipe. One scoped TLS request, zero resources.
- * This lab has no public target, proxy, account, or script execution.
+ * Separate compile profiles; no proxy, account, redirect or script execution.
  * The post-HTTP values (not wire whitespace) retain their own lengths. */
-#if !defined(LILT_PRIVATE_FIELDS) || defined(LILT_TEST_NETWORK) || defined(LILT_BUNDLE_FRAME) || defined(LILT_V8) || defined(LILT_TYPED_FIXTURE)
+#if (defined(LILT_PRIVATE_FIELDS)==defined(LILT_WATCH_FIELDS)) || defined(LILT_TEST_NETWORK) || defined(LILT_BUNDLE_FRAME) || defined(LILT_V8) || defined(LILT_TYPED_FIXTURE)
 #error Isolated field inventory only
 #endif
 #include <glib.h>
@@ -32,10 +32,19 @@ static inline int current_lease(const Lease *l){
     uint64_t now=(uint64_t)g_get_monotonic_time();
     return (l->tag[0]|l->tag[1]|l->tag[2]|l->tag[3])&&now<l->until&&l->until-now<=12000000u;
 }
-static inline char *private_address(uint32_t port){
-    if(port<1024||port>65535)return NULL;
-    return g_strdup_printf("https://127.0.0.1:%u/watch?v=aqz-KE-bpKQ",port);
+#define FIELD_DOCUMENT "/watch?v=aqz-KE-bpKQ"
+#ifdef LILT_WATCH_FIELDS
+#define FIELD_HOST "www.youtube.com"
+static inline char *document_address(uint32_t port){
+    return port==443?g_strdup("https://" FIELD_HOST FIELD_DOCUMENT):NULL;
 }
+#else
+#define FIELD_HOST "127.0.0.1"
+static inline char *document_address(uint32_t port){
+    if(port<1024||port>65535)return NULL;
+    return g_strdup_printf("https://" FIELD_HOST ":%u" FIELD_DOCUMENT,port);
+}
+#endif
 static inline int plain(const char *v){
     if(!v||!*v)return 0;
     for(const unsigned char *p=(const unsigned char *)v;*p;p++)

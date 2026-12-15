@@ -5,6 +5,9 @@
 #include "src/net.c"
 #include "src/worker_runtime.h"
 #include "wire.h"
+#ifndef LILT_PRIVATE_FIELDS
+#error Loopback only
+#endif
 _Static_assert(FIELDS==LILT_MAX_CSP_FIELDS&&FIELD_BYTES==LILT_MAX_CSP_BYTES,"field budget");
 
 typedef struct {GCancellable *cancel;uint32_t port;unsigned connecting,verified,sends;} Gate;
@@ -36,36 +39,7 @@ static void on_start(SoupMessage *m,gpointer data){
        soup_message_headers_get_one(h,"Proxy-Authorization")||soup_message_headers_get_one(h,"Range")||
        soup_message_headers_get_one(h,"Referer"))g_cancellable_cancel(gate->cancel);
 }
-static int header_copy(Envelope *e,unsigned char *buf,const char *value,uint32_t *extent,size_t limit){
-    size_t n=strlen(value);
-    if(!plain(value)||n>limit||n>CAP-e->total)return 0;
-    memcpy(buf+e->total,value,n);*extent=(uint32_t)n;e->total+=*extent;
-    return 1;
-}
-static int message(Envelope *e,unsigned char *buf,SoupMessageHeaders *res,size_t *declared){
-    const char *ct=NULL,*cl=NULL,*te=NULL,*key,*value;
-    SoupMessageHeadersIter iter;
-    soup_message_headers_iter_init(&iter,res);
-    while(soup_message_headers_iter_next(&iter,&key,&value)){
-        if(!g_ascii_strcasecmp(key,"Content-Type")){if(ct)return 0;ct=value;}
-        else if(!g_ascii_strcasecmp(key,"Content-Length")){if(cl)return 0;cl=value;}
-        else if(!g_ascii_strcasecmp(key,"Transfer-Encoding")){if(te)return 0;te=value;}
-        else if(!g_ascii_strcasecmp(key,"Content-Encoding")||!g_ascii_strcasecmp(key,"Content-Range")||
-                !g_ascii_strcasecmp(key,"Refresh")||!g_ascii_strcasecmp(key,"Trailer")||
-                !g_ascii_strcasecmp(key,"Location"))return 0;
-    }
-    if(!exact_type(ct)||!frame_type(e->http,cl,te,declared)||
-       !header_copy(e,buf,ct,&e->ct,128)||
-       (cl&&!header_copy(e,buf,cl,&e->cl,7))||(te&&!header_copy(e,buf,te,&e->te,7)))return 0;
-    Response r={0};enforced_fields(&r,res);
-    g_auto(GStrv) fields=response_policy_fields(&r);
-    g_free(r.csp);
-    if(!fields||!r.csp_count||r.csp_dropped||g_strv_length(fields)!=r.csp_count)return 0;
-    e->count=r.csp_count;
-    for(unsigned i=0;i<e->count;i++)
-        if(!header_copy(e,buf,fields[i],e->length+i,FIELD_BYTES))return 0;
-    return e->total+DIGEST<CAP&&*declared<=CAP-e->total-DIGEST;
-}
+#include "extract.h"
 static int read_doc(Envelope *e,const char *url,const char *certificate){
     g_autoptr(GTlsDatabase) trust=g_tls_file_database_new(certificate,NULL);
     if(!trust)return 3;
@@ -131,7 +105,7 @@ int main(int argc,char **argv){
     alarm(12);
     if(!*argv[1]||strlen(argv[1])>5||strspn(argv[1],"0123456789")!=strlen(argv[1]))return 2;
     Envelope e={.id=RESPONSE,.total=sizeof e,.port=(uint32_t)atoi(argv[1])};
-    g_autofree char *target=private_address(e.port);
+    g_autofree char *target=document_address(e.port);
     unsigned char tail;
     if(!target||transfer(&e.lease,sizeof e.lease,0)||read(0,&tail,1)!=0||!current_lease(&e.lease))return 2;
     return read_doc(&e,target,argv[2]);

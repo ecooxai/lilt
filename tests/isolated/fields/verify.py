@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 import hashlib,json,os,struct,sys,tempfile
+import host
 from host import HERE,ROOT,require,identities,setup,issue,receive,check,inspect
 sys.path.insert(0,str(HERE.parents[1]))
 from trial_network import test_context
@@ -69,16 +70,21 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header(CSP+'-Report-Only',"script-src 'none'")
         for i,v in enumerate(policies):
             self.send_header(CSP if i%2==0 else CSP.lower(),v)
-        if case=='chunked':self.send_header('Transfer-Encoding','chunked')
+        if case in ('chunked','unannounced trailer','chunk extension','mixed framing'):
+            self.send_header('Transfer-Encoding','chunked')
+            if case=='mixed framing':self.send_header('Content-Length',str(len(body)))
         elif case!='no framing':
             length=len(body)+int(case=='short body')
             self.send_header('Content-Length',str(2**21 if case=='envelope cap' else length))
+            if case=='duplicate length':self.send_header('Content-Length',str(length))
         try:
             self.end_headers()
-            if case=='chunked':
+            if case in ('chunked','unannounced trailer','chunk extension'):
                 for block in (body[:58],body[58:]):
-                    self.wfile.write(b'%x\r\n'%len(block)+block+b'\r\n')
-                self.wfile.write(b'0\r\n\r\n')
+                    ext=b';opt=1' if case=='chunk extension' else b''
+                    self.wfile.write(b'%x'%len(block)+ext+b'\r\n'+block+b'\r\n')
+                tail=b"Content-Security-Policy: script-src 'none'\r\n" if case=='unannounced trailer' else b''
+                self.wfile.write(b'0\r\n'+tail+b'\r\n')
             else:self.wfile.write(body)
         except (BrokenPipeError,ConnectionResetError):pass
         self.close_connection=True
@@ -105,7 +111,9 @@ def challenge(data,port,pins,cmd,due,lease):
         except RuntimeError:pass
         else:raise RuntimeError('supervisor accepted malformed handoff')
 def main():
-    require(len(sys.argv)==1,'private cases only')
+    strict=sys.argv[1:]==['--framed']
+    require(len(sys.argv)==1 or strict,'private cases only')
+    if strict:host.COLLECT=ROOT/'strict-loop'
     pins,cmd=setup()
     accepted=('long','short','one list','chunked')
     declines={'nonce':'unsupported policy','directive':'unsupported policy','expression':'unsupported policy',
@@ -113,6 +121,7 @@ def main():
               'slot cap':'capacity','duplicate attribute':'structure'}
     refused=('redirect','refresh','encoding','trailer','mime','charset','no charset','ambiguous',
              'duplicate type','utf8','no framing','short body','envelope cap','report only','field cap','empty')
+    if strict:refused+=('unannounced trailer','chunk extension','duplicate length','mixed framing')
     cases=(*accepted,*declines,*refused)
     with ExitStack() as stack:
         work=Path(stack.enter_context(tempfile.TemporaryDirectory(dir='tmp'))).resolve()
@@ -157,6 +166,6 @@ def main():
                 binaries=pins,requests=len(cases),complete=len(accepted),declined=len(declines),refused=len(refused),
                 receipt_checks=5,receivers_reaped=len(accepted)+len(declines)+1,external_bytes=None,packed_total=None,
                 assets=0,attempts=0,rows=rows)
-    (ROOT/'report.json').write_text(json.dumps(result,indent=2)+'\n')
+    (ROOT/('strict.json' if strict else 'report.json')).write_text(json.dumps(result,indent=2)+'\n')
     print('PASS',len(cases),'private TLS documents, 5 receipt checks, no programs/assets, external lengths unknown')
 if __name__=='__main__':main()
