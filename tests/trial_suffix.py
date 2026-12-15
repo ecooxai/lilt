@@ -131,17 +131,17 @@ def digest(path):
     with path.open('rb') as f:
         for chunk in iter(lambda:f.read(131072),b''):h.update(chunk)
     return h.hexdigest()
-def run(driver,worker):
+def run(driver,worker,*,handler=Local,pages=cases,record=None):
     started=time.monotonic()
     with ExitStack() as stack:
         work=Path(stack.enter_context(tempfile.TemporaryDirectory(dir='tmp'))).resolve()
         tls=test_context(work)
-        a,b=[stack.enter_context(ThreadingHTTPServer(('127.0.0.1',0),Local)) for _ in range(2)]
+        a,b=[stack.enter_context(ThreadingHTTPServer(('127.0.0.1',0),handler)) for _ in range(2)]
         for src,peer in ((a,b),(b,a)):
             src.socket=tls.wrap_socket(src.socket,server_side=True)
             src.is_peer=src is b;src.seen=[];src.unexpected=False
             src.other=f'https://127.0.0.1:{peer.server_port}'
-            src.cases=cases(src.other)
+            src.cases=pages(src.other)
             t=Thread(target=src.serve_forever,args=(.05,),daemon=True);t.start()
             stack.callback(t.join,1);stack.callback(src.shutdown)
         root=work/'bin';root.mkdir()
@@ -165,6 +165,8 @@ def run(driver,worker):
             fields=line.split();require(fields[:2]==['case',str(i)],(item.label,fields))
             decoded=tuple(int(x) for x in fields[2:])
             require(decoded==item.result,(item.label,decoded,item.result))
+            if record is not None:
+                rows.append(record(item,decoded));continue
             rows.append(dict(label=item.label,admitted=decoded[0],errors=decoded[1],
                              marker=['untouched','provider','ready'][decoded[2]],asset_requests=len(item.log)))
         require(not a.unexpected and not b.unexpected and not b.seen,'unexpected peer or credentials')

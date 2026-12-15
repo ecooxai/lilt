@@ -24,6 +24,9 @@ static JSValue module_resolve(JSContext *c,JSValueConst self,int argc,JSValueCon
     JSValue result=JS_NewString(c,url);g_free(url);return result;
 }
 static JSValue compile_module(JSContext *c,unsigned i,const char *name){
+#ifdef LILT_TEST_NETWORK
+    if(page.descriptor[i])return JS_ThrowTypeError(c,"Not a program");
+#endif
     JSValue value=JS_Eval(c,source_bytes+page.offsets[i],page.offsets[i+1]-page.offsets[i]-1,
                           name,JS_EVAL_TYPE_MODULE|JS_EVAL_FLAG_COMPILE_ONLY);
     if(JS_IsException(value))return value;
@@ -62,6 +65,9 @@ static int module_attributes(JSContext *c,void *unused,JSValueConst attributes){
     return 0;
 }
 static int program_turn(JSContext *c,JSRuntime *rt,unsigned i){
+#ifdef LILT_TEST_NETWORK
+    if(page.descriptor[i])return 1;
+#endif
 #ifdef LILT_OFFLINE_SURFACE
     if(program_info[i].kind==SCRIPT_STATE)return 1;
 #endif

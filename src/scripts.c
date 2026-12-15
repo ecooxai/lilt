@@ -165,14 +165,26 @@ static gboolean collect_page(Document *doc,ScriptPage *p,ProgramSet *set){
      * resolve to known, approved module entries and preload resources. */
     for(guint i=0;i<doc->nodes->len;i++){
         Node *n=g_ptr_array_index(doc->nodes,i);
+#ifdef LILT_TEST_NETWORK
+        /* Absence of a grant is not absence from the document. Only actual
+         * HTML parser slots, never fabricated nodes or inert templates. */
+        gboolean descriptor=!n->script&&tag(n,"script")&&n->raw_offset;
+        if((!n->script&&!descriptor)||template_content(n))continue;
+        if(descriptor&&n->script_url)return FALSE;
+#else
         if(!n->script||template_content(n))continue;
+#endif
         gboolean hint=tag(n,"link")&&!g_ascii_strcasecmp(attr(n,"rel"),"modulepreload");
         if(!hint&&!tag(n,"script"))continue;
         gboolean module=!g_ascii_strcasecmp(attr(n,"type"),"module");
         gboolean suppressed=!module&&field_has(n,"nomodule");
         /* Inactive parser scripts are still DOM nodes. Only retain an
          * explicitly opted-in local element and never catalog its source. */
+#ifdef LILT_TEST_NETWORK
+        if(!descriptor&&suppressed&&(!p->local_inputs||hint||n->script_url||field_has(n,"src")))continue;
+#else
         if(suppressed&&(!p->local_inputs||hint||n->script_url||field_has(n,"src")))continue;
+#endif
         if(p->scripts>=SCRIPT_LIMIT)return FALSE;
         g_array_set_size(set->info,p->scripts+1);
         ProgramInfo *info=&g_array_index(set->info,ProgramInfo,p->scripts);
@@ -196,6 +208,14 @@ static gboolean collect_page(Document *doc,ScriptPage *p,ProgramSet *set){
                 info->bits|=fields[k].mask;
             }
         }
+#ifdef LILT_TEST_NETWORK
+        if(descriptor){
+            unsigned k=p->scripts++;
+            info->kind=SCRIPT_DESCRIPTOR;
+            p->descriptor[k]=1;p->offsets[k+1]=p->offsets[k];
+            continue;
+        }
+#endif
         gboolean async=field_has(n,"async")&&(n->script_url||module);
 #ifdef LILT_OFFLINE_SURFACE
         if(!hint&&state_type(info->type))info->kind=SCRIPT_STATE;
@@ -290,6 +310,10 @@ static gboolean allowed_name(const char *s){
 static gboolean apply_page(Document *doc,const ScriptPage *page,const ScriptPage *result,Node **published,GBytes *video,GBytes *audio){
 #ifdef LILT_ENTRY_FRAME
     trial_metrics->commit_stage=1;
+#endif
+#ifdef LILT_TEST_NETWORK
+    if(page->scripts!=result->scripts||memcmp(page->offsets,result->offsets,sizeof page->offsets)||
+       memcmp(page->descriptor,result->descriptor,sizeof page->descriptor))return FALSE;
 #endif
     if(result->document_id!=doc->origin.document_id||!result->document_id||
        !valid(result->address,sizeof result->address)||
@@ -640,9 +664,21 @@ static gboolean receive_clips(GInputStream *in,const ScriptPage *frame,GBytes **
         (!a->bytes||receive_track(in,a,container,audio,cancel));
 }
 static gboolean send_document(GSubprocess *proc,ScriptPage *p,const ProgramSet *set,GCancellable *cancel){
+#ifdef LILT_TEST_NETWORK
+    if(set->info->len!=p->scripts||p->scripts>SCRIPT_LIMIT)return FALSE;
+    for(unsigned i=0;i<p->scripts;i++){
+        const ProgramInfo *info=&g_array_index(set->info,ProgramInfo,i);
+        if(!program_valid(info,p->count,i?g_array_index(set->info,ProgramInfo,i-1).order:0)||
+           p->descriptor[i]!=(info->kind==SCRIPT_DESCRIPTOR)||
+           p->descriptor[i]!=(set->text[i]==NULL))return FALSE;
+    }
+#endif
     if(set->info->len!=p->scripts||!wire_seal(p,FRAME_DOCUMENT,0)||
        !write_pipe(proc,p,SCRIPT_HEADER+p->count*sizeof(JNode),cancel))return FALSE;
     for(unsigned i=0;i<p->scripts;i++){
+#ifdef LILT_TEST_NETWORK
+        if(p->descriptor[i])continue;
+#endif
         gsize n=p->offsets[i+1]-p->offsets[i];
         if(!write_pipe(proc,set->text[i],n,cancel))return FALSE;
     }
@@ -853,6 +889,13 @@ void run_fixture_scripts(Document *doc,gboolean gui,GCancellable *cancel){
     const char *site=origin_string(&doc->origin);
     if(!(g_str_has_prefix(site,"http://127.0.0.1:")||g_str_has_prefix(site,"https://127.0.0.1:"))||
        !origin_allows(&doc->origin,doc->url))return;
-    run_isolated(doc,cancel,gui);
+    /* A fully denied or canceled batch creates no script worker. */
+    for(guint i=0;i<doc->nodes->len;i++){
+        Node *n=g_ptr_array_index(doc->nodes,i);
+        if(n->script&&tag(n,"script")&&!template_content(n)){
+            run_isolated(doc,cancel,gui);
+            return;
+        }
+    }
 }
 #endif

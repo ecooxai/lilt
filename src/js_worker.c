@@ -486,6 +486,13 @@ int main(int argc,char **argv){
         if(transfer(source_bytes,length,0)||transfer(program_info,page.scripts*sizeof *program_info,0))return 2;
         for(unsigned i=0;i<page.scripts;i++){
             size_t start_at=page.offsets[i],end=page.offsets[i+1];
+#ifdef LILT_TEST_NETWORK
+            if(page.descriptor[i]!=(program_info[i].kind==SCRIPT_DESCRIPTOR))return 2;
+            if(page.descriptor[i]){
+                if(!program_valid(program_info+i,page.count,i?program_info[i-1].order:0))return 2;
+                continue;
+            }
+#endif
             if(source_bytes[end-1]||memchr(source_bytes+start_at,0,end-start_at-1)||
                !program_valid(program_info+i,page.count,i?program_info[i-1].order:0))return 2;
         }

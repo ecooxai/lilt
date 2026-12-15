@@ -252,6 +252,9 @@ static int script_parser_nodes(JSContext *c,unsigned original){
         /* Avoid treating bytes obtained for an external resource as inline
          * content. Large inline sources stay outside bounded DOM strings. */
         size_t size=page.offsets[k+1]-page.offsets[k];
+#ifdef LILT_TEST_NETWORK
+        if(!page.descriptor[k])
+#endif
         if(!(s->bits&PS_SRC)&&!*s->url&&size<=TEXT)memcpy(n->text,source_bytes+page.offsets[k],size);
 #ifdef LILT_OFFLINE_SURFACE
         if(s->kind==SCRIPT_STATE){
