@@ -178,6 +178,7 @@ Timestamps are exact Git commit records, not claims about first frame or exact t
 | 2026-12-15 00:30:14 | 2026-12-14 16:30:14 | 15:28:07 | 09048175 | 68/100 | **Classify indexed prototype receivers without a second lookup**. [76 private and 56 sealed controls](diagnostics/20261215-index/checks.json) · [one disconnected watch diagnostic](diagnostics/20261215-index/attempt.json): local read, missing global via index. No playback claim. |
 | 2026-12-15 00:46:30 | 2026-12-14 16:46:30 | 15:44:23 | 0c06ed1a | 68/100 | **Compare script order and missing globals without exporting identifiers**. [46 synthetic paired observations and 3 refusals](diagnostics/20261215-order/controls.json); [Chrome local comparison](diagnostics/20261215-order/reference.json). No site claim. |
 | 2026-12-15 00:47:11 | 2026-12-14 16:47:11 | 15:45:04 | 9fa962d3 | 68/100 | **Test same-origin classic script eligibility by MIME rather than suffix**. [Private loopback HTTPS checks](diagnostics/20261215-order/strict.json) on V8 and QuickJS · [context and monitoring](diagnostics/20261215-order/checks.json). No live change. |
+| 2026-12-15 01:03:44 | 2026-12-14 17:03:44 | 16:01:37 | b910005c | 68/100 | **Keep parser script nodes visible without handing withheld code to the runtime**. [Private paired DOM and scope controls](diagnostics/20261215-reflection/paired.json) · [Chrome comparison](diagnostics/20261215-reflection/chrome.json) · [bounds and regressions](diagnostics/20261215-reflection/checks.json). No public run. |
 
 ## Original safe visuals
 

@@ -1,0 +1,478 @@
+{
+  "lilt-js-trial": {
+    "pins": {
+      "trial-reflection": "1cdac015a0edabf9e1e8025ae9165fd0617611a61822b98c4af3f2e608848cb7",
+      "lilt-js-trial": "c06e6ce028bb840f03b9655c6ae153ee7434fac992f3807a52062ce8bb30332d",
+      "lilt-raster": "d69717587d99534e824b148d79db25f2730a1860533c59d3a93fe042161900b4",
+      "lilt-markup": "d904786b5bc8c330a5a1950d308563fd8443742ebbf02cf918cfb332eae1e981"
+    },
+    "cases": [
+      {
+        "label": "extensionless",
+        "acquired": 3,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 3,
+          "errors": 0,
+          "marker": 2
+        },
+        "asset_requests": 3
+      },
+      {
+        "label": "ordinary js",
+        "acquired": 3,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 3,
+          "errors": 0,
+          "marker": 2
+        },
+        "asset_requests": 3
+      },
+      {
+        "label": "metadata",
+        "acquired": 3,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 3,
+          "errors": 0,
+          "marker": 2
+        },
+        "asset_requests": 3
+      },
+      {
+        "label": "same-origin relative",
+        "acquired": 3,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 3,
+          "errors": 0,
+          "marker": 2
+        },
+        "asset_requests": 3
+      },
+      {
+        "label": "matching integrity",
+        "acquired": 3,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 3,
+          "errors": 0,
+          "marker": 2
+        },
+        "asset_requests": 3
+      },
+      {
+        "label": "async",
+        "acquired": 3,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 3,
+          "errors": 0,
+          "marker": 2
+        },
+        "asset_requests": 3
+      },
+      {
+        "label": "defer",
+        "acquired": 3,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 3,
+          "errors": 0,
+          "marker": 2
+        },
+        "asset_requests": 3
+      },
+      {
+        "label": "attribute mutation and reinsertion",
+        "acquired": 3,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 3,
+          "errors": 0,
+          "marker": 2
+        },
+        "asset_requests": 3
+      },
+      {
+        "label": "throw preserves scope",
+        "acquired": 3,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 3,
+          "errors": 1,
+          "marker": 2
+        },
+        "asset_requests": 3
+      },
+      {
+        "label": "MIME blocked",
+        "acquired": 2,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "asset_requests": 3
+      },
+      {
+        "label": "SRI blocked",
+        "acquired": 2,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "asset_requests": 3
+      },
+      {
+        "label": "nomodule blocked",
+        "acquired": 2,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "asset_requests": 2
+      },
+      {
+        "label": "cross-origin blocked",
+        "acquired": 2,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "asset_requests": 2
+      },
+      {
+        "label": "no classic script class",
+        "acquired": 2,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "asset_requests": 2
+      },
+      {
+        "label": "inline denied",
+        "acquired": 2,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "asset_requests": 2
+      }
+    ],
+    "requests": 56,
+    "peer_requests": 0,
+    "wall": 1.0294
+  },
+  "lilt-js-v8-trial": {
+    "pins": {
+      "trial-reflection": "1cdac015a0edabf9e1e8025ae9165fd0617611a61822b98c4af3f2e608848cb7",
+      "lilt-js-v8-trial": "a9cbc9c4160d0c6b5e8f077b3073ca4de447caabe802f25b89fe88838b13e85c",
+      "lilt-raster": "d69717587d99534e824b148d79db25f2730a1860533c59d3a93fe042161900b4",
+      "lilt-markup": "d904786b5bc8c330a5a1950d308563fd8443742ebbf02cf918cfb332eae1e981"
+    },
+    "cases": [
+      {
+        "label": "extensionless",
+        "acquired": 3,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 3,
+          "errors": 0,
+          "marker": 2
+        },
+        "asset_requests": 3
+      },
+      {
+        "label": "ordinary js",
+        "acquired": 3,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 3,
+          "errors": 0,
+          "marker": 2
+        },
+        "asset_requests": 3
+      },
+      {
+        "label": "metadata",
+        "acquired": 3,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 3,
+          "errors": 0,
+          "marker": 2
+        },
+        "asset_requests": 3
+      },
+      {
+        "label": "same-origin relative",
+        "acquired": 3,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 3,
+          "errors": 0,
+          "marker": 2
+        },
+        "asset_requests": 3
+      },
+      {
+        "label": "matching integrity",
+        "acquired": 3,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 3,
+          "errors": 0,
+          "marker": 2
+        },
+        "asset_requests": 3
+      },
+      {
+        "label": "async",
+        "acquired": 3,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 3,
+          "errors": 0,
+          "marker": 2
+        },
+        "asset_requests": 3
+      },
+      {
+        "label": "defer",
+        "acquired": 3,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 3,
+          "errors": 0,
+          "marker": 2
+        },
+        "asset_requests": 3
+      },
+      {
+        "label": "attribute mutation and reinsertion",
+        "acquired": 3,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 3,
+          "errors": 0,
+          "marker": 2
+        },
+        "asset_requests": 3
+      },
+      {
+        "label": "throw preserves scope",
+        "acquired": 3,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 3,
+          "errors": 1,
+          "marker": 2
+        },
+        "asset_requests": 3
+      },
+      {
+        "label": "MIME blocked",
+        "acquired": 2,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "asset_requests": 3
+      },
+      {
+        "label": "SRI blocked",
+        "acquired": 2,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "asset_requests": 3
+      },
+      {
+        "label": "nomodule blocked",
+        "acquired": 2,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "asset_requests": 2
+      },
+      {
+        "label": "cross-origin blocked",
+        "acquired": 2,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "asset_requests": 2
+      },
+      {
+        "label": "no classic script class",
+        "acquired": 2,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "asset_requests": 2
+      },
+      {
+        "label": "inline denied",
+        "acquired": 2,
+        "restricted": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "ordinary": {
+          "programs": 2,
+          "errors": 0,
+          "marker": 1
+        },
+        "asset_requests": 2
+      }
+    ],
+    "requests": 56,
+    "peer_requests": 0,
+    "wall": 1.8151
+  }
+}

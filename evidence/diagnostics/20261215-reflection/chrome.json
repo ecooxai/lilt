@@ -1,0 +1,15 @@
+{
+  "version": "Chrome/156.0.8078.47",
+  "cases": {
+    "retained": "retained",
+    "omitted": "absent",
+    "withheld": "absent"
+  },
+  "source_hash": {
+    "producer.js": "29b70901de28f394d106df5a76a7c5aa790298d7f99701418750a7e24e7571ba",
+    "consumer.js": "4e57cd6d29cf4067db21c99d33f033f621c9837235efba105a3bcb7f7ed91813",
+    "retained.html": "f1a0b217a97b4a4ad3f6aa6f1762fe854f04e1b3ce557bff4881606c9aaff445",
+    "omitted.html": "c7017bbae9f2f67ee80f5ec0831caa401b56adf91de719fc73da822cd288fc8e",
+    "withheld.html": "3e81a3353866471aca48eda7655c8b98e90baf3c825c7476e0f32f0c9b8717af"
+  }
+}

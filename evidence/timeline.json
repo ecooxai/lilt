@@ -1683,6 +1683,17 @@
       "pacific": "2026-12-14 16:47:11 PST",
       "elapsed_seconds": 56704,
       "elapsed": "15:45:04"
+    },
+    {
+      "commit": "b910005cda748bdb6f7dc6723d2ea089ae1b39bb",
+      "score": 68,
+      "title": "Keep parser script nodes visible without handing withheld code to the runtime",
+      "proof": "[Private paired DOM and scope controls](diagnostics/20261215-reflection/paired.json) · [Chrome comparison](diagnostics/20261215-reflection/chrome.json) · [bounds and regressions](diagnostics/20261215-reflection/checks.json). No public run.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-15 01:03:44 UTC",
+      "pacific": "2026-12-14 17:03:44 PST",
+      "elapsed_seconds": 57697,
+      "elapsed": "16:01:37"
     }
   ],
   "visuals": [
