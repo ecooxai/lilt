@@ -63,7 +63,8 @@ def reaped(pids,due):
         select.select([],[],[],.004)
 
 class Guest:
-    def __init__(self,cmd,digest,role,example,session,due):
+    def __init__(self,cmd,digest,role,example,session,due,guest=GUEST):
+        self.guest=guest
         self.role=role;self.example=example;self.session=session;self.due=due
         self.digest=digest;self.ack=None;self.pids=[]
         self.p=subprocess.Popen(cmd,cwd='/',env={},close_fds=True,stdin=subprocess.PIPE,
@@ -72,19 +73,19 @@ class Guest:
     def identity(self):
         remainder(self.due)
         require(self.p.poll() is None,'guest not running')
-        box.verify(self.pid,GUEST,self.digest)
+        box.verify(self.pid,self.guest,self.digest)
         same_pipe(self.pid,self.p)
     def greet(self):
         greeting=self.receive(32)
         require(len(greeting)==32 and greeting[:16]==U(HELLO,1,32768,7),'guest profile')
         self.challenge=greeting[16:]
-        self.pid=box.worker(self.p.pid,GUEST)
+        self.pid=box.worker(self.p.pid,self.guest)
         self.pids=hierarchy(self.pid,self.p.pid)
         self.identity()
     def mac(self,label,body):
         return hmac.digest(self.key,label+self.head+body,'sha256')
-    def submit(self,sigs,bad):
-        blob,self.common=make(self.example,self.role)
+    def submit(self,sigs,bad,fixture=make):
+        blob,self.common=fixture(self.example,self.role)
         require(len(blob)<=32768,'packet maximum')
         sig=bytes.fromhex(sigs[f'{self.example}-{self.role}'])
         challenge=self.challenge;due=self.due
@@ -105,8 +106,9 @@ class Guest:
         require(len(data)==96 and hmac.compare_digest(data[64:],self.mac(b'READY',data[:64])),
                 'preparation receipt')
         n=len(case.order());blocked=int(self.role==1)
+        states=case.order().count(4)
         fields=struct.unpack('<8I',data[:32])
-        require(fields[:7]==(PREPARED,self.role,self.example,n,case.target,n-blocked,blocked)
+        require(fields[:7]==(PREPARED,self.role,self.example,n,case.target,n-blocked-states,blocked+states)
                 and 0<fields[7]<=256 and data[32:64]==self.common,'prepared map')
         self.nodes=fields[7]
         self.ack=data
@@ -114,7 +116,7 @@ class Guest:
     def finish(self,go):
         if go:send(self.p,go,self.due)
         self.p.stdin.close()
-    def collect(self,expect):
+    def collect(self,expect,case):
         body=self.receive(177)
         code=self.p.wait(timeout=remainder(self.due))
         require(code==expect,('guest disposition',self.role,self.example,code,expect))
@@ -125,7 +127,6 @@ class Guest:
         require(len(body)==176 and hmac.compare_digest(body[144:],self.mac(b'DONE',body[:144])),
                 'outcome receipt')
         fields=struct.unpack('<36I',body[:144])
-        case=CORPUS[self.example-1]
         require(fields[:4]==(COMPLETE,self.role,self.example,len(case.order())),'outcome binding')
         require(fields[8:8+4*len(case.order()):4]==case.order(),'dispatch metadata')
         return fields
@@ -163,28 +164,31 @@ def audit(case,role,actual):
     require(tuple(actual[4:])==(started,failures,0,2 if read else 1,*values,*([0]*(28-len(values)))),
             ('slot trace',case.name,role))
 
-def assess(target,a,b,due):
+def assess(target,a,b,due,judge=JUDGE):
     msg=U(target,*a,*b)
-    out=subprocess.run([JUDGE],input=msg,capture_output=True,timeout=remainder(due),env={},check=True)
+    out=subprocess.run([judge],input=msg,capture_output=True,timeout=remainder(due),env={},check=True)
     require(len(out.stdout)==8 and not out.stderr,'decision shape')
     index,consumer=struct.unpack('<II',out.stdout)
     require(index<len(NAMES) and 0<=consumer<=7,'decision vocabulary')
     return NAMES[index],consumer
 
-def execute(cmd,ids,sigs,example,bad='',previous=None):
+def execute(cmd,ids,sigs,example,bad='',previous=None,*,review=None):
+    guest_image,judge,cases,fixture,inspect=GUEST,JUDGE,CORPUS,make,audit
+    if review is not None:
+        guest_image,judge,cases,fixture,inspect=review
     start=time.monotonic_ns()
     due=start+2_400_000_000
     session=os.urandom(16)
-    case=CORPUS[example-1]
+    case=cases[example-1]
     arms=[]
     try:
         for role in (1,2):
             sid=os.urandom(16) if role==2 and bad=='different session' else session
-            arms.append(Guest(cmd,ids[GUEST],role,example,sid,due))
+            arms.append(Guest(cmd,ids[guest_image],role,example,sid,due,guest_image))
         a,b=arms
         for guest in arms:guest.greet()
         require(a.pid!=b.pid and a.challenge!=b.challenge,'unique challenge')
-        for guest in arms:guest.submit(sigs,bad if guest is b else '')
+        for guest in arms:guest.submit(sigs,bad if guest is b else '',fixture)
         states=[g.prepared(case) for g in arms]
         equal_map=all(states) and a.nodes==b.nodes and a.common==b.common
         agreed=(equal_map and a.session==b.session==session and a.due==b.due==due and
@@ -218,12 +222,13 @@ def execute(cmd,ids,sigs,example,bad='',previous=None):
                 if bad=='reused token':token=previous[j]
                 if bad=='extra input':token=g.mac(b'GO',g.ack)+b'!'
                 g.finish(token)
-        outputs=[g.collect(0 if dispatch else 4 if g.ack else 3) for g in arms]
+        refusal=case.refusal if review and case.negative else 3
+        outputs=[g.collect(0 if dispatch else 4 if g.ack else refusal,case) for g in arms]
         require(all(iso.executable_id(k)==v for k,v in ids.items()),'postflight identity')
         if dispatch:
-            verdict,consumer=assess(case.target,*outputs,due)
+            verdict,consumer=assess(case.target,*outputs,due,judge)
             require(verdict==case.expected,('decision mismatch',case.name,verdict,case.expected))
-            for role,actual in enumerate(outputs,1):audit(case,role,actual)
+            for role,actual in enumerate(outputs,1):inspect(case,role,actual)
         else:verdict='discard';consumer=0
         remainder(due)
         row=dict(name=bad or case.name,prepared=states,same_common_map=bool(equal_map),paired=bool(agreed),
@@ -231,6 +236,7 @@ def execute(cmd,ids,sigs,example,bad='',previous=None):
                  reaped=True,ms=round((time.monotonic_ns()-start)/1e6,2))
         if dispatch:
             row.update(candidate=case.target,armA=outputs[0],armB=outputs[1])
+        if review is not None:row['rejection_stage']=refusal if case.negative else 0
         return row,tokens
     finally:
         errors=[]

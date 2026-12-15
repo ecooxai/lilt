@@ -37,7 +37,12 @@ static int receive(const Hello *hello,Grant *g){
        !proof(g,"CLAIM",packet,g->bytes,tag)||sodium_memcmp(tag,g->mac,32)||
        crypto_sign_verify_detached(g->signature,packet,g->bytes,verifier))return 3;
     Prepared ready={0};
+#ifdef LILT_PAIR_ADMISSION
+    if(!pair_plan(g,packet,&ready))return (int)stop_stage;
+    if(!fresh(g)||
+#else
     if(!pair_plan(g,packet,&ready)||!fresh(g)||
+#endif
        !proof(g,"READY",&ready,offsetof(Prepared,mac),ready.mac))return 3;
     if(transfer(&ready,sizeof ready,1))return 4;
     /* Parent must hold two valid acknowledgments before issuing this

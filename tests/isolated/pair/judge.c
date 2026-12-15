@@ -15,6 +15,12 @@ static int shape(const Outcome *o,unsigned role,unsigned target){
     for(unsigned i=0;i<MAX_SLOTS;i++){
         const Turn *t=o->turn+i;
         if(i>=o->slots){if(memcmp(t,&zero,sizeof zero))return 0;continue;}
+#ifdef LILT_PAIR_ADMISSION
+        if(t->phase==STATE_DATA){
+            if(t->end!=INERT||t->start||t->family||target==i+1)return 0;
+            continue;
+        }
+#endif
         if(t->phase<EARLY||t->phase>ASYNC)return 0;
         if(role==1&&target==i+1){
             if(t->end!=INERT||t->start||t->family)return 0;
@@ -57,6 +63,9 @@ static unsigned decide(const Outcome *a,const Outcome *b,unsigned target,unsigne
     for(unsigned i=0;i<a->slots;i++){
         if(i+1==target||i+1==first)continue;
         const Turn one=a->turn[i],two=b->turn[i];
+#ifdef LILT_PAIR_ADMISSION
+        if(one.phase==STATE_DATA)continue;
+#endif
         if((one.start<x.start)!=(two.start<y.start))return UNCLEAR;
         if(one.start<x.start&&(one.end!=RETURNED||two.end!=RETURNED))return UNCLEAR;
     }

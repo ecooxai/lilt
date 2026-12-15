@@ -32,6 +32,10 @@ static char *text_piece(Reader *c,size_t n,size_t limit){
     c->p+=n;c->size-=n;
     return s;
 }
+static int stage_page(const Grant *,Prepared *,unsigned,unsigned,GChecksum *);
+#ifdef LILT_PAIR_ADMISSION
+#include "check/admit.h"
+#else
 static int slot(Reader *c,GChecksum *common,const char *html,guint length,Node *n,
                 unsigned ordinal,unsigned target,unsigned role){
     const char *src=attr(n,"src");
@@ -103,6 +107,10 @@ int pair_plan(const Grant *g,const unsigned char *packet,Prepared *out){
         if(++seen>count||!slot(&c,common,html,words[6],n,seen,target,g->role))return 0;
     }
     if(c.size||seen!=count)return 0;
+    return stage_page(g,out,count,target,common);
+}
+#endif
+static int stage_page(const Grant *g,Prepared *out,unsigned count,unsigned target,GChecksum *common){
     input=g_new0(ScriptPage,1);
     sources.info=g_array_new(FALSE,TRUE,sizeof(ProgramInfo));
     if(!collect_page(doc,input,&sources)||input->scripts!=count||!input->count||
@@ -115,11 +123,18 @@ int pair_plan(const Grant *g,const unsigned char *packet,Prepared *out){
         int blocked=i+1==target&&g->role==1;
         unsigned kind=blocked?SCRIPT_DESCRIPTOR:phases[i]==ASYNC?CLASSIC_ASYNC:
                       phases[i]==POST_PARSE?CLASSIC_DEFER:CLASSIC_SYNC;
+#ifdef LILT_PAIR_ADMISSION
+        if(phases[i]==STATE_DATA)kind=SCRIPT_STATE;
+        if(!mapped(i,s,blocked))return 0;
+#endif
         if(!program_valid(s,input->count,order)||s->kind!=kind||input->descriptor[i]!=blocked||
            !!sources.text[i]==blocked||s->parent>=input->count||
            strcmp(input->nodes[s->parent].id,"tray")||
            (!blocked&&strlen(sources.text[i])+1!=input->offsets[i+1]-input->offsets[i]))return 0;
         order=s->order;inert+=blocked;
+#ifdef LILT_PAIR_ADMISSION
+        inert+=kind==SCRIPT_STATE;
+#endif
     }
     ready=(Prepared){.magic=PREPARED,.role=g->role,.example=g->example,.slots=count,
           .candidate=target,.executable=count-inert,.descriptors=inert,.nodes=input->count};
@@ -135,7 +150,7 @@ int pair_dispatch(Outcome *out){
     *out=(Outcome){.magic=COMPLETE,.role=ready.role,.example=ready.example,.slots=ready.slots};
     for(unsigned i=0;i<ready.slots;i++){
         out->turn[i].phase=phases[i];
-        if(input->descriptor[i])out->turn[i].end=INERT;
+        if(input->descriptor[i]||phases[i]==STATE_DATA)out->turn[i].end=INERT;
     }
     Node *visible[NODES]={0};
     for(unsigned i=0;i<input->count;i++)

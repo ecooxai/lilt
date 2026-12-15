@@ -142,6 +142,14 @@ enum { SCRIPT_DESCRIPTOR=SCRIPT_INERT+2 };
 #endif
 static inline int program_valid(const ProgramInfo *s,unsigned n,unsigned previous){
 #ifdef LILT_OFFLINE_SURFACE
+#ifdef LILT_OFFLINE_PAIR
+    /* Only the signed offline comparison can carry both a withheld
+     * external slot and authorized inline JSON. Neither has a VM turn. */
+    if(s->kind==SCRIPT_DESCRIPTOR){
+        if(*s->url||!(s->bits&PS_SRC)||!*s->source||s->type[sizeof s->type-1]||
+           state_type(s->type))return 0;
+    }else
+#endif
     if(s->kind>SCRIPT_STATE||s->type[sizeof s->type-1]||
        (s->kind==SCRIPT_STATE)!=state_type(s->type))return 0;
     if(s->kind==SCRIPT_STATE&&(!(s->bits&PS_TYPE)||(s->bits&(PS_SRC|PS_NOMODULE))||

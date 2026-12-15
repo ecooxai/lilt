@@ -1,9 +1,17 @@
 """One build key; sign only pinned generated packets; never persist the secret."""
 import ctypes as C,os,json
-from corpus import CORPUS,ROOT,make,corpus_hash
+import corpus
 PIN='211ccbcadbae6d2c212a930dc47242c91c27b8ead62f6fc26d314ce6d1fb0131'
-def generate():
-    if corpus_hash()!=PIN:raise RuntimeError('unexpected fixture set')
+PIN_CHECK='6961e6813d66d47287a24b03b3a49b7cd406a4f8d01d6cafee0640c048bf45c7'
+def generate(*,checked=False):
+    if checked:
+        import check.cohort as fixed
+        expected=PIN_CHECK
+    else:
+        fixed=corpus
+        expected=PIN
+    if fixed.corpus_hash()!=expected:raise RuntimeError('unexpected fixture set')
+    ROOT=fixed.ROOT;CORPUS=fixed.CORPUS;make=fixed.make
     api=C.CDLL('libsodium.so.23')
     vk=C.create_string_buffer(32)
     key=C.create_string_buffer(64)
