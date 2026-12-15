@@ -1705,6 +1705,17 @@
       "pacific": "2026-12-14 17:19:42 PST",
       "elapsed_seconds": 58655,
       "elapsed": "16:17:35"
+    },
+    {
+      "commit": "572d33f901ba7b6db4c8fbf5ac3ce43d5d07926d",
+      "score": 68,
+      "title": "Follow a failed computed Window read back to its original synthetic parser slot",
+      "proof": "[Original-slot trace](diagnostics/20261215-admission/cases.json) · [admission limits and resource log](diagnostics/20261215-admission/checks.json). No live site access.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-15 01:29:15 UTC",
+      "pacific": "2026-12-14 17:29:15 PST",
+      "elapsed_seconds": 59228,
+      "elapsed": "16:27:08"
     }
   ],
   "visuals": [

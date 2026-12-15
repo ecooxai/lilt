@@ -928,5 +928,11 @@
     68,
     "Authorize both synthetic parser runs before evaluating either",
     "[Offline paired trace](diagnostics/20261215-pair/cases.json) · [checks and resource log](diagnostics/20261215-pair/checks.json). No real-site trial."
+  ],
+  [
+    "572d33f",
+    68,
+    "Follow a failed computed Window read back to its original synthetic parser slot",
+    "[Original-slot trace](diagnostics/20261215-admission/cases.json) · [admission limits and resource log](diagnostics/20261215-admission/checks.json). No live site access."
   ]
 ]

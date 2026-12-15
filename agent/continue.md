@@ -1,4 +1,4 @@
-# Lilt handoff · 2026-12-15 01:19 UTC
+# Lilt handoff · 2026-12-15 01:29 UTC
 
 Primary checkout ~/project/lilt (symlink under ~/repos), branch
 gpt-6.3-astra/lilt. C11 only, no embedded web engine. No remote push.
@@ -8,14 +8,14 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 
 ## Verified checkpoint
 
-- **68/100** · 94629e2 [paired offline traces](../evidence/diagnostics/20261215-pair/cases.json) and [checks](../evidence/diagnostics/20261215-pair/checks.json). Per run, 18 paired QuickJS executions, 25 pre-dispatch refusals, 12 separate numeric veto tests. All 86 guests reaped, twice on the same build and once with a fresh fixture verifier. 5 consistent, 3 late, 3 unrepaired and 7 inconclusive. A consistent synthetic read is not proof of the real provider.
-- [Two-phase fixture contract](../tests/isolated/pair/README.md). Both private runtimes retested: 17/17 parser projections, 39/39 MIME checks each plus 25/25 wire assertions. No public policy, observer, release binary, device or preview change.
+- **68/100** · 572d33f [offline admission traces](../evidence/diagnostics/20261215-admission/cases.json) and [checks](../evidence/diagnostics/20261215-admission/checks.json). Two runs of 19 controlled signed pairs and 53 stage-specific refusals. All 144 guests reaped per run. Primary authored consumer at parser slot 7 is accurately attributed despite different attempt numbers 5/6; the interpreter observes the failed local missing-index transition. No message inference or real site diagnosis.
+- [Scope and exclusions](../tests/isolated/pair/check/README.md) and [barrier](../tests/isolated/pair/README.md). Previous outcomes and 17 packaged and observer binaries unchanged. This fixed restricted test has seven synthetic slots, an earlier meta and two header policies under 32 KiB. It cannot authorize real content and has no network or presentation capability.
 - Latest actual approved watch diagnostic was 0904817: 6/7 external candidates, first failure an absent indexed Window property, unknown meaning, zero video. The real public watch player, results and search are not verified. An older omission class was checked by name shape only; full eligibility and applicability to this observation are unknown. No further acquisition, replay or V8 public trial.
-- [Earlier handoff](archive/continue-20261215-0119-pair.md), [evidence timeline](../evidence/index.md), [descriptor lab](../tests/trial_reflection.md), [proposed decision gates](../docs/isolated-eligibility-pair.md).
+- [Earlier handoff](archive/continue-20261215-0129-admission.md), [evidence timeline](../evidence/index.md), [descriptor lab](../tests/trial_reflection.md), [proposed decision gates](../docs/isolated-eligibility-pair.md).
 
 ## Next priorities
 
-1. If separately approved, independently verify complete original tags, candidate class, raw responses, layered CSP, bounded one-use accounting and a true failed-read identity on realistic signed offline data. The current synthetic gate accepts only an authored set. No widened catalog or live path. Review before any change in real authorization.
+1. Request an independent review of the remaining original-document to approved broker boundary. Before any live step, verify a complete parser/role/phase map and realistic policy/response identities, one-use canonical union and cumulative costs through teardown. Stop on unresolved eligibility, prior observation ambiguity or unsupported policy. Do not alter the public catalog or retry any site without explicit authorization.
 2. Keep both JS backends covered by equivalent private GTK, WebGPU,
    isolation and paired acceptance. Keep CPU
    startup even with no adapter. GPU fixtures are restricted laboratory
