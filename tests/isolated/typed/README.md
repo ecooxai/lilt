@@ -86,3 +86,51 @@ unset DISPLAY WAYLAND_DISPLAY XAUTHORITY
 Numeric summaries live in `build/isolated/typed/report.json` and
 `build/isolated/typed/reference.json`. Only the test names and decisions,
 not script contents or actual policy values, belong in the evidence.
+
+## Original-header handoff
+
+`transfer.c` and `lesson.py` exercise a **single closed-world fixture** with four
+ordered slots (bootstrap, inert JSON, external classic, consumer) and three
+separate enforced field values. No real address or response can be supplied.
+The original browser, public diagnostic, two-role comparison, and previous
+50 isolated cases have no route to this target.
+
+A local one-build signing key signs only a precommitted finite metadata set.
+The key is then discarded. Its signatures bind each original document,
+three boundary-preserving field values, predeclared body digest and length,
+response metadata, ordinal map and URL. This is fixture integrity, **not**
+TLS or evidence of a real origin. The trusted test process uses a fresh
+non-networked guest and an absolute 2.4 s admission-through-exit deadline.
+
+1. Before sending any external bytes, verify the signature, canonical
+   statuses, MIME/length fields, exact synthetic target, each script's own
+   nonce against each applicable layer, the source spans and parents, and a
+   4 MiB packed size including JSON and terminators. Only a complete plan
+   returned on that guest's verified pipe permits one asset write.
+2. Verify its exact size and digest, prefer the strongest SRI, then compare
+   each projected slot's byte count, kind, identity, order and parent to the
+   admitted parsed tree. Only now can the guest start QuickJS.
+3. The provider reads the preceding inert JSON, confirms its original resource metadata,
+   rejects mutations through both property and attribute APIs, and creates a policy
+   only when permitted. The consumer requires an unchanged DOM on a plain
+   string write, then applies a typed value if creation was permitted.
+   Both the script and host verify the outcome, including a committed title
+   and completion marker and a changed span or unchanged original text.
+4. Require complete numeric results and the whole process chain reaped,
+   including signature, metadata, size, mapping and body refusals.
+
+This is a one-use, single-arm QuickJS test. The supported grammar requires
+three simple, canonical enforced fields and a nonce profile. It does not
+implement general script authority, run blocked scripts, accept arbitrary
+HTML, handle redirects, combine public snapshots or represent the broader
+4 MiB size sample. Its responses describe a teaching document, not any real
+site, and do not explain a prior site failure.
+
+```sh
+unset DISPLAY WAYLAND_DISPLAY XAUTHORITY
+/usr/bin/python3 tests/monitor.py transfer-build make -s -j2 -f Makefile -f tests/observer/build.mk -f tests/isolated/build.mk -f tests/isolated/typed/build.mk -f tests/isolated/typed/transfer.mk typed-transfer
+/usr/bin/python3 tests/monitor.py transfer-check /usr/bin/python3 -B -O tests/isolated/typed/transfer.py
+```
+
+Summary: `build/isolated/typed/transfer.json`. The test key is for this build
+alone; regenerating it changes the executable digest.

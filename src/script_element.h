@@ -275,6 +275,23 @@ static int script_parser_nodes(JSContext *c,unsigned original){
         const char *values[]={s->source,s->type,s->integrity,s->crossorigin,"","",NULL,NULL,
                               s->priority,s->referrer,s->charset,""};
         for(unsigned j=0;j<sizeof fields/sizeof fields[0];j++){
+#ifdef LILT_TYPED_FIXTURE
+            if(!j&&(s->bits&PS_SRC)){
+                /* A parser-owned, already authorized resource has immutable
+                 * source metadata before the first script runs. Seed the
+                 * fresh attribute map directly, never invoking a page setter
+                 * or creating a dynamic loading capability. */
+                AttrMap *m=attr_maps+i;
+                if(s->kind!=CLASSIC_SYNC||!(s->bits&PS_INTEGRITY)||!*s->integrity||
+                   !*s->source||!*s->url||strlen(s->source)>=INLINE_CSS||
+                   m->count>=ATTR_CAP||attr_lookup(i,"","src"))return -1;
+                g_autofree char *resolved=resolve_url(page.address,s->source);
+                if(!resolved||strcmp(resolved,s->url))return -1;
+                DomAttr *src=m->a+m->count++;
+                strcpy(src->name,"src");src->ns[0]=0;strcpy(src->value,s->source);
+                continue;
+            }
+#endif
             if(fields[j]&&(s->bits&(1u<<j))&&write_attr(c,i,NULL,"",fields[j],values[j]))return -1;
         }
     }
