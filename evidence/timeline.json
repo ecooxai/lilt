@@ -1749,6 +1749,17 @@
       "pacific": "2026-12-14 18:01:39 PST",
       "elapsed_seconds": 61172,
       "elapsed": "16:59:32"
+    },
+    {
+      "commit": "18b916cfe2d55b3af92a3e087af7444a0244b756",
+      "score": 68,
+      "title": "Preserve distinct response policy fields",
+      "proof": "[Private HTTPS](diagnostics/20261215-fields/checks.json): 30/30, including ordered fields, restrictive fallback and parse-only checks. No public script.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-15 02:10:02 UTC",
+      "pacific": "2026-12-14 18:10:02 PST",
+      "elapsed_seconds": 61675,
+      "elapsed": "17:07:55"
     }
   ],
   "visuals": [

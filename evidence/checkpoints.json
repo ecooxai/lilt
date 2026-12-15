@@ -952,5 +952,11 @@
     68,
     "Keep parser metadata distinct from script URL writes",
     "[Signed controls](diagnostics/20261215-handoff/checks.json): three enforced fields, five completed documents and 16 refusals. No network."
+  ],
+  [
+    "18b916c",
+    68,
+    "Preserve distinct response policy fields",
+    "[Private HTTPS](diagnostics/20261215-fields/checks.json): 30/30, including ordered fields, restrictive fallback and parse-only checks. No public script."
   ]
 ]

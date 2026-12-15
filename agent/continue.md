@@ -1,4 +1,4 @@
-# Lilt handoff · 2026-12-15 02:02 UTC
+# Lilt handoff · 2026-12-15 02:10 UTC
 
 Primary checkout ~/project/lilt (symlink under ~/repos), branch
 gpt-6.3-astra/lilt. C11 only, no embedded web engine. No remote push.
@@ -8,14 +8,14 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 
 ## Verified checkpoint
 
-- **68/100** · bf38907 [one-document controls](../evidence/diagnostics/20261215-handoff/transfer.json), [monitored results](../evidence/diagnostics/20261215-handoff/checks.json). Two identical 21-case signed transfer runs: 5 completed, 14 declined before the external resource, 2 declined at resource verification. 15 executable script turns, 5 inert state slots, 0 uncaught exceptions per run. This is a disconnected QuickJS control, not network integration or WPT.
-- [Scope](../tests/isolated/typed/README.md). Parser-created script source metadata is set before dispatch without granting script-writable setters. The original 50 typed controls passed; nine non-TT preprocessing configurations were unchanged. No public authority, device, browser setting or preview change. See [the earlier policy gates](../evidence/diagnostics/20261215-typed/checks.json).
+- **68/100** · 18b916c [HTTPS field checks](../evidence/diagnostics/20261215-fields/response.json), [resource logs](../evidence/diagnostics/20261215-fields/checks.json). Two identical 30-document, 31-request tests plus 22 core checks. The ordinary C response now records individual enforced CSP values as provided by libsoup. A separate test-only parser accepted 15 restricted profiles and refused 15. No VM receives these network responses. Not a site success or WPT.
+- [Scope](../tests/policy_fields.md). The parser preserves field boundaries without a second permanent text allocation. Overflow discards the whole map. The earlier [typed handoff](../evidence/diagnostics/20261215-handoff/checks.json) and its 50 controls passed separately. No changes to public execution or viewing authority.
 - Latest actual approved watch diagnostic was 0904817: 6/7 external candidates, first failure an absent indexed Window property, unknown meaning, zero video. The real public watch player, results and search are not verified. An older omission class was checked by name shape only; full eligibility and applicability to this observation are unknown. No further acquisition, replay or V8 public trial.
-- [Earlier handoff](archive/continue-20261215-0202-handoff.md), [evidence timeline](../evidence/index.md), [descriptor lab](../tests/trial_reflection.md), [proposed decision gates](../docs/isolated-eligibility-pair.md).
+- [Earlier handoff](archive/continue-20261215-0210-fields.md), [evidence timeline](../evidence/index.md), [descriptor lab](../tests/trial_reflection.md), [proposed decision gates](../docs/isolated-eligibility-pair.md).
 
 ## Next priorities
 
-1. No live access. Neither the public headers nor the per-slot sizes are available. Never infer site eligibility from a body size, a policy substring or these authored tests. Next preserve separate response fields in the ordinary HTTPS parser, with private HTTPS controls only. The real HTTPS engine still lacks a reviewed policy transport and general Trusted Types sinks. Keep public scripts off in the regular preview and coordinate any change to isolated test authority independently.
+1. No live access. One offline, invented watch-shaped document should exercise ordered fields and the original script slots in a single no-VM path. Keep the original size and policy bounds. Do not promote, fetch, or run site code. Neither the actual network policy nor per-slot sizes have been recovered.
 2. Keep both JS backends covered by equivalent private GTK, WebGPU,
    isolation and paired acceptance. Keep CPU
    startup even with no adapter. GPU fixtures are restricted laboratory
