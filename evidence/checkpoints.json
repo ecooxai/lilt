@@ -904,5 +904,17 @@
     68,
     "Classify indexed prototype receivers without a second lookup",
     "[76 private and 56 sealed controls](diagnostics/20261215-index/checks.json) · [one disconnected watch diagnostic](diagnostics/20261215-index/attempt.json): local read, missing global via index. No playback claim."
+  ],
+  [
+    "0c06ed1",
+    68,
+    "Compare script order and missing globals without exporting identifiers",
+    "[46 synthetic paired observations and 3 refusals](diagnostics/20261215-order/controls.json); [Chrome local comparison](diagnostics/20261215-order/reference.json). No site claim."
+  ],
+  [
+    "9fa962d",
+    68,
+    "Test same-origin classic script eligibility by MIME rather than suffix",
+    "[Private loopback HTTPS checks](diagnostics/20261215-order/strict.json) on V8 and QuickJS · [context and monitoring](diagnostics/20261215-order/checks.json). No live change."
   ]
 ]

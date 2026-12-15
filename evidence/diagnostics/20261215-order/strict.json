@@ -1,0 +1,574 @@
+{
+  "lilt-js-trial": {
+    "pins": {
+      "trial-suffix": "f33f53f1bb85db3fc9e84a9e3f769d18e72199253b0a2fe5f1a09956fcf8773b",
+      "lilt-js-trial": "22f21106a635606d4fc3a811a4b29ffb404295fa0e6a1b79c9f59ec108b7bd3d",
+      "lilt-raster": "d69717587d99534e824b148d79db25f2730a1860533c59d3a93fe042161900b4",
+      "lilt-markup": "d904786b5bc8c330a5a1950d308563fd8443742ebbf02cf918cfb332eae1e981"
+    },
+    "cases": [
+      {
+        "label": "extensionless text/javascript",
+        "admitted": 1,
+        "errors": 0,
+        "marker": "provider",
+        "asset_requests": 1
+      },
+      {
+        "label": "extensionless application/javascript",
+        "admitted": 1,
+        "errors": 0,
+        "marker": "provider",
+        "asset_requests": 1
+      },
+      {
+        "label": "extensionless typed classic",
+        "admitted": 1,
+        "errors": 0,
+        "marker": "provider",
+        "asset_requests": 1
+      },
+      {
+        "label": "extensionless integrity",
+        "admitted": 1,
+        "errors": 0,
+        "marker": "provider",
+        "asset_requests": 1
+      },
+      {
+        "label": "extensionless relative",
+        "admitted": 1,
+        "errors": 0,
+        "marker": "provider",
+        "asset_requests": 1
+      },
+      {
+        "label": "extensionless with query",
+        "admitted": 1,
+        "errors": 0,
+        "marker": "provider",
+        "asset_requests": 1
+      },
+      {
+        "label": "extensionless with fragment",
+        "admitted": 1,
+        "errors": 0,
+        "marker": "provider",
+        "asset_requests": 1
+      },
+      {
+        "label": "extensionless normalized path",
+        "admitted": 1,
+        "errors": 0,
+        "marker": "provider",
+        "asset_requests": 1
+      },
+      {
+        "label": "classic with mjs suffix",
+        "admitted": 1,
+        "errors": 0,
+        "marker": "provider",
+        "asset_requests": 1
+      },
+      {
+        "label": "same-origin redirect with integrity",
+        "admitted": 1,
+        "errors": 0,
+        "marker": "provider",
+        "asset_requests": 2
+      },
+      {
+        "label": "exact 4095 bytes + terminator",
+        "admitted": 1,
+        "errors": 0,
+        "marker": "provider",
+        "asset_requests": 1
+      },
+      {
+        "label": "missing room for terminator",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "over byte allowance",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "integrity mismatch",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "changed after redirect",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 2
+      },
+      {
+        "label": "denied cross-origin redirect",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "denied redirect to http",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "redirect limit",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 6
+      },
+      {
+        "label": "wrong MIME after redirect",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 2
+      },
+      {
+        "label": "status not OK",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "HTML response",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "actual HTML document",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "JSON response",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "plain text response",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "missing Content-Type",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "wrong MIME even on js suffix",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "script type does not request classic",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 0
+      },
+      {
+        "label": "ordinary link is not a script",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 0
+      },
+      {
+        "label": "inert template",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 0
+      },
+      {
+        "label": "nomodule skipped",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 0
+      },
+      {
+        "label": "policy denies self",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 0
+      },
+      {
+        "label": "no policy in strict loader",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 0
+      },
+      {
+        "label": "script-src-elem denies script",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 0
+      },
+      {
+        "label": "meta narrows policy",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 0
+      },
+      {
+        "label": "cross origin direct",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 0
+      },
+      {
+        "label": "provider available before read",
+        "admitted": 2,
+        "errors": 0,
+        "marker": "ready",
+        "asset_requests": 2
+      },
+      {
+        "label": "provider only available later",
+        "admitted": 2,
+        "errors": 1,
+        "marker": "provider",
+        "asset_requests": 2
+      },
+      {
+        "label": "deferred provider runs too late",
+        "admitted": 2,
+        "errors": 1,
+        "marker": "provider",
+        "asset_requests": 2
+      },
+      {
+        "label": "deferred pair in source order",
+        "admitted": 2,
+        "errors": 0,
+        "marker": "ready",
+        "asset_requests": 2
+      }
+    ],
+    "requests": 81,
+    "peer_requests": 0,
+    "wall": 1.0954
+  },
+  "lilt-js-v8-trial": {
+    "pins": {
+      "trial-suffix": "f33f53f1bb85db3fc9e84a9e3f769d18e72199253b0a2fe5f1a09956fcf8773b",
+      "lilt-js-v8-trial": "885405c15ed376a2c3d97907cd4a5fce73881e26ae73ceb1db39b1b1416b9d3d",
+      "lilt-raster": "d69717587d99534e824b148d79db25f2730a1860533c59d3a93fe042161900b4",
+      "lilt-markup": "d904786b5bc8c330a5a1950d308563fd8443742ebbf02cf918cfb332eae1e981"
+    },
+    "cases": [
+      {
+        "label": "extensionless text/javascript",
+        "admitted": 1,
+        "errors": 0,
+        "marker": "provider",
+        "asset_requests": 1
+      },
+      {
+        "label": "extensionless application/javascript",
+        "admitted": 1,
+        "errors": 0,
+        "marker": "provider",
+        "asset_requests": 1
+      },
+      {
+        "label": "extensionless typed classic",
+        "admitted": 1,
+        "errors": 0,
+        "marker": "provider",
+        "asset_requests": 1
+      },
+      {
+        "label": "extensionless integrity",
+        "admitted": 1,
+        "errors": 0,
+        "marker": "provider",
+        "asset_requests": 1
+      },
+      {
+        "label": "extensionless relative",
+        "admitted": 1,
+        "errors": 0,
+        "marker": "provider",
+        "asset_requests": 1
+      },
+      {
+        "label": "extensionless with query",
+        "admitted": 1,
+        "errors": 0,
+        "marker": "provider",
+        "asset_requests": 1
+      },
+      {
+        "label": "extensionless with fragment",
+        "admitted": 1,
+        "errors": 0,
+        "marker": "provider",
+        "asset_requests": 1
+      },
+      {
+        "label": "extensionless normalized path",
+        "admitted": 1,
+        "errors": 0,
+        "marker": "provider",
+        "asset_requests": 1
+      },
+      {
+        "label": "classic with mjs suffix",
+        "admitted": 1,
+        "errors": 0,
+        "marker": "provider",
+        "asset_requests": 1
+      },
+      {
+        "label": "same-origin redirect with integrity",
+        "admitted": 1,
+        "errors": 0,
+        "marker": "provider",
+        "asset_requests": 2
+      },
+      {
+        "label": "exact 4095 bytes + terminator",
+        "admitted": 1,
+        "errors": 0,
+        "marker": "provider",
+        "asset_requests": 1
+      },
+      {
+        "label": "missing room for terminator",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "over byte allowance",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "integrity mismatch",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "changed after redirect",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 2
+      },
+      {
+        "label": "denied cross-origin redirect",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "denied redirect to http",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "redirect limit",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 6
+      },
+      {
+        "label": "wrong MIME after redirect",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 2
+      },
+      {
+        "label": "status not OK",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "HTML response",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "actual HTML document",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "JSON response",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "plain text response",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "missing Content-Type",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "wrong MIME even on js suffix",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 1
+      },
+      {
+        "label": "script type does not request classic",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 0
+      },
+      {
+        "label": "ordinary link is not a script",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 0
+      },
+      {
+        "label": "inert template",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 0
+      },
+      {
+        "label": "nomodule skipped",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 0
+      },
+      {
+        "label": "policy denies self",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 0
+      },
+      {
+        "label": "no policy in strict loader",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 0
+      },
+      {
+        "label": "script-src-elem denies script",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 0
+      },
+      {
+        "label": "meta narrows policy",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 0
+      },
+      {
+        "label": "cross origin direct",
+        "admitted": 0,
+        "errors": 0,
+        "marker": "untouched",
+        "asset_requests": 0
+      },
+      {
+        "label": "provider available before read",
+        "admitted": 2,
+        "errors": 0,
+        "marker": "ready",
+        "asset_requests": 2
+      },
+      {
+        "label": "provider only available later",
+        "admitted": 2,
+        "errors": 1,
+        "marker": "provider",
+        "asset_requests": 2
+      },
+      {
+        "label": "deferred provider runs too late",
+        "admitted": 2,
+        "errors": 1,
+        "marker": "provider",
+        "asset_requests": 2
+      },
+      {
+        "label": "deferred pair in source order",
+        "admitted": 2,
+        "errors": 0,
+        "marker": "ready",
+        "asset_requests": 2
+      }
+    ],
+    "requests": 81,
+    "peer_requests": 0,
+    "wall": 1.7726
+  }
+}

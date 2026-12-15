@@ -1661,6 +1661,28 @@
       "pacific": "2026-12-14 16:30:14 PST",
       "elapsed_seconds": 55687,
       "elapsed": "15:28:07"
+    },
+    {
+      "commit": "0c06ed1a0732c6fc1524c6f60ae7934b07beb51d",
+      "score": 68,
+      "title": "Compare script order and missing globals without exporting identifiers",
+      "proof": "[46 synthetic paired observations and 3 refusals](diagnostics/20261215-order/controls.json); [Chrome local comparison](diagnostics/20261215-order/reference.json). No site claim.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-15 00:46:30 UTC",
+      "pacific": "2026-12-14 16:46:30 PST",
+      "elapsed_seconds": 56663,
+      "elapsed": "15:44:23"
+    },
+    {
+      "commit": "9fa962d36e20c8b0652a4a815e92c9668e22d23d",
+      "score": 68,
+      "title": "Test same-origin classic script eligibility by MIME rather than suffix",
+      "proof": "[Private loopback HTTPS checks](diagnostics/20261215-order/strict.json) on V8 and QuickJS · [context and monitoring](diagnostics/20261215-order/checks.json). No live change.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-15 00:47:11 UTC",
+      "pacific": "2026-12-14 16:47:11 PST",
+      "elapsed_seconds": 56704,
+      "elapsed": "15:45:04"
     }
   ],
   "visuals": [

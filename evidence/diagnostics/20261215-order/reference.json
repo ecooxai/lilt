@@ -1,0 +1,171 @@
+{
+  "note": "Local authored script ordering and URL shape only, not WPT or actual site evidence. Browser-local files receive a nonce policy; the disconnected profile uses its fixed synthetic HTTPS origin, real policy checks and a strict script grant grammar. A suffix alone is not a standard requirement for classic-script execution.",
+  "browser": "Chrome/156.0.8078.47",
+  "paired": 27,
+  "grammar": 6,
+  "controls_sha256": "c8842574bc3ec37ad2f391563b36e997c1880cab487cda03d606447612c5f4e3",
+  "results": [
+    {
+      "case": "absent",
+      "chrome": "missing:absent",
+      "strict_profile_refusal": "none",
+      "semantic_outcome": "aligned ready/missing and late presence"
+    },
+    {
+      "case": "earlier sync",
+      "chrome": "ready:present",
+      "strict_profile_refusal": "none",
+      "semantic_outcome": "aligned ready/missing and late presence"
+    },
+    {
+      "case": "earlier inline",
+      "chrome": "ready:present",
+      "strict_profile_refusal": "none",
+      "semantic_outcome": "aligned ready/missing and late presence"
+    },
+    {
+      "case": "later inline",
+      "chrome": "missing:present",
+      "strict_profile_refusal": "none",
+      "semantic_outcome": "aligned ready/missing and late presence"
+    },
+    {
+      "case": "later external",
+      "chrome": "missing:present",
+      "strict_profile_refusal": "none",
+      "semantic_outcome": "aligned ready/missing and late presence"
+    },
+    {
+      "case": "later declaration",
+      "chrome": "missing:present",
+      "strict_profile_refusal": "none",
+      "semantic_outcome": "aligned ready/missing and late presence"
+    },
+    {
+      "case": "later global var",
+      "chrome": "missing:present",
+      "strict_profile_refusal": "none",
+      "semantic_outcome": "aligned ready/missing and late presence"
+    },
+    {
+      "case": "earlier lexical only",
+      "chrome": "missing:absent",
+      "strict_profile_refusal": "none",
+      "semantic_outcome": "aligned ready/missing and late presence"
+    },
+    {
+      "case": "later lexical only",
+      "chrome": "missing:absent",
+      "strict_profile_refusal": "none",
+      "semantic_outcome": "aligned ready/missing and late presence"
+    },
+    {
+      "case": "prior and deleted",
+      "chrome": "missing:absent",
+      "strict_profile_refusal": "none",
+      "semantic_outcome": "aligned ready/missing and late presence"
+    },
+    {
+      "case": "prior and replaced",
+      "chrome": "missing:present",
+      "strict_profile_refusal": "none",
+      "semantic_outcome": "aligned ready/missing and late presence"
+    },
+    {
+      "case": "defer before reader",
+      "chrome": "missing:present",
+      "strict_profile_refusal": "none",
+      "semantic_outcome": "aligned ready/missing and late presence"
+    },
+    {
+      "case": "both defer in source order",
+      "chrome": "ready:present",
+      "strict_profile_refusal": "none",
+      "semantic_outcome": "aligned ready/missing and late presence"
+    },
+    {
+      "case": "defer after deferred reader",
+      "chrome": "missing:present",
+      "strict_profile_refusal": "none",
+      "semantic_outcome": "aligned ready/missing and late presence"
+    },
+    {
+      "case": "seventh and deferred",
+      "chrome": "missing:present",
+      "strict_profile_refusal": "none",
+      "semantic_outcome": "aligned ready/missing and late presence"
+    },
+    {
+      "case": "seventh no provider",
+      "chrome": "missing:absent",
+      "strict_profile_refusal": "none",
+      "semantic_outcome": "aligned ready/missing and late presence"
+    },
+    {
+      "case": "promise before reader",
+      "chrome": "ready:present",
+      "strict_profile_refusal": "none",
+      "semantic_outcome": "aligned ready/missing and late presence"
+    },
+    {
+      "case": "promise after fault",
+      "chrome": "missing:present",
+      "strict_profile_refusal": "none",
+      "semantic_outcome": "aligned ready/missing and late presence"
+    },
+    {
+      "case": "event after fault",
+      "chrome": "missing:present",
+      "strict_profile_refusal": "none",
+      "semantic_outcome": "aligned ready/missing and late presence"
+    },
+    {
+      "case": "inline withheld",
+      "chrome": "missing:absent",
+      "strict_profile_refusal": "none",
+      "semantic_outcome": "aligned ready/missing and late presence"
+    },
+    {
+      "case": "missing nonce",
+      "chrome": "missing:absent",
+      "strict_profile_refusal": "nonce not authorized",
+      "semantic_outcome": "aligned ready/missing and late presence"
+    },
+    {
+      "case": "query withheld",
+      "chrome": "ready:present",
+      "strict_profile_refusal": "query",
+      "semantic_outcome": "profile excludes provider"
+    },
+    {
+      "case": "fragment withheld",
+      "chrome": "ready:present",
+      "strict_profile_refusal": "fragment",
+      "semantic_outcome": "profile excludes provider"
+    },
+    {
+      "case": "relative withheld",
+      "chrome": "ready:present",
+      "strict_profile_refusal": "not an absolute local path",
+      "semantic_outcome": "profile excludes provider"
+    },
+    {
+      "case": "extension withheld",
+      "chrome": "ready:present",
+      "strict_profile_refusal": "not .js",
+      "semantic_outcome": "profile excludes provider"
+    },
+    {
+      "case": "path segments withheld",
+      "chrome": "ready:present",
+      "strict_profile_refusal": "path segment",
+      "semantic_outcome": "profile excludes provider"
+    },
+    {
+      "case": "extensionless withheld",
+      "chrome": "ready:present",
+      "strict_profile_refusal": "not .js",
+      "semantic_outcome": "profile excludes provider"
+    }
+  ]
+}

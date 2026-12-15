@@ -1,0 +1,974 @@
+{
+  "scope": "Only pinned artificial fixtures. Never a site replay, provider identity, or proof of a usable value. No network or display. Catalog slot counts admitted programs and inert states only. A post-evaluation interval can contain several events.",
+  "start": "2026-12-15T00:45:30.937947+00:00",
+  "end": "2026-12-15T00:45:42.098899+00:00",
+  "pins": {
+    "lilt-synthetic-order": "4d068f8dfa24fdb86e1b8a11e3a9b8f2119c3583ccaeda3164953d3748dd2aab",
+    "lilt-sealed-control": "038c922b978762d2173e68ee5f1b2d777d7e65e3f11e3b92db1f7ed8af86aafe",
+    "lilt-scan": "3f67704459b0485c82ca0d73e8544b319acb1e24e49c94ed485e71cac1d7477b",
+    "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915"
+  },
+  "paired": 46,
+  "rejections": 3,
+  "observations": {
+    "absent": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 1,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "earlier sync": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 0,
+      "refusal": "none",
+      "errors": 0,
+      "changed": 1,
+      "consumer": null,
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "earlier inline": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 0,
+      "refusal": "none",
+      "errors": 0,
+      "changed": 1,
+      "consumer": null,
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "later inline": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 1,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": {
+        "dispatch": 2,
+        "catalog_slot": 2,
+        "boundary": "in evaluation",
+        "type": "inline classic"
+      },
+      "lexical": null
+    },
+    "later external": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 1,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": {
+        "dispatch": 2,
+        "catalog_slot": 2,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "lexical": null
+    },
+    "later declaration": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 1,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": {
+        "dispatch": 2,
+        "catalog_slot": 2,
+        "boundary": "in evaluation",
+        "type": "inline classic"
+      },
+      "lexical": null
+    },
+    "later global var": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 1,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": {
+        "dispatch": 2,
+        "catalog_slot": 2,
+        "boundary": "in evaluation",
+        "type": "inline classic"
+      },
+      "lexical": null
+    },
+    "later property": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 1,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": {
+        "dispatch": 2,
+        "catalog_slot": 2,
+        "boundary": "in evaluation",
+        "type": "inline classic"
+      },
+      "lexical": null
+    },
+    "later computed": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 1,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": {
+        "dispatch": 2,
+        "catalog_slot": 2,
+        "boundary": "in evaluation",
+        "type": "inline classic"
+      },
+      "lexical": null
+    },
+    "earlier lexical only": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 2,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 2,
+        "catalog_slot": 2,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "inline classic"
+      }
+    },
+    "later lexical only": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 1,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": {
+        "dispatch": 2,
+        "catalog_slot": 2,
+        "boundary": "in evaluation",
+        "type": "inline classic"
+      }
+    },
+    "lexical not an export": {
+      "profile": "ordinary",
+      "admitted": 3,
+      "denied": 0,
+      "first": 2,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 2,
+        "catalog_slot": 2,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": {
+        "dispatch": 3,
+        "catalog_slot": 3,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "lexical": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "inline classic"
+      }
+    },
+    "nested declaration": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 2,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 2,
+        "catalog_slot": 2,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "unreachable declaration": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 2,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 2,
+        "catalog_slot": 2,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "decoy before/after": {
+      "profile": "ordinary",
+      "admitted": 3,
+      "denied": 0,
+      "first": 2,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 2,
+        "catalog_slot": 2,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "prior and deleted": {
+      "profile": "ordinary",
+      "admitted": 3,
+      "denied": 0,
+      "first": 3,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 3,
+        "catalog_slot": 3,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "removed": {
+        "dispatch": 2,
+        "catalog_slot": 2,
+        "boundary": "in evaluation",
+        "type": "inline classic"
+      },
+      "first_after": null,
+      "lexical": null
+    },
+    "prior and replaced": {
+      "profile": "ordinary",
+      "admitted": 4,
+      "denied": 0,
+      "first": 3,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 3,
+        "catalog_slot": 3,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "inline classic"
+      },
+      "removed": {
+        "dispatch": 2,
+        "catalog_slot": 2,
+        "boundary": "in evaluation",
+        "type": "inline classic"
+      },
+      "first_after": {
+        "dispatch": 4,
+        "catalog_slot": 4,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "lexical": null
+    },
+    "same turn transient": {
+      "profile": "two boundaries cannot prove same-turn writes",
+      "admitted": 2,
+      "denied": 0,
+      "first": 2,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 2,
+        "catalog_slot": 2,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "defer before reader": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 1,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 2,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": {
+        "dispatch": 2,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "defer classic"
+      },
+      "lexical": null
+    },
+    "async before reader": {
+      "profile": "fixed-order queue, not a network race",
+      "admitted": 2,
+      "denied": 0,
+      "first": 1,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 2,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": {
+        "dispatch": 2,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "async classic"
+      },
+      "lexical": null
+    },
+    "both defer in source order": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 0,
+      "refusal": "none",
+      "errors": 0,
+      "changed": 1,
+      "consumer": null,
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "defer after deferred reader": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 1,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "defer classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": {
+        "dispatch": 2,
+        "catalog_slot": 2,
+        "boundary": "in evaluation",
+        "type": "defer classic"
+      },
+      "lexical": null
+    },
+    "async before deferred library": {
+      "profile": "fixed-order queue, not a network race",
+      "admitted": 2,
+      "denied": 0,
+      "first": 1,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 2,
+        "boundary": "in evaluation",
+        "type": "async classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": {
+        "dispatch": 2,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "defer classic"
+      },
+      "lexical": null
+    },
+    "promise before reader": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 0,
+      "refusal": "none",
+      "errors": 0,
+      "changed": 1,
+      "consumer": null,
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "promise after fault": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 1,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "between evaluations or after final",
+        "type": "sync classic"
+      },
+      "lexical": null
+    },
+    "event after fault": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 2,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 2,
+        "catalog_slot": 2,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": {
+        "dispatch": 2,
+        "catalog_slot": 2,
+        "boundary": "between evaluations or after final",
+        "type": "sync classic"
+      },
+      "lexical": null
+    },
+    "inert data does not execute": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 1,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 2,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "earlier accessor not a miss": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 2,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": null,
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "earlier present undefined": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 2,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": null,
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "same key on another object": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 1,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": null,
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "named read not indexed": {
+      "profile": "ordinary",
+      "admitted": 2,
+      "denied": 0,
+      "first": 1,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": null,
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "absent keyed through local": {
+      "profile": "ordinary",
+      "admitted": 3,
+      "denied": 0,
+      "first": 1,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": {
+        "dispatch": 3,
+        "catalog_slot": 3,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "lexical": null
+    },
+    "earlier caught tagged failure": {
+      "profile": "ordinary",
+      "admitted": 3,
+      "denied": 0,
+      "first": 1,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": {
+        "dispatch": 3,
+        "catalog_slot": 3,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "lexical": null
+    },
+    "seventh and deferred": {
+      "profile": "ordinary",
+      "admitted": 8,
+      "denied": 0,
+      "first": 7,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 7,
+        "catalog_slot": 8,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": {
+        "dispatch": 8,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "defer classic"
+      },
+      "lexical": null
+    },
+    "seventh no provider": {
+      "profile": "ordinary",
+      "admitted": 7,
+      "denied": 0,
+      "first": 7,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 7,
+        "catalog_slot": 7,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "query withheld": {
+      "profile": "diagnostic profile grammar",
+      "admitted": 2,
+      "denied": 1,
+      "first": 1,
+      "refusal": "query",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "fragment withheld": {
+      "profile": "diagnostic profile grammar",
+      "admitted": 2,
+      "denied": 1,
+      "first": 1,
+      "refusal": "fragment",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "relative withheld": {
+      "profile": "diagnostic profile grammar",
+      "admitted": 2,
+      "denied": 1,
+      "first": 1,
+      "refusal": "not an absolute local path",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "extension withheld": {
+      "profile": "diagnostic profile grammar",
+      "admitted": 2,
+      "denied": 1,
+      "first": 1,
+      "refusal": "not .js",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "extensionless withheld": {
+      "profile": "diagnostic profile grammar",
+      "admitted": 2,
+      "denied": 1,
+      "first": 1,
+      "refusal": "not .js",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "path segments withheld": {
+      "profile": "diagnostic profile grammar",
+      "admitted": 2,
+      "denied": 1,
+      "first": 1,
+      "refusal": "path segment",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "foreign origin withheld": {
+      "profile": "diagnostic profile grammar",
+      "admitted": 2,
+      "denied": 1,
+      "first": 1,
+      "refusal": "not an absolute local path",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "missing nonce": {
+      "profile": "document policy and profile",
+      "admitted": 2,
+      "denied": 1,
+      "first": 1,
+      "refusal": "nonce not authorized",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "module outside profile": {
+      "profile": "diagnostic classic-only acquisition",
+      "admitted": 2,
+      "denied": 1,
+      "first": 1,
+      "refusal": "not a classic script",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "inline withheld": {
+      "profile": "inline authorization withheld; no inferred declaration",
+      "admitted": 2,
+      "denied": 1,
+      "first": 1,
+      "refusal": "none",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": null,
+      "lexical": null
+    },
+    "earlier omission and later real provider": {
+      "profile": "diagnostic profile grammar",
+      "admitted": 2,
+      "denied": 1,
+      "first": 1,
+      "refusal": "query",
+      "errors": 1,
+      "changed": 0,
+      "consumer": {
+        "dispatch": 1,
+        "catalog_slot": 1,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "earlier": null,
+      "removed": null,
+      "first_after": {
+        "dispatch": 2,
+        "catalog_slot": 2,
+        "boundary": "in evaluation",
+        "type": "sync classic"
+      },
+      "lexical": null
+    }
+  }
+}
