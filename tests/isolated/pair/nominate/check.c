@@ -6,7 +6,17 @@
 #include "tests/observer/main.c"
 #undef main
 #include "src/dom.c"
+#ifdef LILT_ORDERED_ADMISSION
+/* The additional profile imports the same URL resolver from its separately
+ * compiled, section-pruned response parser. No interpreter is linked. */
+extern const char *ordered_value(unsigned);
+extern int ordered_profile(const char *,const char *);
+extern int ordered_fields(char *,unsigned,char **);
+extern unsigned ordered_checked(void);
+extern void ordered_free(void);
+#else
 #include "src/url_core.h"
+#endif
 #include "src/program_plan.h"
 ObserverResult *trial_metrics;
 #include "src/scripts.c"
@@ -37,7 +47,13 @@ static Meta items[SCRIPT_LIMIT];
 static Summary result;
 static LiltProgramPlan budget;
 static uint64_t due;
+#ifdef LILT_ORDERED_ADMISSION
+#include "ordered_pins.h"
+#define GREETING 0x4f524431u
+#else
 #include "nominate_pins.h"
+#define GREETING PROFILE
+#endif
 
 static int fresh(void){
     uint64_t now=(uint64_t)g_get_monotonic_time()*1000;
@@ -148,7 +164,17 @@ static unsigned slot(const char *html,const MarkPart *p,Node *n,unsigned order,u
         n->script=g_strndup(html+p->after,n->raw_length);
     }else{
         if((*type&&!classic_mime(type))||!entry_policy(policy,nonce)||
-           !layers_allow(policy,nonce,ext)||!layers_allow(meta,nonce,ext))return POLICY;
+#ifdef LILT_ORDERED_ADMISSION
+           /* No directive is removed from the original document policy.
+            * Compile all fields plus the earlier meta, then require both
+            * independently checked source fields and the original meta.
+            * The third field is guaranteed TT-only by ordered_fields. */
+           !ordered_profile(nonce,meta)||!layers_allow(ordered_value(0),nonce,ext)||
+           !layers_allow(ordered_value(1),nonce,ext)||
+#else
+           !layers_allow(policy,nonce,ext)||
+#endif
+           !layers_allow(meta,nonce,ext))return POLICY;
         if(!ext){
             if(async||defer||!n->raw_length||field_has(n,"crossorigin")||field_has(n,"integrity"))return POLICY;
             n->script=g_strndup(html+p->after,n->raw_length);
@@ -231,7 +257,11 @@ static unsigned nominate(const unsigned char *p,const Pin *pin){
     g_autofree char *raw=read_text(&r,lengths[0],4096);
     g_autofree char *html=read_text(&r,lengths[1],DOC);
     g_autofree char *policy=NULL;
+#ifdef LILT_ORDERED_ADMISSION
+    if(r.size||!html||!raw||!ordered_fields(raw,lengths[1],&policy))return DOCUMENT;
+#else
     if(r.size||!html||!raw||!field_snapshot(raw,1,lengths[1],&policy,NULL))return DOCUMENT;
+#endif
     if(!entry_policy(policy,NULL))return POLICY;
     doc=parse_mode(ADDRESS,html,lengths[1],FALSE,policy,FALSE,NULL,NULL);
     Markup map={0};unsigned rc=TREE;
@@ -280,7 +310,7 @@ static unsigned receive_records(const unsigned char *data,const Pin *pin){
 int main(int argc,char **argv){
     (void)argv;
     if(argc!=1||!restricted())return 3;
-    uint32_t hello[]={PROFILE,SCRIPT_LIMIT,PROGRAM,sizeof result};
+    uint32_t hello[]={GREETING,SCRIPT_LIMIT,PROGRAM,sizeof result};
     uint32_t ordinal;
     if(transfer(hello,sizeof hello,1)||transfer(&ordinal,sizeof ordinal,0)||
        ordinal>=G_N_ELEMENTS(pins)||transfer(&due,sizeof due,0))return 4;
@@ -296,6 +326,17 @@ int main(int argc,char **argv){
     if(!fresh())result.status=CLOCK;
     if(transfer(&result,sizeof result,1))return 7;
     if(!result.status){
+#ifdef LILT_ORDERED_ADMISSION
+        /* Emit the real original ordinal, role and phase for each slot,
+         * not a rank among attempted scripts or a body-derived estimate. */
+        uint32_t proof[6+SCRIPT_LIMIT]={ordered_checked(),budget.slots,budget.state_bytes,
+                                       budget.extent[0],budget.extent[1],result.position};
+        for(unsigned i=0;i<result.visible;i++){
+            const Span *m=&items[i].span;
+            proof[6+i]=(m->slot<<8)|(m->role<<4)|m->phase;
+        }
+        if(!fresh()||transfer(proof,sizeof proof,1))return 11;
+#endif
         g_autofree unsigned char *payload=g_malloc(pin->tail_len);
         uint32_t receipt;
         unsigned char extra;
@@ -305,6 +346,9 @@ int main(int argc,char **argv){
         if(!fresh())return 9;
         if(transfer(&result,sizeof result,1))return 10;
     }
+#ifdef LILT_ORDERED_ADMISSION
+    ordered_free();
+#endif
     free_document(doc);
     return 0;
 }

@@ -2,12 +2,13 @@
 """Finite no-VM preflight; no public URL, script context, signing or general input."""
 from pathlib import Path
 import ctypes,json,struct,subprocess,sys,time
-from examples import CASES,generate,OUT,U,MiB
+from examples import CASES,generate,OUT,U,MiB,ordered
 
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
 import run as pair
 from box import verify,worker,require,iso,invocation
-GUEST=(OUT/'check').resolve()
+ORDERED=sys.argv[1:]==['--ordered']
+GUEST=(OUT/('ordered' if ORDERED else 'check')).resolve()
 CLEAN=Path('build/isolated/clean').resolve()
 STAGES=('ready','lease','document fields or cap','unsupported structure',
         'raw spans and parent map','script policy or role','not one nomination',
@@ -22,14 +23,14 @@ def receive(p,due):
     return words
 
 def once(number,name,want,cmd,image,launcher):
-    ex=generate(name)
+    ex=ordered() if ORDERED else generate(name)
     require(iso.executable_id(GUEST)==image and iso.executable_id(CLEAN)==launcher,'binary changed')
     due=time.monotonic_ns()+2_400_000_000
     p=subprocess.Popen(cmd,cwd='/',env={},close_fds=True,stdin=subprocess.PIPE,
                        stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,bufsize=0)
     pids=[]
     try:
-        require(iso.take(p,16,due/1e9)==U(0x4e4f4d31,96,4*MiB,56),'profile')
+        require(iso.take(p,16,due/1e9)==U(0x4f524431 if ORDERED else 0x4e4f4d31,96,4*MiB,56),'profile')
         pid=worker(p.pid,GUEST)
         pids=pair.hierarchy(pid,p.pid)
         verify(pid,GUEST,image)
@@ -42,6 +43,16 @@ def once(number,name,want,cmd,image,launcher):
         if not head[0]:
             approved=(0,len(ex.rows),ex.nodes,ex.state_count,len(ex.rows)-ex.state_count-7,6,1,ex.candidate,0,0,0,0,0,0)
             require(head==approved and (not want or want>=8),f'{name} nomination {head}')
+            if ORDERED:
+                data=iso.take(p,102*4,due/1e9)
+                require(len(data)==102*4,'missing slot proof')
+                proof=struct.unpack('<102I',data)
+                rows=[struct.unpack('<7I',x) for x in ex.rows]
+                state=sum(t[3]-t[2] for t in rows if t[6]==1)
+                roles=[(ordinal<<8)|(role<<4)|phase for ordinal,_,_,_,_,phase,role in rows]
+                require(proof[:6]==(len(rows)-ex.state_count,len(rows),state,ex.arm_a,ex.arm_b,ex.candidate),
+                        ('predeclared sizes',proof[:6]))
+                require(proof[6:]==tuple(roles+[0]*(96-len(rows))),'original slot identities')
             require(p.poll() is None,'early exit')
             verify(pid,GUEST,image)
             pair.same_pipe(pid,p)
@@ -70,6 +81,11 @@ def once(number,name,want,cmd,image,launcher):
                        candidate_ordinal=end[7],executable_A=end[8],executable_B=end[9],
                        packed_A=end[10],packed_B=end[11],normalized_common_match=bool(end[12]),
                        attempts=end[13])
+        if ORDERED:
+            rec.update(original_fields=3,prior_meta=1,compiled_profiles=proof[0],inert_bytes=proof[2],
+                       headers_preserved=True,required_typed_markup=True,permitted_policy_count=1,
+                       slot_map=[dict(ordinal=x>>8,role=('inline','state','common','withheld')[x>>4&15],
+                                      phase=('sync','async','defer','data')[x&15]) for x in roles])
         return rec
     finally:
         if p.poll() is None:p.kill()
@@ -78,23 +94,30 @@ def once(number,name,want,cmd,image,launcher):
         p.stdin.close();p.stdout.close()
 
 def main():
-    require(len(sys.argv)==1,'no arguments')
+    require(len(sys.argv)==1 or ORDERED,'no external inputs')
     require(ctypes.CDLL(None).prctl(36,1,0,0,0)==0,'subreaper')
     cmd=invocation(GUEST)
     image=iso.executable_id(GUEST);launcher=iso.executable_id(CLEAN)
     symbols=subprocess.check_output(['/usr/bin/nm',str(GUEST)],timeout=4)
     require(not any(t in symbols for t in (b' JS_',b' v8_',b'run_realm',b'observe_transcript',
                b'soup_session_',b'g_spawn_',b'gtk_window_',b'avcodec_',b'mse_start')), 'no active backend')
+    if ORDERED:
+        require(b' tt_compile' in symbols and b' response_policy_fields' in symbols,'missing collectors')
+        for line in symbols.splitlines():
+            if b'soup_' in line:require(b' soup_message_headers_' in line,'non-header dependency')
     results=[]
-    for trial,(name,status) in enumerate(CASES.items()):
+    cases={'ordered long document':0} if ORDERED else CASES
+    for trial,(name,status) in enumerate(cases.items()):
         result=once(trial,name,status,cmd,image,launcher)
         results.append(result)
         print('ok',name,result['stage'],flush=True)
     require(iso.executable_id(GUEST)==image and iso.executable_id(CLEAN)==launcher,'changed binary')
-    totals={'ready':sum(not x for x in CASES.values()),'refused_before_intake':sum(0<x<8 for x in CASES.values()),
-            'refused_after_intake':sum(x>=8 for x in CASES.values()),'reaped':len(results)}
+    totals={'ready':sum(not x for x in cases.values()),'refused_before_intake':sum(0<x<8 for x in cases.values()),
+            'refused_after_intake':sum(x>=8 for x in cases.values()),'reaped':len(results)}
     report={'scope':'Authored, finite, no-VM lab. No network transaction, signature, viewer or code execution.',
             'sha256':image,'clean_sha256':launcher,'totals':totals,'cases':results}
-    (OUT/'report.json').write_text(json.dumps(report,indent=2)+'\n')
+    if ORDERED:
+        report['scope']='One invented, statically pinned document only. No live service, interpreter or execution.'
+    (OUT/('ordered.json' if ORDERED else 'report.json')).write_text(json.dumps(report,indent=2)+'\n')
     print('PASS',totals)
 if __name__=='__main__':main()

@@ -158,3 +158,13 @@ def generate(name):
     if name=='declared mismatch':widths[1]+=1
     return Example(U(len(fields),len(doc))+fields+doc,b''.join(rows),b''.join(records),tuple(rows),
                    target,len(states),projected,total-target_bytes,total,tuple(widths))
+
+def ordered():
+    """Reuse the existing long document, its authored slots and records."""
+    sample=generate('long document')
+    n,h=struct.unpack_from('<II',sample.document)
+    raw=sample.document[8:8+n];html=sample.document[8+n:]
+    if not raw.endswith(b'\r\n\r\n') or len(html)!=h:raise RuntimeError('unexpected document envelope')
+    raw=raw[:-2]+b"Content-Security-Policy: require-trusted-types-for 'script'; trusted-types note\r\n\r\n"
+    sample.document=U(len(raw),h)+raw+html
+    return sample

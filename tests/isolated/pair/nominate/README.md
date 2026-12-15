@@ -72,3 +72,38 @@ no evidence that a real document fits this profile or a video can play.
 Use unique monitor labels. Check both exit codes and resource flags. Compact
 results are in `build/isolated/pair/nominate/report.json`. No URLs, files or
 application switches can be supplied to the probe.
+
+## One ordered-field integration check
+
+`offline-ordered` reuses **one** existing long, invented document and its
+unchanged authored byte map, applying two source-bearing HTTP fields, one
+dedicated Trusted Types field, and an earlier meta policy. The guest's
+private pipes accept only the single pinned envelope and the matching
+resource sequence. This is not a real site transcript or a remote input
+option.
+
+The response collector from `src/net.c` processes the ordered in-memory
+header values. The guest compares them to the originals, validates each
+source-bearing field and meta restriction, and calls the same pure C
+policy compiler with **all four** layers and each executable slot's actual
+nonce. The only recognized third field has the fixed required-markup and
+name restrictions, never additional source rules. Nothing falls back to
+a joined-only policy. The first stage reports numeric original ordinals,
+role and loading phase, total inert text, declared packed extents, and the
+number of compiled profiles. The supervising test requires exact agreement
+with the authored map before sending any of the seven synthetic resource
+records. The same two projection and normalized-byte checks then run.
+
+```sh
+/usr/bin/python3 tests/monitor.py ordered-build make -s -j5 -f Makefile -f tests/observer/build.mk -f tests/isolated/build.mk -f tests/isolated/pair/nominate/build.mk offline-ordered offline-nomination
+/usr/bin/python3 tests/monitor.py ordered-test /usr/bin/python3 -B -O tests/isolated/pair/nominate/probe.py --ordered
+/usr/bin/python3 tests/monitor.py prior-gate /usr/bin/python3 -B -O tests/isolated/pair/nominate/probe.py
+```
+
+The ordered result is separate: `build/isolated/pair/nominate/ordered.json`.
+The binary retains the libsoup header primitives only, not an HTTP session.
+No socket, signing service, script VM, display, dynamic request or media
+device is made available. The fixture's declared lengths and its authored
+slot map are testing oracles, **not** facts one can assume about a real
+network response. A real document-only check must stop before resources
+and explicitly mark their sizes unknown.
