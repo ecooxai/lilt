@@ -1716,6 +1716,17 @@
       "pacific": "2026-12-14 17:29:15 PST",
       "elapsed_seconds": 59228,
       "elapsed": "16:27:08"
+    },
+    {
+      "commit": "b86f7dfc4b484e5f624c6dbb07555981b0eae7e5",
+      "score": 68,
+      "title": "Check a mixed, original-slot map before local records",
+      "proof": "[Monitored](diagnostics/20261215-nomination/checks.json): 8 valid plans and 47 refusals twice; zero script executions. No live comparison.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-15 01:42:03 UTC",
+      "pacific": "2026-12-14 17:42:03 PST",
+      "elapsed_seconds": 59996,
+      "elapsed": "16:39:56"
     }
   ],
   "visuals": [
