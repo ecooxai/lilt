@@ -81,8 +81,9 @@ def probe(binary,cmd,digest,payload,timeout=4.5):
     source_only=binary.name=='lilt-inventory'
     lineage=binary.name=='lilt-lineage'
     operand=binary.name=='lilt-operand'
+    flow=binary.name in ('lilt-flow','lilt-sealed-flow')
     admission=binary.name in ('lilt-admission','lilt-watch-admission')
-    bundle=binary.name=='lilt-bundle' or lookups or receivers or source_only or lineage or operand or admission
+    bundle=binary.name in ('lilt-bundle','lilt-sealed-control') or lookups or receivers or source_only or lineage or operand or flow or admission
     v2=binary.name=='lilt-page' or scan or bundle
     expected_ready=(iso.READY[0],3 if scan else 2,iso.READY[2],64) if v2 else iso.READY
     if bundle:expected_ready=(iso.READY[0],5,12*1024*1024,96)
@@ -143,6 +144,7 @@ def probe(binary,cmd,digest,payload,timeout=4.5):
                     label=(frame<=3 and api<=240) or (lookups and frame in (4,5) and 1<=api<=240 and why==25)
                     if receivers and frame in (6,7) and why==25 and 1<=api<=7:label=True
                     if operand and not last and why==25 and frame==44 and 1<=api<=9:label=True
+                    if flow and not last and why==25 and 45<=frame<=54 and 1<=api<=228:label=True
                     if lineage and not last and why==25:
                         if 8<=frame<=13 and 1<=api<=40:label=True
                         if 14<=frame<=43 and 1<=api<=216:label=True

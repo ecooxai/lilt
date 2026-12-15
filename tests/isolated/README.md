@@ -310,3 +310,52 @@ short-lived. This is not a remote web app, decoder or media playback.
   -f tests/isolated/view.mk isolated-view
 /usr/bin/python3 tests/monitor.py visible-window /usr/bin/python3 -B -O tests/isolated/view.py
 ```
+
+### Fixed provenance labels, test interpreter only
+
+`flow.py` authors its own programs. No switch accepts a file, URL or
+third-party source. Build using **serial** compiler jobs here because
+three concurrent interpreter/DOM translation units tripped the
+sustained-PSS-growth stop in the monitor. Keep all thresholds active.
+
+```sh
+/usr/bin/python3 tests/monitor.py flow-copy make -s -j1 \
+  -f Makefile -f tests/observer/build.mk -f tests/isolated/build.mk \
+  -f tests/isolated/flow.mk build/isolated/qjs-flow.o
+/usr/bin/python3 tests/monitor.py flow-build make -s -j1 \
+  -f Makefile -f tests/observer/build.mk -f tests/isolated/build.mk \
+  -f tests/isolated/flow.mk flow
+/usr/bin/python3 tests/monitor.py flow-check /usr/bin/python3 -B -O tests/isolated/flow.py
+```
+
+This runs two private QuickJS workers on each authored byte stream and
+Chrome 156 on independent local-file counterparts. `flow_copy.py`
+validates the exact SHA-256 of the existing policy source before
+generating its own file in `build/isolated`. No public, normal, or V8
+worker links this interpreter. There are no changes to JSValue,
+properties, globals, or their results. Each label is a side record
+associated with a live ordinary bytecode frame. Bounds are 48 such
+frames, up to 192 direct locals and 32 argument positions per frame;
+only the final supplied argument of a direct call has a producer label.
+When an undefined value is consumed by a direct `.prototype` field
+instruction and the exception is reported first, report just the
+preceding operand kind plus a finite source label, if available. A
+fresh throw clears the tag. No new JS evaluation, reflection,
+exception formatting, URL, stack or caller/variable names.
+
+A recognized API label means that the engine fast path found **no**
+property with that exact fixed spelling on its own global and prototype
+chain, and the supported propagation hooks connected it to the read.
+It is not proof of a whole site's required API, standards semantics,
+or causation of missing content. The fixed list in `interfaces.inc`
+is never populated from a page. Unknown names collapse to a single
+bucket. Computed keys, getters, detached closures, indirect references,
+optimizations, async and transformed values can make a result
+indeterminate. Unsupported transitions do not warrant a guessed
+dependency. Timing and memory budgets can differ for this diagnostic;
+compare the normal worker before making any behavioral claim.
+
+See [the sealed receiver](screen/offline/README.md) for a separate,
+no-display, inert-data-aware test using the same private descriptor.
+These are project fixtures, not WPT, a production feature, or evidence
+of user-visible playback.

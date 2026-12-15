@@ -322,3 +322,48 @@ The sealed assembler must **not** silently accept mutable records; the
 test explicitly rejects mutable slices and views, edits the original
 buffer after delivery and checks the approved copy is unchanged. A
 previous test using immutable fixture records alone missed this boundary.
+
+### Numeric-only verification of the sealed interpreter
+
+`flow_sealed.py` constructs independent in-memory records using the
+same fixed test-origin label. It has no live option or arbitrary input,
+and no socket, browser or display driver. A version-5 transcript is
+insufficient: each test must also include the unexpired complete grant
+map, original policy bytes, exact ordered response records and hashes.
+The independent checker inside the disconnected guest verifies the
+table again. The guest uses the same inert JSON-aware realm ABI,
+selection, policy, parse, private embedded text, layout, and commit
+checks as the paired viewer. A failed check yields a canonical rejection
+or a process refusal, never partial telemetry. The two internal raster
+buffers **never** leave the process. There is no viewer, pixel, resource
+request or input lane. The 96-byte aggregate is limited to bounded
+counts and one numeric first-issue hint; the remaining seven issue fields
+must be zero.
+
+```sh
+/usr/bin/python3 tests/monitor.py flow-sealed-build make -s -j1 \
+  -f Makefile \
+  -f tests/observer/build.mk \
+  -f tests/isolated/build.mk \
+  -f tests/isolated/paint.mk \
+  -f tests/isolated/screen/screen.mk \
+  -f tests/isolated/screen/lab/lab.mk \
+  -f tests/isolated/screen/offline/offline.mk \
+  -f tests/isolated/screen/offline/admission.mk \
+  -f tests/isolated/screen/offline/measure.mk \
+  -f tests/isolated/screen/offline/still.mk \
+  -f tests/isolated/screen/offline/partial.mk \
+  -f tests/isolated/screen/offline/bound.mk \
+  -f tests/isolated/screen/offline/fixture.mk  \
+  -f tests/isolated/flow.mk \
+  -f tests/isolated/screen/offline/flow.mk sealed-flow
+/usr/bin/python3 tests/monitor.py flow-sealed-check \
+  /usr/bin/python3 -B -O tests/isolated/screen/offline/flow_sealed.py
+```
+
+Match every synthetic outcome against the ordinary control
+`lilt-sealed-control` (no tracking interpreter) and `lilt-sealed-flow`.
+The only permitted difference is the bounded disposition in the upper
+16 bits of the first issue. Labels are diagnostic hints, not authorizations.
+A fresh decision is necessary before any separately scoped real-origin
+acquisition. No production path or public engine setting changes.

@@ -11,6 +11,17 @@
  * from page content. Stack, bytes, positions and exception text never leave
  * the disconnected process. Inspect native data, not JS accessors. */
 static unsigned trial_current_program;
+#ifdef LILT_FLOW_TEST
+#if !defined(LILT_ISOLATED_ENTRY) || defined(LILT_V8_OBSERVER) || defined(LILT_TEST_NETWORK) || defined(LILT_LOOKUP) || defined(LILT_RECEIVER_TEST) || defined(LILT_LINEAGE_TEST) || defined(LILT_OPERAND_TEST)
+#error isolated fixture copy only
+#endif
+static unsigned flow_dispatch,flow_record;
+void lilt_flow_record(unsigned code){
+    flow_dispatch=trial_metrics?trial_metrics->attempted:0;
+    unsigned step=code>>8,kind=code&255;
+    flow_record=step&&step<=10&&kind&&kind<=228?code:0;
+}
+#endif
 #ifdef LILT_OPERAND_TEST
 #if !defined(LILT_ISOLATED_ENTRY) || defined(LILT_V8_OBSERVER) || defined(LILT_TEST_NETWORK) || defined(LILT_LOOKUP) || defined(LILT_RECEIVER_TEST) || defined(LILT_LINEAGE_TEST)
 #error operand observations are for the dedicated disconnected VM only
@@ -225,6 +236,12 @@ static void entry_report(JSContext *c,JSValueConst exception,const char *message
     op_category=0;
 #endif
     unsigned api=frame_slot(c,exception,doc,info,body,&frame,prototype);
+#ifdef LILT_FLOW_TEST
+    if(!slot&&code==25&&prototype&&flow_dispatch==trial_metrics->attempted&&flow_record){
+        frame=44+(flow_record>>8);api=flow_record&255;
+    }
+    flow_record=0;
+#endif
 #ifdef LILT_OPERAND_TEST
     if(!slot&&code==25&&prototype&&operand){frame=44;api=operand;}
 #endif
