@@ -1,4 +1,4 @@
-# Lilt handoff · 2026-12-15 01:04 UTC
+# Lilt handoff · 2026-12-15 01:19 UTC
 
 Primary checkout ~/project/lilt (symlink under ~/repos), branch
 gpt-6.3-astra/lilt. C11 only, no embedded web engine. No remote push.
@@ -8,14 +8,14 @@ The user's daily browser target is at least 99/100 relative to Chromium at
 
 ## Verified checkpoint
 
-- **68/100** · b910005, [private parser descriptor checks](../evidence/diagnostics/20261215-reflection/checks.json). Both QuickJS and V8: 15/15 initially missing withheld nodes now present. Expanded to 17/17 paired loopback HTTPS cases per engine twice, 25/25 framing contracts, zero follow-up broker operations. Actual approved script errors preserve the prior Window and lexical bindings in the next classic program, consistent with the Chrome 156 comparison. This does not diagnose a site.
-- Both engines: 39/39 script MIME controls, 620 isolated HTTP/TLS cases plus production negative controls, private GTK 20 requests, 16 media parts, 13 states and five frames. Linux x86-64 only. No production/isolated binary, desktop, device or live access change.
+- **68/100** · 94629e2 [paired offline traces](../evidence/diagnostics/20261215-pair/cases.json) and [checks](../evidence/diagnostics/20261215-pair/checks.json). Per run, 18 paired QuickJS executions, 25 pre-dispatch refusals, 12 separate numeric veto tests. All 86 guests reaped, twice on the same build and once with a fresh fixture verifier. 5 consistent, 3 late, 3 unrepaired and 7 inconclusive. A consistent synthetic read is not proof of the real provider.
+- [Two-phase fixture contract](../tests/isolated/pair/README.md). Both private runtimes retested: 17/17 parser projections, 39/39 MIME checks each plus 25/25 wire assertions. No public policy, observer, release binary, device or preview change.
 - Latest actual approved watch diagnostic was 0904817: 6/7 external candidates, first failure an absent indexed Window property, unknown meaning, zero video. The real public watch player, results and search are not verified. An older omission class was checked by name shape only; full eligibility and applicability to this observation are unknown. No further acquisition, replay or V8 public trial.
-- [Earlier handoff](archive/continue-20261215-0105-descriptor.md), [evidence timeline](../evidence/index.md), [descriptor lab](../tests/trial_reflection.md), [proposed decision gates](../docs/isolated-eligibility-pair.md).
+- [Earlier handoff](archive/continue-20261215-0119-pair.md), [evidence timeline](../evidence/index.md), [descriptor lab](../tests/trial_reflection.md), [proposed decision gates](../docs/isolated-eligibility-pair.md).
 
 ## Next priorities
 
-1. Complete the strictly offline paired PREPARED / GO proof and priority decision table on fixed synthetic input only. Verify immutable original script ordinals, no candidate body in A, both independently admitted before GO, a common host deadline, no data-dependent output, complete teardown and fault masking controls. No widened live catalog. Do not infer eligibility or authority from this test.
+1. If separately approved, independently verify complete original tags, candidate class, raw responses, layered CSP, bounded one-use accounting and a true failed-read identity on realistic signed offline data. The current synthetic gate accepts only an authored set. No widened catalog or live path. Review before any change in real authorization.
 2. Keep both JS backends covered by equivalent private GTK, WebGPU,
    isolation and paired acceptance. Keep CPU
    startup even with no adapter. GPU fixtures are restricted laboratory

@@ -1694,6 +1694,17 @@
       "pacific": "2026-12-14 17:03:44 PST",
       "elapsed_seconds": 57697,
       "elapsed": "16:01:37"
+    },
+    {
+      "commit": "94629e2679f0d9766d6f2d5367e985010d80f414",
+      "score": 68,
+      "title": "Authorize both synthetic parser runs before evaluating either",
+      "proof": "[Offline paired trace](diagnostics/20261215-pair/cases.json) · [checks and resource log](diagnostics/20261215-pair/checks.json). No real-site trial.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-15 01:19:42 UTC",
+      "pacific": "2026-12-14 17:19:42 PST",
+      "elapsed_seconds": 58655,
+      "elapsed": "16:17:35"
     }
   ],
   "visuals": [

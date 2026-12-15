@@ -922,5 +922,11 @@
     68,
     "Keep parser script nodes visible without handing withheld code to the runtime",
     "[Private paired DOM and scope controls](diagnostics/20261215-reflection/paired.json) · [Chrome comparison](diagnostics/20261215-reflection/chrome.json) · [bounds and regressions](diagnostics/20261215-reflection/checks.json). No public run."
+  ],
+  [
+    "94629e2",
+    68,
+    "Authorize both synthetic parser runs before evaluating either",
+    "[Offline paired trace](diagnostics/20261215-pair/cases.json) · [checks and resource log](diagnostics/20261215-pair/checks.json). No real-site trial."
   ]
 ]
