@@ -187,6 +187,7 @@ Timestamps are exact Git commit records, not claims about first frame or exact t
 | 2026-12-15 02:10:02 | 2026-12-14 18:10:02 | 17:07:55 | 18b916cf | 68/100 | **Preserve distinct response policy fields**. [Private HTTPS](diagnostics/20261215-fields/checks.json): 30/30, including ordered fields, restrictive fallback and parse-only checks. No public script. |
 | 2026-12-15 02:16:05 | 2026-12-14 18:16:05 | 17:13:58 | 05c305f3 | 68/100 | **Check ordered document admission without scripts**. [One synthetic document](diagnostics/20261215-ordered/checks.json): preserved all 49 slots and the complete four policy layers. No live traffic. |
 | 2026-12-15 02:24:46 | 2026-12-14 18:24:46 | 17:22:39 | 4f2752cd | 68/100 | **Measure ordered policies on one real private TLS transaction per case**. [Private TLS](diagnostics/20261215-receive/checks.json): 28/28 controlled documents and 5 receipt checks. No external resources, viewer or VM. |
+| 2026-12-15 02:30:38 | 2026-12-14 18:30:38 | 17:28:31 | c6bb05c2 | 68/100 | **Stop at a declined watch response before parsing**. [Failed single trial](diagnostics/20261215-fields-once/checks.json): the initial status line was not accepted. Zero resources, scripts or frames. No retry. |
 
 ## Original safe visuals
 

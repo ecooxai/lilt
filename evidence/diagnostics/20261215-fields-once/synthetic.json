@@ -1,0 +1,65 @@
+{
+  "scope": "Invented receiver-only checks. No real document or collector invocation.",
+  "binaries": {
+    "watch-document": "7026b7c258e808eb1b415115a80468df7782e92841f2179f2da8e49263e8984f",
+    "watch-inventory": "676f50055c02a2f47e12fb2da5948c4fe552f119d70402bc60c9dc27513e6f5b",
+    "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915"
+  },
+  "scripts": {
+    "controls.py": "6ce6850349f796f8bbb371e1ff9eca0a99d2146047e0ae0fade2e9dc711283c8",
+    "host.py": "7ae37bf8577df50de036c83a6e1a8797c1824cf85e1b9383deb4c5e695ad4a1e",
+    "once.py": "d71f1edd0e654e2a462341ca594b2f2d1cd998544ae243ae15c136f06e88b7c1",
+    "verify.py": "aa3766bb014ef02ae6e6c2aacb6959cac2a5f3f2f76c5ced9b3d5e9e4037db8a"
+  },
+  "results": [
+    {
+      "case": "long",
+      "status": "reviewed",
+      "first_slot": 0
+    },
+    {
+      "case": "one list",
+      "status": "reviewed",
+      "first_slot": 0
+    },
+    {
+      "case": "nonce",
+      "status": "unsupported policy",
+      "first_slot": 5
+    },
+    {
+      "case": "layer",
+      "status": "unsupported policy",
+      "first_slot": 1
+    },
+    {
+      "case": "directive",
+      "status": "unsupported policy",
+      "first_slot": 1
+    },
+    {
+      "case": "expression",
+      "status": "unsupported policy",
+      "first_slot": 1
+    },
+    {
+      "case": "late policy",
+      "status": "structure",
+      "first_slot": 0
+    },
+    {
+      "case": "module",
+      "status": "unsupported script",
+      "first_slot": 5
+    },
+    {
+      "case": "slot cap",
+      "status": "capacity",
+      "first_slot": 0
+    }
+  ],
+  "exclusive_claim": true,
+  "assets": 0,
+  "requests": 0,
+  "attempts": 0
+}

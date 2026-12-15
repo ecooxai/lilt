@@ -1782,6 +1782,17 @@
       "pacific": "2026-12-14 18:24:46 PST",
       "elapsed_seconds": 62559,
       "elapsed": "17:22:39"
+    },
+    {
+      "commit": "c6bb05c254b6d0d522b2d4712abf3571298e7514",
+      "score": 68,
+      "title": "Stop at a declined watch response before parsing",
+      "proof": "[Failed single trial](diagnostics/20261215-fields-once/checks.json): the initial status line was not accepted. Zero resources, scripts or frames. No retry.",
+      "time_source": "Git commit time",
+      "utc": "2026-12-15 02:30:38 UTC",
+      "pacific": "2026-12-14 18:30:38 PST",
+      "elapsed_seconds": 62911,
+      "elapsed": "17:28:31"
     }
   ],
   "visuals": [

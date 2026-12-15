@@ -1,0 +1,16 @@
+{
+  "utc": "2026-12-15T02:31:44.683805+00:00",
+  "elapsed_seconds": 62977.683805,
+  "images": {
+    "watch-document": "7026b7c258e808eb1b415115a80468df7782e92841f2179f2da8e49263e8984f",
+    "watch-inventory": "676f50055c02a2f47e12fb2da5948c4fe552f119d70402bc60c9dc27513e6f5b",
+    "clean": "8fd2db0b5b5ae290baf1b01b17244dd09efa5085ad29fb944549e68823eb2915"
+  },
+  "scope": "Anonymous fixed watch document only. No VM, assets, display, media, playback or login.",
+  "external_bytes": null,
+  "packed_total": null,
+  "assets": 0,
+  "attempts": 0,
+  "collector_declined": 6,
+  "ended": "2026-12-15T02:31:45.321276+00:00"
+}
